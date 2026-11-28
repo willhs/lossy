@@ -394,3 +394,21 @@ uv run python docs/research/0035-sw4-first-pass-face-consistency/swap_flicker.py
 uv run python docs/research/0035-sw4-first-pass-face-consistency/before_after.py \
     BASE.mp4 BEFORE.mp4 OUT.mp4 RUN_DIR SIDE_BY_SIDE.mp4 1297 1306 1308 1314 1321
 ```
+
+## Addendum: the Ingredients reference LoRA (28 Nov 2026, task `b2876f92`)
+
+### Pre-registration (committed while the render ran, before any clip was seen)
+
+**Arm I:** base's window and setup (one-stage 640x352, keyframe-first, mixed-shot flag off, native
+audio), with the 14 keyframe shots re-rendered under `--keyframe-ingredients`: the LTX-2.5
+Ingredients IC-LoRA (strength 1.0) guided by a composite of the shot's characters' base sheets,
+and the prompt put in the adapter's two-part form. First frame, seeds, sheets, keyframes and the
+24 text shots are base's. Base is not re-rendered. Will chose this over arm I as 0029 wired it
+(two-stage, no keyframe), which changes three things at once.
+
+**Measures and rule:** 0035's, unchanged (`score_window.py`, `summarise.py`,
+`anchor_eye_check.py`, the same labelling rule). Ingredients **clears the bar** if, against base:
+K-mid rises >= +0.05; drift (keyframe -> last) shrinks by >= 0.10; M and pooled across-shot fall
+by no more than 0.03; and <= 2 of 14 keyframe shots are damaged by eye (frozen or static where
+base moves, snaps back near the end, a doubled or merged person; added for this adapter: the
+reference sheet itself showing up in the picture). Hard cap $1.00 from a $27.156 balance.
