@@ -116,8 +116,11 @@ def score(a):
         name = fr["character"]
         path = os.path.join(a.sheets, f"{name}_sheet.png") if a.sheets else ""
         if name not in sheets and os.path.exists(path):
-            face = fid.sheet_face(faces.find(cv2.imread(path), min_h=MIN_H))
-            sheets[name] = face.emb if face is not None else None
+            # The sheet's identity is YuNet's FIRST face, as 0034 and 0035 were scored; not
+            # fid.sheet_face (the tallest), which on these multi-panel sheets is often another
+            # panel and moves every to_sheet number (research 0037).
+            found = faces.find(cv2.imread(path), min_h=MIN_H)
+            sheets[name] = found[0].emb if found else None
     result = {}
     for mode in ("auto", "labelled"):
         picks = {}

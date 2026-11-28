@@ -1,0 +1,12 @@
+when	what	why	evidence	result
+2026-11-29	Premise: commits are lossy 65c3db5 and footsteps 9bd8879 (parent a4562ff), not e6fdfa09/585db1f2	Task notes named Manager job ids	git log; git show --stat	Reviewed the real commits
+2026-11-29	Number this note 0037, not 0036	Run 3's 0036 was lost with budgie workspace and never landed; manager_reserve_doc_number gave 0037	reserve tool output	0037
+2026-11-29	Copy 0035 evidence (JSONs, sheets, keyframes, videos, models) into workspace evidence/, read-only from source	Operator OK to read that path; never write there	evidence/0035_rescore/ (287 MB)	Inputs local
+2026-11-29	Re-score three ways (old scorer, new scorer, full re-detect) plus compare script	Separates detection/embedding changes from scoring changes	rescore.sh, compare_scores.py, evidence/0035_rescore/rescore_output.txt	Old byte-identical; new 76-77 diffs/arm; full candidates identical (emb diff 0.0)
+2026-11-29	Attribute every diff to sheet identity first-face -> tallest	All diffs are to_sheet keys; first != tallest on Luke/Obi-Wan/Leia sheets	sheet_faces.txt	Root cause one line in score_window.py
+2026-11-29	Fix: restore found[0] in score_window, keep faces.sheet_face as tallest	Recorded 0034/0035 numbers must reproduce; look_crops.py used tallest before the refactor so the module rule is right for it	tests/test_score_window.py fails on 65c3db5, passes here; fixed run byte-identical all 4 arms	Fixed
+2026-11-29	Do not file a task for "should scoring use the tallest face"	Deliberate methodology choice, no current work depends on it	-	Noted in research.md
+2026-11-29	0029 score_keyframes int-vs-float area: note, do not fix or file	Research-only, near-ties only	code read	Noted
+2026-11-29	Footsteps contract test pins a4562ff rules by hand from a grep of its source, walks the registry	Registry-driven so a new flag must be pinned; a mutant proves it bites	flagContract.test.ts 507 pass; mutant 24 fail	Kept as a permanent test
+2026-11-29	useGlobeViewState initialiser change: correct the stale comment, do not revert	FootstepsViz mounts only after started (client), so no hydration mismatch; new behaviour avoids a globe-first render	app/page.tsx started gate; browser pass	Comment fixed
+2026-11-29	Browser pass: build a4562ff and 9bd8879 exports from git archive in scratch/ (not worktrees), compare 4 views	Isolates the refactor; workspace rules forbid extra worktrees	scratch/compare-builds.mjs, evidence/footsteps/browser/report.md	See research.md
