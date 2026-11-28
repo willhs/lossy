@@ -14,6 +14,7 @@ import time
 import faces
 import manifest
 from clip_types import AudioClipResult, ClipResult
+from ingredients import SheetPanel, compose_sheet, format_sheet_prompt
 from keyframes import (KLEIN_TEXT_ENCODER, KLEIN_UNET, KLEIN_VAE, SHEET_ATTEMPTS, DiskCache, FaceEmbedder,
                        Fallback, FalKleinGenerator, KeyframeGenerator, KeyframeJob, KeyframeSetupError,
                        PodKleinGenerator, ShotRoute, keyframe_prompt, make_keyframes, make_sheets,
@@ -1598,6 +1599,40 @@ def add_anchor_guides(wf: dict, image: str, guides: list[tuple[int, float]], one
     wf["25"]["inputs"]["guider"] = ["68", 0]
 
 
+def add_ingredients_guide(wf: dict, sheet: str, length: int) -> None:
+    """Condition an LTX-2.5 graph on a reference sheet with the Ingredients IC-LoRA, in place.
+
+    The sheet is repeated to ``length`` frames (a static video guide) and added to stage 1
+    on top of whatever the graph already conditions on, including an I2V first frame. The
+    guide frames are cut out before the decode (one-stage) or before the upsample
+    (two-stage, whose refine pass runs the plain model on the cropped conditioning).
+    """
+    wf["50"] = {"class_type": "LoraLoaderModelOnly",
+                "inputs": {"model": ["1", 0], "lora_name": RunPodLtx25IngredientsStrategy.IC_LORA,
+                           "strength_model": RunPodLtx25IngredientsStrategy.LORA_STRENGTH}}
+    wf["51"] = {"class_type": "GetICLoRAParameters", "inputs": {"iclora_model": ["50", 0]}}
+    wf["52"] = {"class_type": "LoadImage", "inputs": {"image": sheet}}
+    wf["53"] = {"class_type": "RepeatImageBatch", "inputs": {"image": ["52", 0], "amount": length}}
+    wf["54"] = {"class_type": "LTXVAddGuide",
+                "inputs": {"positive": ["7", 0], "negative": ["7", 1], "vae": ["3", 0],
+                           "latent": wf["10"]["inputs"]["video_latent"], "image": ["53", 0],
+                           "frame_idx": 0, "strength": 1.0, "iclora_parameters": ["51", 0]}}
+    wf["10"]["inputs"]["video_latent"] = ["54", 2]
+    # Stage 1 samples with the LoRA'd model and the guided conditioning ...
+    wf["11"]["inputs"].update({"model": ["50", 0], "positive": ["54", 0], "negative": ["54", 1]})
+    # ... then the guide frames are cut out.
+    wf["55"] = {"class_type": "LTXVCropGuides",
+                "inputs": {"positive": ["54", 0], "negative": ["54", 1], "latent": ["16", 0]}}
+    if "21" not in wf:   # one-stage
+        wf["30"]["inputs"]["samples"] = ["55", 2]
+        return
+    wf["21"]["inputs"]["samples"] = ["55", 2]
+    wf["56"] = {"class_type": "LTXVDualCFGGuider",
+                "inputs": {"model": ["1", 0], "positive": ["55", 0], "negative": ["55", 1],
+                           "video_cfg": 1.0, "audio_cfg": 1.0}}
+    wf["25"]["inputs"]["guider"] = ["56", 0]
+
+
 class RunPodLtx25Strategy(RunPodLtx2Strategy):
     """RunPod self-hosted LTX-2.5 (22B distilled, int8-convrot) via ComfyUI.
 
@@ -1829,27 +1864,7 @@ class RunPodLtx25IngredientsStrategy(RunPodLtx25Strategy):
         if not start_image:
             raise ValueError(f"{self.name} needs a reference sheet (start_image) for every clip")
         wf = super()._build_workflow(prompt, seed, length=length, start_image=None)
-        wf["50"] = {"class_type": "LoraLoaderModelOnly",
-                    "inputs": {"model": ["1", 0], "lora_name": self.IC_LORA,
-                               "strength_model": self.LORA_STRENGTH}}
-        wf["51"] = {"class_type": "GetICLoRAParameters", "inputs": {"iclora_model": ["50", 0]}}
-        wf["52"] = {"class_type": "LoadImage", "inputs": {"image": start_image}}
-        wf["53"] = {"class_type": "RepeatImageBatch", "inputs": {"image": ["52", 0], "amount": length}}
-        wf["54"] = {"class_type": "LTXVAddGuide",
-                    "inputs": {"positive": ["7", 0], "negative": ["7", 1], "vae": ["3", 0],
-                               "latent": ["8", 0], "image": ["53", 0], "frame_idx": 0,
-                               "strength": 1.0, "iclora_parameters": ["51", 0]}}
-        wf["10"]["inputs"]["video_latent"] = ["54", 2]
-        # Stage 1 samples with the LoRA'd model and the guided conditioning ...
-        wf["11"]["inputs"].update({"model": ["50", 0], "positive": ["54", 0], "negative": ["54", 1]})
-        # ... then the guide frames are cut out, and stage 2 refines with the plain model.
-        wf["55"] = {"class_type": "LTXVCropGuides",
-                    "inputs": {"positive": ["54", 0], "negative": ["54", 1], "latent": ["16", 0]}}
-        wf["21"]["inputs"]["samples"] = ["55", 2]
-        wf["56"] = {"class_type": "LTXVDualCFGGuider",
-                    "inputs": {"model": ["1", 0], "positive": ["55", 0], "negative": ["55", 1],
-                               "video_cfg": 1.0, "audio_cfg": 1.0}}
-        wf["25"]["inputs"]["guider"] = ["56", 0]
+        add_ingredients_guide(wf, start_image, length)
         return wf
 
 
@@ -1937,8 +1952,16 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
     def __init__(self, output_dir: str = "", *args, generator: KeyframeGenerator | None = None,
                  embedder: FaceEmbedder | None = None, fal_cap_usd: float = FAL_CAP_USD,
                  keyframe_generator: str = DEFAULT_GENERATOR, mixed_shots: bool = False,
-                 anchor_end: float = 0.0, anchor_mid: float = 0.0, **kwargs):
+                 anchor_end: float = 0.0, anchor_mid: float = 0.0, ingredients: bool = False, **kwargs):
+        if ingredients:
+            if anchor_end or anchor_mid:
+                raise ValueError("ingredients and keyframe anchors both add guides; use one")
+            # Before the session exists, so a closed gate costs nothing.
+            check_gated_access(RunPodLtx25IngredientsStrategy.PINNED_MODELS, os.environ.get("HF_TOKEN"))
         super().__init__(output_dir, *args, **kwargs)
+        self._ingredients = ingredients
+        self._panels_for: dict[int, tuple[str, ...]] = {}   # keyframe shot -> its characters
+        self._sheet: tuple[str, list] | None = None   # (pod-side sheet, panels) of the shot being generated
         self._mixed_shots = mixed_shots
         for label, s in (("anchor_end", anchor_end), ("anchor_mid", anchor_mid)):
             if not 0.0 <= s <= 1.0:
@@ -1952,6 +1975,9 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
         if keyframe_generator == "pod":
             # The pod boot downloads klein beside LTX; _setup_pod_once reads self.PINNED_MODELS.
             self.PINNED_MODELS = RunPodLtx25Strategy.PINNED_MODELS + self.KLEIN_MODELS
+        if ingredients:
+            self.PINNED_MODELS = self.PINNED_MODELS + [
+                m for m in RunPodLtx25IngredientsStrategy.PINNED_MODELS if m not in self.PINNED_MODELS]
         self._output_dir = output_dir
         self._generator = generator
         self._embedder = embedder
@@ -2011,6 +2037,7 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
         self.fallbacks = {r.shot: r.fallback for r in routes if not r.keyframe}
         self._keyframes = {}
         todo = [r for r in routes if r.keyframe]
+        self._panels_for = {r.shot: r.characters for r in todo}
         print(f"Keyframes: {len(todo)} of {len(routes)} shots start from a drawn first frame; "
               f"{len(routes) - len(todo)} decode from text.")
         if not todo:
@@ -2040,8 +2067,36 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
             print(f"Keyframes: {len(failed)} shots fall back to text "
                   f"({', '.join(sorted({f.value for f in failed.values()}))}).")
 
+    # How the pipeline's 2x2 character sheet is described to the Ingredients adapter.
+    SHEET_VIEWS = (" Head and shoulders, shown four times from multiple angles in a 2x2 grid "
+                   "on a plain grey background.")
+
+    def _upload_reference_sheet(self, shot_index: int) -> tuple[str, list]:
+        """Compose the shot's characters' sheets into one Ingredients reference and upload it.
+
+        Raises rather than degrading: an unguided clip would pass for an Ingredients one.
+        """
+        import cv2
+        panels = []
+        for name in self._panels_for[shot_index]:
+            path = os.path.join(manifest.character_sheets_dir(self._output_dir), f"{name}_sheet.png")
+            image = cv2.imread(path)
+            if image is None:
+                raise RuntimeError(f"shot {shot_index}: no character sheet at {path}")
+            panels.append(SheetPanel("Character", self._characters_by_name[name]["description"]
+                                     + self.SHEET_VIEWS, image))
+        out_dir = os.path.join(self._output_dir, "ingredient_sheets")
+        os.makedirs(out_dir, exist_ok=True)
+        local = os.path.join(out_dir, f"ing_{shot_index:04d}.png")
+        cv2.imwrite(local, compose_sheet(panels, self.WIDTH, self.HEIGHT))
+        remote = self._upload_image(local)
+        if remote is None:
+            raise RuntimeError(f"shot {shot_index}: reference sheet upload failed")
+        return remote, panels
+
     def _first_part_start_image(self, shot_index: int) -> str | None:
         self._anchor = None
+        self._sheet = None
         local = self._keyframes.get(shot_index)
         if local is None:
             return None
@@ -2050,15 +2105,24 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
             self.fallbacks[shot_index] = Fallback.UPLOAD_FAILED
             print(f"  Shot {shot_index}: keyframe upload failed; generating from text")
         self._anchor = remote
+        if getattr(self, "_ingredients", False):
+            if remote is None:
+                raise RuntimeError(f"shot {shot_index}: keyframe upload failed")
+            self._sheet = self._upload_reference_sheet(shot_index)
         return remote
 
     def _build_clip_workflow(self, prompt: str, seed: int, frames: int, start_image: str | None = None) -> dict:
+        sheet = getattr(self, "_sheet", None)
+        if sheet:
+            prompt = format_sheet_prompt(sheet[1], prompt)
         wf = super()._build_clip_workflow(prompt, seed, frames, start_image=start_image)
         guides = [(-1, self._anchor_end)] if self._anchor_end > 0 else []
         if self._anchor_mid > 0:
             guides.insert(0, ((frames - 1) // 2, self._anchor_mid))
         if self._anchor and guides:
             add_anchor_guides(wf, self._anchor, guides, self.one_stage)
+        if sheet:
+            add_ingredients_guide(wf, sheet[0], frames)
         return wf
 
     def describe_plan(self, entries: list[dict]) -> list[str]:

@@ -807,6 +807,10 @@ def main():
     parser.add_argument("--keyframe-anchor-mid", type=float, default=0.0, metavar="STRENGTH",
                         help="runpod-ltx25-keyframe: also guide the clip's middle frame towards the "
                              "keyframe at this strength (0-1; 0 = off). Not recommended (research 0035).")
+    parser.add_argument("--keyframe-ingredients", action="store_true",
+                        help="runpod-ltx25-keyframe: also condition each keyframed shot on its characters' "
+                             "sheets with the LTX-2.5 Ingredients IC-LoRA (needs HF_TOKEN and the gate "
+                             "accepted). Not combinable with the keyframe anchors.")
     args = parser.parse_args()
 
     load_env()
@@ -996,7 +1000,8 @@ def _create_keyframe_strategy(args):
                                  keyframe_generator=args.keyframe_generator,
                                  mixed_shots=getattr(args, "keyframe_mixed_shots", False),
                                  anchor_end=getattr(args, "keyframe_anchor_end", 0.0),
-                                 anchor_mid=getattr(args, "keyframe_anchor_mid", 0.0))
+                                 anchor_mid=getattr(args, "keyframe_anchor_mid", 0.0),
+                                 ingredients=getattr(args, "keyframe_ingredients", False))
 
 
 def _create_ltx2_strategy(args, strategy_cls=RunPodLtx2Strategy, **extra):
