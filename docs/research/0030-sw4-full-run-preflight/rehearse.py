@@ -8,8 +8,9 @@ tools/capped_run.main, with only the two paid edges replaced:
     (atexit), like the real session. A SIGKILLed child leaves its pod "billing".
   * _generate_one_clip -> writes a tiny real mp4 with the requested frame count
     (64x36, so ffprobe/stitch see true durations).
-  * capped_run._gql -> answers from the same fake-account file: balance falls at
-    --rate $/s for every second a pod is alive; podTerminate removes the pod.
+  * runpod_account (list_pods / lookup / terminate / balance, the one seam every RunPod
+    question goes through) -> answers from the same fake-account file: balance falls at
+    --rate $/s for every second a pod is alive; terminate removes the pod.
 
 No network call is made and no key is read for a paid call.
 
@@ -223,20 +224,29 @@ def plan(encode_dir: str, out_json: str | None) -> None:
 
 def supervise(cap_args: list[str]) -> int:
     import capped_run
+    import runpod_account as account
+    from runpod_account import AccountPod, Presence, Verdict
 
-    def fake_gql(query: str) -> dict:
+    def live_pods() -> list[dict]:
+        return [p for p in _load_account()["pods"] if not p["ended"]]
+
+    def fake_terminate(pod_id: str, attempts: int = 1, **_) -> Verdict:
         acc = _load_account()
-        if "podTerminate" in query:
-            pid = query.split('podId:"')[1].split('"')[0]
-            for p in acc["pods"]:
-                if p["id"] == pid and not p["ended"]:
-                    p["ended"] = time.time()
-            _save_account(acc)
-            return {"podTerminate": None}
-        live = [{"id": p["id"]} for p in acc["pods"] if not p["ended"]]
-        return {"myself": {"clientBalance": _balance(acc), "pods": live}}
+        for p in acc["pods"]:
+            if p["id"] == pod_id and not p["ended"]:
+                p["ended"] = time.time()
+        _save_account(acc)
+        return Verdict(Presence.GONE)
 
-    capped_run._gql = fake_gql
+    def fake_lookup(pod_id: str) -> Verdict:
+        if any(p["id"] == pod_id for p in live_pods()):
+            return Verdict(Presence.RUNNING)
+        return Verdict(Presence.GONE, absent=True)
+
+    account.list_pods = lambda: [AccountPod(p["id"], p.get("name", "")) for p in live_pods()]
+    account.lookup = fake_lookup
+    account.terminate = fake_terminate
+    account.balance = lambda: _balance(_load_account())
     capped_run.CHILD_GRACE_S = 10
     sys.argv = ["capped_run.py"] + cap_args
     return capped_run.main()

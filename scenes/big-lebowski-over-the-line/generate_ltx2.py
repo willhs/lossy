@@ -86,20 +86,18 @@ def sweep_leftover_pods():
     still running and billing. Belt-and-suspenders check by name so this
     script never leaves a pod running unnoticed.
     """
+    import runpod_account
     try:
-        import runpod
-        runpod.api_key = os.environ.get("RUNPOD_API_KEY")
-        pods = runpod.get_pods()
+        pods = runpod_account.list_pods()
     except Exception as e:
         print(f"  Pod sweep check failed ({e}) -- verify manually at runpod.io/console/pods")
         return
-    leftover = [p for p in pods if p.get("name") == "lossy-comfyui"]
+    leftover = [p for p in pods if p.name == "lossy-comfyui"]
     for p in leftover:
-        print(f"  Sweep: terminating leftover pod {p.get('id')}")
-        try:
-            runpod.terminate_pod(p["id"])
-        except Exception as e:
-            print(f"  Sweep: failed to terminate {p.get('id')} ({e}) -- terminate manually")
+        print(f"  Sweep: terminating leftover pod {p.id}")
+        verdict = runpod_account.terminate(p.id)
+        if not verdict.gone:
+            print(f"  Sweep: could not confirm {p.id} gone ({verdict.error}) -- terminate manually")
     if not leftover:
         print("  Pod sweep: none left running.")
 
