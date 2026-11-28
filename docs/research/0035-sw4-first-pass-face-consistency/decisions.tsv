@@ -18,3 +18,6 @@ pivot	Added a flicker measure the pre-registration did not name	Swap counts show
 design	Corrected by-eye count to shots that move in base (9 of 14), not all 14	Five keyframe shots were near-static in base already; calling them damaged would overstate	eye_check.txt	E1 9/14, E2 9/14 damaged: both fail
 design	Recommend GO 30 Nov unchanged; swap on top only after a per-shot gate fix; Ingredients as next first-pass experiment	Rule 5: no arm clears, swap passes the look test; flicker is a gating bug fixable on finished clips	research.md Verdict	-
 design	Side-by-sides not copied to ~/projects/lossy/output	Workspace rules forbid writing the primary checkout	research.md cp command	deferred to Will
+design	Ingredients added to base's keyframe-first one-stage setup (Will's pick over 0029's two-stage no-keyframe arm)	Only the reference guide differs from base	AskUserQuestion, attended session	14 shots re-rendered, sheets and keyframes byte-identical to base
+verified	Base re-scored from the copied files	Check the comparison is the same ruler	evidence/scores/base	K-mid 0.445 and face boxes identical to 0035
+verified	Ingredients arm against 0035 rule 1	Pre-registered	evidence/summary.txt, strips	FAIL: K-mid -0.019, drift -0.011, >=4/14 damaged; $0.53

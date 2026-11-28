@@ -412,3 +412,72 @@ K-mid rises >= +0.05; drift (keyframe -> last) shrinks by >= 0.10; M and pooled 
 by no more than 0.03; and <= 2 of 14 keyframe shots are damaged by eye (frozen or static where
 base moves, snaps back near the end, a doubled or merged person; added for this adapter: the
 reference sheet itself showing up in the picture). Hard cap $1.00 from a $27.156 balance.
+
+### Verdict (28 Nov 2026)
+
+**No. Ingredients does not clear the bar, and on this setup it makes the window worse.** The
+middle-frame face match did not improve, drift hardly moved, and at least 4 of the 14 keyframe
+shots are visibly damaged (the limit was 2). 30 Nov stays on 0030's setup, unchanged: do not add
+`--keyframe-ingredients`.
+
+Spend: **$0.53 RunPod** (balance $27.156 -> **$26.626**), $0 fal; one pod; **0 pods and an empty
+ownership journal** at the end.
+
+| Arm | K-mid | drift keyframe -> last | M | pooled across-shot |
+|---|---|---|---|---|
+| B base (0035, not re-rendered) | 0.445 (n 9) | 0.153 (n 9) | 0.292 | 0.391 |
+| I base + Ingredients | 0.427 (n 8), **-0.019** | 0.142 (n 7), **-0.011** | 0.320, +0.028 | 0.368, -0.024 |
+| Needed | >= +0.05 | <= -0.10 | >= -0.03 | >= -0.03 |
+
+On the same shots only (no face was found in 1292's middle and last frames, or 1297's last):
+middle 0.430 -> 0.427 (n 8), drift 0.147 -> 0.142 (n 7). Re-scoring base from the copied files
+gave 0035's face boxes and its 0.445 exactly. **[Observed]**
+
+Per shot (keyframe / middle / last cosine to the sheet): better in 1287 (last 0.26 -> 0.50),
+1296 (0.32 / 0.24 -> 0.47 / 0.58) and 1297 (middle -0.04 -> 0.20); much worse in 1290 (Obi-Wan,
+0.62 / 0.63 -> 0.40 / 0.15); slightly lower or flat in the rest. **[Observed]**
+
+Damage by eye (dense filmstrips, `strip.py`) **[By eye]**:
+
+| Shot | What goes wrong with Ingredients |
+|---|---|
+| 1315 | smeared bodies and faces, colours shift frame to frame |
+| 1297 | the last third dissolves into a see-through double image |
+| 1287 | the lighting pulses dark and back |
+| 1319 | the man who runs at the camera in base hangs mid-jump |
+| 1292 (borderline, not counted) | the camera lurches in and the reaching arm stretches |
+| 1286 (borderline, not counted) | base's pull-back is gone; she only talks |
+
+The motion check found no fully frozen shot (frame-to-frame change 1.0-23 against base's
+0.5-12.5), so unlike the anchors the failure is not mainly a freeze. Only 1287, 1297, 1292,
+1315, 1319 and 1286 were checked at the dense scale; the other eight were judged from 6-frame
+strips, so 4 is a floor.
+
+### What this does and does not show
+
+- It shows that **adding the adapter to the keyframe-first, one-stage setup does not work**
+  (strength 1.0, one seed, the pipeline's head-and-shoulders sheets). **[Observed]**
+- It does **not** test arm I as 0029 wired it (two-stage 1280x704, no first frame). The adapter's
+  vendor workflow does not also pin a first frame, and the two conditions may be fighting; that
+  is a guess. A lower strength was not tried either. **[Speculative]**
+- Not pursued: the bar's gap is large and the film-level choice (keyframe-first) is the thing the
+  adapter would have to coexist with. The remaining consistency lever is 0035's face swap on
+  finished clips, after its flicker fix.
+
+### Where things are
+
+Job workspace `evidence/` (outside git): `keyframe_shots_base_vs_ingredients.mp4` (the 14
+re-rendered shots, base left), `window_base_vs_ingredients.mp4` (the full 2 minutes, Ingredients
+audio), `strip_*.jpg`, `eye_a.jpg`, `eye_b.jpg`, `eye_check.txt`, `summary.txt`,
+`scores/{base,ingredients}/`, `ingredients/{video,stitch}.log`, `ingredients/hygiene.txt`, and
+the one-off `labels.py` / `strip.py` / `reel.py`. The arm's run dir is `runs/ingredients/`. To
+keep them past the workspace:
+
+```
+D=~/projects/lossy/output/sw4-ingredients-20261128; mkdir -p $D
+cp -R /Users/will/workspaces/lossy-test-the-ingredients-reference-cbac53/{evidence,runs/ingredients} $D/
+```
+
+Code: `decode.py --keyframe-ingredients` (off by default, **not recommended**;
+`strategies_video.add_ingredients_guide`, `tests/test_keyframe_ingredients.py`) and
+`window_ingredients.sh`.
