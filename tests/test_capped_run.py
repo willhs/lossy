@@ -18,6 +18,7 @@ import time
 import pytest
 
 import pod_journal
+from runpod_account import Presence, Verdict
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
@@ -26,28 +27,44 @@ import capped_run  # noqa: E402
 
 
 class _Account:
-    """Fake RunPod account: pods that exist, and calls that may fail."""
+    """Fake RunPod account module (`runpod_account`): pods that exist, and calls that may fail."""
 
     def __init__(self, spawn=(), fail_calls=()):
         self.live: list[str] = []
-        self.spawn = list(spawn)            # pods the supervised command "starts" after the baseline read
-        self.fail_calls = set(fail_calls)   # 1-based numbers of balance_and_pods calls that raise
-        self.calls = 0
+        self.spawn = list(spawn)            # pods the supervised command "starts" after the baseline listing
+        self.fail_calls = set(fail_calls)   # 1-based numbers of list_pods calls that raise
+        self.baseline_lists = 0             # list_pods calls made before the child starts (--sweep-account takes one)
+        self.hidden: set[str] = set()       # live pods the listing lags behind on
+        self.terminate_works = True
+        self.calls = 0                      # every balance/list call
+        self.list_calls = 0
         self.terminate_calls: list[str] = []
 
-    def balance_and_pods(self):
+    def balance(self) -> float:
         self.calls += 1
-        if self.calls == 2:
-            self.live, self.spawn = self.live + self.spawn, []
-        if self.calls in self.fail_calls:
-            raise RuntimeError("graphql 502")
-        return 5.0, [capped_run.Pod(pid, f"lossy-comfyui-{pid}") for pid in self.live]
+        return 5.0
 
-    def terminate(self, ids):
-        for pid in ids:
-            self.terminate_calls.append(pid)
-            if pid in self.live:
-                self.live.remove(pid)
+    def list_pods(self):
+        self.calls += 1
+        self.list_calls += 1
+        if self.list_calls == self.baseline_lists + 1:
+            self.live, self.spawn = self.live + self.spawn, []
+        if self.list_calls in self.fail_calls:
+            raise RuntimeError("graphql 502")
+        return [capped_run.Pod(pid, f"lossy-comfyui-{pid}") for pid in self.live if pid not in self.hidden]
+
+    def lookup(self, pod_id):
+        if pod_id in self.live:
+            return Verdict(Presence.RUNNING)
+        return Verdict(Presence.GONE, absent=True)
+
+    def terminate(self, pod_id, attempts=3, backoff_s=None):
+        self.terminate_calls.append(pod_id)
+        if not self.terminate_works:
+            return Verdict(Presence.UNKNOWN, RuntimeError("502"))
+        if pod_id in self.live:
+            self.live.remove(pod_id)
+        return Verdict(Presence.GONE)
 
 
 @pytest.fixture(autouse=True)
@@ -64,8 +81,8 @@ def restore_signal_handlers():
 @pytest.fixture
 def run(monkeypatch):
     def install(account, child_cmd, extra_args=(), scope=("--sweep-account",)):
-        monkeypatch.setattr(capped_run, "balance_and_pods", account.balance_and_pods)
-        monkeypatch.setattr(capped_run, "terminate", account.terminate)
+        monkeypatch.setattr(capped_run, "account", account)
+        account.baseline_lists = 1 if "--sweep-account" in scope else 0
         real_sleep = capped_run.time.sleep
         monkeypatch.setattr(capped_run.time, "sleep",
                             lambda s: real_sleep(0.05) if s <= 30 else real_sleep(s))
@@ -89,7 +106,7 @@ class TestFinalSweep:
 
     def test_a_pod_that_cannot_be_confirmed_gone_is_not_reported_clean(self, run, capsys):
         account = _Account(spawn=["pod-stuck"])
-        account.terminate = lambda ids: account.terminate_calls.extend(ids)  # never works
+        account.terminate_works = False
         run(account, [sys.executable, "-c", "pass"])
 
         assert capped_run.main() == 5               # "succeeded, but a pod may still be up"
@@ -182,8 +199,7 @@ class TestInterruptedSupervisor:
             account.live.extend(["old-wedged", "replacement"])
             # Account billing includes both pods and their overlap; no per-pod
             # timer or current pod handle participates in the stop decision.
-            monkeypatch.setattr(capped_run, "balance_and_pods", lambda: (
-                3.9, [capped_run.Pod(p, "") for p in account.live]))
+            monkeypatch.setattr(account, "balance", lambda: 3.9)
             watch[0]()
         kids = self._hanging_child(monkeypatch, spend)
         run(account, [sys.executable, "-c", "import time; time.sleep(60)"],
@@ -284,8 +300,7 @@ class TestJournalScope:
         (d / "broken.json").write_text("{not json")
         account = _Account()
         account.live = ["pod-x"]
-        monkeypatch.setattr(capped_run, "balance_and_pods", account.balance_and_pods)
-        monkeypatch.setattr(capped_run, "terminate", account.terminate)
+        monkeypatch.setattr(capped_run, "account", account)
         left = capped_run.sweep(capped_run.JournalScope(str(d)), attempts=2, delay=0)
         assert left and account.terminate_calls == [] and account.live == ["pod-x"]
         assert "broken.json" in capsys.readouterr().out
@@ -305,6 +320,45 @@ class TestScopedSweepEndToEnd:
         assert capped_run.main() == 0
         mine.close()
         assert account.live == ["pod-theirs"]
+
+    def test_a_claimed_pod_the_listing_lags_behind_is_still_terminated(self, tmp_path, monkeypatch):
+        """ADR 0010: absence from the listing is not evidence. The journal claims the
+        pod, the listing omits it, the account says by id that it is running."""
+        j = pod_journal.PodJournal(str(tmp_path / pod_journal.JOURNAL_DIRNAME), "aaaa1111",
+                                   "lossy-comfyui-aaaa1111")
+        j.set_pod("pod-lagging", "lossy-comfyui-aaaa1111")
+        account = _Account()
+        account.live, account.hidden = ["pod-lagging"], {"pod-lagging"}
+        monkeypatch.setattr(capped_run, "account", account)
+        monkeypatch.setattr(capped_run.time, "sleep", lambda s: None)
+        scope = capped_run.JournalScope(j.directory)
+        # first round: listing omits it; by-id lookup finds it running; terminate lands.
+        assert capped_run.sweep(scope, attempts=3, delay=0) == []
+        assert account.terminate_calls == ["pod-lagging"] and account.live == []
+        j.close()
+
+    def test_a_claim_the_account_will_not_answer_for_is_not_reported_clean(self, tmp_path, monkeypatch):
+        j = pod_journal.PodJournal(str(tmp_path / pod_journal.JOURNAL_DIRNAME), "aaaa1111",
+                                   "lossy-comfyui-aaaa1111")
+        j.set_pod("pod-mystery", "lossy-comfyui-aaaa1111")
+        account = _Account()
+        account.lookup = lambda pid: Verdict(Presence.UNKNOWN, RuntimeError("502"))
+        account.terminate_works = False
+        monkeypatch.setattr(capped_run, "account", account)
+        monkeypatch.setattr(capped_run.time, "sleep", lambda s: None)
+        left = capped_run.sweep(capped_run.JournalScope(j.directory), attempts=2, delay=0)
+        assert left == ["pod-mystery"]
+        j.close()
+
+    def test_a_claim_the_account_says_is_gone_needs_no_terminate(self, tmp_path, monkeypatch):
+        j = pod_journal.PodJournal(str(tmp_path / pod_journal.JOURNAL_DIRNAME), "aaaa1111",
+                                   "lossy-comfyui-aaaa1111")
+        j.set_pod("pod-old", "lossy-comfyui-aaaa1111")
+        account = _Account()
+        monkeypatch.setattr(capped_run, "account", account)
+        assert capped_run.sweep(capped_run.JournalScope(j.directory), attempts=1, delay=0) == []
+        assert account.terminate_calls == []
+        j.close()
 
     def test_a_cap_below_the_reserve_is_refused_before_anything_starts(self, run):
         account = _Account()
@@ -329,12 +383,12 @@ class TestBlindSupervision:
 
     def blind_account(self, monkeypatch, account):
         """First call (the baseline) works; every later balance read fails."""
-        def balance_and_pods():
+        def balance():
             account.calls += 1
             if account.calls == 1:
-                return 5.0, []
+                return 5.0
             raise RuntimeError("graphql 502")
-        monkeypatch.setattr(capped_run, "balance_and_pods", balance_and_pods)
+        monkeypatch.setattr(account, "balance", balance)
 
     def test_a_balance_that_never_reads_again_stops_the_child(self, run, monkeypatch):
         account = _Account()

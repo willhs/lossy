@@ -224,3 +224,22 @@ only stops the supervisor from depending on the answer for the sweep.
   `pod_journal forget` hint; an `OSError` scanning the journals is the same error, not an
   escaping `OSError`; `scan_peers` removes the empty lock file it created when it races a
   closing peer.
+
+# Addendum: one account module (task, 28 Nov 2026)
+
+The evidence rules above were encoded only in `RunPodSession`; `capped_run` had its own
+GraphQL client and a `terminate` that swallowed errors, and `pod_journal`'s CLI had a third
+reading of "not found". They now live in `runpod_account.py`: `lookup`, `terminate`,
+`list_pods` and `balance`, answering `Presence` GONE / RUNNING / UNKNOWN. The session
+overlays only what needs its journal (a fresh pod's "not found" is UNKNOWN while `unseen_until`
+holds). Three deliberate behaviour changes, all toward the rules above:
+
+- A `get_pod` that *raises* "not found" is GONE (it was UNKNOWN in the session; the journal CLI
+  already read it as not found). The `unseen_until` grace still applies.
+- `capped_run`'s sweep no longer trusts the listing for "gone": a pod the journals claim that
+  the listing omits is asked for by id and terminated if it is not GONE. An UNKNOWN answer
+  keeps the sweep unconfirmed (exit 5). Residual: a just-created pod the API has not shown
+  yet answers "not found"; only the session knows that (its claim), so the supervisor treats it as gone.
+- The supervisor's balance poll reads the balance alone (it used to fetch the pod list in the
+  same query), and its API errors now surface with the SDK's `QueryError` handling. Exit codes
+  0/3/4/5/6/130 and the cap arithmetic are unchanged.

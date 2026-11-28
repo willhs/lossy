@@ -52,45 +52,18 @@ import sys
 import threading
 import time
 from dataclasses import dataclass
-from typing import Callable, NamedTuple
-
-import requests
+from typing import Callable
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import config  # noqa: E402
 import pod_journal  # noqa: E402
+import runpod_account as account  # noqa: E402  (every RunPod question goes through it; tests fake it)
+from runpod_account import AccountPod as Pod, Presence  # noqa: E402
 
 config.load_env()
-HEADERS = {"Authorization": f"Bearer {os.environ.get('RUNPOD_API_KEY', '')}"}
-GQL = "https://api.runpod.io/graphql"
 
 RC_CAP = 3
 RC_BLIND = 6
-
-
-class Pod(NamedTuple):
-    id: str
-    name: str
-
-
-def _gql(query: str) -> dict:
-    r = requests.post(GQL, headers=HEADERS, json={"query": query}, timeout=30)
-    r.raise_for_status()
-    return r.json()["data"]
-
-
-def balance_and_pods() -> tuple[float, list[Pod]]:
-    me = _gql("query{myself{clientBalance pods{id name}}}")["myself"]
-    return float(me["clientBalance"]), [Pod(p["id"], p.get("name") or "") for p in me["pods"]]
-
-
-def terminate(pod_ids: list[str]) -> None:
-    for pid in pod_ids:
-        try:
-            _gql(f'mutation{{podTerminate(input:{{podId:"{pid}"}})}}')
-            print(f"[capped_run] terminated pod {pid}", flush=True)
-        except Exception as e:  # keep going: the next poll or the final sweep retries
-            print(f"[capped_run] terminate {pid} failed: {e}", flush=True)
 
 
 # -- spend knowledge ----------------------------------------------------------
@@ -175,6 +148,9 @@ class AccountScope:
     def owned(self, pods: list[Pod]) -> list[str]:
         return [p.id for p in pods if p.id not in self.pods0]
 
+    def claimed(self) -> list[str]:
+        return []   # ownership here is "whatever the listing shows"; no id outlives it
+
 
 class JournalScope:
     """A pod is ours iff a journal in the run's output dir claims its id or its name."""
@@ -189,6 +165,10 @@ class JournalScope:
         own = pod_journal.read_ownership(self.journal_dir)   # raises: unknown ownership is not "none"
         return [p.id for p in pods if p.id in own.ids or (p.name and p.name in own.names)]
 
+    def claimed(self) -> list[str]:
+        """Pod ids a journal claims, whether or not the listing shows them (it lags)."""
+        return sorted(pod_journal.read_ownership(self.journal_dir).ids)
+
 
 SWEEP_ATTEMPTS = 5
 SWEEP_DELAY_S = 5
@@ -200,6 +180,37 @@ SWEEP_DELAY_S = 5
 # a longer wait only costs time on a path that is already failing. The account
 # sweep below is still the backstop.
 CHILD_GRACE_S = 240
+
+
+def _unconfirmed(scope, pods: list[Pod]) -> list[str]:
+    """Ids this run owns that the account has not shown to be gone (ADR 0010).
+
+    The listing says who is up; it does not say who is down, because it lags:
+    a claimed pod the listing omits is asked for by id, and only a GONE answer
+    clears it. UNKNOWN keeps it, so an unreachable API never reads as clean.
+    """
+    listed = {p.id for p in pods}
+    pending = scope.owned(pods)
+    for pid in scope.claimed():
+        if pid not in listed and account.lookup(pid).presence is not Presence.GONE:
+            pending.append(pid)
+    return pending
+
+
+def terminate(pod_ids: list[str]) -> list[str]:
+    """Terminate each pod once; returns those the account did not confirm gone.
+
+    One attempt per pod: `sweep` is the retry loop, with a fresh listing between rounds.
+    """
+    left = []
+    for pid in pod_ids:
+        verdict = account.terminate(pid, attempts=1)
+        if verdict.gone:
+            print(f"[capped_run] terminated pod {pid}", flush=True)
+        else:
+            print(f"[capped_run] terminate {pid} failed: {verdict.error}", flush=True)
+            left.append(pid)
+    return left
 
 
 def sweep(scope, attempts: int = SWEEP_ATTEMPTS, delay: float = SWEEP_DELAY_S) -> list[str]:
@@ -214,8 +225,7 @@ def sweep(scope, attempts: int = SWEEP_ATTEMPTS, delay: float = SWEEP_DELAY_S) -
     extra: list[str] = []
     for i in range(attempts):
         try:
-            _, pods = balance_and_pods()
-            extra = scope.owned(pods)
+            extra = _unconfirmed(scope, account.list_pods())
             if not extra:
                 return []
             terminate(extra)
@@ -366,13 +376,12 @@ def main() -> int:
         print(f"[capped_run] WARNING: --output-dir {a.output_dir} is not an argument of the command; "
               f"if the child writes its journal elsewhere its pods will NOT be swept", flush=True)
 
-    baseline, pods0 = balance_and_pods()
-    balance0 = baseline
+    baseline = balance0 = account.balance()
     if a.baseline is not None:
         baseline = a.baseline
     if a.sweep_account:
         # An attached run owns any pod that exists now, so the final sweep ends it.
-        scope = AccountScope([] if a.attach_pid else [p.id for p in pods0])
+        scope = AccountScope([] if a.attach_pid else [p.id for p in account.list_pods()])
     else:
         scope = JournalScope(os.path.join(a.output_dir, pod_journal.JOURNAL_DIRNAME))
     reserve = reserve_usd(a.margin, a.burn_per_hr, a.poll)
@@ -400,8 +409,7 @@ def main() -> int:
                 time.sleep(a.poll)
                 now = time.monotonic()
                 try:
-                    bal, _ = balance_and_pods()
-                    guard.observe(bal, now)
+                    guard.observe(account.balance(), now)
                 except Exception as e:
                     print(f"[capped_run] balance poll failed ({guard.stale_s(now):.0f}s since the "
                           f"last good read): {e}", flush=True)
@@ -492,7 +500,7 @@ def main() -> int:
                   f"and `python -m pod_journal forget {a.output_dir} <pod_id>`, then resume (ADR 0010)",
                   flush=True)
     try:
-        bal, pods = balance_and_pods()
+        bal, pods = account.balance(), account.list_pods()
         print(f"[capped_run] FINAL rc={rc} spent ${baseline - bal:.4f}, balance ${bal:.4f}, "
               f"pods {[p.id for p in pods]}", flush=True)
     except Exception as e:
