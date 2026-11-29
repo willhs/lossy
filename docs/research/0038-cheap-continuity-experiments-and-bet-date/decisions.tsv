@@ -1,0 +1,15 @@
+when	what	why	evidence	result
+2026-11-29	Playbook: investigation, no plan.md	The deliverable is a ranked memo and Steady tasks, not a code change	task notes; investigation.md	Research note 0038 with this trail
+2026-11-29	Premise: "46432f5f" and "020c1079" are job ids; commits are 6cce785/dd94e8e and 8de4450	Task notes named Manager jobs as commits	git log --oneline	Corrected in the note's premise table
+2026-11-29	Premise: "swap flickers in 4/12" is stale	abdfad4 fixed it (0/12 switch, pooled 0.569)	0035 "The flicker fix"	Swap treated as working but unwatched
+2026-11-29	Checked the 0035 window is reachable by follow-up jobs	Memory note: evidence left in a job workspace cannot be read later	ls ~/projects/lossy/output/sw4-consistency-20261125 (base, evidence, face_models)	Reachable read-only; Ingredients run and fixed-swap clips are not saved
+2026-11-29	Looked at base's filmstrips and crops, not only the score tables	Every score is a face cosine; Will's complaint was by eye	evidence/eye_b.jpg, look_test_8.jpg; characters.json; shots.json 1305/1318/1319; keyframes.py keyframe_prompt	Clothes change shot to shot; identity blocks carry no costume. Ranked first
+2026-11-29	Rank 2: extend the swap to two-person and mixed shots	Swap is the only measured gain (+0.178) and touches 10 of 38 shots; $0	0035 flicker table; 0034 premise check (266 mixed shots)	Filed 3312d396
+2026-11-29	Rank 3: a different end keyframe, not a weaker anchor	0035 finding 2: the freeze comes from pinning the same image at both ends; E2 at 0.5 still froze 8 of 9	0035 findings 2-4; strategies_video.add_anchor_guides	Filed 0a2d9bfc; lower-strength anchor ruled out
+2026-11-29	Rank 4: best of 3 seeds	0031 lists multi-seed as untried; cheapest to build; may be flat because drift tracks motion	0031 "Experiments not tried"; 0035 finding 4	Filed 0be05956, ranked last
+2026-11-29	Ruled out full-res as a drift fix without a test	0029's two-stage SW4 check shows the same decay (0.67 -> 0.53)	0029 "SW4 paid check, finish"	Not filed
+2026-11-29	Ruled out whole-head swap and Wan Animate	Minutes per still, or hundreds of dollars per film	screenquote research 0028 sections 5, 7, 7e	Not filed
+2026-11-29	Costs from measured figures, caps at $1.00 each	0035 arms of 14 clips cost $0.26 each; 0030 gives 47 s/clip at $0.63/h	0035 spend line; 0030 "Measured"	Estimates ~$0.35; stop rule does not fire
+2026-11-29	Recommend re-date to 14 Dec with a 6 Dec park-or-go checkpoint; goal date not edited	Remaining tests total <= $3 and about a week; the date is Will's call	note, "Recommendation"	Written as a recommendation only
+2026-11-29	Filed 4 tasks: idea lane, goal b33ea4e0, size M, headless, cap in notes; paid ones marked as needing Will's go	Task instruction	steady_create_task results	dc6227e5, 3312d396, 0a2d9bfc, 0be05956
+2026-11-29	No tests run	Docs-only change; no code touched	git status	tests not applicable
