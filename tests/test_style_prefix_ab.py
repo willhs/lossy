@@ -228,9 +228,8 @@ class TestUnderCappedRun:
         sys.path.insert(0, os.path.join(REPO, "tools"))
         import capped_run
 
-        calls = []
-        monkeypatch.setattr(capped_run, "balance_and_pods", lambda: (5.0, []))
-        monkeypatch.setattr(capped_run, "terminate", lambda ids: calls.append(ids))
+        monkeypatch.setattr(capped_run.account, "balance", lambda: 5.0)
+        monkeypatch.setattr(capped_run.account, "list_pods", lambda: [])
         real_sleep = capped_run.time.sleep
         monkeypatch.setattr(capped_run.time, "sleep", lambda s: None if s <= 30 else real_sleep(s))
         monkeypatch.setattr(sys, "argv", [

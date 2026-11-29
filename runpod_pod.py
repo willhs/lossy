@@ -13,6 +13,12 @@ from typing import NamedTuple
 
 import pod_journal
 import pod_ssh
+import runpod_account
+from runpod_account import (  # noqa: F401  (re-exported: the create path and tests use these names)
+    TERMINATE_ATTEMPTS, TERMINATE_BACKOFF_S, Presence, Verdict,
+    is_definite_rejection as _is_definite_rejection, is_not_found as _is_not_found,
+    is_out_of_funds as _is_out_of_funds,
+)
 from pod_ssh import PodSshAuthError, SshKeyError, SshOutcome  # noqa: F401  (re-exported for callers)
 
 
@@ -92,11 +98,6 @@ SSH_AUTH_REJECTIONS_FATAL = 4
 SSH_AUTH_REJECTION_MIN_S = 60
 # After /interrupt, how many 2 s polls of /queue before declaring the pod wedged.
 CANCEL_CONFIRM_POLLS = 5
-# A terminate call that errors is retried: it is the only thing standing between
-# a replaced (or wedged) pod and billing until the run ends. "Not found" is the
-# expected answer for a pod that is already gone and is not retried.
-TERMINATE_ATTEMPTS = 3
-TERMINATE_BACKOFF_S = 3
 # Ownership journal (pod_journal.py, ADR 0010). A create request that failed
 # ambiguously may still land server-side; how long a later run keeps looking
 # for a pod under that name before concluding it never will.
@@ -124,35 +125,6 @@ CLEANUP_BUDGET_S = 90
 
 
 
-# RunPod reports "balance too low" through the same generic exception path as
-# "no instances available", so a run that simply ran out of money reported
-# "no capacity on any of 5 GPU types across 2 cloud(s)" and then dutifully
-# retried four times against something no retry can fix. That happened 16
-# hours into a 690-shot render: the pod was killed when the balance hit zero,
-# and the message pointed at the wrong problem entirely.
-_OUT_OF_FUNDS_MARKERS = ("balance is too low", "add funds", "insufficient funds")
-
-
-def _is_not_found(exc: Exception) -> bool:
-    """Whether a terminate error means the pod is already gone."""
-    return "not found" in str(exc).lower()
-
-
-def _is_definite_rejection(exc: Exception) -> bool:
-    """Whether RunPod itself answered 'no' to a create: nothing was made.
-
-    The SDK raises QueryError only for an error the server returned. Anything
-    else (timeout, dropped connection, bad gateway) leaves the outcome unknown.
-    """
-    return type(exc).__name__ == "QueryError" or _is_out_of_funds(exc)
-
-
-def _is_out_of_funds(exc: Exception) -> bool:
-    """Whether a provisioning failure is about money rather than capacity."""
-    text = str(exc).lower()
-    return any(marker in text for marker in _OUT_OF_FUNDS_MARKERS)
-
-
 class OutOfFundsError(RuntimeError):
     """The account cannot afford a pod. NOT retryable -- a human must top up."""
 
@@ -164,8 +136,8 @@ class PodSetupError(RuntimeError):
 class PodNotVisibleYet(RuntimeError):
     """The API says 'not found' for a pod created moments ago: no proof it is gone.
 
-    Returned (never raised) by `_release` in place of the terminate error, so
-    callers that read "not found" as "confirmed gone" do not.
+    Carried (never raised) as the error of the UNKNOWN `Verdict` that `_release`
+    returns in place of the account's GONE-because-"not found".
     """
 
 
@@ -497,7 +469,7 @@ class RunPodSession:
                 if c.state == pod_journal.KEPT and c.kept_until is not None
                 and now < c.kept_until + KEPT_DEADLINE_SLACK_S}
 
-    def _settle_ambiguity(self, runpod, pod_id: str) -> None:
+    def _settle_ambiguity(self, pod_id: str) -> None:
         """After a create succeeded: did an earlier ambiguous one leave a second pod?
 
         With the winner journaled, list the account by our name. Nothing else
@@ -508,11 +480,10 @@ class RunPodSession:
         if not self._create_ambiguous:
             return
         try:
-            pods = runpod.get_pods() or []
+            pods = runpod_account.list_pods()
         except Exception:
             return
-        if not any(p.get("name") == self.pod_name and p.get("id") != pod_id
-                   and p.get("desiredStatus", "RUNNING") != "EXITED" for p in pods):
+        if not any(p.name == self.pod_name and p.id != pod_id and p.running for p in pods):
             self._create_ambiguous = False
 
     def _settle_create_window(self) -> None:
@@ -520,29 +491,29 @@ class RunPodSession:
         if not self._create_ambiguous:
             self._journal_write(self._journal.close_window, self.pod_name)
 
-    def _release(self, pod_id: str) -> Exception | None:
+    def _release(self, pod_id: str) -> Verdict:
         """Terminate `pod_id`, keeping the journal truthful at every instant.
 
         'abandoned' is written first, so a crash during the call still leaves a
-        claim; the claim is dropped only once the pod is confirmed gone
-        (terminated, or the API says it never/no longer existed).
+        claim; the claim is dropped only once the account says the pod is gone
+        (terminated, or "not found" for a pod it has already shown us).
         """
         prior = self._journal.snapshot.claims.get(pod_id) or pod_journal.Claim(pod_id, self.pod_name)
         self._journal_write(self._journal.set_pod, pod_id, prior.name, pod_journal.ABANDONED,
                             None, prior.unseen_until)
-        err = self._terminate_pod_id(pod_id)
-        if err is not None and _is_not_found(err) and self._unseen(pod_id):
+        verdict = self._terminate_pod_id(pod_id)
+        if verdict.absent and self._unseen(pod_id):
             # Created minutes ago and never shown by the API: it may exist and
             # bill. Keep the claim; the gate, the exit sweep and the next run
             # keep asking by id until it appears or the grace passes.
             print(f"  Pod {pod_id}: the API says not found, but it has not shown this pod "
                   f"yet; keeping the claim rather than assuming it is gone.")
-            return PodNotVisibleYet(f"pod {pod_id} is not visible to the API yet")
-        if err is None or _is_not_found(err):
+            return Verdict(Presence.UNKNOWN, PodNotVisibleYet(f"pod {pod_id} is not visible to the API yet"))
+        if verdict.gone:
             self._journal_write(self._journal.drop_pod, pod_id)
-        return err
+        return verdict
 
-    def _settle_abandoned(self, runpod) -> list[str]:
+    def _settle_abandoned(self) -> list[str]:
         """Confirm every pod this session abandoned is gone; return those not.
 
         The allocation gate. An 'abandoned' claim means a terminate was asked
@@ -553,31 +524,26 @@ class RunPodSession:
         for pid, claim in list(self._journal.snapshot.claims.items()):
             if claim.state != pod_journal.ABANDONED:
                 continue
-            if self._pod_status(runpod, pid) == "gone":
+            if self._presence(pid) is Presence.GONE:
                 self._journal_write(self._journal.drop_pod, pid)
                 continue
-            err = self._release(pid)
-            if err is not None and not _is_not_found(err):
+            if not self._release(pid).gone:
                 unsettled.append(pid)
         return unsettled
 
-    def _pod_status(self, runpod, pod_id: str, claim: pod_journal.Claim | None = None) -> str:
-        """Ask the account about one pod by id: 'gone', 'running' or 'unknown'.
+    def _presence(self, pod_id: str, claim: pod_journal.Claim | None = None) -> Presence:
+        """Ask the account about one pod by id (`runpod_account.lookup`), then apply our journal.
 
         The listing can lag behind a pod that exists, so absence from it is
         not proof; an error is not proof either; nor is "not found" for a pod
         the API has not yet shown us (`_unseen`).
         """
-        try:
-            status = runpod.get_pod(pod_id)
-        except Exception:
-            return "unknown"
-        if status and status.get("desiredStatus") == "EXITED":
-            return "gone"
-        if not status:
-            return "unknown" if self._unseen(pod_id, claim) else "gone"
-        self._mark_seen(pod_id)
-        return "running"
+        verdict = runpod_account.lookup(pod_id)
+        if verdict.presence is Presence.RUNNING:
+            self._mark_seen(pod_id)
+        elif verdict.absent and self._unseen(pod_id, claim):
+            return Presence.UNKNOWN
+        return verdict.presence
 
     def reconcile_journals(self, spare: set[str] | frozenset[str] = frozenset()) -> list[str]:
         """Settle what dead sessions left behind, before this one allocates.
@@ -621,18 +587,15 @@ class RunPodSession:
                   f"not set; cannot check for leftover pods.")
             return []
 
-        import runpod
-        runpod.api_key = os.environ["RUNPOD_API_KEY"]
         try:
-            listing = runpod.get_pods() or []
+            listing = runpod_account.list_pods()
         except Exception as e:
             print(f"  Could not list pods to reconcile an earlier run's journal ({e}); "
                   f"it is kept and retried next time. Verify at https://www.runpod.io/console/pods")
             raise UnsafeToAllocateError(
                 "cannot tell whether an earlier run's pod is still billing "
                 "(pod listing unavailable)") from e
-        running = {p["id"]: p for p in listing
-                   if p.get("id") and p.get("desiredStatus", "RUNNING") != "EXITED"}
+        running = {p.id: p for p in listing if p.running}
 
         protected = set(spare) | self._owned_pod_ids
         if self.pod_id:
@@ -659,22 +622,22 @@ class RunPodSession:
                     continue
                 targets[pid] = claim
             for pid, pod in running.items():
-                if pid not in protected and pid not in targets and pod.get("name") in snap.names \
+                if pid not in protected and pid not in targets and pod.name in snap.names \
                         and pid not in unsettled:
-                    targets[pid] = pod_journal.Claim(pid, pod["name"], pod_journal.ABANDONED)
+                    targets[pid] = pod_journal.Claim(pid, pod.name, pod_journal.ABANDONED)
             for pid, claim in targets.items():
-                status = "running" if pid in running else self._pod_status(runpod, pid, claim)
-                if status == "running":
+                presence = Presence.RUNNING if pid in running else self._presence(pid, claim)
+                if presence is Presence.RUNNING:
                     print(f"  Reconcile: terminating pod {pid} left by an earlier run "
                           f"({claim.name}, {claim.state})")
-                    err = self._terminate_pod_id(pid)
-                    if err is None or _is_not_found(err):
+                    verdict = self._terminate_pod_id(pid)
+                    if verdict.gone:
                         terminated.append(pid)
                     else:
-                        print(f"  Reconcile: FAILED to terminate {pid} ({err}); "
+                        print(f"  Reconcile: FAILED to terminate {pid} ({verdict.error}); "
                               f"retrying at exit. Check https://www.runpod.io/console/pods")
                         unsettled[pid] = claim
-                elif status == "unknown":
+                elif presence is Presence.UNKNOWN:
                     unsettled[pid] = claim   # cannot tell; keep the claim rather than forget a billing pod
             windows += [w for w in snap.windows if w.until > now]
 
@@ -780,7 +743,7 @@ class RunPodSession:
         # retry (with_setup_retry, the supervisor, a resume) re-attempts the
         # terminate first. The cost is a stalled run, resumable from disk; the
         # alternative is an unbounded second bill nobody is watching.
-        unsettled = self._settle_abandoned(runpod)
+        unsettled = self._settle_abandoned()
         if unsettled:
             raise UnsafeToAllocateError(
                 f"not renting a replacement: pod(s) {', '.join(unsettled)} could not be "
@@ -850,7 +813,7 @@ class RunPodSession:
         # If the claim could not be journaled, leave the write-ahead window open:
         # it is then the only durable trace of this pod's name.
         if self._own(pod_id, fresh=True):
-            self._settle_ambiguity(runpod, pod_id)
+            self._settle_ambiguity(pod_id)
             self._settle_create_window()
         self.gpu_hourly_rate = gpu_rate
         self.pod_start_time = time.time()
@@ -1035,7 +998,7 @@ class RunPodSession:
         if not self.reconnect():
             self.create_pod()
 
-    def _is_ours(self, pod: dict) -> bool:
+    def _is_ours(self, pod: runpod_account.AccountPod) -> bool:
         """Whether a pod belongs to this session.
 
         The name is the load-bearing test, not the id: the failure this whole
@@ -1043,7 +1006,7 @@ class RunPodSession:
         id-only check would miss the case it is meant to catch. Names include
         any adopted from an earlier run's journal.
         """
-        return pod.get("name") in self._claimed_names() or pod.get("id") in self._owned_pod_ids
+        return pod.name in self._claimed_names() or pod.id in self._owned_pod_ids
 
     def sweep_stray_pods(self, spare: set[str] | frozenset[str] = frozenset()) -> list[str]:
         """Terminate this session's leftover pods; report anyone else's.
@@ -1114,9 +1077,7 @@ class RunPodSession:
 
         self._listing_ok = False
         try:
-            import runpod
-            runpod.api_key = os.environ["RUNPOD_API_KEY"]
-            pods = runpod.get_pods() or []
+            pods = runpod_account.list_pods()
         except Exception as e:
             print(f"  Stray-pod check failed ({e}) -- "
                   f"verify at https://www.runpod.io/console/pods")
@@ -1126,34 +1087,25 @@ class RunPodSession:
         spared = set(spare) | self._spared_ids()
         strays = [
             p for p in pods
-            if str(p.get("name", "")).startswith(POD_NAME_PREFIX)
-            and p.get("desiredStatus", "RUNNING") != "EXITED"
-            and p.get("id") and p["id"] not in spared
+            if p.name.startswith(POD_NAME_PREFIX) and p.running and p.id not in spared
         ]
 
         force = os.environ.get("LOSSY_RUNPOD_SWEEP", "").lower() in ("1", "true", "yes")
         settled = True
         for pod in strays:
-            pod_id = pod["id"]
+            pod_id = pod.id
             ours = self._is_ours(pod)
             if ours:
                 settled = False   # it was up this pass; only the next pass can confirm it went
             if ours or force:
                 why = "ours" if ours else "LOSSY_RUNPOD_SWEEP=1"
                 print(f"  Sweep: terminating stray pod {pod_id} ({why})")
-                if ours:
-                    err = self._release(pod_id)
-                else:
-                    try:
-                        runpod.terminate_pod(pod_id)
-                        err = None
-                    except Exception as e:
-                        err = e
-                if err is not None and not _is_not_found(err):
-                    print(f"  Sweep: FAILED to terminate {pod_id} ({err}) -- "
+                verdict = self._release(pod_id) if ours else runpod_account.terminate(pod_id)
+                if not verdict.gone:
+                    print(f"  Sweep: FAILED to terminate {pod_id} ({verdict.error}) -- "
                           f"terminate it at https://www.runpod.io/console/pods")
             else:
-                print(f"  NOTE: pod {pod_id} ({pod.get('name')}) is still running and "
+                print(f"  NOTE: pod {pod_id} ({pod.name}) is still running and "
                       f"billing, but is not this session's.")
                 print("        Probably a concurrent run. If it is orphaned, terminate it "
                       "at https://www.runpod.io/console/pods (or re-run with "
@@ -1161,14 +1113,14 @@ class RunPodSession:
 
         # Claims for pods the listing does not show: drop those the account
         # confirms are gone. A listing can lag, so ask for the pod by id first.
-        running = {p.get("id") for p in pods if p.get("desiredStatus", "RUNNING") != "EXITED"}
+        running = {p.id for p in pods if p.running}
         for pid in list(self._journal.snapshot.claims):
             if pid in running or pid in spared:
                 continue
-            status = self._pod_status(runpod, pid)
-            if status == "gone":
+            presence = self._presence(pid)
+            if presence is Presence.GONE:
                 self._journal_write(self._journal.drop_pod, pid)
-            elif status == "running":
+            elif presence is Presence.RUNNING:
                 print(f"  Sweep: pod {pid} is running though the listing omits it; terminating")
                 self._release(pid)
                 settled = False
@@ -1178,7 +1130,7 @@ class RunPodSession:
         # is owed to the account whatever the loop above concluded.
         if any(pid not in spared for pid in self._journal.snapshot.claims):
             settled = False
-        return [p["id"] for p in strays], settled
+        return [p.id for p in strays], settled
 
     def pod_alive(self) -> bool:
         """Whether our pod still exists and is running.
@@ -1188,19 +1140,12 @@ class RunPodSession:
         """
         if self.pod_id is None:
             return False
-        if not os.environ.get("RUNPOD_API_KEY"):
+        verdict = runpod_account.lookup(self.pod_id)
+        if verdict.presence is Presence.UNKNOWN:   # no key, API error: doubt means alive
             return True
-        try:
-            import runpod
-            runpod.api_key = os.environ["RUNPOD_API_KEY"]
-            status = runpod.get_pod(self.pod_id)
-        except Exception:
-            return True
-        if not status:
+        if verdict.gone:
             return False
-        if status.get("desiredStatus") == "EXITED":
-            return False
-        runtime = status.get("runtime")
+        runtime = (verdict.info or {}).get("runtime")
         return bool(runtime and runtime.get("ports"))
 
     def forget_pod(self) -> None:
@@ -1228,34 +1173,21 @@ class RunPodSession:
         self.close_http()
         self.remove_state()
 
-    def _terminate_pod_id(self, pod_id: str) -> Exception | None:
-        """Ask RunPod to terminate `pod_id`, retrying transient errors.
+    def _terminate_pod_id(self, pod_id: str) -> Verdict:
+        """Terminate `pod_id` through the account module (retries, ADR 0010 verdicts).
 
-        Returns None on success, else the last error. A single API hiccup used
-        to be final: the pod kept billing next to its replacement until the
-        run ended. "Not found" means the pod is already gone and is not retried.
+        A seam: tests wrap it to interrupt a terminate midway.
         """
-        import runpod
-
-        runpod.api_key = os.environ.get("RUNPOD_API_KEY")
-        err: Exception | None = None
-        for attempt in range(1, TERMINATE_ATTEMPTS + 1):
-            try:
-                runpod.terminate_pod(pod_id)
-                return None
-            except Exception as e:
-                err = e
-                if _is_not_found(e) or attempt == TERMINATE_ATTEMPTS:
-                    break
-                time.sleep(TERMINATE_BACKOFF_S * attempt)
-        return err
+        return runpod_account.terminate(pod_id, sleep=time.sleep)
 
     def _terminate_quietly(self, pod_id: str) -> None:
-        err = self._release(pod_id)
-        if err is None:
+        verdict = self._release(pod_id)
+        if verdict.error is None:
             print(f"  Terminated abandoned pod {pod_id}.")
+        elif verdict.gone:
+            print(f"  Abandoned pod {pod_id} is already gone ({verdict.error}).")
         else:
-            print(f"  Abandoned pod {pod_id} not confirmed terminated ({err}); "
+            print(f"  Abandoned pod {pod_id} not confirmed terminated ({verdict.error}); "
                   f"it may still be billing. The exit sweep will retry.")
 
     def terminate(self):
@@ -1270,11 +1202,11 @@ class RunPodSession:
         elapsed_h = (time.time() - self.pod_start_time) / 3600 if self.pod_start_time else 0
         estimated_cost = elapsed_h * self.gpu_hourly_rate
 
-        err = self._release(pod_id)
-        if err is None:
+        verdict = self._release(pod_id)
+        if verdict.error is None:
             print(f"  Pod {pod_id} terminated. Session cost: ~${estimated_cost:.2f} ({elapsed_h:.1f}hrs)")
         else:
-            print(f"  Warning: Failed to terminate pod {pod_id}: {err}")
+            print(f"  Warning: Failed to terminate pod {pod_id}: {verdict.error}")
             print("  Manually terminate at https://www.runpod.io/console/pods")
 
         self.remove_state()

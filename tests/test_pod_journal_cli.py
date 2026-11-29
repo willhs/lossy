@@ -65,8 +65,8 @@ def test_stall_hint_names_the_cli(tmp_path):
 def test_exit_4_with_outstanding_claim_prints_loud_line(tmp_path, monkeypatch, capsys):
     import capped_run
     _journal(str(tmp_path))
-    monkeypatch.setattr(capped_run, "balance_and_pods", lambda: (5.0, []))
-    monkeypatch.setattr(capped_run, "terminate", lambda ids: None)
+    monkeypatch.setattr(capped_run.account, "balance", lambda: 5.0)
+    monkeypatch.setattr(capped_run.account, "list_pods", lambda: [])
     monkeypatch.setattr(capped_run, "sweep", lambda scope, **k: [])
     monkeypatch.setattr(capped_run.time, "sleep", lambda s: None)
     monkeypatch.setattr(sys, "argv", [

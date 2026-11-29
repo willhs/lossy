@@ -354,21 +354,14 @@ def stall_hint(journal_directory: str) -> str:
 
 
 def _api_status(pod_id: str) -> str:
-    """'running' / 'exited' / 'not found' / 'unknown (<why>)' from the RunPod API."""
-    key = os.environ.get("RUNPOD_API_KEY")
-    if not key:
-        return "unknown (RUNPOD_API_KEY not set)"
-    try:
-        import runpod
-        runpod.api_key = key
-        pod = runpod.get_pod(pod_id)
-    except Exception as e:
-        if "not found" in str(e).lower():
-            return "not found"
-        return f"unknown ({e})"
-    if not pod:
+    """'running' / 'exited' / 'not found' / 'unknown (<why>)': the account's answer, for the operator."""
+    import runpod_account   # lazy: keeps the journal importable without the RunPod SDK
+    v = runpod_account.lookup(pod_id)
+    if v.presence is runpod_account.Presence.UNKNOWN:
+        return f"unknown ({v.error})"
+    if v.absent:
         return "not found"
-    return str(pod.get("desiredStatus", "unknown")).lower()
+    return str((v.info or {}).get("desiredStatus", "unknown")).lower()
 
 
 def _read_all(directory: str) -> list[tuple[str, Snapshot | None, bool]]:
