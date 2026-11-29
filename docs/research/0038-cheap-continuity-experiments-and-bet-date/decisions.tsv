@@ -13,3 +13,6 @@ when	what	why	evidence	result
 2026-11-29	Recommend re-date to 14 Dec with a 6 Dec park-or-go checkpoint; goal date not edited	Remaining tests total <= $3 and about a week; the date is Will's call	note, "Recommendation"	Written as a recommendation only
 2026-11-29	Filed 4 tasks: idea lane, goal b33ea4e0, size M, headless, cap in notes; paid ones marked as needing Will's go	Task instruction	steady_create_task results	dc6227e5, 3312d396, 0a2d9bfc, 0be05956
 2026-11-29	No tests run	Docs-only change; no code touched	git status	tests not applicable
+2026-11-29	Review: corrected Han's costume evidence (1305 shows Luke) and added 1285/1287	kf_1305 characters are Luke and Leia	base/keyframes/kf_1305.json, kf_1285.png, kf_1287.png, kf_1307.png	Finding 1 and task dc6227e5 corrected; ranking unchanged
+2026-11-29	Review: corrected which shots the swap skips	6 of the 10 mixed shots name one person and are already considered; 1314 is swapped	tools/face_swap.py one_person_shots; characters.json; 0035 flicker table	Finding 2 and task 3312d396 corrected: 9 shots naming 2-3 people
+2026-11-29	Review: LTX-2.5 native multi-shot listed as not ranked yet	The note neither ranked nor ruled out 0031 item 4	0031 item 4	No task filed; $0 read suggested before 6 Dec

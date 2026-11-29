@@ -46,21 +46,32 @@ reasoning from those; **[Speculative]** a guess.
 
 ## What the evidence says is still broken
 
-1. **Clothes change between shots, and no number sees it.** In base's filmstrips
-   (`evidence/eye_b.jpg`, all keyframe shots) Luke wears a white robe (1315), a dark grey jumper
-   (1318), a white shirt with dark trousers (1319) and a grey shirt (1320); Han wears a grey shirt
-   (1305) and a beige jacket (1307). Leia stays in white. **[Observed, by eye,
-   one reader]** The cause is in the data: the identity blocks hold face, hair and build only
-   (`characters.json`, Luke's block has no clothes), and each shot's own text names the clothes
-   differently ("a light-colored robe" 1305, "a white robe" 1318, "a white tunic and pants" 1319).
-   The keyframe prompt says "Clothing ... come only from this scene" (`keyframes.py`
-   `keyframe_prompt`). In 1318 klein drew a grey jumper where the text says white robe.
-   **[Observed]** Every score since 0029 is a face cosine, so this never showed up. That it is
-   what Will saw is **[Inferred]**: 0030 already noted Leia "in a different outfit in most shots".
-2. **The swap fixes inner faces, but only in a quarter of the window.** It touches one-person
-   shots: 10 of 38 shots swapped. The 5 two-person keyframe shots and the 10 mixed shots (a person
-   beside troopers, droids or Chewbacca) are left alone. Film-wide, 266 shots are mixed (0034).
-   **[Observed: 0035 flicker table, `--dry-run` counts]**
+1. **Clothes change between shots, and no number sees it.** In base's keyframes and filmstrips
+   (`base/keyframes/`, `evidence/eye_b.jpg`) Luke wears a grey shirt (1305), a white robe (1315),
+   a dark grey jumper (1318), a white shirt with dark trousers (1319) and a grey shirt (1320); Han
+   wears a black vest and black tee (1285), a black vest over a tan shirt (1287) and a tan shirt
+   with no vest (1307). Leia's white gown holds in 1305, 1318 and 1319. **[Observed, by eye,
+   one reader]** The cause is in the data: Luke's and Han's identity blocks hold face, hair and
+   build only (`characters.json`), on purpose, because a costume there followed a character through
+   the whole film (0023 defect 4; `design/character-registry.md` REQ-005). Each shot's own text
+   names the clothes differently ("a light-colored robe" 1305, "a white robe" 1318, "a white tunic
+   and pants" 1319), and the keyframe prompt says "Clothing ... come only from this scene"
+   (`keyframes.py` `keyframe_prompt`). klein does not always follow it: 1305 and 1318 have grey
+   tops where the text says light or white robe. Leia's block does carry a gown line, which is
+   probably why she holds. **[Observed; the last point Inferred]** Every score since 0029 is a face
+   cosine, so this never showed up. That it is what Will saw is **[Inferred]**: 0030 already noted
+   Leia "in a different outfit in most shots", before her block named the gown.
+   A second defect sits in 1315 and 1320: their text shows a man and a woman, but the shot map
+   names Luke, Han and Leia, and the two-person cap gave Luke's and Han's sheets. The woman got
+   neither Leia's sheet nor Leia's block. **[Observed: `keyframes/kf_1315.json`, `kf_1320.json`,
+   `characters.json`, `shots.json`]**
+2. **The swap fixes inner faces, but only in a quarter of the window.** 10 of 38 shots are
+   swapped. `tools/face_swap.py` considers only shots naming exactly one person, which includes 6
+   of the 10 mixed shots (a person beside troopers, droids or Chewbacca): 1314 is swapped; 1291,
+   1294, 1295, 1306 and 1308 are not. It never considers the 9 shots naming two or three people:
+   5 keyframe shots (1305, 1315, 1318, 1319, 1320) and 4 mixed (1288, 1302, 1304, 1313).
+   Film-wide, 266 shots are mixed (0034). **[Observed: `characters.json`, `tools/face_swap.py`
+   `one_person_shots`, 0035 flicker table]**
 3. **Hair on text-drawn people is a stranger's.** 1306 and 1314 (mixed, so text) give Han long
    shaggy hair and big curls (`evidence/look_test_8.jpg`). The swap cannot change hair (0034
    finding 3). **[Observed, by eye]**
@@ -77,16 +88,16 @@ frame, about $0.10 per pod boot; 0035's 14-clip arms cost $0.26 each. **[Inferre
 
 | # | Experiment | Cap | Estimate | Pass (all lines) | Steady task |
 |---|---|---|---|---|---|
-| 1 | **Costume lock.** One costume line per character per scene, taken from the shots' own text, added to the keyframe and video prompts. Redraw 14 keyframes, re-render 14 keyframe + 10 mixed shots. | **$1.00** | ~$0.35 | Scene costume worn in >= 12 of 14 keyframe shots for every named person, and >= +4 shots over base's count (counted free, first); K-mid, M and pooled each fall <= 0.03; <= 2 of 14 damaged by eye | `dc6227e5` |
-| 2 | **Swap on two-person and mixed shots.** Follow each face through the shot, give it to the most similar sheet once per shot. Mac CPU. | **$0** | $0 | Pooled across-shot over **all** labelled person faces in the window >= +0.08 against no swap; 0 switches inside a shot; 0 swaps onto the wrong person, a helmet, a droid or Chewbacca; <= 2 of 8 crops look wrong | `3312d396` |
+| 1 | **Costume lock.** One costume line per character per scene, taken from the shots' own text, added to the keyframe and video prompts. Redraw 14 keyframes, re-render 14 keyframe + 10 mixed shots. | **$1.00** | ~$0.35 | Every named person wears the scene costume in >= 12 of 14 keyframe shots, and >= +4 shots over base's count (counted free, first; if base already counts 11 or more, stop, spend nothing); K-mid, M and pooled each fall <= 0.03; <= 2 of 14 damaged by eye | `dc6227e5` |
+| 2 | **Swap on shots naming two or three people.** Follow each face through the shot, give it to the most similar sheet once per shot. Mac CPU. | **$0** | $0 | Pooled across-shot over **all** labelled person faces in the window >= +0.08 against no swap; 0 switches inside a shot; 0 swaps onto the wrong person, a helmet, a droid or Chewbacca; <= 2 of 8 crops look wrong | `3312d396` |
 | 3 | **A different end keyframe.** Draw a second klein frame of the same people at the end of the shot's action and pin it as the last frame (the existing `LTXVAddGuide` seam). | **$1.00** | ~$0.35 | 0035 rule 1 unchanged: K-mid >= +0.05, drift keyframe -> last down >= 0.10, M and pooled fall <= 0.03, <= 2 of 14 damaged. Added: motion >= half of base's in >= 7 of the 9 moving shots | `0a2d9bfc` |
 | 4 | **Best of 3 seeds, picked by machine.** Two more seeds per keyframe shot; keep the take whose worst frame is closest to the sheet and that still moves. | **$1.00** | ~$0.35 | 0035 rule 1 unchanged, on the picked set | `0be05956` |
 
 ### Why this order
 
-- **1 first:** it is the only item aimed at the defect that is visible in every multi-shot scene,
+- **1 first:** it is the only item aimed at the defect that shows across the window's shots,
   it needs no new model, and the payload stays text. Risk: klein already ignored the scene's
-  clothes once (1318), so a line in the prompt may not be enough; the free count in step 1 says how
+  clothes (1305, 1318), so a line in the prompt may not be enough; the free count in step 1 says how
   bad base is before any money is spent. **[Inferred]**
 - **2 second:** free, and the swap is the only thing that has measurably tightened faces (+0.178).
   Its risk is a wrong assignment in a two-person shot, which the crop audit catches.
@@ -97,8 +108,8 @@ frame, about $0.10 per pod boot; 0035's 14-clip arms cost $0.26 each. **[Inferre
   alike. A flat result is still useful: it closes the lever. Film-wide it is the dearest, about
   +$13 for two extra takes on 793 shots. **[Inferred]**
 
-Only 2 and 4 can run without waiting on each other; 1 and 3 both edit the keyframe path, so run 1
-before 3. Paid tasks need Will's go and a job with secrets.
+2 and 4 can run at any time; 1 and 3 both edit the keyframe path, so run 1 before 3. Paid tasks
+need Will's go and a job with secrets.
 
 ### Ruled out (and why)
 
@@ -113,6 +124,15 @@ before 3. Paid tasks need Will's go and a job with secrets.
 - **Mixed-shot keyframes again:** failed its bar and merged a person into a trooper (0034).
 - **Character LoRA, hosted reference-to-video, Wan R2V:** $15-600 a film (0029 2b, 2e).
 - **Shorter clips:** nothing to shorten; keyframe shots are already one clip (0035 finding 5).
+
+### Not ranked yet: LTX-2.5 native multi-shot
+
+0031 item 4 (several shots in one generation, about $1) is untried and aims at continuity at its
+cause. It is not ranked because the claim is vendor-only, nobody has read how the mode is driven,
+it needs a new graph builder, and the model picks the cut points, so 0035's per-shot measures do
+not apply as they stand. Its $0 first step (read the model card and the ComfyUI nodes) is worth
+doing before the 6 Dec checkpoint parks anything. No task filed. **[Observed: 0031; the judgement
+Inferred]**
 
 ## What would justify the full run
 
@@ -139,7 +159,7 @@ But parking now would stop one step short. The face swap already clears its bar 
 watched, the largest visible defect (clothes) has never been tested and has a $0.35 test, and all
 four experiments together are capped at $3.00, about a week of headless jobs. Checkpoint, 6 Dec:
 experiments 1 and 2 are scored. Both pass: render the combined window, Will watches it, and the
-full run starts by 9 Dec so stitching, the swap pass (about 4 CPU-hours, more with two-person
+full run starts by 9 Dec so stitching, the swap pass (about 4 CPU-hours, more with multi-person
 shots) and QC fit before 14 Dec. One passes: Will chooses between curated scenes and another week.
 Neither passes: **park the bet on 6 Dec** and reopen it when an open model with reference identity
 appears (0031's own revisit rule); the Seinfeld episode stays the finished artefact. The date is
@@ -149,8 +169,10 @@ Will's to set: this job did not change the goal's due date or the held run.
 
 - **Whether clothes are what Will saw.** One reader, one window, filmstrips only. Asking him costs
   nothing and would re-rank this list.
-- **How often klein obeys a costume line.** Not measured anywhere.
+- **How often klein obeys a costume line.** Not measured. Leia's gown line is the only hint.
 - **Whether the per-shot swap looks right in motion.** No person has watched it.
-- **Costume across the film.** Luke changes clothes four times in the film, so the line must be
-  per scene, and nobody has checked that scene boundaries in `scenes.json` are good enough.
+- **Costume across the film.** Characters change clothes during the film, so the line must be per
+  scene, and the encode has no scene boundaries: `scenes.json` holds only two stitch exports
+  (`crawl`, `hologram`). The full run would first need a scene list, which experiment 1 does not
+  build or test.
 - **The live RunPod balance.**
