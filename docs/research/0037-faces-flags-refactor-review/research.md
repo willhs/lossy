@@ -33,7 +33,7 @@ job ids. The commits are 65c3db5 and 9bd8879. An earlier run (on budgie) wrote a
   not move, and **no 0035 verdict flips**. Fixed on this branch: the scorer uses the first face
   again and re-scores 0035 byte for byte. **[Observed]**
 - **Footsteps: yes.** Every flag in the registry reads exactly as a4562ff read it (default, on,
-  off, empty, repeated, odd values; 507 cases), every consumer reads the same flag name as before,
+  off, empty, repeated, odd values; 507 cases, plus 14 for `theirgroup`, added after the refactor), every consumer reads the same flag name as before,
   and old and new builds draw the same pixels with the same preloads in four views. One
   behaviour change found, not a regression (below). **[Observed]**
 
@@ -111,7 +111,7 @@ a refactor side effect. Not filed: no current work depends on it.
 | Claim | Result |
 |---|---|
 | Research scripts that imported each other now import `faces` | Yes. No research script imports another for face code (`git grep "import score_window"`: none; 0035's `look_crops.py` dropped its import of 0034's). Remaining `sys.path` inserts are `tools/` (`face_swap`, `config`) or 0029's own `make_refs`, none face scoring. **[Observed]** |
-| Nothing loads screenquote by absolute path | Yes. `git grep projects/screenquote` finds nothing; `tools/face_swap.py` and 0034's `face_swap_trial.py` load the engine through `faces.load_swap_engine` (`LOSSY_FACE_SWAP_ENGINE`, threads 6 as before). **[Observed]** |
+| Nothing loads screenquote by absolute path | Yes. `git grep projects/screenquote` matches only `.md` docs (0018's task and plan, 0035's research.md run command, this note), no code; `tools/face_swap.py` and 0034's `face_swap_trial.py` load the engine through `faces.load_swap_engine` (`LOSSY_FACE_SWAP_ENGINE`, threads 6 as before). **[Observed]** |
 | No YuNet/SFace copies left | Yes. `FaceDetectorYN`, `FaceRecognizerSF`, `class Faces`, `OpenCVFaceEmbedder` appear only in `faces.py`. **[Observed]** |
 | Keyframe sheet gate unchanged | Yes by reading: `FaceIdentity.faces` keeps every face (min_h 0) as `OpenCVFaceEmbedder.faces` did, and `faces.signature` is the old `_signature` mean-and-normalise. Missing models still raise `KeyframeSetupError` before any pod. **[Inferred from code]** |
 | 0029 `score.py` order | Same: old sorted by int box area, `faces.by_area` sorts by int box area, stable. **[Inferred from code]** |
@@ -126,7 +126,9 @@ a4562ff wrote it (rule and file:line, copied from the grep of a4562ff's source: 
 off-switches, `=== '1'` for opt-ins and `still`, the raw `get()` for value flags and the `lng`/`z`
 aliases). It walks the registry, so a registry spelling without a pinned legacy rule fails, and
 checks 14 query strings per spelling (absent, `=0`, `=1`, empty, `true`, `false`, `00`, both
-repeat orders, `ON`, `%30`, `%31`, no query). **507 cases pass.** A mutant that loosens the opt-in
+repeat orders, `ON`, `%30`, `%31`, no query). **507 cases pass** for the 36 a4562ff spellings. One
+flag landed after the refactor (`theirgroup`, 2f39f30, opt-in): it had no a4562ff parser, so it is
+pinned to its registry rule (`=== '1'`) and labelled with that commit; 521 cases in all. A mutant that loosens the opt-in
 rule to "any value" fails 24 of them (`evidence/footsteps/flagContract_mutant.txt`). The registry
 itself is the old `scripts/flags-lib.mjs` list moved, text unchanged, and `MENU_FLAGS`'
 `on`/`defaultOn`, now derived from it, equal the old hand-written values. **[Observed]**
@@ -180,7 +182,7 @@ and its stats panel says "Past water: Basin of Mexico lakes" while looking at It
 ### Tests
 
 `pnpm --dir footsteps-web test --runInBand`: the whole Jest suite on this branch, run once after the
-last edit: 1428 passed, 6 skipped; `tsc --noEmit` and `lint` clean. Lossy: `tests/test_score_window.py`, `test_faces.py` and
+last edit: 1428 passed, 6 skipped (after rebasing onto `theirgroup`'s 2f39f30 and pinning it: 1459 passed, 6 skipped); `tsc --noEmit` and `lint` clean. Lossy: `tests/test_score_window.py`, `test_faces.py` and
 `test_keyframes.py` pass (111, including the real-model test with `LOSSY_FACE_MODELS` set).
 
 ## Not done
