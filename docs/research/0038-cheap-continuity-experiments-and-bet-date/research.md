@@ -93,6 +93,9 @@ frame, about $0.10 per pod boot; 0035's 14-clip arms cost $0.26 each. **[Inferre
 | 3 | **A different end keyframe.** Draw a second klein frame of the same people at the end of the shot's action and pin it as the last frame (the existing `LTXVAddGuide` seam). | **$1.00** | ~$0.35 | 0035 rule 1 unchanged: K-mid >= +0.05, drift keyframe -> last down >= 0.10, M and pooled fall <= 0.03, <= 2 of 14 damaged. Added: motion >= half of base's in >= 7 of the 9 moving shots | `0a2d9bfc` |
 | 4 | **Best of 3 seeds, picked by machine.** Two more seeds per keyframe shot; keep the take whose worst frame is closest to the sheet and that still moves. | **$1.00** | ~$0.35 | 0035 rule 1 unchanged, on the picked set | `0be05956` |
 
+**Result, experiment 2 (1 Dec 2026):** PASS, pooled +0.107, 16 of 38 shots swapped, $0 (research
+[0039](../0039-multi-person-face-swap/research.md); read its finding 4 on the near-miss).
+
 ### Why this order
 
 - **1 first:** it is the only item aimed at the defect that shows across the window's shots,

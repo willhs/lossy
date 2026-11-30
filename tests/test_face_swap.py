@@ -1,9 +1,11 @@
-"""tools/face_swap.py: a shot is swapped on every frame or on none (research 0035's flicker).
+"""tools/face_swap.py: a shot is swapped on every frame or on none (research 0035's flicker), and in
+a shot naming two or three people each face goes to at most one of them (research 0039).
 
-The swap engine is faked: a test frame names its own faces (left edge and similarity to the
+The swap engine is faked: a test frame names its own faces (left edge and similarity to each
 sheet), and "swapping" a face records it on the frame. No models, no video files.
 """
 
+import json
 import os
 import sys
 from dataclasses import dataclass
@@ -14,31 +16,44 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 
 import face_swap  # noqa: E402
 
-IDENTITY = np.array([1.0, 0.0])
+PEOPLE = ("han", "leia", "luke")
+SHEETS = {name: np.eye(3)[i] for i, name in enumerate(PEOPLE)}
 
 
 @dataclass
 class _Face:
     box: tuple
     landmarks: float   # the fake's stand-in: the face's left edge
-    sim: float
+    sims: tuple        # to each of PEOPLE, in order; unlisted ones are 0
 
 
 class _Engine:
     def detect(self, frame):
-        return [_Face((x, 100, x + 80, 200), x, sim) for x, sim in frame["faces"]]
+        return [_Face((x, 100, x + 80, 200), x, tuple(sims)) for x, *sims in frame["faces"]]
 
     def embed(self, frame, face):
-        return np.array([face.sim, 0.0])
+        return np.array([*face.sims, 0.0, 0.0][:3])
 
     def swap_aligned(self, frame, landmarks, identity):
-        return {**frame, "swapped": landmarks}, None
+        who = PEOPLE[int(np.argmax(identity))]
+        return {**frame, "swapped": {**frame.get("swapped", {}), who: landmarks}}, None
+
+
+def _run(people, *frames):
+    return face_swap.swap_shot([{"faces": f} for f in frames], _Engine(), {n: SHEETS[n] for n in people})
 
 
 def _swap(*frames):
-    """Each frame is a list of (left edge, sim) faces; returns the left edge swapped per frame, or None."""
-    out, _ = face_swap.swap_shot([{"faces": f} for f in frames], _Engine(), IDENTITY)
-    return [f.get("swapped") for f in out]
+    """A one-person shot. Each frame is a list of (left edge, sim) faces; returns the left edge
+    swapped per frame, or None."""
+    out, _, _ = _run(["han"], *frames)
+    return [f.get("swapped", {}).get("han") for f in out]
+
+
+def _swap_people(people, *frames):
+    """Each frame is a list of (left edge, sim to han, leia, luke) faces; returns {who: left edge} per frame."""
+    out, _, _ = _run(people, *frames)
+    return [f.get("swapped", {}) for f in out]
 
 
 def test_face_hovering_around_the_line_is_swapped_on_every_frame():
@@ -59,6 +74,63 @@ def test_shot_where_the_face_is_lost_partway_is_left_alone():
 def test_the_same_person_is_swapped_when_another_face_outscores_them_for_a_frame():
     got = _swap([(100, 0.3), (600, 0.0)], [(102, 0.1), (602, 0.2)], [(104, 0.3), (604, 0.0)])
     assert got == [100, 102, 104]
+
+
+def test_one_person_report_entry_is_flat():
+    _, decided, _ = _run(["han"], [(100, 0.3)], [(102, 0.1)])
+    assert decided == {"frames": 2, "swapped": 2, "reason": "swapped", "median_sim": 0.2, "max_sim": 0.3}
+
+
+def test_two_people_each_get_their_own_face_on_every_frame():
+    got = _swap_people(["han", "leia"],
+                       [(100, 0.3, 0.0), (600, 0.0, 0.2)],
+                       [(102, 0.05, 0.0), (602, 0.0, 0.05)])
+    assert got == [{"han": 100, "leia": 600}, {"han": 102, "leia": 602}]
+
+
+def test_character_below_the_line_is_left_alone_while_the_other_is_swapped():
+    got = _swap_people(["han", "leia"], [(100, 0.3, 0.0), (600, 0.0, 0.09)])
+    assert got == [{"han": 100}]
+
+
+def test_face_that_loses_its_character_is_not_offered_a_second_choice():
+    # The woman drawn without Leia's sheet: most like Han, but Han's own face is more like him.
+    got = _swap_people(["han", "leia"], [(100, 0.5, 0.0), (600, 0.2, 0.15)])
+    assert got == [{"han": 100}]
+
+
+def test_face_goes_to_the_character_it_is_most_like_over_the_shot_not_on_one_frame():
+    got = _swap_people(["han", "leia"], [(100, 0.1, 0.4)], [(102, 0.3, 0.1)], [(104, 0.3, 0.1)])
+    assert got == [{"han": 100}, {"han": 102}, {"han": 104}]
+
+
+def test_face_the_shot_does_not_name_gets_no_sheet_of_its_own():
+    got = _swap_people(["han", "leia"], [(100, 0.0, 0.0, 0.9)])
+    assert got == [{}]
+
+
+def test_two_tracks_that_merge_into_one_face_are_swapped_once():
+    got = _swap_people(["han", "leia"], [(100, 0.5, 0.0), (140, 0.0, 0.3)], [(120, 0.4, 0.3)])
+    assert got == [{"han": 100}, {"han": 120}]
+
+
+def test_report_says_who_was_swapped_in_a_two_person_shot():
+    _, decided, cast = _run(["han", "leia"], [(100, 0.3, 0.0), (600, 0.0, 0.05)])
+    assert list(cast) == ["han"]
+    assert decided == {"frames": 1, "swapped": 1, "reason": "swapped", "people": {
+        "han": {"swapped": True, "median_sim": 0.3, "max_sim": 0.3},
+        "leia": {"swapped": False, "median_sim": 0.05, "max_sim": 0.05}}}
+
+
+def test_shots_naming_one_to_three_people_are_considered(tmp_path):
+    def char(name, shots, **extra):
+        return {"name": name, "shots": shots, **extra}
+
+    chars = [char("han", [1, 2, 3, 4]), char("leia", [2, 3, 4]), char("luke", [3, 4]), char("ben", [4]),
+             char("chewbacca", [1, 5], keep_name=True)]
+    (tmp_path / "characters.json").write_text(json.dumps({"characters": chars}))
+    assert face_swap.person_shots(str(tmp_path), 1, 5) == {
+        1: ["han"], 2: ["han", "leia"], 3: ["han", "leia", "luke"]}
 
 
 def test_cut_is_the_biggest_change_near_each_expected_boundary():

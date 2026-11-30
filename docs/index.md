@@ -15,5 +15,5 @@ Provide orientation for new collaborators and document the expected contribution
 - System source: `design/architecture.md`, `design/adr/`
 - Delivery focus: `work/roadmap.md`, `work/tasks/`
 - Operations: `ops/runbook.md`, `ops/quality.md`
-- Research: `research/NNNN-name/` (latest: `0038-cheap-continuity-experiments-and-bet-date`, the ranked next continuity experiments and the bet's re-date; `0031-strategic-overview-after-sw4`, a ranked strategy memo for after the SW4 run; `0025-video-model-refresh-nov-2026` supersedes the LTX-2/Wan defaults in 0012/0017/0022/0023), `research/experiments/`
+- Research: `research/NNNN-name/` (latest: `0039-multi-person-face-swap`, the face swap on shots naming two or three people, PASS; `0038-cheap-continuity-experiments-and-bet-date`, the ranked next continuity experiments and the bet's re-date; `0031-strategic-overview-after-sw4`, a ranked strategy memo for after the SW4 run; `0025-video-model-refresh-nov-2026` supersedes the LTX-2/Wan defaults in 0012/0017/0022/0023), `research/experiments/`
 - Doc schema: `front-matter.md`, `front-matter-schema.json`

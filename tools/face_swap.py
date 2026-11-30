@@ -12,10 +12,12 @@ that checkout:
         <screenquote>/.venv/bin/python tools/face_swap.py \
         VIDEO RUN_DIR START LIMIT MODELS_DIR OUT.mp4
 
-Only shots whose shot map names exactly one person (non-design character) are considered; the
-identity is that person's reference sheet. Writes OUT.mp4 (audio copied) and OUT.mp4.json (per
-shot: frame range, whether it was swapped and why). Weights are facefusion's research /
-non-commercial ones (screenquote ADR 0012).
+Shots whose shot map names one to three people (non-design characters) are considered. Each face
+followed through the whole shot belongs to the named character whose reference sheet it is most
+like; a character gets at most one face and it is swapped on every frame or on none (research
+0039). Writes OUT.mp4 (audio copied) and OUT.mp4.json (per shot: frame range, whether it was
+swapped and why; under "faces", each swapped face's box on every frame). Weights are
+facefusion's research / non-commercial ones (screenquote ADR 0012).
 """
 import json
 import os
@@ -34,6 +36,7 @@ MIN_SIM = 0.10      # ArcFace cosine to the sheet a face must reach in some fram
 MIN_FACE_H = 40     # px; smaller faces are not followed
 MIN_OVERLAP = 0.3   # box IoU between consecutive frames that makes it the same face
 CUT_SEARCH = 5      # frames either side of a shot's start time; stitched cuts land within 3
+MAX_PEOPLE = 3      # shots naming more people than this are left alone
 
 
 @dataclass(frozen=True)
@@ -42,7 +45,7 @@ class Seen:
 
     box: tuple
     landmarks: object
-    sim: float   # cosine to the character's sheet
+    sims: dict   # character name -> cosine to that character's sheet, for each one the shot names
 
 
 def find_cuts(diffs, expected):
@@ -81,31 +84,66 @@ def full_tracks(frames):
 
 
 def decide_shot(frames):
-    """Which face to swap, for a whole shot: ``(one Seen per frame, reason)`` or ``(None, reason)``.
+    """Who gets which face, for a whole shot: ``({character: one Seen per frame}, reason)``.
 
-    There is no per-frame answer to give. The character is the followed face most like the sheet
-    over the shot, and it is swapped if it reaches MIN_SIM at all.
+    There is no per-frame answer to give. Each followed face belongs to the character it is most
+    like over the shot (median), a character takes only the face most like them (a face that
+    loses is not offered a second choice), and it is swapped if it reaches MIN_SIM at all. A
+    character missing from the answer is not swapped.
     """
     tracks = full_tracks(frames)
     if not tracks:
-        return None, "no face on every frame"
-    best = max(tracks, key=lambda t: float(np.median([f.sim for f in t])))
-    if max(f.sim for f in best) < MIN_SIM:
-        return None, "never reaches the similarity line"
-    return best, "swapped"
+        return {}, "no face on every frame"
+    claims = []
+    for track in tracks:
+        typical = {name: float(np.median([f.sims[name] for f in track])) for name in track[0].sims}
+        name = max(typical, key=lambda n: typical[n])
+        claims.append((typical[name], name, track))
+    cast, kept = {}, []
+    for _, name, track in sorted(claims, key=lambda claim: -claim[0]):
+        # Two followed faces that ever land on one detection are one face: only the stronger counts.
+        if any(a is b for other in kept for a, b in zip(track, other)):
+            continue
+        kept.append(track)
+        cast.setdefault(name, track)
+    cast = {name: track for name, track in cast.items() if max(f.sims[name] for f in track) >= MIN_SIM}
+    return cast, "swapped" if cast else "never reaches the similarity line"
 
 
-def swap_shot(frames, engine, identity):
-    """The shot's frames, all swapped or all as they came, and what was decided."""
-    seen = [[Seen(tuple(f.box), f.landmarks, float(engine.embed(frame, f) @ identity))
-             for f in engine.detect(frame) if f.box[3] - f.box[1] >= MIN_FACE_H] for frame in frames]
-    track, reason = decide_shot(seen)
-    out = frames if track is None else [engine.swap_aligned(frame, face.landmarks, identity)[0]
-                                        for frame, face in zip(frames, track)]
-    sims = [f.sim for f in track] if track else [max(f.sim for f in faces) for faces in seen if faces]
-    return out, {"frames": len(frames), "swapped": 0 if track is None else len(frames), "reason": reason,
-                 "median_sim": round(float(np.median(sims)), 3) if sims else None,
-                 "max_sim": round(max(sims), 3) if sims else None}
+def _figures(name, track, seen):
+    """The sheet similarity reported for a character: of their face, else of the best on each frame."""
+    sims = [f.sims[name] for f in track] if track else [max(f.sims[name] for f in faces) for faces in seen if faces]
+    return {"median_sim": round(float(np.median(sims)), 3) if sims else None,
+            "max_sim": round(max(sims), 3) if sims else None}
+
+
+def swap_shot(frames, engine, identities):
+    """The shot's frames, what was decided, and who got which face.
+
+    ``identities`` is ``{character: sheet embedding}`` for the people the shot names. Each
+    character's face is swapped on every frame of the shot or on none.
+    """
+    seen = []
+    for frame in frames:
+        faces = []
+        for f in engine.detect(frame):
+            if f.box[3] - f.box[1] >= MIN_FACE_H:
+                emb = engine.embed(frame, f)
+                sims = {name: float(emb @ identity) for name, identity in identities.items()}
+                faces.append(Seen(tuple(f.box), f.landmarks, sims))
+        seen.append(faces)
+    cast, reason = decide_shot(seen)
+    out = list(frames)
+    for name, track in cast.items():
+        for i, face in enumerate(track):   # in place, so a second face costs no second copy of the shot
+            out[i] = engine.swap_aligned(out[i], face.landmarks, identities[name])[0]
+    decided = {"frames": len(frames), "swapped": len(frames) if cast else 0, "reason": reason}
+    people = {name: _figures(name, cast.get(name), seen) for name in identities}
+    if len(people) == 1:
+        decided.update(*people.values())   # a one-person entry is flat, as it was before 0039
+    else:
+        decided["people"] = {name: {"swapped": name in cast, **figures} for name, figures in people.items()}
+    return out, decided, cast
 
 
 def _read(video):
@@ -140,8 +178,8 @@ def shot_spans(video, run, start, limit):
     return {i: (edges[k], edges[k + 1]) for k, i in enumerate(indices)}
 
 
-def one_person_shots(run, start, limit):
-    """``{shot index: character name}`` for the window's shots that name exactly one person."""
+def person_shots(run, start, limit):
+    """``{shot index: [character names]}`` for the window's shots naming one to MAX_PEOPLE people."""
     chars = json.load(open(os.path.join(run, "characters.json")))["characters"]
     people = {c["name"] for c in chars if not c.get("keep_name")}
     shot_map: dict = {}
@@ -149,7 +187,7 @@ def one_person_shots(run, start, limit):
         for s in c.get("shots", []):
             shot_map.setdefault(s, []).append(c["name"])
     named = {i: [n for n in shot_map.get(i, []) if n in people] for i in range(start, start + limit)}
-    return {i: names[0] for i, names in named.items() if len(names) == 1}
+    return {i: names for i, names in named.items() if 1 <= len(names) <= MAX_PEOPLE}
 
 
 def _sheet_identity(engine, run, name):
@@ -166,9 +204,11 @@ def main():
     t0 = time.time()
     engine = fid.load_swap_engine(models)
     spans = shot_spans(video, run, start, limit)
-    names = one_person_shots(run, start, limit)
-    identities = {n: _sheet_identity(engine, run, n) for n in set(names.values())}
-    wanted = {spans[i][0]: (i, n) for i, n in names.items() if identities[n] is not None}
+    named = person_shots(run, start, limit)
+    sheets = {n: _sheet_identity(engine, run, n) for names in named.values() for n in names}
+    # A named character without a usable sheet cannot be matched, so is not a candidate.
+    casts = {i: {n: sheets[n] for n in names if sheets[n] is not None} for i, names in named.items()}
+    wanted = {spans[i][0]: i for i, identities in casts.items() if identities}
 
     cap = cv2.VideoCapture(video)
     fps = cap.get(cv2.CAP_PROP_FPS)
@@ -177,8 +217,8 @@ def main():
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}",
                             "-r", f"{fps}", "-i", "-", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", silent],
                            stdin=subprocess.PIPE)
-    report: dict = {}
-    shot, held = None, []   # a single-person shot is held back until all of it has been seen
+    report, boxes = {}, {}
+    shot, held = None, []   # a shot naming people is held back until all of it has been seen
     for n, frame in enumerate(_read(video)):
         if n in wanted:
             shot = wanted[n]
@@ -186,12 +226,16 @@ def main():
             enc.stdin.write(frame.tobytes())
             continue
         held.append(frame)
-        index, name = shot
-        if n + 1 == spans[index][1]:
-            done, decided = swap_shot(held, engine, identities[name])
+        if n + 1 == spans[shot][1]:
+            done, decided, cast = swap_shot(held, engine, casts[shot])
             for f in done:
                 enc.stdin.write(f.tobytes())
-            report[index] = {"character": name, "first_frame": spans[index][0], **decided}
+            names = list(casts[shot])
+            who = {"character": names[0]} if len(names) == 1 else {"characters": names}
+            report[shot] = {**who, "first_frame": spans[shot][0], **decided}
+            if cast:
+                boxes[shot] = {name: [[round(float(v), 1) for v in f.box] for f in track]
+                               for name, track in cast.items()}
             shot, held = None, []
     enc.stdin.close()
     if enc.wait() or held:
@@ -200,12 +244,15 @@ def main():
                     "-c:v", "copy", "-c:a", "copy", out], check=True)
     os.remove(silent)
     with open(out + ".json", "w") as f:
-        json.dump({"seconds": round(time.time() - t0, 1), "spans": spans, "shots": report}, f, indent=1)
+        json.dump({"seconds": round(time.time() - t0, 1), "spans": spans, "shots": report, "faces": boxes}, f,
+                  indent=1)
     for index, r in report.items():
-        print(f"{index} {r['character']:<22} frames {r['frames']:>4}  swapped {r['swapped']:>4}  "
-              f"sim med {r['median_sim']} max {r['max_sim']}  {r['reason']}")
-    print(f"{sum(r['swapped'] > 0 for r in report.values())} of {len(report)} single-person shots swapped "
-          f"in {time.time() - t0:.0f} s -> {out}")
+        for name, p in r.get("people", {r.get("character"): {**r, "swapped": r["swapped"] > 0}}).items():
+            why = "left alone" if r["swapped"] and not p["swapped"] else r["reason"]
+            print(f"{index} {name:<22} frames {r['frames']:>4}  swapped {r['frames'] if p['swapped'] else 0:>4}  "
+                  f"sim med {p['median_sim']} max {p['max_sim']}  {why}")
+    print(f"{sum(r['swapped'] > 0 for r in report.values())} of {len(report)} person shots swapped "
+          f"({limit} in the window) in {time.time() - t0:.0f} s -> {out}")
 
 
 if __name__ == "__main__":

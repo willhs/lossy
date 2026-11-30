@@ -87,3 +87,130 @@ With one named character this is exactly the rule 0035 shipped.
 Also reported, not part of pass: shots swapped out of 38; Mac time for the window and scaled to
 the film; the same score against the shipped one-person swap; a check that every one-person shot
 comes out byte-identical to the shipped tool's.
+
+## Verdict (1 Dec 2026)
+
+**PASS on all four lines. 16 of the 38 shots are now swapped (was 10), and pooled across-shot
+similarity over the wider label set is 0.477, +0.107 over no swap.** Spend **$0**. Nothing
+published. One warning before the full film: in 1320 the woman escaped a wrong-person swap only
+because Luke's own face claimed Luke first (finding 4).
+
+| Pass line | Needed | Got |
+|---|---|---|
+| 1. Pooled across-shot over the wider set, against no swap | >= +0.08 | **+0.107** (0.370 -> 0.477) |
+| 2. Switches inside a shot | 0 | **0** (whole frame, 24 person shots; and per face, 19 swapped faces) |
+| 3. Swaps onto the wrong person, a helmet, a droid or Chewbacca | 0 | **0** of 19 swapped faces |
+| 4. Picked crops that look wrong | <= 2 of 8 | **0 of 8** |
+
+**[Observed]** = measured here; **[By eye]** = one reader (the agent that ran this), off the crops
+named; **[Inferred]** = arithmetic from measured figures.
+
+### Similarity
+
+| Character (shots with a labelled face) | No swap | Shipped one-person swap | **New swap** |
+|---|---|---|---|
+| **All** (28, weighted) | 0.370 | 0.381 (+0.011) | **0.477 (+0.107)** |
+| Luke (7) | 0.402 | 0.402 (+0.000) | **0.587 (+0.186)** |
+| Leia (9) | 0.319 | 0.321 (+0.002) | **0.439 (+0.120)** |
+| Han (8) | 0.371 | 0.420 (+0.050) | **0.462 (+0.091)** |
+| Obi-Wan (4) | 0.427 | 0.400 (-0.028) | 0.400 (-0.028) |
+
+All 76 labelled faces were found again in the swapped video. **[Observed]**
+
+The label judgement calls do not change the result: without the woman in 1315 and 1320, +0.146;
+without 1306/last (as 0035), +0.108; with the helmeted man in 1308/first as Han, +0.101.
+**[Observed]**
+
+### Findings
+
+1. **The extension is what carries the wider measure.** The shipped one-person swap moves it only
+   +0.011: 0035's +0.178 was over one-person shots alone. Luke has no one-person shot in this
+   window, so all of his gain is new. **[Observed]**
+2. **Six more shots, nine faces:** 1305, 1318, 1319 (Luke and Leia each), 1313 (Han), 1315 and
+   1320 (Luke only). **[Observed]**
+3. **The remaining limit is the every-frame rule, not the number of names.** 8 of the 24 person
+   shots stay unswapped (1288, 1291, 1294, 1295, 1302, 1304, 1306, 1308), all for the same reason:
+   no face can be followed through the whole shot. All eight are mixed shots. **[Observed]**
+4. **The woman in 1315 and 1320 was spared narrowly.** Followed-face similarity (median / max):
+
+   | Face | to Luke | to Han | to Leia | Why not swapped |
+   |---|---|---|---|---|
+   | 1315 woman | -0.08 / -0.04 | +0.04 / **+0.09** | -0.05 / +0.01 | claims Han, 0.015 under the line |
+   | 1320 woman | +0.08 / **+0.15** | +0.07 / **+0.15** | -0.01 / +0.04 | claims Luke, who has a better face; no second choice |
+
+   The 1320 woman is over the 0.10 line for both men. With a second choice she would have got
+   Han's face; in a shot where Luke's own face is lost or absent she would get Luke's. **0.10 is
+   not far above noise** (1315's Luke, correctly swapped, reaches only 0.125), and a character
+   named but not on screen can still pass it to a stranger. Film-wide, check the per-shot log for
+   low-median swaps. **[Observed; the film-wide risk Inferred]**
+5. **Crop audit:** every swapped face on its first frame, every 6th and its last; each sat on its
+   assigned character throughout. **[By eye]**, job `evidence/audit/crops/`.
+6. **Look test:** no seam, scale, angle or mask fault in the 8. Where the render's own face is
+   smeared (1319 Leia, 1305's motion-blurred end) the swap draws a cleaner face than the picture
+   around it; whether that reads right in motion is unchecked. **[By eye]**,
+   `evidence/audit/look_test_8.jpg`.
+7. **One-person behaviour is unchanged:** all 15 one-person shots (1,410 frames, 10 swapped) are
+   byte-identical to the shipped tool's, frames and report entries. **[Observed]**
+   [`one_person_identity.py`](one_person_identity.py).
+
+### Mac time
+
+- **Measured:** 4,195 s wall and 3,375 CPU-seconds for the window, **on a Mac with load average
+  28-45** from other work (a swap call took a median 2.0 CPU-seconds). 4.2 GB peak. **[Observed]**
+  At that rate the film would be about 45 hours. **[Inferred]**
+- **Estimate on an idle Mac: about 7 minutes per window, about 4.5 hours for the film** (about 3
+  for one-person shots alone). From 0035's 255 s for 650 swaps on 1,410 frames, against 1,026
+  swaps on 2,394 frames here, scaled by seconds of footage naming one person (2,442 s film, 56 s
+  window) and two or three (1,256 s, 40 s). Not re-measured idle. **[Inferred]**
+- Film-wide, 706 shots name one person, 302 two or three, and 51 four or more; the last are left
+  alone. **[Observed]**, `characters.json`.
+
+### Deviations from the pre-registration
+
+- **The look-test picks were not blind.** The crop audit had already shown both columns. Instead
+  the 8 are the middle frame of each newly swapped face, dropping the one whose hair is closest to
+  its sheet (1318 Leia).
+- The shipped one-person figures were not rendered separately: they are the new run's one-person
+  faces (byte-identical, finding 7) plus base's faces elsewhere (`summarise.py compose`).
+- The window was swapped through a scratch engine wrapper that caches each swap call, because the
+  loaded Mac could not finish inside one background run. On 1285 and 1318 the final code makes no
+  call the run did not, and the uncached engine gives identical frames.
+
+### Limits
+
+One window; one reader for labels, audit and look; **no person has watched it in motion**; the
+audit samples every 6th frame; Obi-Wan's swap still changes little.
+
+### What this means for the bet
+
+0038's experiment 2 passes. Its gate now waits on experiment 1 (costume lock) and the combined
+window Will watches.
+
+### Clip, and how to re-run
+
+Swapped footage is not in git (public repo). Side by side, base | new swap, 2 min, with audio, in
+the job workspace; to keep it:
+
+```
+cp /Users/will/workspaces/lossy-continuity-exp-2-face-swap-on-9dbae8/evidence/side_by_side_base_vs_new_swap.mp4 ~/projects/lossy/output/sw4-consistency-20261125/
+```
+
+From the repo root (`BASE` is the stitched base window, `RUN` its run dir; `PY` is screenquote's
+venv with `LOSSY_FACE_SWAP_ENGINE` set; `M` holds `yunet.onnx` and `sface.onnx`):
+
+```
+D=docs/research/0039-multi-person-face-swap
+$PY tools/face_swap.py BASE RUN 1284 38 SWAP_MODELS NEW.mp4
+uv run python $D/audit.py switches BASE NEW.mp4
+uv run python $D/audit.py crops BASE NEW.mp4 -o CROPS
+uv run python $D/wide_set.py find --video BASE --run RUN --models M -o W/base
+uv run python $D/wide_set.py find --video NEW.mp4 --run RUN --models M -o W/swapped
+uv run python $D/wide_set.py write W/swapped --labels $D/labels.json --like W/base
+uv run python $D/wide_set.py write W/base --labels $D/labels.json --keys W/swapped/score/labels.json
+uv run python $D/summarise.py compose W
+for a in base shipped swapped; do
+    uv run python docs/research/0034-sw4-mixed-shot-keyframes/score_window.py score W/$a/score \
+        --sheets RUN/characters --models M
+done
+uv run python $D/summarise.py table W base shipped swapped
+```
