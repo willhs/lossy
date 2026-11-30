@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import faces as fid  # noqa: E402
 
 MIN_SIM = 0.10      # ArcFace cosine to the sheet a face must reach in some frame: strangers and helmets sit below
+MIN_MARGIN = 0.05   # a face's median cosine to its character must beat every other named character's by this much
 MIN_FACE_H = 40     # px; smaller faces are not followed
 MIN_OVERLAP = 0.3   # box IoU between consecutive frames that makes it the same face
 CUT_SEARCH = 5      # frames either side of a shot's start time; stitched cuts land within 3
@@ -87,17 +88,23 @@ def decide_shot(frames):
     """Who gets which face, for a whole shot: ``({character: one Seen per frame}, reason)``.
 
     There is no per-frame answer to give. Each followed face belongs to the character it is most
-    like over the shot (median), a character takes only the face most like them (a face that
-    loses is not offered a second choice), and it is swapped if it reaches MIN_SIM at all. A
-    character missing from the answer is not swapped.
+    like over the shot (median) and only if it beats the runner-up character by MIN_MARGIN: the
+    MIN_SIM line is near noise, so a stranger can clear it for two men at once (research 0039,
+    the woman in 1320), and a face that cannot tell its characters apart claims nobody. A
+    character takes only the face most like them (a face that loses is not offered a second
+    choice), and it is swapped if it reaches MIN_SIM at all. A character missing from the answer
+    is not swapped.
     """
     tracks = full_tracks(frames)
     if not tracks:
         return {}, "no face on every frame"
-    claims = []
+    claims, ambiguous = [], False
     for track in tracks:
         typical = {name: float(np.median([f.sims[name] for f in track])) for name in track[0].sims}
         name = max(typical, key=lambda n: typical[n])
+        if typical[name] - max((v for n, v in typical.items() if n != name), default=-1.0) < MIN_MARGIN:
+            ambiguous = True
+            continue
         claims.append((typical[name], name, track))
     cast, kept = {}, []
     for _, name, track in sorted(claims, key=lambda claim: -claim[0]):
@@ -107,7 +114,9 @@ def decide_shot(frames):
         kept.append(track)
         cast.setdefault(name, track)
     cast = {name: track for name, track in cast.items() if max(f.sims[name] for f in track) >= MIN_SIM}
-    return cast, "swapped" if cast else "never reaches the similarity line"
+    if cast:
+        return cast, "swapped"
+    return cast, "no face tells its characters apart" if ambiguous else "never reaches the similarity line"
 
 
 def _figures(name, track, seen):

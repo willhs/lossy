@@ -99,6 +99,22 @@ def test_face_that_loses_its_character_is_not_offered_a_second_choice():
     assert got == [{"han": 100}]
 
 
+def test_face_that_is_over_the_line_for_two_characters_alike_claims_nobody():
+    # Research 0039's woman in 1320: 0.08 to Luke, 0.07 to Han, with Luke's own face absent.
+    got = _swap_people(["han", "luke"], [(100, 0.07, 0.0, 0.08)], [(102, 0.07, 0.0, 0.15)])
+    assert got == [{}, {}]
+
+
+def test_ambiguous_face_does_not_stop_the_real_face_taking_its_character():
+    got = _swap_people(["han", "luke"], [(100, 0.07, 0.0, 0.08), (600, 0.0, 0.0, 0.5)])
+    assert got == [{"luke": 600}]
+
+
+def test_ambiguous_shot_says_why():
+    _, decided, _ = _run(["han", "luke"], [(100, 0.07, 0.0, 0.08)])
+    assert decided["swapped"] == 0 and decided["reason"] == "no face tells its characters apart"
+
+
 def test_face_goes_to_the_character_it_is_most_like_over_the_shot_not_on_one_frame():
     got = _swap_people(["han", "leia"], [(100, 0.1, 0.4)], [(102, 0.3, 0.1)], [(104, 0.3, 0.1)])
     assert got == [{"han": 100}, {"han": 102}, {"han": 104}]

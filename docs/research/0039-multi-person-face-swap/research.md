@@ -187,6 +187,25 @@ audit samples every 6th frame; Obi-Wan's swap still changes little.
 0038's experiment 2 passes. Its gate now waits on experiment 1 (costume lock) and the combined
 window Will watches.
 
+### Guard against near-noise swaps (30 Nov 2026, Steady task 229c3949)
+
+Finding 4's risk is now guarded in `tools/face_swap.py`: a followed face claims a character only if
+its shot-median similarity to that character beats every other named character's by `MIN_MARGIN`
+= 0.05 (`decide_shot`; one-name shots have no runner-up and keep the 0.10 line only). A face
+that fails claims nobody, so it does not depend on the right face being present. The floor stays
+at 0.10: raising it to 0.15 would drop 1315's correctly swapped Luke (max 0.125).
+
+- **Replayed on finding 4's recorded figures [Inferred]:** the 1320 woman (Luke median +0.08, Han
+  +0.07, margin 0.01) is now rejected whether or not Luke's face is present; the 1315 woman was
+  already under the line. Unit tests cover both shapes (`tests/test_face_swap.py`).
+- **Not re-run [Not verified]:** the $0 window re-run (16 of 38 swapped, 0 wrong faces) needs the
+  stitched base window, its run dir (`characters.json`, sheets) and the labelled-frame outputs,
+  which exist only on the Mac that ran 0039; none is on this host. So how many of the 16
+  swapped shots the 0.05 margin costs is **unmeasured**. To measure it, re-run the commands
+  below and compare `OUT.mp4.json`: any shot whose reason becomes "no face tells its characters
+  apart" was lost; if more than ~2 true swaps are lost, lower `MIN_MARGIN` (the per-face medians
+  are in the report's `people` entries).
+
 ### Clip, and how to re-run
 
 Swapped footage is not in git (public repo). Side by side, base | new swap, 2 min, with audio, in
