@@ -259,9 +259,10 @@ def run_decode(args, strategy: GenerationStrategy) -> list[int]:
             continue
 
         prompt_text = strategy.format_prompt(entry)
+        seed = idx + getattr(args, "seed_offset", 0)
         print(f"  Shot {idx} ({generated + 1}/{total - len(completed_set)} remaining)...")
 
-        results = strategy.generate(prompt_text, clips_dir, idx, entry["duration_s"], seed=idx, entry=entry)
+        results = strategy.generate(prompt_text, clips_dir, idx, entry["duration_s"], seed=seed, entry=entry)
 
         if results:
             generated += 1
@@ -273,7 +274,7 @@ def run_decode(args, strategy: GenerationStrategy) -> list[int]:
             # Retry once after a short wait
             print(f"  Retrying shot {idx} in 10s...")
             time.sleep(10)
-            results = strategy.generate(prompt_text, clips_dir, idx, entry["duration_s"], seed=idx, entry=entry)
+            results = strategy.generate(prompt_text, clips_dir, idx, entry["duration_s"], seed=seed, entry=entry)
             if results:
                 generated += 1
                 _record_success(progress, completed_set, idx, results)
@@ -720,6 +721,10 @@ def main():
                         help="Skip shots before this index (e.g., 10 to skip credits)")
     parser.add_argument("--limit", type=int, default=None,
                         help="Process only first N shots (after start-index)")
+    parser.add_argument("--seed-offset", type=int, default=0, metavar="N",
+                        help="Video only: render each shot with seed = shot index + N, for another "
+                             "take of the same prompt and keyframe (default 0). Applies to shots "
+                             "not yet completed, so use a separate output dir per take.")
     parser.add_argument("--stitch", action="store_true",
                         help="Only run the stitching step (skip generation)")
     parser.add_argument("--strategy", choices=VIDEO_STRATEGY_NAMES,

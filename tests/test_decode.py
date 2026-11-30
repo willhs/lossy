@@ -63,6 +63,30 @@ def test_exhausted_shot_is_recorded_failed_and_retried_on_resume(tmp_path, monke
     assert progress["failed"] == []
 
 
+@pytest.mark.parametrize("extra, seed", [({}, 7), ({"seed_offset": 1000}, 1007)])
+def test_seed_offset_moves_every_attempt_of_a_shot(tmp_path, monkeypatch, extra, seed):
+    """Another take is the same prompt at shot index + offset, on the retry too."""
+    import decode
+    from strategies_video import GenerationStrategy
+
+    entry = {"index": 7, "duration_s": 2.0, "description": {"action": "A door opens."}}
+    monkeypatch.setattr(decode.manifest, "load_shots", lambda _: ([entry], {}))
+    monkeypatch.setattr(decode.manifest, "check_encode_fingerprint", lambda *a: True)
+    monkeypatch.setattr(decode.time, "sleep", lambda _: None)
+    seeds = []
+
+    class Strategy(GenerationStrategy):
+        name = "mock-seed"
+
+        def generate(self, *a, **kw):
+            seeds.append(kw["seed"])
+            return []   # both attempts fail, so both seeds are seen
+
+    decode.run_decode(SimpleNamespace(output_dir=str(tmp_path), start_index=0, limit=None, **extra), Strategy())
+
+    assert seeds == [seed, seed]
+
+
 # ---------------------------------------------------------------------------
 # format_prompt
 # ---------------------------------------------------------------------------
