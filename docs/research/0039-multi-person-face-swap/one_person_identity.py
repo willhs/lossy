@@ -4,7 +4,7 @@ Runs both versions' ``swap_shot`` on the real engine, on the decoded frames of e
 shot, and compares every output frame and the report entry. Run from the repo root with
 screenquote's venv (see tools/face_swap.py). SHIPPED_TOOL is the earlier tools/face_swap.py:
 
-    git show 92dd9e3:tools/face_swap.py > /tmp/shipped/tools/face_swap.py
+    git show 71dd190:tools/face_swap.py > /tmp/shipped/tools/face_swap.py
     PYTHONPATH=. ... one_person_identity.py /tmp/shipped/tools/face_swap.py VIDEO RUN MODELS
 """
 import importlib.util

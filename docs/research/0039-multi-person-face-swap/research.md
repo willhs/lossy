@@ -157,7 +157,8 @@ without 1306/last (as 0035), +0.108; with the helmeted man in 1308/first as Han,
 
 - **Measured:** 4,195 s wall and 3,375 CPU-seconds for the window, **on a Mac with load average
   28-45** from other work (a swap call took a median 2.0 CPU-seconds). 4.2 GB peak. **[Observed]**
-  At that rate the film would be about 45 hours. **[Inferred]**
+  Scaled to the film by seconds of footage in person shots, that is about **36 CPU-hours** (45
+  hours wall) at that load. **[Inferred]**
 - **Estimate on an idle Mac: about 7 minutes per window, about 4.5 hours for the film** (about 3
   for one-person shots alone). From 0035's 255 s for 650 swaps on 1,410 frames, against 1,026
   swaps on 2,394 frames here, scaled by seconds of footage naming one person (2,442 s film, 56 s
