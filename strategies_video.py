@@ -1926,7 +1926,8 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
 
     ``--keyframe-end-frame S`` (research 0042) also draws each keyframed single-clip shot's
     end frame (the same shot a moment later, from the first frame and the sheets) and pins
-    it as the clip's last frame at strength S. Off by default.
+    it as the clip's last frame at strength S. Off by default and not recommended: on SW4 klein
+    drew broken or near-copy end frames and 8 of 14 shots were damaged.
 
     Opt-in: ``--strategy runpod-ltx25-keyframe``. Nothing else changes.
     """

@@ -820,8 +820,9 @@ def main():
                         help="runpod-ltx25-keyframe: also draw each keyframed shot's END frame (the same "
                              "shot a moment later, from its first frame and sheets) and pin it as the "
                              "clip's last frame at this guide strength (0-1; 0 = off). Single-clip shots "
-                             "only; one more klein image each (research 0042). Not combinable with the "
-                             "keyframe anchors or ingredients.")
+                             "only; one more klein image each. Not combinable with the keyframe anchors "
+                             "or ingredients. Not recommended: on SW4 it damaged 8 of 14 keyframe shots "
+                             "(research 0042).")
     args = parser.parse_args()
 
     load_env()
