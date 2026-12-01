@@ -22,6 +22,7 @@ KF=runpod-ltx25-keyframe
 STYLE="Live-action 1977 science-fiction film footage of real actors and practical sets, photographed on 35mm film."
 WINDOW=(--start-index 1284 --limit 38)
 PY=(uv run python)
+export PYTHONUNBUFFERED=1   # so a killed run's log still says where it got to
 BASE=$WS/runs/base
 RUN=$WS/runs/costume
 EV=$WS/evidence/costume
