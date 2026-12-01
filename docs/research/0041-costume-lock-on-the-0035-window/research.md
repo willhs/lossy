@@ -96,11 +96,16 @@ at most $0.25 Gemini. End with 0 pods and an empty ownership journal. Base is no
 Either way base is under 11, so the stop rule does not fire. The arm needs **>= 12**. One reader.
 Sheets: `costume_sheet.py` ([source](costume_sheet.py)); the images stay out of git.
 
-## Result (1 Dec 2026): not decided. No PASS can be claimed
+## Result (1 Dec 2026): NOT PASSED (inconclusive). Closed without more spend
 
 **The render stopped at the spend line with 3 of its 24 shots missing (1319, 1320, 1321).** On
-what rendered, the costume line clearly changes the clothes, but two lines of the pass rule still
-turn on the missing clips.
+what rendered, the costume line clearly changes the clothes, but the pass rule still turns on the
+missing clips. Will chose to accept this as inconclusive rather than spend past the $1.00 cap, so
+no pass is claimed and `--costume-file` stays off by default.
+
+For [0038](../0038-cheap-continuity-experiments-and-bet-date/research.md)'s 6 Dec checkpoint,
+experiment 1 counts as not passed (experiment 2, [0039](../0039-multi-person-face-swap/research.md),
+passed).
 
 | Pass line | Needs | Measured | State |
 |---|---|---|---|
@@ -158,18 +163,16 @@ ownership journal empty. The balance is account-wide.
 The $0.18 left under the cap does not safely cover a new pod (boot and downloads alone took
 about 7 minutes at $0.69/h), so the three clips were not attempted.
 
-### To finish
+### Before using the costume line again
 
-Needs a go-ahead to spend past $1.00: about **$0.15 more expected, $0.50 ceiling**. With the run
-dir still in the job workspace, from the repo root:
+1. **Fix the shot map for 1315 and 1320** (and wherever it names someone the text does not show),
+   or the line will keep turning that person into someone else.
+2. **Find out why Han's face scores fell** (1287, 1307) before treating clothes as free of cost.
+3. A full run still needs a scene list, since the line is per scene (0038).
 
-```bash
-rm <WS>/evidence/costume/baseline.txt
-op run --env-file .env.tpl -- env WS=<WS> CAP=0.50 bash docs/research/0041-costume-lock-on-the-0035-window/window_costume.sh
-```
-
-Then rescore: `costume_sheet.py` for the three shots, `score_window.py` with `--limit 38` (add
-1319-1321 labels), `summarise.py`, and `anchor_eye_check.py` on 1319-1321.
+If the three clips are ever wanted: copy the job's run dir out first, then delete
+`<WS>/evidence/costume/baseline.txt` and run `window_costume.sh` with `CAP=0.50` (about $0.15
+expected) through `op run`.
 
 ### What was built
 
