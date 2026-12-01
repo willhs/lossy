@@ -1,0 +1,10 @@
+{
+  "first_shot": 1284,
+  "last_shot": 1321,
+  "costumes": {
+    "luke_skywalker": "He wears a plain white long-sleeved tunic and white trousers.",
+    "han_solo": "He wears a black sleeveless vest over a light tan shirt, and white trousers.",
+    "obi_wan_ben_kenobi": "He wears a brown hooded robe over a cream-colored tunic.",
+    "princess_leia_organa": "She wears a plain white long-sleeved gown with a high neckline."
+  }
+}
