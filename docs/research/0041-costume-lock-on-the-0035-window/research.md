@@ -95,3 +95,30 @@ at most $0.25 Gemini. End with 0 pods and an empty ownership journal. Base is no
 1315 is the one judgement call: read as Leia it would pass and base would be 8. The count stays 7.
 Either way base is under 11, so the stop rule does not fire. The arm needs **>= 12**. One reader.
 Sheets: `costume_sheet.py` ([source](costume_sheet.py)); the images stay out of git.
+
+## State on 1 Dec 2026: paid arm NOT run, no verdict yet
+
+**$0 spent. No pod, fal or Gemini call.** The job had no secrets: `RUNPOD_API_KEY` did not load,
+and `op-scope` refused (`manual desktop authentication is forbidden inside Manager jobs`).
+Whether the costume line works is unknown.
+
+Done for free:
+
+- The flag: `decode.py --costume-file costumes.json` (off by default; `tests/test_costumes.py`).
+- With the file, exactly 24 window prompts change: the 14 keyframe shots and the 10 mixed shots
+  ([`changed_prompts.py`](changed_prompts.py)). Without it, prompts for all 2070 shots are
+  identical to `main`'s.
+- The fork of base: 32 clips and 14 keyframes removed, 14 clips kept, all four sheets cache hits.
+- On the copied base, `score_window.py` finds the same face candidates as 0035 and
+  `summarise.py` gives 0.445 / 0.292 / 0.391 with 0035's labels.
+
+### Remaining
+
+1. Render (paid, about $0.45, capped at $1.00), from the repo root, in a job with secrets or from
+   a terminal:
+   `op-scope lossy -- env WS=<job workspace> bash docs/research/0041-costume-lock-on-the-0035-window/window_costume.sh`
+2. Count costumes blind: `costume_sheet.py <prefix> <WS>/runs/base <WS>/runs/costume`.
+3. `score_window.py candidates` on the new video with `--keyframes`, label the crops by eye,
+   `score`, then `summarise.py` with base first.
+4. `anchor_eye_check.py` on the 14 keyframe shots, base against costume.
+5. Verdict against the pre-registered pass rule; report spend, final balance and the pod journal.

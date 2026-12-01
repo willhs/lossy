@@ -6,6 +6,7 @@ Each tile is "#n shot". With more than one run the tiles are shuffled (fixed see
 is not drawn; OUT_PREFIX_key.json says which run each number came from. Open it only after
 counting. Writes OUT_PREFIX_1.jpg, _2.jpg, ... (six tiles each, with the shot map's names).
 """
+import glob
 import json
 import os
 import random
@@ -20,7 +21,7 @@ from decode import build_character_shot_map  # noqa: E402
 
 SHOTS = [1285, 1286, 1287, 1290, 1292, 1296, 1297, 1305, 1307, 1315, 1318, 1319, 1320, 1321]
 START = 1284
-VIDEO = "base_reconstructed_runpod-ltx25-keyframe+native.mp4"
+VIDEO = "*_reconstructed_runpod-ltx25-keyframe+native.mp4"
 TILE = (640, 352)
 PER_SHEET = 6
 SHORT = {"luke_skywalker": "Luke", "han_solo": "Han", "obi_wan_ben_kenobi": "Obi-Wan",
@@ -36,7 +37,8 @@ def tiles_for(run):
     for idx in SHOTS:
         s = shots[idx]
         t = faces.shot_times(s["start_s"] - origin, s["end_s"] - origin)["middle"]
-        img = faces.frame_at(os.path.join(run, VIDEO), t)
+        (video,) = glob.glob(os.path.join(run, VIDEO))   # named after the run dir
+        img = faces.frame_at(video, t)
         who = ", ".join(SHORT[n] for n in names.get(idx, []) if n in SHORT)
         yield run, idx, who, cv2.resize(img, TILE)
 

@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Research 0041: 0035's base window (shots 1284-1321, same setup) with the costume file on.
+# A fork of the saved base: only the shots whose prompt the file changes are redrawn and
+# re-rendered; sheets are klein cache hits and every other clip is base's, byte for byte.
+# Base is never rendered or written.
+#
+#   WS=/abs/workspace bash docs/research/0041-costume-lock-on-the-0035-window/window_costume.sh
+#
+# Run from the repo root with RUNPOD_API_KEY available (a secrets job, or
+# `op-scope lossy -- env WS=... bash ...` from a terminal). FORK_ONLY=1 stops after the fork
+# ($0, no keys). WS holds runs/base and face_models; missing ones are copied from SRC (read
+# only). Spend cap CAP ($1.00) is measured from the balance at the first run, kept in
+# evidence/costume/baseline.txt, so a re-run cannot take the total past it. Idempotent.
+set -euo pipefail
+
+WS=${WS:?absolute workspace path, holding runs/base and face_models}
+SRC=${SRC:-$HOME/projects/lossy/output/sw4-consistency-20261125}
+CAP=${CAP:-1.00}
+DOC=docs/research/0041-costume-lock-on-the-0035-window
+KF=runpod-ltx25-keyframe
+STYLE="Live-action 1977 science-fiction film footage of real actors and practical sets, photographed on 35mm film."
+WINDOW=(--start-index 1284 --limit 38)
+PY=(uv run python)
+BASE=$WS/runs/base
+RUN=$WS/runs/costume
+EV=$WS/evidence/costume
+export LOSSY_FACE_MODELS=$WS/face_models
+mkdir -p "$EV" "$WS/runs"
+[ -d "$BASE" ] || rsync -a "$SRC/base/" "$BASE/"
+[ -d "$WS/face_models" ] || rsync -a "$SRC/face_models/" "$WS/face_models/"
+
+if [ ! -d "$RUN" ]; then
+  read -r -a SHOTS < <("${PY[@]}" "$DOC/changed_prompts.py" "$BASE" "$DOC/costumes.json" "$STYLE" | tail -1)
+  rsync -a --exclude runpod_journal --exclude '*.mp4' "$BASE/" "$RUN.partial/"
+  rsync -a "$BASE/clips/" "$RUN.partial/clips/"
+  "${PY[@]}" - "$RUN.partial" "$KF" "${SHOTS[@]}" <<'EOF'
+import glob, json, os, sys
+run, kf, shots = sys.argv[1], sys.argv[2], [int(s) for s in sys.argv[3:]]
+path = os.path.join(run, f"decode_progress_{kf}.json")
+with open(path) as f:
+    p = json.load(f)
+p["completed"] = [s for s in p["completed"] if s not in shots]
+p["failed"] = [s for s in p.get("failed", []) if s not in shots]
+for s in shots:
+    p.get("clips", {}).pop(str(s), None)
+with open(path, "w") as f:
+    json.dump(p, f, indent=1)
+gone = [f for s in shots for f in glob.glob(os.path.join(run, "clips", kf, f"{s:04d}*.mp4"))]
+# Base's frames for these shots go too: a failed redraw must not leave one behind to be scored.
+frames = [f for s in shots for f in glob.glob(os.path.join(run, "keyframes", f"kf_{s:04d}.*"))]
+for f in gone + frames:
+    os.remove(f)
+print(f"forked base: {len(shots)} shots to re-render; removed {len(gone)} clips, {len(frames)} keyframe files")
+EOF
+  mv "$RUN.partial" "$RUN"
+fi
+[ -z "${FORK_ONLY:-}" ] || exit 0
+
+balance() {
+  "${PY[@]}" -c 'import sys; sys.path.insert(0, "tools"); import config; config.load_env()
+from capped_run import balance_and_pods as b
+bal, pods = b(); print(f"{bal:.2f} {len(pods)}")'
+}
+
+read -r NOW PODS < <(balance)
+[ -f "$EV/baseline.txt" ] || echo "$NOW" > "$EV/baseline.txt"
+BASELINE=$(cat "$EV/baseline.txt")
+echo "RunPod balance \$$NOW (task baseline \$$BASELINE), $PODS pod(s) on the account" | tee "$EV/balance_start.txt"
+
+hygiene() {
+  read -r FINAL PODS < <(balance)
+  {
+    echo "task baseline \$$BASELINE  before this run \$$NOW  end \$$FINAL  pods left: $PODS"
+    "${PY[@]}" pod_journal.py list "$RUN" || true
+  } | tee "$EV/hygiene.txt"
+}
+trap hygiene EXIT   # report pods and spend even when the render stops at the cap
+
+# Stop line = cap - reserve (~$0.70). Estimate for 14 klein frames and 32 clips: ~$0.45.
+"${PY[@]}" tools/capped_run.py --cap "$CAP" --margin 0.3 --baseline "$BASELINE" --output-dir "$RUN" \
+  --progress "$RUN/decode_progress_$KF.json" --total-shots 38 --no-project \
+  -- "${PY[@]}" decode.py "$RUN" --strategy "$KF" --keyframe-generator pod --ltx-one-stage \
+  --style-prefix "$STYLE" --costume-file "$DOC/costumes.json" "${WINDOW[@]}" 2>&1 | tee "$EV/video.log"
+
+# Stitch with each clip's own LTX audio, Lanczos to 1280x704 ($0, local ffmpeg).
+"${PY[@]}" decode.py "$RUN" --strategy "$KF" --stitch "${WINDOW[@]}" --audio-strategy native \
+  --scale 1280x704 2>&1 | tee "$EV/stitch.log"

@@ -132,6 +132,50 @@ def plan_route(shot: int, names: list[str], chars_by_name: dict,
     return ShotRoute(shot, shown, None, designs)
 
 
+@dataclass(frozen=True)
+class SceneCostumes:
+    """What each person wears in one scene (research 0041): shots ``first_shot`` to
+    ``last_shot`` inclusive, one sentence per character.
+
+    The sentence is added to the character's identity block when a video or editor
+    prompt is built. It never goes into ``description``, which holds across the whole
+    film and also draws the sheet (design/character-registry.md REQ-005).
+    """
+
+    first_shot: int
+    last_shot: int
+    lines: dict[str, str]
+
+    def line(self, shot: int, name: str) -> str | None:
+        return self.lines.get(name) if self.first_shot <= shot <= self.last_shot else None
+
+
+def load_costumes(path: str, chars_by_name: dict) -> SceneCostumes:
+    """Read ``{"first_shot": n, "last_shot": n, "costumes": {name: sentence}}``.
+
+    Raises ValueError for anything that would make the file silently do nothing or
+    dress the wrong thing: an unknown name, a design character (its block already is
+    its look), an empty sentence, or an empty shot range.
+    """
+    with open(path) as f:
+        data = json.load(f)
+    try:
+        first, last, lines = int(data["first_shot"]), int(data["last_shot"]), dict(data["costumes"])
+    except (KeyError, TypeError, ValueError) as e:
+        raise ValueError(f"{path}: needs first_shot, last_shot and a costumes object ({e!r})") from e
+    if first > last or not lines:
+        raise ValueError(f"{path}: empty scene (shots {first}-{last}, {len(lines)} costumes)")
+    for name, line in lines.items():
+        char = chars_by_name.get(name)
+        if char is None:
+            raise ValueError(f"{path}: {name!r} is not in characters.json")
+        if char.get("keep_name"):
+            raise ValueError(f"{path}: {name!r} is a design character; its description is its look")
+        if not isinstance(line, str) or not line.strip():
+            raise ValueError(f"{path}: {name!r} has no costume sentence")
+    return SceneCostumes(first, last, {name: line.strip() for name, line in lines.items()})
+
+
 def sheet_prompt(description: str) -> str:
     """The sheet's text-to-image prompt, from the identity description only (never a name)."""
     return SHEET_PROMPT.format(block=description.strip())

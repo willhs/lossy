@@ -14,7 +14,7 @@ import os
 import sys
 import time
 
-from keyframes import KeyframeSetupError  # noqa: E402
+from keyframes import KeyframeSetupError, load_costumes  # noqa: E402
 from runpod_pod import GatedModelError, check_gated_access  # noqa: E402
 
 from config import (  # noqa: E402 -- re-export for backwards compat
@@ -769,6 +769,13 @@ def main():
                              "identity blocks, to anchor the film's look (e.g. 'Live-action 1990s "
                              "sitcom footage of real actors, photographed on 35mm film.'). Default: "
                              "the optional top-level style_prefix in shots.json. LTX strategies only.")
+    parser.add_argument("--costume-file", default=None, metavar="JSON",
+                        help="What each person wears in one scene: {\"first_shot\": n, \"last_shot\": n, "
+                             "\"costumes\": {character name: sentence}}. The sentence follows that "
+                             "character's identity block in the video and keyframe prompts of those shots; "
+                             "characters.json and the sheets are untouched. Off by default. LTX strategies "
+                             "only; use a separate output dir, as finished clips are not redrawn "
+                             "(research 0041).")
     parser.add_argument("--ab-manifest", default=None, metavar="JSON",
                         help="Render the jobs of an A/B manifest (e.g. "
                              "docs/research/0028-style-drift/ab_manifest.json) instead of the shot "
@@ -869,6 +876,10 @@ def main():
             "runpod-ltx25-keyframe": lambda: _create_keyframe_strategy(args),
             "runpod-ltx25-ingredients": lambda: _create_ltx2_strategy(args, RunPodLtx25IngredientsStrategy),
         }
+        if args.costume_file and (args.ab_manifest
+                                  or not issubclass(VIDEO_STRATEGIES[args.strategy].cls, RunPodLtx2Strategy)):
+            sys.exit("--costume-file applies to a normal decode with an LTX strategy only "
+                     "(it would otherwise be silently ignored).")
         if args.ab_manifest:
             _run_ab(args, strategies)
             return
@@ -915,7 +926,8 @@ def dry_run_shot_plan(args) -> None:
             characters_data = json.load(f)
     style = getattr(args, "style_prefix", None) or manifest.load_style_prefix(args.output_dir)
     probe = object.__new__(strategy_cls)   # skip __init__: it creates a RunPod session
-    probe._init_character_identity(build_character_shot_map(characters_data), characters_data, style)
+    probe._init_character_identity(build_character_shot_map(characters_data), characters_data, style,
+                                   _scene_costumes(args, characters_data))
     if getattr(args, "ltx_one_stage", False) is True:
         if not issubclass(strategy_cls, RunPodLtx25Strategy):
             sys.exit("--ltx-one-stage needs an LTX-2.5 strategy (runpod-ltx25*).")
@@ -958,7 +970,8 @@ def dry_run_keyframes(args) -> None:
     probe = object.__new__(RunPodLtx25KeyframeStrategy)   # skip __init__: it creates a RunPod session
     probe._init_character_identity(
         build_character_shot_map(characters_data), characters_data,
-        getattr(args, "style_prefix", None) or manifest.load_style_prefix(args.output_dir))
+        getattr(args, "style_prefix", None) or manifest.load_style_prefix(args.output_dir),
+        _scene_costumes(args, characters_data))
     probe._fal_cap_usd = args.keyframe_fal_cap
     probe._generator_kind = args.keyframe_generator
     probe._mixed_shots = getattr(args, "keyframe_mixed_shots", False)
@@ -1018,6 +1031,19 @@ def _create_keyframe_strategy(args):
                                  end_frame=getattr(args, "keyframe_end_frame", 0.0))
 
 
+def _scene_costumes(args, characters_data):
+    """The --costume-file scene, or None. A wrong file exits here, before any pod."""
+    path = getattr(args, "costume_file", None)
+    if not isinstance(path, str):
+        return None
+    try:
+        costumes = load_costumes(path, {c["name"]: c for c in characters_data.get("characters", [])})
+    except (OSError, ValueError) as e:
+        sys.exit(f"Error: --costume-file: {e}")
+    print(f"Costumes: shots {costumes.first_shot}-{costumes.last_shot}, {len(costumes.lines)} characters")
+    return costumes
+
+
 def _create_ltx2_strategy(args, strategy_cls=RunPodLtx2Strategy, **extra):
     output_dir = args.output_dir
     characters_path = manifest.characters_path(output_dir)
@@ -1042,6 +1068,7 @@ def _create_ltx2_strategy(args, strategy_cls=RunPodLtx2Strategy, **extra):
         character_shot_map=character_shot_map,
         characters_data=characters_data,
         style_prefix=style_prefix,
+        costumes=_scene_costumes(args, characters_data),
         **extra,
     )
     if getattr(args, "ltx_one_stage", False) is True:
