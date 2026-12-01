@@ -57,11 +57,33 @@ EOF
 fi
 [ -z "${FORK_ONLY:-}" ] || exit 0
 
+# Pods are ssh'd with a throwaway key kept in the workspace: under `op run` HOME is Manager's
+# op-home, which has none (0035's window_ingredients.sh does the same).
+export LOSSY_RUNPOD_SSH_KEY=${LOSSY_RUNPOD_SSH_KEY:-$WS/runs/pod_key}
+[ -f "$LOSSY_RUNPOD_SSH_KEY" ] || ssh-keygen -q -t ed25519 -N '' -C lossy-job -f "$LOSSY_RUNPOD_SSH_KEY"
+
 balance() {   # "<balance> <running pods on the account>"
   "${PY[@]}" -c 'import config; config.load_env()
 import runpod_account as account
 print(f"{account.balance():.3f} {sum(p.running for p in account.list_pods())}")'
 }
+
+# capped_run measures spend as the account's balance drop, so another run's pod would count
+# against this cap, and this one against theirs. Before this run's first pod, wait until the
+# account has had no pod and this machine no capped_run for three checks, two minutes apart.
+if [ ! -d "$RUN/runpod_journal" ]; then
+  idle=0
+  while [ "$idle" -lt 3 ]; do
+    if read -r _ PODS < <(balance) && [ "$PODS" = 0 ] && ! pgrep -f "tools/capped_run.py" >/dev/null; then
+      idle=$((idle + 1))
+    else
+      idle=0
+      echo "$(date +%H:%M) waiting: another RunPod run is active"
+    fi
+    [ "$idle" -ge 3 ] || sleep 120
+  done
+  rm -f "$EV/baseline.txt"   # nothing of this run's has been billed yet
+fi
 
 read -r NOW PODS < <(balance)
 [ -f "$EV/baseline.txt" ] || echo "$NOW" > "$EV/baseline.txt"
