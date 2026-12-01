@@ -17,8 +17,8 @@ from clip_types import AudioClipResult, ClipResult
 from ingredients import SheetPanel, compose_sheet, format_sheet_prompt
 from keyframes import (KLEIN_TEXT_ENCODER, KLEIN_UNET, KLEIN_VAE, SHEET_ATTEMPTS, DiskCache, FaceEmbedder,
                        Fallback, FalKleinGenerator, KeyframeGenerator, KeyframeJob, KeyframeSetupError,
-                       PodKleinGenerator, ShotRoute, keyframe_prompt, make_keyframes, make_sheets,
-                       plan_route)
+                       PodKleinGenerator, ShotRoute, end_keyframe_prompt, keyframe_prompt, make_keyframes,
+                       make_sheets, plan_route)
 from runpod_pod import PinnedModel, check_gated_access
 from prompt_format import (_format_prompt_wan, _format_prompt_seedance, format_prompt,
                            strip_character_names, vary_prompt_for_part)
@@ -1924,6 +1924,10 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
     ``--keyframe-mixed-shots`` (research 0034) also keyframes a shot that holds people AND
     design characters: the people from their sheets, the design characters from their text.
 
+    ``--keyframe-end-frame S`` (research 0042) also draws each keyframed single-clip shot's
+    end frame (the same shot a moment later, from the first frame and the sheets) and pins
+    it as the clip's last frame at strength S. Off by default.
+
     Opt-in: ``--strategy runpod-ltx25-keyframe``. Nothing else changes.
     """
 
@@ -1952,7 +1956,10 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
     def __init__(self, output_dir: str = "", *args, generator: KeyframeGenerator | None = None,
                  embedder: FaceEmbedder | None = None, fal_cap_usd: float = FAL_CAP_USD,
                  keyframe_generator: str = DEFAULT_GENERATOR, mixed_shots: bool = False,
-                 anchor_end: float = 0.0, anchor_mid: float = 0.0, ingredients: bool = False, **kwargs):
+                 anchor_end: float = 0.0, anchor_mid: float = 0.0, ingredients: bool = False,
+                 end_frame: float = 0.0, **kwargs):
+        if end_frame and (anchor_end or anchor_mid or ingredients):
+            raise ValueError("an end frame, keyframe anchors and ingredients all add guides; use one")
         if ingredients:
             if anchor_end or anchor_mid:
                 raise ValueError("ingredients and keyframe anchors both add guides; use one")
@@ -1963,12 +1970,15 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
         self._panels_for: dict[int, tuple[str, ...]] = {}   # keyframe shot -> its characters
         self._sheet: tuple[str, list] | None = None   # (pod-side sheet, panels) of the shot being generated
         self._mixed_shots = mixed_shots
-        for label, s in (("anchor_end", anchor_end), ("anchor_mid", anchor_mid)):
+        for label, s in (("anchor_end", anchor_end), ("anchor_mid", anchor_mid), ("end_frame", end_frame)):
             if not 0.0 <= s <= 1.0:
                 raise ValueError(f"{label} must be in [0, 1], got {s}")
         self._anchor_end = anchor_end
         self._anchor_mid = anchor_mid
         self._anchor: str | None = None   # pod-side keyframe of the shot being generated
+        self._end_frame = end_frame
+        self._end_frames: dict[int, str] = {}   # keyframe shot -> local end-frame PNG
+        self._end: str | None = None      # pod-side end frame of the shot being generated
         if keyframe_generator not in self.GENERATORS:
             raise ValueError(f"keyframe_generator must be one of {self.GENERATORS}, got {keyframe_generator!r}")
         self._generator_kind = keyframe_generator
@@ -2032,10 +2042,28 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
         names = {c for r in routes if r.keyframe for c in r.characters}
         return sorted(names, key=lambda n: (-len(self._characters_by_name[n].get("shots", [])), n))
 
+    def _takes_end_frame(self, entry: dict) -> bool:
+        """Only a shot rendered as one clip, with an action to end on.
+
+        A split shot's parts chain from one another, so one end image pinned on each
+        would pull every part to the end of the shot.
+        """
+        action = ((entry.get("description") or {}).get("action") or "").strip()
+        return bool(action) and len(self._target_durations(entry["duration_s"])) == 1
+
+    def _end_job(self, route: ShotRoute, entry: dict, first_frame: str) -> KeyframeJob:
+        desc = entry["description"]
+        prompt = end_keyframe_prompt(desc["action"], desc.get("camera_movement") or "", len(route.characters))
+        with open(first_frame, "rb") as f:
+            first = f.read()
+        return KeyframeJob(route.shot, route.characters,
+                           strip_character_names(prompt, self._all_character_names()), follows=first)
+
     def prepare(self, entries: list[dict]) -> None:
         routes = self.plan(entries)
         self.fallbacks = {r.shot: r.fallback for r in routes if not r.keyframe}
         self._keyframes = {}
+        self._end_frames = {}
         todo = [r for r in routes if r.keyframe]
         self._panels_for = {r.shot: r.characters for r in todo}
         print(f"Keyframes: {len(todo)} of {len(routes)} shots start from a drawn first frame; "
@@ -2054,9 +2082,17 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
                                  generator, embedder, DiskCache(manifest.character_sheets_dir(self._output_dir)))
             by_shot = {e["index"]: e for e in entries}
             jobs = [KeyframeJob(r.shot, r.characters, self._editor_prompt(by_shot[r.shot], r)) for r in todo]
+            cache = DiskCache(manifest.keyframes_dir(self._output_dir))
             self._keyframes, failed = make_keyframes(
-                jobs, sheets, generator, DiskCache(manifest.keyframes_dir(self._output_dir)),
-                (self.WIDTH, self.HEIGHT))
+                jobs, sheets, generator, cache, (self.WIDTH, self.HEIGHT))
+            if getattr(self, "_end_frame", 0.0) > 0:
+                # Drawn while klein is still loaded, each from the shot's first frame.
+                end_jobs = [self._end_job(r, by_shot[r.shot], self._keyframes[r.shot]) for r in todo
+                            if r.shot in self._keyframes and self._takes_end_frame(by_shot[r.shot])]
+                self._end_frames, _ = make_keyframes(
+                    end_jobs, sheets, generator, cache, (self.WIDTH, self.HEIGHT))
+                print(f"End frames: {len(self._end_frames)} of {len(self._keyframes)} keyframed shots "
+                      "also pin an end frame.")
         finally:
             if getattr(generator, "used_pod", False):
                 # klein shares the card with LTX-2.5, which needs most of it: unload
@@ -2097,6 +2133,7 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
     def _first_part_start_image(self, shot_index: int) -> str | None:
         self._anchor = None
         self._sheet = None
+        self._end = None
         local = self._keyframes.get(shot_index)
         if local is None:
             return None
@@ -2105,6 +2142,13 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
             self.fallbacks[shot_index] = Fallback.UPLOAD_FAILED
             print(f"  Shot {shot_index}: keyframe upload failed; generating from text")
         self._anchor = remote
+        end = getattr(self, "_end_frames", {}).get(shot_index)
+        if remote is not None and end is not None:
+            self._end = self._upload_image(end)
+            if self._end is None:
+                print(f"  Shot {shot_index}: end frame upload failed; first frame only")
+            else:
+                print(f"  Shot {shot_index}: end frame pinned at strength {self._end_frame}")
         if getattr(self, "_ingredients", False):
             if remote is None:
                 raise RuntimeError(f"shot {shot_index}: keyframe upload failed")
@@ -2121,6 +2165,9 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
             guides.insert(0, ((frames - 1) // 2, self._anchor_mid))
         if self._anchor and guides:
             add_anchor_guides(wf, self._anchor, guides, self.one_stage)
+        end = getattr(self, "_end", None)
+        if end:
+            add_anchor_guides(wf, end, [(-1, self._end_frame)], self.one_stage)
         if sheet:
             add_ingredients_guide(wf, sheet[0], frames)
         return wf
@@ -2138,9 +2185,17 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
                 lines.append(f"  shot {r.shot:<5} text      {r.fallback.value}")
         todo = [r for r in routes if r.keyframe]
         names = self._sheet_order(routes)
+        if getattr(self, "_end_frame", 0.0) > 0:
+            ends = [r.shot for r in todo if self._takes_end_frame(by_shot[r.shot])]
+            lines.append(f"End frames to draw: {len(ends)} of {len(todo)} keyframe shots "
+                         f"(strength {self._end_frame}; split shots get none).")
+        else:
+            ends = []
         w, h = self.WIDTH, self.HEIGHT
         sheet_usd = len(names) * FalKleinGenerator.price_sheet() * SHEET_ATTEMPTS
         frame_usd = sum(FalKleinGenerator.price_keyframe(len(r.characters), (w, h)) for r in todo)
+        frame_usd += sum(FalKleinGenerator.price_keyframe(len(r.characters) + 1, (w, h))
+                         for r in todo if r.shot in ends)
         by_reason: dict[str, int] = {}
         for r in routes:
             if r.fallback:
@@ -2153,7 +2208,7 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
             lines.append(f"First keyframe prompt (shot {todo[0].shot}): "
                          f"{self._editor_prompt(by_shot[todo[0].shot], todo[0])}")
         if getattr(self, "_generator_kind", self.DEFAULT_GENERATOR) == "pod":
-            images = len(names) * SHEET_ATTEMPTS + len(todo)
+            images = len(names) * SHEET_ATTEMPTS + len(todo) + len(ends)
             lines.append(f"Pod klein: <= {images} images ({SHEET_ATTEMPTS} draws per sheet) at about "
                          f"{self.POD_SECONDS_PER_IMAGE:.0f} s each (~{images * self.POD_SECONDS_PER_IMAGE / 60:.0f} "
                          "min of pod time) plus the klein download at boot; no fal spend.")

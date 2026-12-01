@@ -57,6 +57,7 @@ LOOKALIKE_COSINE = 0.5
 SHEET_ATTEMPTS = 3              # first draw + two reseeds
 SHEET_SIZE = (1024, 1024)       # the trial's 2x2 sheet
 CAP_PER_SHOT = 2                # sheets the editor sees: the identity mixin's cap
+END_SEED_OFFSET = 100_000       # an end frame's seed: the shot's plus this, so it is its own draw
 
 SHEET_PROMPT = (
     "Character reference sheet: one photograph divided into a 2x2 grid on a plain mid-grey studio "
@@ -160,6 +161,29 @@ def keyframe_prompt(video_prompt: str, n_sheets: int, others: Sequence[str] = ()
     return (f"A single film frame, not a grid. Clothing, props, setting and lighting come only from "
             f"this scene: {video_prompt} {who} From the sheet take ONLY the face, hair, skin, age and "
             "build. Do not copy any clothing, background or layout from the sheet.")
+
+
+def end_keyframe_prompt(action: str, camera: str, n_sheets: int) -> str:
+    """The editor prompt for a shot's end frame: the same shot a moment later.
+
+    Image 1 is the shot's first frame and carries the people, clothes and set; the
+    sheets follow it and only restate the faces. Nobody is introduced from a sheet:
+    a shot map can name someone the first frame does not show (research 0038).
+    """
+    if n_sheets == 1:
+        who = ("Image 2 is the reference sheet of one person in image 1: that person keeps the "
+               "sheet's face and hair.")
+    elif n_sheets == 2:
+        who = ("Images 2 and 3 are the reference sheets of two people in image 1: each keeps their "
+               "own face and hair, and the two stay distinct.")
+    else:
+        raise ValueError(f"the editor is shown 1 or 2 sheets, got {n_sheets}")
+    move = f" Camera: {camera.strip()}." if camera.strip() else ""
+    return ("Image 1 is the first frame of a film shot. Make one single film frame, not a grid: the "
+            f"same shot a moment later, as this action ends: {action.strip()}{move} Keep the people, "
+            "clothes, set, lighting and film look of image 1, and show the change of pose, position "
+            f"and framing that the action causes. {who} Add nobody and remove nobody. From a sheet "
+            "take ONLY the face, hair, skin, age and build, never its clothing, background or layout.")
 
 
 # --------------------------------------------------------------- interfaces
@@ -451,8 +475,8 @@ KLEIN_STEPS = 4      # the distilled model's schedule (the template's Flux2Sched
 
 def klein_graph(prompt: str, seed: int, size: tuple[int, int], refs: Sequence[str] = ()) -> dict:
     """ComfyUI API graph for FLUX.2 klein 4B. No ``refs``: text-to-image (a sheet).
-    One or two ``refs`` (filenames in the pod's ComfyUI input dir): a reference edit
-    (a keyframe), each image VAE-encoded and attached with ``ReferenceLatent``.
+    One to three ``refs`` (filenames in the pod's ComfyUI input dir): a reference edit
+    (a keyframe or end frame), each image VAE-encoded and attached with ``ReferenceLatent``.
 
     Node and input names are ComfyUI v0.39.2's (the version the pod upgrades to). CFG
     is 1 in the template, so ``BasicGuider`` (no negative) samples the same thing.
@@ -576,21 +600,33 @@ class PodKleinGenerator:
 
 @dataclass(frozen=True)
 class KeyframeJob:
+    """One frame to draw: a shot's first frame, or, given ``follows``, its end frame."""
+
     shot: int
     characters: tuple[str, ...]
-    prompt: str          # the editor prompt (keyframe_prompt of the shot's first-part text)
+    prompt: str                    # keyframe_prompt, or end_keyframe_prompt with ``follows``
+    follows: bytes | None = None   # the shot's first frame; the editor sees it as image 1
+
+    @property
+    def stem(self) -> str:
+        return f"{'kfend' if self.follows else 'kf'}_{self.shot:04d}"
+
+    @property
+    def seed(self) -> int:
+        return self.shot + (END_SEED_OFFSET if self.follows else 0)
 
 
 def make_keyframes(jobs: list[KeyframeJob], sheets: SheetSet, generator: KeyframeGenerator,
                    cache: DiskCache, size: tuple[int, int],
                    log: Callable[[str], None] = print) -> tuple[dict[int, str], dict[int, Fallback]]:
-    """First frames for the jobs: ``({shot: png path}, {shot: why it has none})``.
+    """Frames for the jobs: ``({shot: png path}, {shot: why it has none})``.
 
     A shot whose character has no sheet, or whose editor call fails, is simply left
-    out of the paths: it decodes from text, as it would without this strategy. The
-    seed is the shot index, so a rerun draws the same frame; a cached frame is reused
-    only if its prompt, generator and sheets are unchanged. Once the budget is spent
-    no further calls are made.
+    out of the paths: without a first frame it decodes from text, as it would without
+    this strategy; without an end frame it keeps its first frame alone. The seed
+    follows from the shot, so a rerun draws the same frame; a cached frame is reused
+    only if its prompt, generator and reference images are unchanged. Once the budget
+    is spent no further calls are made.
     """
     paths: dict[int, str] = {}
     failed: dict[int, Fallback] = {}
@@ -599,9 +635,9 @@ def make_keyframes(jobs: list[KeyframeJob], sheets: SheetSet, generator: Keyfram
         if any(c not in sheets for c in job.characters):
             failed[job.shot] = Fallback.SHEET_UNAVAILABLE
             continue
-        pngs = [sheets.sheets[c].png for c in job.characters]
+        pngs = ([job.follows] if job.follows else []) + [sheets.sheets[c].png for c in job.characters]
         key = cache_key(generator.id, job.prompt, *(hashlib.sha1(p).hexdigest() for p in pngs))
-        stem = f"kf_{job.shot:04d}"
+        stem = job.stem
         if cache.load(stem, key):
             paths[job.shot] = cache.path(stem)
             continue
@@ -609,18 +645,18 @@ def make_keyframes(jobs: list[KeyframeJob], sheets: SheetSet, generator: Keyfram
             failed[job.shot] = Fallback.KEYFRAME_FAILED
             continue
         try:
-            png = generator.make_keyframe(job.prompt, pngs, job.shot, size)
+            png = generator.make_keyframe(job.prompt, pngs, job.seed, size)
         except KeyframeBudgetExceeded as e:
             out_of_budget = True
             failed[job.shot] = Fallback.KEYFRAME_FAILED
-            log(f"  keyframes: {e}; the remaining shots use text")
+            log(f"  keyframes: {e}; the remaining frames are not drawn")
             continue
         except KeyframeError as e:
             failed[job.shot] = Fallback.KEYFRAME_FAILED
-            log(f"  keyframe {job.shot}: {e}; this shot uses text")
+            log(f"  {stem}: {e}; not drawn")
             continue
         cache.save(stem, key, png, shot=job.shot, characters=list(job.characters),
                    generator=generator.id)
         paths[job.shot] = cache.path(stem)
-        log(f"  keyframe {job.shot:04d} ({'+'.join(job.characters)})")
+        log(f"  {'end frame' if job.follows else 'keyframe'} {job.shot:04d} ({'+'.join(job.characters)})")
     return paths, failed

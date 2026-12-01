@@ -816,6 +816,12 @@ def main():
                         help="runpod-ltx25-keyframe: also condition each keyframed shot on its characters' "
                              "sheets with the LTX-2.5 Ingredients IC-LoRA (needs HF_TOKEN and the gate "
                              "accepted). Not combinable with the keyframe anchors.")
+    parser.add_argument("--keyframe-end-frame", type=float, default=0.0, metavar="STRENGTH",
+                        help="runpod-ltx25-keyframe: also draw each keyframed shot's END frame (the same "
+                             "shot a moment later, from its first frame and sheets) and pin it as the "
+                             "clip's last frame at this guide strength (0-1; 0 = off). Single-clip shots "
+                             "only; one more klein image each (research 0042). Not combinable with the "
+                             "keyframe anchors or ingredients.")
     args = parser.parse_args()
 
     load_env()
@@ -955,6 +961,7 @@ def dry_run_keyframes(args) -> None:
     probe._fal_cap_usd = args.keyframe_fal_cap
     probe._generator_kind = args.keyframe_generator
     probe._mixed_shots = getattr(args, "keyframe_mixed_shots", False)
+    probe._end_frame = getattr(args, "keyframe_end_frame", 0.0)
     print(f"Keyframe plan for {len(prompts)} shots of {args.output_dir} (dry run):")
     print("\n".join(probe.describe_plan(prompts)))
     print("Dry run OK. No network call was made and nothing was written.")
@@ -1006,7 +1013,8 @@ def _create_keyframe_strategy(args):
                                  mixed_shots=getattr(args, "keyframe_mixed_shots", False),
                                  anchor_end=getattr(args, "keyframe_anchor_end", 0.0),
                                  anchor_mid=getattr(args, "keyframe_anchor_mid", 0.0),
-                                 ingredients=getattr(args, "keyframe_ingredients", False))
+                                 ingredients=getattr(args, "keyframe_ingredients", False),
+                                 end_frame=getattr(args, "keyframe_end_frame", 0.0))
 
 
 def _create_ltx2_strategy(args, strategy_cls=RunPodLtx2Strategy, **extra):
