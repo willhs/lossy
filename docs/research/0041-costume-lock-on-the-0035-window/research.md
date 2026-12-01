@@ -72,3 +72,26 @@ and any change in base's count on relabelling is reported. One reader.
 
 **Spend caps:** $1.00 RunPod (`tools/capped_run.py`, one baseline for the whole task), $0 fal,
 at most $0.25 Gemini. End with 0 pods and an empty ownership journal. Base is not re-rendered.
+
+## Base count (free, after the rules above were committed): 7 of 14
+
+| Shot | Named | What base shows | Counts |
+|---|---|---|---|
+| 1285 | Han | black vest over a black tee | no |
+| 1286 | Leia | white gown | yes |
+| 1287 | Han | black vest over a tan shirt | yes |
+| 1290 | Obi-Wan | brown robe | yes |
+| 1292 | Obi-Wan | black top, no robe | no |
+| 1296 | Obi-Wan | brown robe | yes |
+| 1297 | Leia | white gown (dim) | yes |
+| 1305 | Luke, Leia | Luke in a grey polo | no |
+| 1307 | Han | tan shirt, no vest | no |
+| 1315 | Luke, Han, Leia | second runner has short dark hair, read as Han: white wrap top, no vest | no (borderline) |
+| 1318 | Luke, Leia | Luke in a dark grey jumper | no |
+| 1319 | Luke, Leia | white top and white gown | yes |
+| 1320 | Luke, Han, Leia | Luke in a grey tee | no |
+| 1321 | Leia | white gown | yes |
+
+1315 is the one judgement call: read as Leia it would pass and base would be 8. The count stays 7.
+Either way base is under 11, so the stop rule does not fire. The arm needs **>= 12**. One reader.
+Sheets: `costume_sheet.py` ([source](costume_sheet.py)); the images stay out of git.
