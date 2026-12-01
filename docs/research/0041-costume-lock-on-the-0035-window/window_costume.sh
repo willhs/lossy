@@ -10,8 +10,10 @@
 # `op run --env-file .env.tpl -- env WS=... bash ...`; from a terminal,
 # `op-scope lossy -- env WS=... bash ...`. FORK_ONLY=1 stops after the fork
 # ($0, no keys). WS holds runs/base and face_models; missing ones are copied from SRC (read
-# only). Spend cap CAP ($1.00) is measured from the balance at the first run, kept in
-# evidence/costume/baseline.txt, so a re-run cannot take the total past it. Idempotent.
+# only). Spend cap CAP ($1.00) is measured from the balance in evidence/costume/baseline.txt,
+# written when there is none, so a re-run cannot take the total past it. The balance is
+# account-wide: after other jobs have spent, delete that file and set CAP to what is left.
+# Idempotent: finished shots and cached keyframes are not redone.
 set -euo pipefail
 
 WS=${WS:?absolute workspace path, holding runs/base and face_models}
@@ -70,9 +72,10 @@ print(f"{account.balance():.3f} {sum(p.running for p in account.list_pods())}")'
 }
 
 # capped_run measures spend as the account's balance drop, so another run's pod would count
-# against this cap, and this one against theirs. Before this run's first pod, wait until the
+# against this cap, and this one against theirs. Before taking a new baseline, wait until the
 # account has had no pod and this machine no capped_run for three checks, two minutes apart.
-if [ ! -d "$RUN/runpod_journal" ]; then
+# The wait counts against any timeout on this command. A re-run with a baseline does not wait.
+if [ ! -f "$EV/baseline.txt" ]; then
   idle=0
   while [ "$idle" -lt 3 ]; do
     if read -r _ PODS < <(balance) && [ "$PODS" = 0 ] && ! pgrep -f "tools/capped_run.py" >/dev/null; then
@@ -83,7 +86,6 @@ if [ ! -d "$RUN/runpod_journal" ]; then
     fi
     [ "$idle" -ge 3 ] || sleep 120
   done
-  rm -f "$EV/baseline.txt"   # nothing of this run's has been billed yet
 fi
 
 read -r NOW PODS < <(balance)

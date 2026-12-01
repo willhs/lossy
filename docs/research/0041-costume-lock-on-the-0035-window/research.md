@@ -96,29 +96,86 @@ at most $0.25 Gemini. End with 0 pods and an empty ownership journal. Base is no
 Either way base is under 11, so the stop rule does not fire. The arm needs **>= 12**. One reader.
 Sheets: `costume_sheet.py` ([source](costume_sheet.py)); the images stay out of git.
 
-## State on 1 Dec 2026: paid arm NOT run, no verdict yet
+## Result (1 Dec 2026): not decided. No PASS can be claimed
 
-**$0 spent. No pod, fal or Gemini call.** The job had no secrets: `RUNPOD_API_KEY` did not load,
-and `op-scope` refused (`manual desktop authentication is forbidden inside Manager jobs`).
-Whether the costume line works is unknown.
+**The render stopped at the spend line with 3 of its 24 shots missing (1319, 1320, 1321).** On
+what rendered, the costume line clearly changes the clothes, but two lines of the pass rule still
+turn on the missing clips.
 
-Done for free:
+| Pass line | Needs | Measured | State |
+|---|---|---|---|
+| 1. Shots in costume | >= 12 of 14, and >= 11 | **10 of 11** rendered (base 7 of 14) | open: needs 2 of the 3 missing |
+| 2. K-mid (0.445) | fall <= 0.03 | 0.437 (-0.009), 8 shots of 9 | open (needs 1321) |
+| 2. M (0.292) | fall <= 0.03 | 0.281 (-0.010) | open (needs 1321) |
+| 2. Pooled (0.391) | fall <= 0.03 | **0.358 (-0.033)** | open, over the limit so far |
+| 3. Damaged by eye | <= 2 of 14 | 0 of 11 | open, on course |
+
+### Costumes
+
+Blind count from the shuffled sheet (labels in [`costume_labels.json`](costume_labels.json), key in
+[`blind_key.json`](blind_key.json)). Base relabelled blind gave the same 7 shots as the committed
+count. The one failure is 1315: Han has the black vest but no shirt under it. The reader had
+already seen base's frames, so the blinding is weak for base.
+
+**Not the registered measure:** all 14 keyframes were drawn, and on the 11 rendered shots each
+keyframe's verdict matched its middle frame's. The three missing shots' keyframes are all in
+costume, which would make 13 of 14.
+
+**What the rule misses:** in the 1320 keyframe the shot's woman became a second man (Han), where
+base drew a woman; in 1315 the second runner is now clearly Han, though the text says a woman.
+This is the unfixed shot map (above), and the costume line makes it more obvious. The rule counts
+both as clothes on the person drawn. Han also gets white trousers, because the shots' text says so.
+
+### Faces
+
+0034's scorer and 0035's summary, unchanged; labels in [`face_labels.json`](face_labels.json).
+1319 and 1320 hold several people and are not scored, so only 1321 is missing from these numbers.
+
+- Pooled needs 1321's two similarities to Leia's other shots to add to about 0.76. Base's own
+  were 0.25 and 0.42 (0.68). A similar 1321 would leave pooled about 0.036 down: a fail.
+  **[Projection, not measured]**
+- With 1321 left out of both arms ([`like_for_like.py`](like_for_like.py)): K-mid -0.032, M -0.022,
+  pooled -0.042.
+- On only the frames where both arms have a labelled face ([`pooled_sensitivity.py`](pooled_sensitivity.py),
+  not registered): K-mid -0.032, M -0.041, pooled **-0.102**. The registered numbers flatter the
+  costume arm, partly because it has faces in mixed shots where base had only helmets.
+- By shot, the loss is in Han: 1287 middle 0.58 -> 0.38, 1307 middle 0.63 -> 0.38. 1307 was
+  redrawn wider, with a smaller face (232 px against 352). **[Inferred cause]**
+
+So even if line 1 passes, line 2 is at real risk.
+
+### Spend and pods
+
+**$0.8165 of the $1.00 RunPod cap** (balance $25.445 -> $24.6285), $0 fal, $0 Gemini. 0 pods,
+ownership journal empty. The balance is account-wide.
+
+| Attempt | Spent | Outcome |
+|---|---|---|
+| 1 | $0 | stopped before renting: no ssh key under `op run` (the $0.047 seen then was another job's pod) |
+| 2 | $0.181 | killed by my own 2 h background timeout, mostly used up waiting for other jobs; nothing kept |
+| 3 | $0.635 | 21 shots; then the pod and the balance API dropped, `capped_run` assumed $3/h and stopped at the $0.70 line |
+
+The $0.18 left under the cap does not safely cover a new pod (boot and downloads alone took
+about 7 minutes at $0.69/h), so the three clips were not attempted.
+
+### To finish
+
+Needs a go-ahead to spend past $1.00: about **$0.15 more expected, $0.50 ceiling**. With the run
+dir still in the job workspace, from the repo root:
+
+```bash
+rm <WS>/evidence/costume/baseline.txt
+op run --env-file .env.tpl -- env WS=<WS> CAP=0.50 bash docs/research/0041-costume-lock-on-the-0035-window/window_costume.sh
+```
+
+Then rescore: `costume_sheet.py` for the three shots, `score_window.py` with `--limit 38` (add
+1319-1321 labels), `summarise.py`, and `anchor_eye_check.py` on 1319-1321.
+
+### What was built
 
 - The flag: `decode.py --costume-file costumes.json` (off by default; `tests/test_costumes.py`).
 - With the file, exactly 24 window prompts change: the 14 keyframe shots and the 10 mixed shots
   ([`changed_prompts.py`](changed_prompts.py)). Without it, prompts for all 2070 shots are
-  identical to `main`'s.
-- The fork of base: 32 clips and 14 keyframes removed, 14 clips kept, all four sheets cache hits.
-- On the copied base, `score_window.py` finds the same face candidates as 0035 and
-  `summarise.py` gives 0.445 / 0.292 / 0.391 with 0035's labels.
-
-### Remaining
-
-1. Render (paid, about $0.45, capped at $1.00), from the repo root, in a job with secrets or from
-   a terminal:
-   `op-scope lossy -- env WS=<job workspace> bash docs/research/0041-costume-lock-on-the-0035-window/window_costume.sh`
-2. Count costumes blind: `costume_sheet.py <prefix> <WS>/runs/base <WS>/runs/costume`.
-3. `score_window.py candidates` on the new video with `--keyframes`, label the crops by eye,
-   `score`, then `summarise.py` with base first.
-4. `anchor_eye_check.py` on the 14 keyframe shots, base against costume.
-5. Verdict against the pre-registered pass rule; report spend, final balance and the pod journal.
+  identical to `main`'s. The 10 mixed shots are not judged by the pass rule and were not reviewed.
+- Base was not re-rendered or changed. On the copied base, the scorer finds the same face
+  candidates as 0035 and gives 0.445 / 0.292 / 0.391.

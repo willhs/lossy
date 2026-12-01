@@ -35,6 +35,9 @@ def tiles_for(run):
         names = build_character_shot_map(json.load(f))
     origin = shots[START]["start_s"]
     for idx in SHOTS:
+        if not glob.glob(os.path.join(run, "clips", "runpod-ltx25-keyframe", f"{idx:04d}*.mp4")):
+            print(f"{os.path.basename(run.rstrip('/'))}: shot {idx} has no clip, left out")
+            continue
         s = shots[idx]
         t = faces.shot_times(s["start_s"] - origin, s["end_s"] - origin)["middle"]
         (video,) = glob.glob(os.path.join(run, VIDEO))   # named after the run dir
