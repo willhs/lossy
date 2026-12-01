@@ -90,7 +90,9 @@ no claims in the ownership journal** at the end. H (strength 0.5) was **not run*
 than the pre-registered $0.34.
 
 Confidence: **observed** = measured here; **inferred** = arithmetic or reasoning from those;
-**by eye** = read off the filmstrips named, one reader.
+**by eye** = read off the filmstrips named by one reader, which was this job's agent (a model),
+not a person; the face labels behind K-mid and drift were chosen the same way. Nobody has yet
+watched the clips in motion.
 
 ### The rule, line by line
 
