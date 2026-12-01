@@ -25,8 +25,9 @@ Steady task `0be05956`. **Verdict (1 Dec 2026): FAIL.** $0.69 RunPod of the $1.0
   the by-eye numbers themselves, gives drift 0.121 at best (-0.033). **Do not add seed retakes to
   the full run**; the +$13 stays unspent. (Post hoc.)
 - **The takes did not "drift alike" by the registered threshold** (spread under 0.10 on 5 of 9
-  single-person shots; the trigger was 7). Seeds do vary, but not where it counts: the three
-  shots that drift most in base (1287, 1297, 1321) drift in all three takes. (Last part post hoc.)
+  single-person shots; the trigger was 7). Seeds do vary, but not enough where it counts: of the
+  four shots that drift most in base (1287, 1297, 1296, 1321), three drift 0.24 or more in every
+  take; 1296 is the exception (0.28, 0.08, 0.13). (Last part post hoc.)
 - **One seed is a noisy measurement.** The three takes differ only in seed, yet as whole arms
   their drift runs 0.153 to 0.257 and M 0.255 to 0.332. Both ranges are as large as or larger
   than the margins 0035's rule decides on. Read any one-seed result near those lines with that
