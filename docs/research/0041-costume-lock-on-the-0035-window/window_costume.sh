@@ -6,8 +6,9 @@
 #
 #   WS=/abs/workspace bash docs/research/0041-costume-lock-on-the-0035-window/window_costume.sh
 #
-# Run from the repo root with RUNPOD_API_KEY available (a secrets job, or
-# `op-scope lossy -- env WS=... bash ...` from a terminal). FORK_ONLY=1 stops after the fork
+# Run from the repo root with RUNPOD_API_KEY available: in a secrets job,
+# `op run --env-file .env.tpl -- env WS=... bash ...`; from a terminal,
+# `op-scope lossy -- env WS=... bash ...`. FORK_ONLY=1 stops after the fork
 # ($0, no keys). WS holds runs/base and face_models; missing ones are copied from SRC (read
 # only). Spend cap CAP ($1.00) is measured from the balance at the first run, kept in
 # evidence/costume/baseline.txt, so a re-run cannot take the total past it. Idempotent.
@@ -56,10 +57,10 @@ EOF
 fi
 [ -z "${FORK_ONLY:-}" ] || exit 0
 
-balance() {
-  "${PY[@]}" -c 'import sys; sys.path.insert(0, "tools"); import config; config.load_env()
-from capped_run import balance_and_pods as b
-bal, pods = b(); print(f"{bal:.2f} {len(pods)}")'
+balance() {   # "<balance> <running pods on the account>"
+  "${PY[@]}" -c 'import config; config.load_env()
+import runpod_account as account
+print(f"{account.balance():.3f} {sum(p.running for p in account.list_pods())}")'
 }
 
 read -r NOW PODS < <(balance)
