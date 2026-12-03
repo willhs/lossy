@@ -1,0 +1,2 @@
+task baseline $24.583  before this run $24.583  end $24.410  pods left: 0
+no journal claims under /Users/will/workspaces/lossy-combined-2-minute-window-costume-475402/runs/costume/runpod_journal

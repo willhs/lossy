@@ -1,0 +1,16 @@
+arm           K-mid     dK drift k->l      d drift k->m      M     dM  pooled     dP
+base          0.445 +0.000        nan   +nan        nan  0.356 +0.000   0.377 +0.000   (n mid 9, n k->l 0)
+costume_full  0.411 -0.034        nan   +nan        nan  0.338 -0.017   0.308 -0.069   (n mid 9, n k->l 0)
+swapped       0.592 +0.147        nan   +nan        nan  0.466 +0.111   0.381 +0.004   (n mid 9, n k->l 0)
+
+per shot keyframe / middle / last to sheet:
+  1285  base:   -  / 0.57/ 0.52   costume_full:   -  / 0.59/ 0.60   swapped:   -  / 0.78/ 0.78
+  1286  base:   -  / 0.50/ 0.38   costume_full:   -  / 0.53/ 0.42   swapped:   -  / 0.67/ 0.64
+  1287  base:   -  / 0.58/ 0.26   costume_full:   -  / 0.38/ 0.22   swapped:   -  / 0.74/ 0.62
+  1290  base:   -  / 0.62/ 0.63   costume_full:   -  / 0.56/ 0.52   swapped:   -  / 0.56/ 0.53
+  1292  base:   -  / 0.57/ 0.57   costume_full:   -  / 0.54/ 0.37   swapped:   -  / 0.56/ 0.34
+  1296  base:   -  / 0.32/  -     costume_full:   -  / 0.52/  -     swapped:   -  / 0.51/  -  
+  1297  base:   -  /-0.04/ 0.21   costume_full:   -  /-0.00/ 0.19   swapped:   -  / 0.56/ 0.64
+  1307  base:   -  / 0.63/ 0.65   costume_full:   -  / 0.38/ 0.34   swapped:   -  / 0.76/ 0.74
+  1321  base:   -  / 0.26/  -     costume_full:   -  / 0.21/  -     swapped:   -  / 0.18/  -  
+30 frames labelled in all 3 arms

@@ -1,0 +1,38 @@
+1285 han_solo               frames   21  swapped   21  sim med 0.555 max 0.572  swapped
+1286 princess_leia_organa   frames   99  swapped   99  sim med 0.485 max 0.59  swapped
+1287 han_solo               frames   43  swapped   43  sim med 0.402 max 0.47  swapped
+1288 han_solo               frames  396  swapped    0  sim med 0.066 max 0.268  no face on every frame
+1288 princess_leia_organa   frames  396  swapped    0  sim med 0.015 max 0.111  no face on every frame
+1290 obi_wan_ben_kenobi     frames   58  swapped   58  sim med 0.553 max 0.591  swapped
+1291 obi_wan_ben_kenobi     frames  173  swapped    0  sim med 0.033 max 0.276  no face on every frame
+1292 obi_wan_ben_kenobi     frames   52  swapped   52  sim med 0.502 max 0.524  swapped
+1294 obi_wan_ben_kenobi     frames   96  swapped   96  sim med 0.171 max 0.222  swapped
+1295 obi_wan_ben_kenobi     frames  313  swapped    0  sim med 0.085 max 0.324  no face on every frame
+1296 obi_wan_ben_kenobi     frames   87  swapped    0  sim med 0.482 max 0.547  no face on every frame
+1297 princess_leia_organa   frames  107  swapped  107  sim med 0.069 max 0.216  swapped
+1302 luke_skywalker         frames  236  swapped    0  sim med 0.09 max 0.439  no face on every frame
+1302 han_solo               frames  236  swapped    0  sim med 0.054 max 0.15  no face on every frame
+1302 princess_leia_organa   frames  236  swapped    0  sim med 0.02 max 0.08  no face on every frame
+1304 luke_skywalker         frames  126  swapped    0  sim med 0.132 max 0.32  no face on every frame
+1304 han_solo               frames  126  swapped    0  sim med 0.042 max 0.184  no face on every frame
+1304 princess_leia_organa   frames  126  swapped    0  sim med -0.016 max 0.084  no face on every frame
+1305 luke_skywalker         frames   95  swapped   95  sim med 0.106 max 0.23  swapped
+1305 princess_leia_organa   frames   95  swapped   95  sim med 0.169 max 0.316  swapped
+1306 han_solo               frames  129  swapped    0  sim med 0.046 max 0.165  no face on every frame
+1307 han_solo               frames   32  swapped   32  sim med 0.244 max 0.343  swapped
+1308 han_solo               frames   49  swapped    0  sim med 0.055 max 0.232  no face on every frame
+1313 luke_skywalker         frames   19  swapped   19  sim med 0.313 max 0.349  swapped
+1313 han_solo               frames   19  swapped    0  sim med 0.173 max 0.209  left alone
+1314 han_solo               frames   86  swapped    0  sim med -0.007 max 0.072  never reaches the similarity line
+1315 luke_skywalker         frames   25  swapped   25  sim med 0.109 max 0.161  swapped
+1315 han_solo               frames   25  swapped   25  sim med 0.115 max 0.225  swapped
+1315 princess_leia_organa   frames   25  swapped    0  sim med -0.05 max -0.016  left alone
+1318 luke_skywalker         frames   33  swapped   33  sim med 0.141 max 0.224  swapped
+1318 princess_leia_organa   frames   33  swapped   33  sim med 0.117 max 0.246  swapped
+1319 luke_skywalker         frames   22  swapped   22  sim med 0.118 max 0.238  swapped
+1319 princess_leia_organa   frames   22  swapped   22  sim med 0.095 max 0.132  swapped
+1320 luke_skywalker         frames   32  swapped   32  sim med 0.129 max 0.215  swapped
+1320 han_solo               frames   32  swapped    0  sim med 0.147 max 0.234  left alone
+1320 princess_leia_organa   frames   32  swapped    0  sim med -0.038 max 0.03  left alone
+1321 princess_leia_organa   frames   65  swapped   65  sim med 0.081 max 0.136  swapped
+15 of 24 person shots swapped (38 in the window) in 544 s -> ../evidence/swap/costume_swapped.mp4

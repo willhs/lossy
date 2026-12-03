@@ -1,0 +1,21 @@
+shot  character              frames changed toggles  weakest
+1285  han_solo                   21      21       0     24.2
+1286  princess_leia_organa       99      99       0     18.7
+1287  han_solo                   43      43       0     28.2
+1290  obi_wan_ben_kenobi         58      58       0      7.0
+1292  obi_wan_ben_kenobi         52      52       0      7.1
+1294  obi_wan_ben_kenobi         96      96       0      8.6
+1297  princess_leia_organa      107     107       0      6.5
+1305  luke_skywalker             95      95       0     12.5
+1305  princess_leia_organa       95      95       0     10.7
+1307  han_solo                   32      32       0     26.4
+1313  luke_skywalker             19      19       0     21.0
+1315  han_solo                   25      25       0     11.4
+1315  luke_skywalker             25      25       0     12.1
+1318  luke_skywalker             33      33       0     11.2
+1318  princess_leia_organa       33      33       0     14.0
+1319  luke_skywalker             22      22       0     10.7
+1319  princess_leia_organa       22      22       0     11.2
+1320  luke_skywalker             32      32       0     17.5
+1321  princess_leia_organa       65      65       0     21.5
+19 swapped faces, 0 toggles (threshold 5.0)

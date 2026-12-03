@@ -1,0 +1,15 @@
+shot                    base               costume
+1285  motion  0.47 snap  0.9motion  2.24 snap  1.1
+1286  motion  4.81 snap  1.4motion  5.40 snap  1.2
+1287  motion  3.85 snap 10.5motion  6.89 snap  3.2
+1290  motion  1.30 snap  1.2motion  2.23 snap  1.3
+1292  motion  1.28 snap  1.1motion  1.07 snap  1.1
+1296  motion  0.95 snap  1.1motion  1.11 snap  1.4
+1297  motion  5.05 snap  1.6motion  4.89 snap  1.1
+1305  motion  7.44 snap  2.9motion  7.04 snap  1.7
+1307  motion  9.52 snap  0.9motion  9.45 snap  1.3
+1315  motion 12.48 snap  1.3motion  9.51 snap  1.4
+1318  motion  3.49 snap  1.0motion  2.60 snap  1.1
+1319  motion  9.29 snap  1.2motion  5.17 snap  1.3
+1320  motion 10.19 snap  2.5motion 11.07 snap  1.4
+1321  motion  0.64 snap  1.5motion  1.60 snap  3.5
