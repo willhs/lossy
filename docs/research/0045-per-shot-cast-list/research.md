@@ -90,3 +90,81 @@ costume after the trash compactor). One line; no render.
 
 The re-render (about $0.40-0.60) waits for Will's yes on spend. The full film's encode is not
 rewritten; a film-wide cast pass is a follow-up if this passes.
+
+## Result (6 Dec 2026): 24/38 -> 34/38 exact, 1313/1315/1320 right, no wrong names left; NOT PASSED by one shot
+
+Spend: **$0 RunPod**, Gemini about **$0.13** (three window runs on `gemini-3.1-flash-lite` via Vertex,
+489k input / 5k output tokens at $0.25 / $1.50 per M; the AI Studio key returned 429 with a quota of
+0). Nothing rendered, posted or uploaded. The full film's encode was only read; every new
+`characters.json` is in `output/0045-cast/` in the job worktree (gitignored). The answers are
+committed here (`cast_run1.json`, `cast_run2_allframes.json`), so the window's cast can be rebuilt
+without Gemini.
+
+### Before and after (`score_before.txt`, `score_run1.txt`)
+
+| Map | Exact (of 38) | Missing names | Extra (wrong) names | 1313 | 1315 | 1320 |
+|---|---|---|---|---|---|---|
+| current `characters.json` (stage 3, text only) | 24 (63%) | 10 | 11 | wrong | wrong | wrong |
+| **cast pass, as registered** (4 frames/shot, one call) | **34 (89%)** | 4 | **0** | right | right | right |
+| repeat of the registered run | 34 (identical answers; temperature 0) | 4 | 0 | right | right | right |
+| post-hoc, not registered: every keyframe (up to 8) | 32 (84%) | 5 | 4 | right | right | right |
+
+**Pass line: not passed.** 34 is one short of 35; the must-get-right shots are all right. The
+all-frames arm was tried because every registered miss is someone seen in only part of the shot;
+it did worse (it put Luke, Han and Leia into 1298, a wide shot of the Falcon with tiny troopers),
+so it is reported and dropped, not adopted.
+
+### Why the current map was wrong (14 shots, from each shot's `subjects` text)
+
+| Shot | Wrong | Why |
+|---|---|---|
+| 1285, 1307, 1314 | + Uncle Owen, + Aunt Beru | vague text ("a man with brown hair and a vest") matched as a pair to the Lars couple; the refine step is told to "be generous" |
+| 1313 | + Luke | "a human male with a blaster rifle" (vague); Luke added beside Han |
+| 1315, 1320 | + Han | text names only "a young man" and "a woman"; the Luke-Han-Leia trio carried in from the scene |
+| 1317 | + Chewbacca | text has only troopers; name carried from the Chewbacca shots around it |
+| 1291 | + Tarkin | "a person in a dark robe operating a control panel" guessed as the Death Star's commander |
+| 1285, 1287, 1288, 1321 | - Luke | "a younger man with blond hair / in a light tunic" never matched to Luke |
+| 1297 | - Luke, - Han, - Chewbacca | the text describes all four by look; only Leia was matched |
+| 1316 | - Luke, - Leia | the describe pass called Leia "a second man in light brown robes"; nobody matched |
+| 1302 | - stormtrooper | the trooper is only in the last frames and the text leaves him out |
+
+The common cause: stage 3 never looks at the film. It matches appearance text to names, and when
+the text is vague it guesses (and its refine prompt asks it to). The sheet cap
+(`_cap_to_most_prominent`, two per shot) is not a cause here: it acts after the map, in decode.
+
+### What the cast pass still misses (all omissions)
+
+| Shot | Missing | What is on screen |
+|---|---|---|
+| 1291 | Kenobi | only his arm and robe at the panel edge |
+| 1302 | stormtrooper | one trooper, small, late in a 9 s shot |
+| 1308 | Han | from behind, in shadow, facing a hall of troopers |
+| 1316 | Leia | in one frame of four, half hidden behind Luke |
+
+None puts the wrong person on screen. An omitted person gets no identity block (the shot text still
+describes them), which is the failure 0041/0043 could live with; a wrong name is what made 1313 a
+Luke close-up. **[Observed]** on this window only (38 shots, one labeller).
+
+### 0021's rule
+
+The model saw anonymous ids and appearance text only; its answers name nobody. Its roster used one
+genre word ("brown Jedi robes" for Kenobi's costume), which is world knowledge in a costume note,
+not an identity claim. Ids were mapped back to names in code.
+
+### Costume file
+
+0041's `costumes.json` now gives Luke "a plain white long-sleeved tunic and tan trousers". No render.
+
+### Recommendation
+
+Adopt the cast pass for this window's re-render even though it missed the line by one shot: it
+removes every wrong name (11 -> 0), fixes all three shots Will flagged, and its four misses are small
+or partial figures. To build the window's `characters.json` for the re-render:
+
+    LOSSY_GEMINI_BACKEND=vertex LOSSY_ENCODE_MODEL=gemini-3.1-flash-lite \
+      uv run python encode.py cast output/star_wars_iv_v2 --start-index 1284 --limit 38 --out <new dir>
+
+(about $0.04), then decode with that `characters.json`. The re-render (about $0.40-0.60) waits for
+Will's yes. A film-wide cast pass (2,012 shots, about 55 calls at 38 shots each, roughly $2 at
+these rates) is the follow-up if Will wants the same fix for the full run; it would need batches
+cut at scene boundaries rather than every 38 shots.

@@ -1,0 +1,160 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "frames_per_shot": 4,
+  "batches": [
+    {
+      "shots": [
+        1284,
+        1321
+      ],
+      "raw": "{\n  \"people\": [\n    {\n      \"id\": \"P1\",\n      \"costume\": \"White tunic and pants\"\n    },\n    {\n      \"id\": \"P2\",\n      \"costume\": \"White shirt, black vest\"\n    },\n    {\n      \"id\": \"P3\",\n      \"costume\": \"White dress\"\n    },\n    {\n      \"id\": \"P5\",\n      \"costume\": \"Brown Jedi robes\"\n    },\n    {\n      \"id\": \"P6\",\n      \"costume\": \"Golden metallic exterior\"\n    },\n    {\n      \"id\": \"P7\",\n      \"costume\": \"White and blue cylindrical body\"\n    },\n    {\n      \"id\": \"P8\",\n      \"costume\": \"Reddish-brown fur, bandolier\"\n    },\n    {\n      \"id\": \"P25\",\n      \"costume\": \"White stormtrooper armor\"\n    }\n  ],\n  \"shots\": [\n    {\n      \"shot\": 1284,\n      \"ids\": [\n        \"P8\"\n      ]\n    },\n    {\n      \"shot\": 1285,\n      \"ids\": [\n        \"P1\",\n        \"P2\"\n      ]\n    },\n    {\n      \"shot\": 1286,\n      \"ids\": [\n        \"P3\"\n      ]\n    },\n    {\n      \"shot\": 1287,\n      \"ids\": [\n        \"P1\",\n        \"P2\"\n      ]\n    },\n    {\n      \"shot\": 1288,\n      \"ids\": [\n        \"P1\",\n        \"P2\",\n        \"P3\",\n        \"P8\"\n      ]\n    },\n    {\n      \"shot\": 1289,\n      \"ids\": [\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1290,\n      \"ids\": [\n        \"P5\"\n      ]\n    },\n    {\n      \"shot\": 1291,\n      \"ids\": [\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1292,\n      \"ids\": [\n        \"P5\"\n      ]\n    },\n    {\n      \"shot\": 1293,\n      \"ids\": [\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1294,\n      \"ids\": [\n        \"P5\",\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1295,\n      \"ids\": [\n        \"P5\",\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1296,\n      \"ids\": [\n        \"P5\"\n      ]\n    },\n    {\n      \"shot\": 1297,\n      \"ids\": [\n        \"P1\",\n        \"P2\",\n        \"P3\",\n        \"P8\"\n      ]\n    },\n    {\n      \"shot\": 1298,\n      \"ids\": [\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1299,\n      \"ids\": [\n        \"P6\",\n        \"P7\"\n      ]\n    },\n    {\n      \"shot\": 1300,\n      \"ids\": [\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1301,\n      \"ids\": [\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1302,\n      \"ids\": [\n        \"P1\",\n        \"P2\",\n        \"P3\",\n        \"P8\"\n      ]\n    },\n    {\n      \"shot\": 1303,\n      \"ids\": [\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1304,\n      \"ids\": [\n        \"P1\",\n        \"P2\",\n        \"P3\",\n        \"P8\",\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1305,\n      \"ids\": [\n        \"P1\",\n        \"P3\"\n      ]\n    },\n    {\n      \"shot\": 1306,\n      \"ids\": [\n        \"P2\",\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1307,\n      \"ids\": [\n        \"P2\"\n      ]\n    },\n    {\n      \"shot\": 1308,\n      \"ids\": [\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1309,\n      \"ids\": [\n        \"P8\"\n      ]\n    },\n    {\n      \"shot\": 1310,\n      \"ids\": [\n        \"P8\"\n      ]\n    },\n    {\n      \"shot\": 1311,\n      \"ids\": [\n        \"P8\"\n      ]\n    },\n    {\n      \"shot\": 1312,\n      \"ids\": [\n        \"P8\"\n      ]\n    },\n    {\n      \"shot\": 1313,\n      \"ids\": [\n        \"P2\",\n        \"P8\"\n      ]\n    },\n    {\n      \"shot\": 1314,\n      \"ids\": [\n        \"P2\",\n        \"P8\"\n      ]\n    },\n    {\n      \"shot\": 1315,\n      \"ids\": [\n        \"P1\",\n        \"P3\"\n      ]\n    },\n    {\n      \"shot\": 1316,\n      \"ids\": [\n        \"P1\",\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1317,\n      \"ids\": [\n        \"P25\"\n      ]\n    },\n    {\n      \"shot\": 1318,\n      \"ids\": [\n        \"P1\",\n        \"P3\"\n      ]\n    },\n    {\n      \"shot\": 1319,\n      \"ids\": [\n        \"P1\",\n        \"P3\"\n      ]\n    },\n    {\n      \"shot\": 1320,\n      \"ids\": [\n        \"P1\",\n        \"P3\"\n      ]\n    },\n    {\n      \"shot\": 1321,\n      \"ids\": [\n        \"P1\",\n        \"P3\"\n      ]\n    }\n  ]\n}",
+      "unanswered": []
+    }
+  ],
+  "input_tokens": 150290,
+  "output_tokens": 1640,
+  "cast": {
+    "1284": [
+      "chewbacca"
+    ],
+    "1285": [
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "1286": [
+      "princess_leia_organa"
+    ],
+    "1287": [
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "1288": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "chewbacca"
+    ],
+    "1289": [
+      "stormtrooper"
+    ],
+    "1290": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1291": [
+      "stormtrooper"
+    ],
+    "1292": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1293": [
+      "stormtrooper"
+    ],
+    "1294": [
+      "obi_wan_ben_kenobi",
+      "stormtrooper"
+    ],
+    "1295": [
+      "obi_wan_ben_kenobi",
+      "stormtrooper"
+    ],
+    "1296": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1297": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "chewbacca"
+    ],
+    "1298": [
+      "stormtrooper"
+    ],
+    "1299": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1300": [
+      "stormtrooper"
+    ],
+    "1301": [
+      "stormtrooper"
+    ],
+    "1302": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "chewbacca"
+    ],
+    "1303": [
+      "stormtrooper"
+    ],
+    "1304": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "chewbacca",
+      "stormtrooper"
+    ],
+    "1305": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1306": [
+      "han_solo",
+      "stormtrooper"
+    ],
+    "1307": [
+      "han_solo"
+    ],
+    "1308": [
+      "stormtrooper"
+    ],
+    "1309": [
+      "chewbacca"
+    ],
+    "1310": [
+      "chewbacca"
+    ],
+    "1311": [
+      "chewbacca"
+    ],
+    "1312": [
+      "chewbacca"
+    ],
+    "1313": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1314": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1315": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1316": [
+      "luke_skywalker",
+      "stormtrooper"
+    ],
+    "1317": [
+      "stormtrooper"
+    ],
+    "1318": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1319": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1320": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1321": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ]
+  }
+}

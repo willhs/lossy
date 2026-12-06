@@ -27,25 +27,25 @@ the fix phase is planned from that evidence.
 
 ## Phase 1: reproduce and measure
 
-- [ ] Pre-registration committed (research.md).
-- [ ] Contact sheets made; `labels.json` hand-labelled and committed.
-- [ ] `score_cast.py`: per-shot exact/missing/extra for any characters.json against labels.
-- [ ] Current map scored; reasons per miss recorded in research.md.
+- [x] Pre-registration committed (research.md).
+- [x] Contact sheets made; `labels.json` hand-labelled and committed.
+- [x] `score_cast.py`: per-shot exact/missing/extra for any characters.json against labels.
+- [x] Current map scored; reasons per miss recorded in research.md.
 
 ## Phase 2: the cast pass
 
-- [ ] `encode.py`: pure helpers `apply_cast(characters_data, cast, shot_indices)`,
+- [x] `encode.py`: pure helpers `apply_cast(characters_data, cast, shot_indices)`,
       `parse_cast_response(text, ids, shot_indices)`, prompt builder; `run_cast(args)` and a `cast`
       subcommand (`--start-index`, `--limit`, `--out DIR`, `--frames-per-shot`, `--batch`).
-- [ ] Tests in `tests/` (mocked client): apply invariant, parse drops unknown ids/shots, ids never
+- [x] Tests in `tests/` (mocked client): apply invariant, parse drops unknown ids/shots, ids never
       carry names, out dir written while source untouched.
-- [ ] Run on the window (Gemini, cents), score, record.
+- [x] Run on the window (Gemini, cents), score, record.
 
 ## Phase 3: close
 
-- [ ] Costume file: Luke's trousers tan.
-- [ ] research.md result: before/after table, misses, spend; AGENTS.md line for `encode.py cast`.
-- [ ] `uv run python -m pytest -q` green.
+- [x] Costume file: Luke's trousers tan.
+- [x] research.md result: before/after table, misses, spend; AGENTS.md line for `encode.py cast`.
+- [x] `uv run python -m pytest -q` green.
 
 ## Assumptions
 

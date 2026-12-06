@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 steady_task: 1aa7876f-4794-4435-aef8-b30439f1b59d
 created: 2026-12-06
 ---

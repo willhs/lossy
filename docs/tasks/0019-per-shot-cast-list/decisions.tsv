@@ -2,3 +2,15 @@ phase	decision	why	evidence	result
 0	Playbook bug, size L	wrong cast on screen is a defect in the encode's output; fix must trace to measured misses	task.md; current map for 1313/1315/1320 printed from characters.json	plan + pre-reg committed first
 0	Shot numbering = shots.json index	characters.json and decode --start-index use it; manifest maps index N to keyframes N+1	manifest.json keyframes for 1313 = 1314-01/02.jpg; 1313 subjects = man in vest + Wookiee	labels keyed by index
 0	Anonymous registry ids in the cast pass	0021: naming invites world-knowledge identity; ids keep cast to what is visible	research 0021	pre-registered
+1	Labels keyed by index, 1302 frames from disk	manifest.json lacks 1302 (split and re-joined after stage 1) but 1303-*.jpg are on disk	contact_sheets KeyError 1302; source-video frames at 5160.9/5162.6/5267.4/5269.5 match keyframes N+1	38 shots labelled
+1	Checked a suspected one-shot text shift; refuted	my printout listed (position, index) and I read the wrong column	source frames vs keyframes vs subjects for 1284/1285/1313/1314	no shift; text matches index
+1	Baseline scored	current characters.json vs labels	score_before.txt	24/38 exact; 1313/1315/1320 wrong
+2	Cast pass sees frames only, not subjects text	text is where the current errors come from; frames are the truth source	score_before reasons	encode.py cast
+2	Vertex backend for the run	AI Studio key 429 with quota limit 0; AGENTS.md names vertex as the fallback; ADC needed GOOGLE_APPLICATION_CREDENTIALS set explicitly in the job sandbox	run log	ran
+2	Run1 (4 frames/shot, 1 batch) = the pre-registered result	first scored run of the method as registered	score_run1.txt	34/38, must-get-right all ok, 0 extra; NOT PASSED by one shot
+2	Post-hoc arm: all keyframes (up to 8)	all 4 misses are people seen only in some frames (1302 trooper frame 8, 1308 Han early frames, 1316 Leia frame 3, 1291 Kenobi arm); a generic change, not shot-specific	score_run1.txt misses	reported separately as not pre-registered
+2	All-frames arm dropped	32/38 and 4 wrong names (Luke/Han/Leia invented in 1298); worse than registered	score_run2_allframes.txt	not adopted; default stays 4 frames
+2	Repeat of registered run	check run-to-run noise before reading 34 vs 35	score_run3.txt; cast answers identical	34/38 stable at temperature 0
+2	Stop tuning against the labels	further prompt tweaks would fit the 38 labelled shots, not the film; result stands as not passed	pre-registration	reported NO-GO by one shot with recommendation
+3	Costume: Luke tan trousers	task step 6; film costume after the trash compactor	task notes	costumes.json one line
+3	Commit cast answers, not characters.json copies	follow-up jobs cannot read this worktree's output/; answers are small and let the window be rebuilt for $0	memory: job evidence unreachable	cast_run1.json committed

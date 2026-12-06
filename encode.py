@@ -1534,6 +1534,189 @@ def run_stage3(args):
 
 
 # ---------------------------------------------------------------------------
+# Cast pass: who is on screen in each shot, from the frames (research 0045)
+# ---------------------------------------------------------------------------
+#
+# Stage 3 assigns characters to shots from the `subjects` TEXT alone, and its
+# refine step is told to "be generous". On the 0035 window (SW4 1284-1321)
+# that put the right cast on 24 of 38 shots: vague text ("a man in a vest")
+# matched Uncle Owen and Aunt Beru, a name was carried onto a shot it is not
+# in (Luke on 1313, Han on 1315 and 1320), and a person described only by
+# costume was missed. The encoder can see the film, so this pass looks.
+#
+# 0021's rule holds: registry entries reach the model as anonymous ids (P1,
+# P2, ...) with their appearance description only, never a name, so who is
+# who comes from what is visible, not from the model knowing the film.
+
+CAST_SYSTEM_PROMPT = """You are checking who is visibly on screen in consecutive shots of one stretch of a film.
+
+You get a registry of people, creatures and droids, each with an id (P1, P2, ...) and a description of how they look, then the shots in order, each as a few frames sampled through the shot.
+
+First list the distinct registry entries you can see anywhere in these shots, each with the costume they wear in this stretch. Then, for every shot, list the ids of the registry entries visibly on screen in at least one of its frames.
+
+Rules:
+- Only what is visible in that shot's frames. Never add someone because the story or a nearby shot suggests they are around.
+- Keep one id per person across the stretch. Match by face, hair, build and costume; within one stretch a person keeps the same costume, so someone seen from behind or small in frame can be identified by the costume you already matched to them in another shot.
+- If two registry entries could fit a person, pick the one whose description fits best (age, hair colour, sex, build). Do not put both.
+- A person who matches no registry entry, or is too small or blurred to tell, gets no id.
+- Several armoured soldiers of the same design are one id.
+
+Return JSON: {"people": [{"id": "P3", "costume": "..."}], "shots": [{"shot": <shot number>, "ids": ["P3", ...]}]} with one entry in "shots" for every shot given, in order. Output ONLY valid JSON."""
+
+CAST_FRAMES_PER_SHOT = 4
+CAST_BATCH = 40
+
+
+def cast_registry_ids(characters_data: dict) -> dict[str, str]:
+    """Anonymous model-facing id -> registry name, in registry order (P1, P2, ...)."""
+    return {f"P{i + 1}": c["name"] for i, c in enumerate(characters_data.get("characters", []))}
+
+
+def cast_registry_text(characters_data: dict) -> str:
+    """The registry as the model sees it: ids and descriptions, no names."""
+    chars = characters_data.get("characters", [])
+    return "\n".join(f"- P{i + 1}: {c.get('description', '')}" for i, c in enumerate(chars))
+
+
+def shot_keyframes(output_dir: str, scenes_by_index: dict, idx: int, limit: int) -> list[str]:
+    """Up to `limit` of shot idx's keyframe paths, evenly spread.
+
+    The manifest's list first; a shot the manifest lacks (SW4's 1302 was
+    split and re-joined after stage 1) falls back to its files on disk,
+    which stage 1 names index + 1.
+    """
+    kdir = manifest.keyframes_dir(output_dir)
+    names = (scenes_by_index.get(idx) or {}).get("keyframes")
+    if not names:
+        prefix = f"{idx + 1:04d}-"
+        names = sorted(f for f in os.listdir(kdir) if f.startswith(prefix)) if os.path.isdir(kdir) else []
+    if len(names) > limit:
+        step = len(names) / limit
+        names = [names[int(step * k + step / 2)] for k in range(limit)]
+    return [os.path.join(kdir, n) for n in names if os.path.exists(os.path.join(kdir, n))]
+
+
+def parse_cast_response(text: str, ids: dict[str, str], shot_indices: list[int]) -> dict[int, list[str]]:
+    """Model JSON -> {shot index: [registry names]} for the shots asked about.
+
+    Unknown ids and shots not asked about are dropped; a shot the model did
+    not answer is left out, so the caller keeps its existing cast.
+    """
+    data = json.loads(text.strip())
+    asked = set(shot_indices)
+    cast: dict[int, list[str]] = {}
+    for entry in data.get("shots", []):
+        try:
+            idx = int(entry.get("shot"))
+        except (TypeError, ValueError):
+            continue
+        if idx not in asked:
+            continue
+        names = []
+        for i in entry.get("ids", []) or []:
+            name = ids.get(str(i).strip())
+            if name and name not in names:
+                names.append(name)
+        cast[idx] = names
+    return cast
+
+
+def apply_cast(characters_data: dict, cast: dict[int, list[str]]) -> dict:
+    """A copy of the registry whose shot lists agree with `cast` on its shots.
+
+    Invariant: for every shot in `cast`, the characters listing it are
+    exactly cast[shot]; every other shot is untouched; no character is added
+    or removed (a character may end with fewer shots).
+    """
+    out = json.loads(json.dumps(characters_data))
+    decided = set(cast)
+    for char in out.get("characters", []):
+        kept = [s for s in char.get("shots", []) if s not in decided]
+        added = [s for s, names in cast.items() if char["name"] in names]
+        char["shots"] = sorted(set(kept) | set(added))
+    return out
+
+
+def _cast_batch(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot):
+    """One Gemini call for a run of consecutive shots -> (cast, raw text, usage)."""
+    parts = [types.Part.from_text(text="Registry:\n" + cast_registry_text(characters_data))]
+    for idx in batch:
+        frames = shot_keyframes(output_dir, scenes_by_index, idx, frames_per_shot)
+        parts.append(types.Part.from_text(text=f"Shot {idx} ({len(frames)} frames):"))
+        for path in frames:
+            with open(path, "rb") as f:
+                parts.append(types.Part.from_bytes(data=f.read(), mime_type="image/jpeg"))
+    response = client.models.generate_content(
+        model=ENCODE_MODEL,
+        contents=[types.Content(role="user", parts=parts)],
+        config=types.GenerateContentConfig(
+            system_instruction=CAST_SYSTEM_PROMPT,
+            temperature=0.0,
+            response_mime_type="application/json",
+        ),
+    )
+    text = response.text or ""
+    usage = getattr(response, "usage_metadata", None)
+    tokens = (getattr(usage, "prompt_token_count", 0) or 0, getattr(usage, "candidates_token_count", 0) or 0)
+    return parse_cast_response(text, cast_registry_ids(characters_data), batch), text, tokens
+
+
+def run_cast(args):
+    """Cast pass: rewrite a shot range's cast in characters.json from the keyframes.
+
+    Reads OUTPUT_DIR's shots.json, manifest.json, keyframes and
+    characters.json; writes characters.json (and cast_pass.json, the raw
+    answers) to --out, which defaults to OUTPUT_DIR. Pass --out to leave the
+    source encode untouched.
+    """
+    from google.genai import types
+
+    src = args.output_dir
+    out_dir = args.out or src
+    shots, _ = manifest.load_shots(src)
+    indices = [s["index"] for s in shots if s["index"] >= (args.start_index or 0)]
+    if args.limit:
+        indices = indices[: args.limit]
+    with open(manifest.characters_path(src)) as f:
+        characters_data = json.load(f)
+    scenes_by_index = {}
+    mpath = os.path.join(src, "manifest.json")
+    if os.path.exists(mpath):
+        with open(mpath) as f:
+            scenes_by_index = {s["index"]: s for s in json.load(f).get("scenes", [])}
+
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key and GEMINI_BACKEND != "vertex":
+        print("Error: GEMINI_API_KEY not set")
+        sys.exit(1)
+    client = _gemini_client(api_key)
+
+    cast: dict[int, list[str]] = {}
+    log = {"model": ENCODE_MODEL, "frames_per_shot": args.frames_per_shot, "batches": [],
+           "input_tokens": 0, "output_tokens": 0}
+    for b in range(0, len(indices), args.batch):
+        batch = indices[b: b + args.batch]
+        got, text, (in_tok, out_tok) = _cast_batch(
+            client, types, characters_data, src, scenes_by_index, batch, args.frames_per_shot)
+        cast.update(got)
+        log["batches"].append({"shots": [batch[0], batch[-1]], "raw": text,
+                               "unanswered": [i for i in batch if i not in got]})
+        log["input_tokens"] += in_tok
+        log["output_tokens"] += out_tok
+        print(f"  Shots {batch[0]}-{batch[-1]}: {len(got)}/{len(batch)} answered "
+              f"({in_tok} in / {out_tok} out tokens)")
+
+    updated = apply_cast(characters_data, cast)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(manifest.characters_path(out_dir), "w") as f:
+        json.dump(updated, f, indent=2)
+    log["cast"] = {str(k): v for k, v in sorted(cast.items())}
+    with open(os.path.join(out_dir, "cast_pass.json"), "w") as f:
+        json.dump(log, f, indent=2)
+    print(f"Cast pass: {len(cast)}/{len(indices)} shots recast -> {manifest.characters_path(out_dir)}")
+
+
+# ---------------------------------------------------------------------------
 # Stage 4: Speaker attribution (dialog line -> character)
 # ---------------------------------------------------------------------------
 #
@@ -1800,6 +1983,18 @@ def main():
     s4 = subparsers.add_parser("stage4", help="Attribute dialog lines to characters (speakers.json)")
     s4.add_argument("output_dir", help="Output directory from stage 3")
     s4.set_defaults(func=run_stage4)
+
+    # Cast pass (after stage 3): who is on screen, from the keyframes
+    sc = subparsers.add_parser(
+        "cast", help="Re-decide each shot's cast in characters.json from its keyframes")
+    sc.add_argument("output_dir", help="Encode output directory (shots.json, keyframes, characters.json)")
+    sc.add_argument("--start-index", type=int, default=None, help="First shot index")
+    sc.add_argument("--limit", type=int, default=None, help="Number of shots from --start-index")
+    sc.add_argument("--out", default=None,
+                    help="Write characters.json + cast_pass.json here instead of OUTPUT_DIR")
+    sc.add_argument("--frames-per-shot", type=int, default=CAST_FRAMES_PER_SHOT)
+    sc.add_argument("--batch", type=int, default=CAST_BATCH, help="Consecutive shots per Gemini call")
+    sc.set_defaults(func=run_cast)
 
     args = parser.parse_args()
     load_env()
