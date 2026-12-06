@@ -1,0 +1,4 @@
+phase	decision	why	evidence	result
+0	Playbook bug, size L	wrong cast on screen is a defect in the encode's output; fix must trace to measured misses	task.md; current map for 1313/1315/1320 printed from characters.json	plan + pre-reg committed first
+0	Shot numbering = shots.json index	characters.json and decode --start-index use it; manifest maps index N to keyframes N+1	manifest.json keyframes for 1313 = 1314-01/02.jpg; 1313 subjects = man in vest + Wookiee	labels keyed by index
+0	Anonymous registry ids in the cast pass	0021: naming invites world-knowledge identity; ids keep cast to what is visible	research 0021	pre-registered
