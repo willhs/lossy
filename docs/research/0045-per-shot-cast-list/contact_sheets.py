@@ -16,6 +16,15 @@ from PIL import Image, ImageDraw
 W = 256
 
 
+def keyframe_files(src: str, scenes: dict, i: int) -> list[str]:
+    """The manifest's keyframes for shot i, else the files named i + 1 (1302 is not in
+    the manifest: its shot was split and re-joined after stage 1, but its frames are on disk)."""
+    if i in scenes:
+        return scenes[i]["keyframes"]
+    prefix = f"{i + 1:04d}-"
+    return sorted(f for f in os.listdir(os.path.join(src, "keyframes")) if f.startswith(prefix))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
@@ -33,7 +42,7 @@ def main():
         rows = []
         for i in group:
             frames = [Image.open(os.path.join(a.src, "keyframes", k)).convert("RGB")
-                      for k in scenes[i]["keyframes"]]
+                      for k in keyframe_files(a.src, scenes, i)]
             frames = [fr.resize((W, int(fr.height * W / fr.width))) for fr in frames]
             h = max(fr.height for fr in frames)
             row = Image.new("RGB", (W * 8, h + 20), "black")

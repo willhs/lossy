@@ -1,0 +1,58 @@
+| shot | exact | truth | map | missing | extra |
+|---|---|---|---|---|---|
+| 1284 | yes | chewbacca | chewbacca | - | - |
+| 1285 | **no** | han, luke | aunt, han, uncle | luke | aunt, uncle |
+|   | | subjects: A man with brown hair and a vest over a light-colored shirt is in the foreground, looking off-camera to the right with a concerned expression. Behind him and to his left, a younger man with blond hair and a light-colored tunic is visible, also looking off-camera. | | | |
+| 1286 | yes | princess | princess | - | - |
+| 1287 | **no** | han, luke | han | luke | - |
+|   | | subjects: A man with brown hair and a dark vest is in the foreground, looking slightly off-camera to his right. Behind him and to his left, a younger man with blonde hair and a light-colored tunic looks towards the foreground man. | | | |
+| 1288 | **no** | chewbacca, han, luke, princess | chewbacca, han, princess | luke | - |
+|   | | subjects: A furry Wookiee is in the foreground left, facing away from the camera. Behind it, a woman with braided hair in a white outfit is in the center, followed by a young man in a light tunic. A man with brown hair, wearing a vest over a tan shirt, is to the right of the woman, gesturing and speaking. | | | |
+| 1289 | yes | stormtrooper | stormtrooper | - | - |
+| 1290 | yes | obi | obi | - | - |
+| 1291 | **no** | obi, stormtrooper | grand, obi, stormtrooper | - | grand |
+|   | | subjects: ['A person in a dark robe is seen from the chest up on the left, operating a complex control panel with blinking lights.', 'A group of stormtroopers in white armor are seen marching into a brightly lit corridor on the right.'] | | | |
+| 1292 | yes | obi | obi | - | - |
+| 1293 | yes | stormtrooper | stormtrooper | - | - |
+| 1294 | yes | obi, stormtrooper | obi, stormtrooper | - | - |
+| 1295 | yes | obi, stormtrooper | obi, stormtrooper | - | - |
+| 1296 | yes | obi | obi | - | - |
+| 1297 | **no** | chewbacca, han, luke, princess | princess | chewbacca, han, luke | - |
+|   | | subjects: A Wookiee stands on the left. A woman in a white dress with her hair in a bun is in the center, facing away from the camera. A man in a yellow shirt and dark vest is to her right, also facing away. Another man in a white robe is to the left of the woman, facing her. The Wookiee is partially obscured | | | |
+| 1298 | yes | stormtrooper | stormtrooper | - | - |
+| 1299 | yes | c, r2 | c, r2 | - | - |
+| 1300 | yes | stormtrooper | stormtrooper | - | - |
+| 1301 | yes | stormtrooper | stormtrooper | - | - |
+| 1302 | **no** | chewbacca, han, luke, princess, stormtrooper | chewbacca, han, luke, princess | stormtrooper | - |
+|   | | subjects: A group of four figures: a young man in a white robe holding a blaster, a woman in a white dress with her hair in a bun, a man in a vest and tan shirt holding a blaster, and a tall, furry creature. They are moving quickly down a metallic corridor. | | | |
+| 1303 | yes | stormtrooper | stormtrooper | - | - |
+| 1304 | yes | chewbacca, han, luke, princess, stormtrooper | chewbacca, han, luke, princess, stormtrooper | - | - |
+| 1305 | yes | luke, princess | luke, princess | - | - |
+| 1306 | yes | han, stormtrooper | han, stormtrooper | - | - |
+| 1307 | **no** | han | aunt, han, uncle | - | aunt, uncle |
+|   | | subjects: A man with brown hair, wearing a light-colored shirt, a dark vest, and white pants, is holding a blaster rifle and looking directly at the camera with a surprised or alarmed expression. | | | |
+| 1308 | yes | han, stormtrooper | han, stormtrooper | - | - |
+| 1309 | yes | chewbacca | chewbacca | - | - |
+| 1310 | yes | chewbacca | chewbacca | - | - |
+| 1311 | yes | chewbacca | chewbacca | - | - |
+| 1312 | yes | chewbacca | chewbacca | - | - |
+| 1313 | **no** | chewbacca, han | chewbacca, han, luke | - | luke |
+|   | | subjects: A tall, furry Wookiee is in the foreground, holding a blaster rifle. Behind him, a human male with a blaster rifle runs through a smoky corridor, firing a red laser blast. | | | |
+| 1314 | **no** | chewbacca, han | aunt, chewbacca, han, uncle | - | aunt, uncle |
+|   | | subjects: A man in a vest and white shirt, holding a blaster, runs down a corridor. He is followed closely by a large, furry Wookiee. | | | |
+| 1315 | **no** | luke, princess | han, luke, princess | - | han |
+|   | | subjects: A young man in a white robe, holding a rifle, and a woman in a white robe with her hair in a bun, are running down a metallic corridor. The man is in the foreground, looking to his right. | | | |
+| 1316 | **no** | luke, princess, stormtrooper | stormtrooper | luke, princess | - |
+|   | | subjects: A man in light brown robes, with blond hair and a white belt, is running away from the camera. Behind him, two figures in white stormtrooper armor are pursuing him. A second man, also in light brown robes, is running alongside the first. | | | |
+| 1317 | **no** | stormtrooper | chewbacca, stormtrooper | - | chewbacca |
+|   | | subjects: Three stormtroopers in white armor, two in the foreground and one further back, moving through a metallic corridor. | | | |
+| 1318 | yes | luke, princess | luke, princess | - | - |
+| 1319 | yes | luke, princess | luke, princess | - | - |
+| 1320 | **no** | luke, princess | han, luke, princess | - | han |
+|   | | subjects: A young man in a light-colored tunic and pants, holding a blaster, is in the foreground. Behind him and slightly to his left, a woman in a white robe also holds a blaster. | | | |
+| 1321 | **no** | luke, princess | princess | luke | - |
+|   | | subjects: A woman in a white robe and a young man in light tan clothing stand on a narrow platform, facing away from the camera. | | | |
+
+exact 24/38 (63%); missing names 10; extra names 11
+must-get-right: 1313 WRONG, 1315 WRONG, 1320 WRONG
+pre-registered pass line (>= 90% exact and all must-get-right): not passed
