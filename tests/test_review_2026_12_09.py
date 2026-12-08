@@ -90,8 +90,6 @@ def _answer(shots):
     return response
 
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} F2: run_cast asks about a shot with no keyframes and "
-                   "lets the answer ('nobody visible') wipe its cast; the budgie run dir has no keyframes/ at all")
 def test_cast_pass_leaves_a_shot_it_has_no_frames_for_alone(tmp_path, monkeypatch):
     src = _encode_dir(tmp_path, {})   # no keyframes: as in ~/lossy-runs/star_wars_iv_v2 on budgie
     client = MagicMock()

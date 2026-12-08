@@ -1691,9 +1691,21 @@ def run_cast(args):
         sys.exit(1)
     client = _gemini_client(api_key)
 
+    # A shot with no frames is never decided: "who is visibly on screen" with
+    # no images answers "nobody" and would wipe its cast. Fail closed.
+    asked = indices
+    indices = [i for i in asked if shot_keyframes(src, scenes_by_index, i, args.frames_per_shot)]
+    no_frames = [i for i in asked if i not in set(indices)]
+    if asked and (not os.path.isdir(manifest.keyframes_dir(src)) or len(indices) * 2 < len(asked)):
+        print(f"Error: {len(no_frames)}/{len(asked)} shots have no keyframes under "
+              f"{manifest.keyframes_dir(src)}; refusing to recast.")
+        sys.exit(1)
+    if no_frames:
+        print(f"  Warning: {len(no_frames)} shots have no keyframes and keep their cast: {no_frames[:10]}")
+
     cast: dict[int, list[str]] = {}
     log = {"model": ENCODE_MODEL, "frames_per_shot": args.frames_per_shot, "batches": [],
-           "input_tokens": 0, "output_tokens": 0}
+           "input_tokens": 0, "output_tokens": 0, "no_frames": no_frames}
     for b in range(0, len(indices), args.batch):
         batch = indices[b: b + args.batch]
         got, text, (in_tok, out_tok) = _cast_batch(
