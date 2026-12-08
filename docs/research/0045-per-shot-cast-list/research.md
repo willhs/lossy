@@ -168,3 +168,50 @@ or partial figures. To build the window's `characters.json` for the re-render:
 Will's yes. A film-wide cast pass (2,012 shots, about 55 calls at 38 shots each, roughly $2 at
 these rates) is the follow-up if Will wants the same fix for the full run; it would need batches
 cut at scene boundaries rather than every 38 shots.
+
+## Keyframe alignment check (9 Dec 2026, review 2026-12-09 F8): ALIGNED, film-wide
+
+0025's "Gotchas" (repeated in 0031) said `keyframes/` "is misnumbered from about shot 405 on". If
+that were true, the cast pass above, which reads shot `i`'s frames from `keyframes/{i+1:04d}-*.jpg`
+(via the manifest's list, or the files on disk when the manifest lacks the shot), and this note's
+hand labels, cut from the same frames, would both be built on the wrong shot. Checked before any
+film-wide pass. **They are aligned. 0025's gotcha is wrong.** $0, read-only, on the Mac.
+
+**Method** (`check_keyframe_alignment.py`). 33 shots: 20 spread over 0-2069 (including 404, 405,
+406 either side of 0025's boundary) plus every third shot of 1284-1321. For each shot, cut a fresh
+frame from `media/star_wars_iv.mp4` at every keyframe's own timestamp (stage 1's formula from
+`shots.json`'s `start_s`/`duration_s`) and diff it with `keyframes/{i+1:04d}-{j:02d}.jpg` (mean
+absolute grey difference at 64x36, 0-255). Control: the same fresh frames against shots `i-1` and
+`i+1`'s keyframes, which is what an off-by-one would read. Also cut the `start_s`/`end_s` midpoint
+and ask which of shots `i-3..i+3` has the closest keyframe.
+
+**Result.** All 33 aligned.
+
+- Same-timestamp diff, worst frame per shot: **0.7-6.0** (JPEG noise; 31 of 33 under 4).
+- Off-by-one control, best frame per shot: **3.6-78**, and above the same-timestamp diff on every
+  one of the 33 shots. The tightest margins (shot 0 1.1 vs 3.6, 406 2.4 vs 4.1, 2030 2.1 vs 4.4)
+  are static or continuous setups where the neighbour shot looks almost the same.
+- Midpoint nearest shot: its own shot for 32 of 33. The one exception, 1850 (a 0.7 s trench-run
+  shot), is a near tie with 1851 (12.4 vs 12.5), and its same-timestamp diff is 3.2 against 12.6 for
+  the control. By eye, 405 (two suns), 900, 1314, 1850 and 2030 show the same shot on both sides.
+
+**Metadata agrees, for all 2,070 shots, not just the sample.** The files on disk give every shot
+`i` exactly `frames_for_duration(shots.json duration)` frames under `{i+1:04d}-`. `shot_index.json`
+(written with the keyframes, March) has the same `start_s` as `shots.json` for every index.
+`manifest.json` has 2,012 entries (58 shots missing, e.g. 112), but every entry's times match
+`shots.json` and its keyframe names are `{index+1:04d}-*`.
+
+**Likely source of 0025's mistake (not verified; its `/tmp/lossy0025/align` evidence is gone).**
+`shots.json`'s `shots` list is not in index order. Position equals index only for positions 0-96
+and 402-450; 97-399 are shifted by 1-2, 451-2068 by 1, and indices 97, 334 and 451 sit out of
+place. Code that takes `shots[p]` as shot `p`, or that names keyframes `{idx:04d}` without the
+`+1` (as `tools/model_pilot/build_benchmark.py` now names its own copies), sees the wrong shot. The
+cast pass keys on `index`, so it is not affected.
+
+**So:** no keyframe re-extract is needed, and nothing was filed for one. A film-wide cast pass may
+read `keyframes/` as it is. The other F8 points still stand and are not addressed here: the
+budgie full-run dir has no `keyframes/` or `manifest.json` (run the pass on the Mac copy), and
+`CAST_BATCH` cuts every 40 shots rather than at scene boundaries.
+
+Evidence (outside git, the repo is public): side-by-side jpgs and `alignment.json` in the job
+workspace's `evidence/keyframe_alignment/`.

@@ -298,6 +298,7 @@ Ground truth is the RunPod account balance, read before and after (`evidence/spe
   - `shots.json` itself is aligned: frames cut at `start_s`/`end_s` match the descriptions.
   - Anything that reads `keyframes/NNNN-*.jpg` for evaluation will compare against the wrong
     shot. [measured]
+  - **Corrected 9 Dec 2026:** wrong, `keyframes/` is aligned (`{i+1:04d}-*` is shot `i`) for all 2,070 shots; see 0045's "Keyframe alignment check".
 - **RunPod pods cap container RAM at 50GB** (cgroup `memory.max`) even when `free` shows 503GB.
   `enable_model_cpu_offload()` OOM-killed Kandinsky silently three times. [measured]
 - **A process launched with `nohup … &` over SSH died with the session.** Use `setsid nohup …

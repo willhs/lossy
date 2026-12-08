@@ -198,7 +198,7 @@ the headline. [Speculative]
 **Smallest next step.**
 - Score Seinfeld S01E03's 315 existing shots.
 - Cut the source frames fresh from the video at each shot's `start_s`/`end_s`. The SW4 encode's
-  `keyframes/` is misnumbered from about shot 405 (0025 "Gotchas"). [Direct]
+  `keyframes/` is misnumbered from about shot 405 (0025 "Gotchas"). [Direct] **Corrected 9 Dec 2026:** wrong, `keyframes/` is aligned (`{i+1:04d}-*` is shot `i`) for all 2,070 shots; see 0045's "Keyframe alignment check".
 
 **Cost.**
 - $0 compute on CPU with a local image-embedding model. That is a new dependency, which needs
@@ -392,7 +392,7 @@ standard behind item 1.
    ambience pass, about a sixth of the SW4 budget (0030), can be dropped.
 3. **Keep what item 1 will need after the run:** the per-shot clips (not only the stitched film),
    the exact `keep_name` list used, and a note that source frames must be cut fresh, because the
-   encode's keyframes are misnumbered.
+   encode's keyframes are misnumbered. (Since corrected: they are aligned, see 0045.)
 
 ## Ruled out, and why
 
