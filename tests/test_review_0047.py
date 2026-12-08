@@ -109,8 +109,6 @@ def supervised(monkeypatch):
         signal.signal(s, h)
 
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} G3: capped_run upgrades rc to 5 (pod not confirmed gone) "
-                   "only from rc 0, so exit 7 with a pod still billing reads as 'only exhausted shots left'")
 def test_exit_7_with_a_pod_left_up_reports_the_pod(tmp_path, supervised, monkeypatch):
     monkeypatch.setattr(capped_run, "sweep", lambda scope, *a, **k: ["pod-still-up"])
     cmd = [sys.executable, "-c", f"import sys; sys.exit({config.EXIT_ONLY_EXHAUSTED_SHOTS})"]
@@ -141,8 +139,6 @@ def test_attempts_that_add_keyframes_count_as_progress(tmp_path, supervised):
 
 # --------------------------------------------------------------------------- G5: audio exit code
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} G5: run_audio/run_speech stop on 8 failures in a row but "
-                   "main() still exits 0, so capped_run reads a stopped ambience pass as finished")
 def test_an_audio_pass_that_stops_early_exits_nonzero(tmp_path, monkeypatch):
     _shots(monkeypatch, 20)
 

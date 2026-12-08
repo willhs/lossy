@@ -497,8 +497,21 @@ def run_ab_manifest(args, strategy: GenerationStrategy, jobs: list[dict]):
 # ---------------------------------------------------------------------------
 
 
-def run_audio(args, strategy: AudioStrategy):
-    """Audio generation loop: read prompts, generate audio clips, track progress."""
+def _pass_outcome(incomplete: list[int], stopped_early: bool, unit: str) -> DecodeOutcome:
+    """Report an audio/speech pass's leftovers and wrap them for ``main``'s exit code."""
+    if incomplete:
+        print(f"  INCOMPLETE: {len(incomplete)} {unit} not generated: {incomplete[:20]}"
+              f"{' ...' if len(incomplete) > 20 else ''}")
+    return DecodeOutcome(incomplete, stopped_early)
+
+
+def run_audio(args, strategy: AudioStrategy) -> DecodeOutcome:
+    """Audio generation loop: read prompts, generate audio clips, track progress.
+
+    Returns a ``DecodeOutcome`` over the selected shots (a shot with no sound
+    description counts as done), so ``main`` exits with the same contract as a
+    video decode: 1 when the pass stopped early, 7 when only failed shots are left
+    (research 0047 G5)."""
     output_dir = args.output_dir
 
     try:
@@ -537,6 +550,7 @@ def run_audio(args, strategy: AudioStrategy):
     generated = 0
     skipped = 0
     consecutive_failures = 0
+    stopped_early = False
 
     to_generate = total - len(completed_set) - len(skipped_set)
     print(f"Generating audio for {total} shots via {strategy.name} "
@@ -604,6 +618,7 @@ def run_audio(args, strategy: AudioStrategy):
 
         if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
             print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")
+            stopped_early = True
             break
 
     # Final save
@@ -614,6 +629,9 @@ def run_audio(args, strategy: AudioStrategy):
           f"{len(progress.get('skipped', []))} skipped (no sound), "
           f"{len(progress['failed'])} failed")
     print(f"  Estimated cost: ${progress['total_cost_estimate']:.2f}")
+    return _pass_outcome([p["index"] for p in prompts
+                          if p["index"] not in completed_set and p["index"] not in skipped_set],
+                         stopped_early, "shots")
 
 
 # ---------------------------------------------------------------------------
@@ -621,7 +639,7 @@ def run_audio(args, strategy: AudioStrategy):
 # ---------------------------------------------------------------------------
 
 
-def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy"):
+def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> DecodeOutcome:
     """Speech generation loop: one TTS clip per global dialog line.
 
     Reads prompts.json v2 (``dialog`` is a flat subtitle timeline) and
@@ -632,6 +650,9 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy"):
     and ``voice_casting.py``), each line is voiced by its attributed
     character's mapped voice; otherwise every line falls back to
     ``strategy`` (the single ``--speech-voice``) unchanged from before.
+
+    Returns a ``DecodeOutcome`` over the selected dialog lines, with the video
+    decode's exit-code contract (research 0047 G5).
     """
     output_dir = args.output_dir
 
@@ -650,7 +671,7 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy"):
             selected_shots = selected_shots[:args.limit]
         if not selected_shots:
             print("No shots selected by --start-index/--limit; nothing to do.")
-            return
+            return DecodeOutcome([], False)
         window_start = selected_shots[0]["start_s"]
         window_end = selected_shots[-1]["start_s"] + selected_shots[-1]["duration_s"]
         line_indices = [i for i, line in enumerate(dialog)
@@ -700,6 +721,7 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy"):
     completed_set = set(progress["completed"])
     generated = 0
     consecutive_failures = 0
+    stopped_early = False
 
     print(f"Generating speech for {len(line_indices)} dialog lines via ElevenLabs TTS "
           f"({len(completed_set)} done)...")
@@ -742,11 +764,13 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy"):
         manifest.write_json_atomic(progress_path, progress)
 
         if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
-            print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")
+            print(f"{MAX_CONSECUTIVE_FAILURES} lines failed in a row, saving progress and stopping.")
+            stopped_early = True
             break
 
     print(f"\nDone. Generated {generated} speech clips.")
     print(f"  Estimated cost: ${progress['total_cost_estimate']:.2f}")
+    return _pass_outcome([i for i in line_indices if i not in completed_set], stopped_early, "dialog lines")
 
 
 from stitch import stitch_clips  # noqa: E402,F811 -- re-export for backwards compat
@@ -891,7 +915,9 @@ def main():
         if audio_name not in audio_strategies:
             sys.exit(f"--audio-strategy {audio_name} is stitch-only: it reuses the clips' own audio.")
         audio_strategy = audio_strategies[audio_name]()
-        run_audio(args, audio_strategy)
+        outcome = run_audio(args, audio_strategy)
+        if outcome.exit_code:
+            sys.exit(outcome.exit_code)  # stopped early (resume me) or only failed shots left
     elif args.speech:
         if args.speech_strategy == "kokoro":
             # "Roger" is an ElevenLabs name; only honor an explicit --speech-voice
@@ -900,7 +926,9 @@ def main():
             speech_strategy = KokoroSpeechStrategy(voice=voice)
         else:
             speech_strategy = SpeechStrategy(voice=args.speech_voice)
-        run_speech(args, speech_strategy)
+        outcome = run_speech(args, speech_strategy)
+        if outcome.exit_code:
+            sys.exit(outcome.exit_code)
     else:
         strategies = {
             "replicate-wan": lambda: ReplicateWanStrategy(),

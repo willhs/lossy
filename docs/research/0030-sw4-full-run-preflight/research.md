@@ -109,12 +109,14 @@ RUN=~/lossy-runs/star_wars_iv_v2
 # 0. Free plan check (no pod, no network): 2070 shots, 2687 clips expected
 uv run python decode.py $RUN --strategy runpod-ltx25 --dry-run
 
-# 1. Video under the cap (exit 0 finished, 3 cap reached, 4 retries exhausted, 5 pod unconfirmed)
+# 1. Video under the cap (exit 0 finished, 3 cap reached, 4 retries exhausted, 5 pod unconfirmed,
+#    7 every shot tried and only ones that failed every attempt left: re-run to retry them, or accept the gaps)
 uv run python tools/capped_run.py --cap 27 --margin 0.5 --no-project --output-dir $RUN \
   --progress $RUN/decode_progress_runpod-ltx25.json --total-shots 2070 --shots $RUN/shots.json \
   -- uv run python decode.py $RUN --strategy runpod-ltx25 [--style-prefix "<B4b>"]
 
 # 2. Ambience only if money is left: same cap, measured from step 1's starting balance
+#    (same exit codes: the audio pass exits 1 when it stops early, so capped_run resumes it)
 uv run python tools/capped_run.py --cap 27 --margin 0.5 --no-project --output-dir $RUN --baseline <step-1 baseline> \
   -- uv run python decode.py $RUN --audio --audio-strategy runpod-mmaudio
 

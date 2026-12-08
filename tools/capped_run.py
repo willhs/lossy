@@ -42,8 +42,8 @@ Not covered: fal and other non-RunPod spend; balance LAG (RunPod crediting spend
 late) beyond what the reserve and --burn-per-hr bound.
 
 Exit codes: 0 command succeeded, 3 stopped by the cap/projection, 4 retries exhausted
-(--retries + 1 attempts in a row without progress), 5 the command succeeded but a pod
-could not be confirmed terminated (check the RunPod console), 6 stopped because spend
+(--retries + 1 attempts in a row without progress), 5 the command succeeded or exited 7
+but a pod could not be confirmed terminated (check the RunPod console), 6 stopped because spend
 could not be measured (balance unreadable for --max-stale seconds, or the watcher
 failed), 7 the command tried every shot and only ones that failed every attempt are
 left (decode's own exit 7; re-run to try them again, or accept the gaps),
@@ -545,7 +545,9 @@ def main() -> int:
         run.stop("finished")   # no-op on the reason if one is set; takes the launch lock
         time.sleep(2)
         leftover = sweep(scope)
-        if leftover and rc == 0:
+        # A pod still billing outranks "finished" and "only exhausted shots left":
+        # both read as nothing more to do, so either would hide it (research 0047 G3).
+        if leftover and rc in (0, RC_EXHAUSTED):
             rc = 5
     if rc == 4 and a.output_dir:
         try:

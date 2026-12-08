@@ -33,9 +33,9 @@ task's "2069 shots" is 2,070 (indices 0-2069, measured below). Nothing here was 
 |---|---|---|---|---|---|
 | G1 | 8 always-failing shots in a row wall off the rest of the film | F4 x F5 | **High** if it happens; trigger unmeasured | test; source | `79246faa` |
 | G2 | A decode that crashes after 1-4 new shots looks like "no progress" to capped_run | F5 | Low | test; source | `08bbbbc3` (fixed: per-shot save) |
-| G3 | Exit 7 with a pod still up is reported as 7, not 5 | F5 | Low-medium (billing) | test; source | `32e0212d` |
+| G3 | Exit 7 with a pod still up is reported as 7, not 5 | F5 | Low-medium (billing) | test; source | `32e0212d` (fixed: 7 upgrades to 5) |
 | G4 | capped_run's progress check can't see the keyframe phase | F5 | Low | test; source | `08bbbbc3` (fixed: keyframes count) |
-| G5 | Audio and speech passes that stop early still exit 0 | F4 | Low (only if ambience runs) | test; source | `32e0212d` |
+| G5 | Audio and speech passes that stop early still exit 0 | F4 | Low (only if ambience runs) | test; source | `32e0212d` (fixed: DecodeOutcome exit code) |
 | G6 | Exit 7 never gives a transient failure a second try | F5 | Low-medium | test; source | `79246faa` |
 
 ### G1. A cluster of exhausted shots stops every resume at the same place
