@@ -1,0 +1,11 @@
+kind	what	why	evidence	result
+premise	The five commits are on main; 0046's F2-F5 tests carry no xfail now	Check before reviewing	git show --stat; tests/test_review_2026_12_09.py	premise true; shot count is 2070 not 2069
+method	Read each fix against the run's paths (budgie no-keyframes dir, Mac encode, crash resume, capped_run exit codes) rather than the fix's own test	The task asks whether the fixes cover the real paths	encode.py run_cast; decode.py run_decode; tools/capped_run.py main	6 gaps
+measure	Measured shot selection and keyframe coverage on the Mac's SW4 encode with the code's own functions, read-only	Observe instead of argue; $0	measure_paths.py -> evidence/measure_paths.txt	0/2070 shots without frames; 58 via fallback; batches and windows consecutive
+ruled-out	shots.json list disorder affecting cast batches or decode windows	0045 flagged it	manifest.py:270 sorts by index; measure_paths windows exact	not a finding
+ruled-out	Progress path mismatch for the keyframe strategy under --ltx-one-stage	Would silently revert F5	strategy name constant runpod-ltx25-keyframe	not a finding
+ruled-out	Dead pod triggering F4 stop	Would make G1 common	_reprovision_if_pod_gone swaps the pod in-process	G1 needs shot-level failures
+decision	Rank G1 high despite unmeasured trigger	Consequence is the whole remaining film waiting for a human, plus up to ~4 h pod time per relaunch	constants CLIP_ATTEMPTS=3, timeout 300s, CLIP_WEDGE_STRIKES=2	ranked first
+decision	Group six gaps into three Steady tasks by the code they touch	Avoid task spam; overlapping touches chain anyway	79246faa (decode loop), 08bbbbc3 (progress visibility), 32e0212d (exit codes)	filed headless
+decision	Not filed: unanswered cast shots not re-asked on resume; registry swap between resumes; dead -1 branch in progress_now	Same as single-run behaviour or no run impact	cast_run1.json unanswered []	noted in README only
+verify	Each new test fails on its own assertion with --runxfail, passes as xfail without	Strict xfail must flip when fixed	pytest tests/test_review_0047.py	6 failed / 6 xfailed
