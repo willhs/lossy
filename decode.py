@@ -223,7 +223,7 @@ def run_decode(args, strategy: GenerationStrategy) -> list[int]:
     completed_set = set(progress["completed"])
     total = len(prompts)
     generated = 0
-    errors = 0
+    consecutive_failures = 0
 
     print(f"Generating {total} clips via {strategy.name} ({len(completed_set)} already done)...")
 
@@ -268,7 +268,6 @@ def run_decode(args, strategy: GenerationStrategy) -> list[int]:
             generated += 1
             _record_success(progress, completed_set, idx, results)
         else:
-            errors += 1
             if idx not in progress["failed"]:  # a resume re-fails a shot already listed
                 progress["failed"].append(idx)
             # Retry once after a short wait
@@ -279,12 +278,17 @@ def run_decode(args, strategy: GenerationStrategy) -> list[int]:
                 generated += 1
                 _record_success(progress, completed_set, idx, results)
 
+        # Only a shot that failed both attempts counts, and only in a row: a
+        # recovered blip is not an error, and a lifetime total would stop a
+        # 2,000-shot run after 21 blips.
+        consecutive_failures = 0 if results else consecutive_failures + 1
+
         # Save progress every 5 clips
         if generated % 5 == 0:
             manifest.write_json_atomic(progress_path, progress)
 
-        if errors > 20:
-            print("Too many errors, saving progress and stopping.")
+        if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+            print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")
             break
 
     # Finish pipelined audio (last shot + wait for thread)
@@ -330,6 +334,9 @@ def run_decode(args, strategy: GenerationStrategy) -> list[int]:
 # ---------------------------------------------------------------------------
 # A/B manifest runner (research 0028)
 # ---------------------------------------------------------------------------
+
+# A dead pod fails every shot; a blip fails one. Stop on this many exhausted shots in a row.
+MAX_CONSECUTIVE_FAILURES = 8
 
 AB_JOB_KEYS = ("shot", "arm", "seed", "frames", "prompt")
 
@@ -498,7 +505,7 @@ def run_audio(args, strategy: AudioStrategy):
     total = len(prompts)
     generated = 0
     skipped = 0
-    errors = 0
+    consecutive_failures = 0
 
     to_generate = total - len(completed_set) - len(skipped_set)
     print(f"Generating audio for {total} shots via {strategy.name} "
@@ -546,7 +553,6 @@ def run_audio(args, strategy: AudioStrategy):
             generated += 1
             _record_success(progress, completed_set, idx, results)
         else:
-            errors += 1
             if idx not in progress["failed"]:  # a resume re-fails a shot already listed
                 progress["failed"].append(idx)
             print(f"  Retrying shot {idx} in 10s...")
@@ -556,12 +562,17 @@ def run_audio(args, strategy: AudioStrategy):
                 generated += 1
                 _record_success(progress, completed_set, idx, results)
 
+        # Only a shot that failed both attempts counts, and only in a row: a
+        # recovered blip is not an error, and a lifetime total would stop a
+        # 2,000-shot run after 21 blips.
+        consecutive_failures = 0 if results else consecutive_failures + 1
+
         # Save progress every 5 clips
         if generated % 5 == 0:
             manifest.write_json_atomic(progress_path, progress)
 
-        if errors > 20:
-            print("Too many errors, saving progress and stopping.")
+        if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+            print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")
             break
 
     # Final save
@@ -657,7 +668,7 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy"):
 
     completed_set = set(progress["completed"])
     generated = 0
-    errors = 0
+    consecutive_failures = 0
 
     print(f"Generating speech for {len(line_indices)} dialog lines via ElevenLabs TTS "
           f"({len(completed_set)} done)...")
@@ -692,14 +703,15 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy"):
             progress["completed"].append(i)
             completed_set.add(i)
             generated += 1
+            consecutive_failures = 0
         else:
-            errors += 1
+            consecutive_failures += 1
             progress["failed"].append(i)
 
         manifest.write_json_atomic(progress_path, progress)
 
-        if errors > 20:
-            print("Too many errors, saving progress and stopping.")
+        if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+            print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")
             break
 
     print(f"\nDone. Generated {generated} speech clips.")

@@ -131,8 +131,6 @@ def test_cast_pass_keeps_the_batches_it_already_has_when_a_later_call_fails(tmp_
 
 # --------------------------------------------------------------------------- decode retries
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} F4: run_decode counts a shot whose retry SUCCEEDED as an "
-                   "error, and the count never resets, so a long run stops after 21 recovered blips")
 def test_shots_whose_retry_succeeds_do_not_stop_the_run(tmp_path, monkeypatch):
     import decode
     from clip_types import ClipResult
@@ -245,3 +243,25 @@ def test_keyframe_dry_run_plans_the_clips_the_run_will_render(tmp_path, capsys):
         ltx_one_stage=True))
     out = capsys.readouterr().out
     assert "1 clips" in out and "one-stage" in out, out
+
+
+def test_consecutive_exhausted_shots_stop_the_run(tmp_path, monkeypatch):
+    import decode
+    from strategies_video import GenerationStrategy
+
+    entries = [{"index": i, "duration_s": 2.0, "description": {"action": "A door opens."}} for i in range(30)]
+    monkeypatch.setattr(decode.manifest, "load_shots", lambda _: (entries, {}))
+    monkeypatch.setattr(decode.manifest, "check_encode_fingerprint", lambda *a: True)
+    monkeypatch.setattr(decode.time, "sleep", lambda _: None)
+
+    class Dead(GenerationStrategy):
+        name = "mock-dead"
+        calls: list = []
+
+        def generate(self, prompt, clips_dir, idx, duration_s, **kw):
+            self.calls.append(idx)
+            return []
+
+    incomplete = decode.run_decode(SimpleNamespace(output_dir=str(tmp_path), start_index=0, limit=None), Dead())
+    assert len(incomplete) == 30
+    assert len(set(Dead.calls)) == decode.MAX_CONSECUTIVE_FAILURES  # stopped, did not grind through all 30
