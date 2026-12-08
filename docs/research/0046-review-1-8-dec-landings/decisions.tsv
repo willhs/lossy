@@ -1,0 +1,13 @@
+kind	what	why	evidence	result
+premise	Window is 21 commits since 1 Dec 00:00 (+2 interleaved 30 Nov margin-guard commits), not ~25	git --since with a bare date uses the current time of day, which printed only 7	git log --since='2026-12-01 00:00' --oneline | wc -l -> 21	reviewed 23
+premise	Ran dry runs on a copy of the real run dir instead of a synthetic encode	This job is on budgie, where ~/lossy-runs/star_wars_iv_v2 exists; read-only rule kept by copying to the workspace	rsync -a to workspace scratch/; hostname budgie	real 2070-shot dry run, $0
+scope	Reviewed pre-December code (decode loop, capped_run) as well as the window's diff	Task asks what would break or waste money on the full run (retries, caps, resume), not only what changed	task notes	F4, F5 filed
+decision	One test file tests/test_review_2026_12_09.py, every test xfail(strict) with reason 'review 2026-12-09 Fn'	Task asks for expected-fail tests so named; strict makes a fix flip them visibly	pytest --runxfail: 7 failed for the stated reasons; normal: 7 xfailed	committed
+decision	F5a uses 250 shots/attempt (9 attempts needed), not 300	300/attempt finishes on the 7th attempt, which retries=6 allows, so the first draft passed and proved nothing	--runxfail first run: F5a passed; after change: rc 4 after 7 attempts	fixed test
+finding	Run registry scores 27/38 (4 wrong names) on 0045's labels, not 0045's 24/38 (11)	0045 read the Mac encode; the run uses budgie's 22 Nov copy; window shots 1285/1291/1307/1314 differ	score_cast.py on scratch copy; cast_run1.json applied via apply_cast -> 34/38	F7 filed
+finding	Run dir has no keyframes/ and no manifest.json	Makes F2 (cast pass fails open) live on the run machine	ls ~/lossy-runs/star_wars_iv_v2	F2 filed
+decision	Did not ssh to the Mac to check keyframe alignment (F8) or the Mac registry (F7)	Task forbids logins; read-only ls of the primary checkout found no output/ on budgie	ls ~/projects/lossy/output: no such dir	filed as $0 Mac checks
+decision	Balance below the run's own start rule not filed	[HUMAN] top-up task d3f1ef86 already exists	0043 balance $24.41; steady_list_tasks	mentioned only
+decision	Shot 48 Luke-on-trooper not filed separately	It is an instance of the uncorrected cast map (F7/F8), flagged since 0024	dry run first keyframe prompt	mentioned only
+decision	F9 put in idea lane, attended	Whether the run carries costumes is Will's product call	0038 gate vs decode.py --costume-file one scene; two-scene dry run rc 1	filed
+decision	One Steady task per finding (9) under goal b33ea4e0, with touches so overlapping jobs chain	Task: one task per real finding	steady_create_task x9	filed

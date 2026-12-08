@@ -1,0 +1,44 @@
+| shot | exact | truth | map | missing | extra |
+|---|---|---|---|---|---|
+| 1284 | yes | chewbacca | chewbacca | - | - |
+| 1285 | **no** | han, luke | han | luke | - |
+| 1286 | yes | princess | princess | - | - |
+| 1287 | **no** | han, luke | han | luke | - |
+| 1288 | **no** | chewbacca, han, luke, princess | chewbacca, han, princess | luke | - |
+| 1289 | yes | stormtrooper | stormtrooper | - | - |
+| 1290 | yes | obi | obi | - | - |
+| 1291 | yes | obi, stormtrooper | obi, stormtrooper | - | - |
+| 1292 | yes | obi | obi | - | - |
+| 1293 | yes | stormtrooper | stormtrooper | - | - |
+| 1294 | yes | obi, stormtrooper | obi, stormtrooper | - | - |
+| 1295 | yes | obi, stormtrooper | obi, stormtrooper | - | - |
+| 1296 | yes | obi | obi | - | - |
+| 1297 | **no** | chewbacca, han, luke, princess | princess | chewbacca, han, luke | - |
+| 1298 | yes | stormtrooper | stormtrooper | - | - |
+| 1299 | yes | c, r2 | c, r2 | - | - |
+| 1300 | yes | stormtrooper | stormtrooper | - | - |
+| 1301 | yes | stormtrooper | stormtrooper | - | - |
+| 1302 | **no** | chewbacca, han, luke, princess, stormtrooper | chewbacca, han, luke, princess | stormtrooper | - |
+| 1303 | yes | stormtrooper | stormtrooper | - | - |
+| 1304 | yes | chewbacca, han, luke, princess, stormtrooper | chewbacca, han, luke, princess, stormtrooper | - | - |
+| 1305 | yes | luke, princess | luke, princess | - | - |
+| 1306 | yes | han, stormtrooper | han, stormtrooper | - | - |
+| 1307 | yes | han | han | - | - |
+| 1308 | yes | han, stormtrooper | han, stormtrooper | - | - |
+| 1309 | yes | chewbacca | chewbacca | - | - |
+| 1310 | yes | chewbacca | chewbacca | - | - |
+| 1311 | yes | chewbacca | chewbacca | - | - |
+| 1312 | yes | chewbacca | chewbacca | - | - |
+| 1313 | **no** | chewbacca, han | chewbacca, han, luke | - | luke |
+| 1314 | yes | chewbacca, han | chewbacca, han | - | - |
+| 1315 | **no** | luke, princess | han, luke, princess | - | han |
+| 1316 | **no** | luke, princess, stormtrooper | stormtrooper | luke, princess | - |
+| 1317 | **no** | stormtrooper | chewbacca, stormtrooper | - | chewbacca |
+| 1318 | yes | luke, princess | luke, princess | - | - |
+| 1319 | yes | luke, princess | luke, princess | - | - |
+| 1320 | **no** | luke, princess | han, luke, princess | - | han |
+| 1321 | **no** | luke, princess | princess | luke | - |
+
+exact 27/38 (71%); missing names 10; extra names 4
+must-get-right: 1313 WRONG, 1315 WRONG, 1320 WRONG
+pre-registered pass line (>= 90% exact and all must-get-right): not passed

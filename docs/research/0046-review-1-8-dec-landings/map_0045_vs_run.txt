@@ -1,0 +1,5 @@
+1285 0045 map: ['aunt', 'han', 'uncle']  budgie map: ['han']
+1291 0045 map: ['grand', 'obi', 'stormtrooper']  budgie map: ['obi', 'stormtrooper']
+1307 0045 map: ['aunt', 'han', 'uncle']  budgie map: ['han']
+1314 0045 map: ['aunt', 'chewbacca', 'han', 'uncle']  budgie map: ['chewbacca', 'han']
+shots differing: 4 of 38
