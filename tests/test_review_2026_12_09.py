@@ -252,9 +252,8 @@ def test_decode_that_tried_every_shot_exits_with_the_exhausted_code(tmp_path, mo
 
 # --------------------------------------------------------------------------- the free plan check
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} F6: --dry-run with runpod-ltx25-keyframe prints the keyframe "
-                   "routing only: no clip graphs are built, --ltx-one-stage is ignored, done shots are re-planned")
 def test_keyframe_dry_run_plans_the_clips_the_run_will_render(tmp_path, capsys):
+    """F6: the keyframe dry run builds every remaining clip's graph, one-stage, skipping done shots."""
     import decode
 
     shots = [{"index": 0, "start_s": 0.0, "end_s": 3.0, "duration_s": 3.0,
@@ -262,12 +261,17 @@ def test_keyframe_dry_run_plans_the_clips_the_run_will_render(tmp_path, capsys):
     (tmp_path / "shots.json").write_text(json.dumps({"format": "v2", "shots": shots, "dialog": []}))
     (tmp_path / "characters.json").write_text(json.dumps({"characters": [
         {"name": "luke_skywalker", "display_name": "Luke", "description": "A real man, age 20.", "shots": [0]}]}))
-    decode.dry_run_keyframes(SimpleNamespace(
+    args = SimpleNamespace(
         output_dir=str(tmp_path), start_index=0, limit=None, style_prefix=None, costume_file=None,
         keyframe_fal_cap=1.0, keyframe_generator="pod", keyframe_mixed_shots=False, keyframe_end_frame=0.0,
-        ltx_one_stage=True))
+        ltx_one_stage=True)
+    decode.dry_run_keyframes(args)
     out = capsys.readouterr().out
     assert "1 clips" in out and "one-stage" in out, out
+
+    (tmp_path / "decode_progress_runpod-ltx25-keyframe.json").write_text(json.dumps({"completed": [0]}))
+    decode.dry_run_keyframes(args)
+    assert "1 already done, 0 to generate as 0 clips" in capsys.readouterr().out
 
 
 def test_consecutive_exhausted_shots_stop_the_run(tmp_path, monkeypatch):

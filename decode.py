@@ -15,6 +15,8 @@ import sys
 import time
 from dataclasses import dataclass
 
+import numpy as np  # noqa: E402
+from ingredients import SheetPanel  # noqa: E402
 from keyframes import KeyframeSetupError, load_costumes  # noqa: E402
 from runpod_pod import GatedModelError, check_gated_access  # noqa: E402
 
@@ -942,9 +944,8 @@ def main():
             sys.exit(outcome.exit_code)  # shots remain failed/undecoded: not a finished film
 
 
-def dry_run_shot_plan(args) -> None:
-    """Build every remaining shot's prompts and ComfyUI graphs, as a real decode
-    would, and print the totals. No pod, no network, nothing written."""
+def _dry_run_inputs(args) -> tuple[list[dict], dict, str | None]:
+    """The shots in scope (--start-index/--limit), characters.json and the style prefix."""
     try:
         prompts, _ = manifest.load_shots(args.output_dir)
     except FileNotFoundError:
@@ -953,35 +954,61 @@ def dry_run_shot_plan(args) -> None:
         prompts = [p for p in prompts if p["index"] >= args.start_index]
     if args.limit:
         prompts = prompts[:args.limit]
-    strategy_cls = VIDEO_STRATEGIES[args.strategy].cls
-    done = set()
-    progress_path = manifest.decode_progress_path(args.output_dir, strategy_cls.name)
-    if os.path.exists(progress_path):
-        with open(progress_path) as f:
-            done = set(json.load(f).get("completed", []))
     characters_data = {}
     if os.path.exists(manifest.characters_path(args.output_dir)):
         with open(manifest.characters_path(args.output_dir)) as f:
             characters_data = json.load(f)
     style = getattr(args, "style_prefix", None) or manifest.load_style_prefix(args.output_dir)
-    probe = object.__new__(strategy_cls)   # skip __init__: it creates a RunPod session
+    return prompts, characters_data, style
+
+
+def _dry_run_probe(args, strategy_cls, characters_data: dict, style: str | None):
+    """A strategy instance with its prompt state set and no RunPod session (__init__ is skipped)."""
+    probe = object.__new__(strategy_cls)
     probe._init_character_identity(build_character_shot_map(characters_data), characters_data, style,
                                    _scene_costumes(args, characters_data))
     if getattr(args, "ltx_one_stage", False) is True:
         if not issubclass(strategy_cls, RunPodLtx25Strategy):
             sys.exit("--ltx-one-stage needs an LTX-2.5 strategy (runpod-ltx25*).")
         probe.one_stage = True
+    return probe
+
+
+def dry_run_shot_plan(args) -> None:
+    """Build every remaining shot's prompts and ComfyUI graphs, as a real decode
+    would, and print the totals. No pod, no network, nothing written."""
+    prompts, characters_data, style = _dry_run_inputs(args)
+    strategy_cls = VIDEO_STRATEGIES[args.strategy].cls
+    probe = _dry_run_probe(args, strategy_cls, characters_data, style)
+    _print_shot_plan(args, probe, prompts, characters_data, style)
+    print("Dry run OK. No network call was made and nothing was written.")
+
+
+def _print_shot_plan(args, probe, prompts: list[dict], characters_data: dict, style: str | None,
+                     first_image=lambda entry: None) -> None:
+    """Build the graph of every clip the run would still render, and print the totals.
+
+    Shots the progress file has are skipped, as a real decode skips them.
+    ``first_image(entry)`` returns the shot's part-0 start image (a placeholder
+    name) and sets any per-shot state the probe's graph builder reads.
+    """
+    done = set()
+    progress_path = manifest.decode_progress_path(args.output_dir, probe.name)
+    if os.path.exists(progress_path):
+        with open(progress_path) as f:
+            done = set(json.load(f).get("completed", []))
     todo = [p for p in prompts if p["index"] not in done]
     parts = frames = 0
     for entry in todo:
         counts = probe._target_durations(entry["duration_s"])
         text = probe.format_prompt(entry)
+        start = first_image(entry)
         for i, n in enumerate(counts):   # building the graph is what rejects a bad frame count
-            probe._build_workflow(probe._part_prompt(text, entry, i, len(counts)),
-                                  entry["index"] + i, length=n, start_image="chain.png" if i else None)
+            probe._build_clip_workflow(probe._part_prompt(text, entry, i, len(counts)),
+                                       entry["index"] + i, n, start_image="chain.png" if i else start)
         parts += len(counts)
         frames += sum(counts)
-    print(f"Shot plan for {args.output_dir} via {strategy_cls.name}"
+    print(f"Shot plan for {args.output_dir} via {probe.name}"
           f"{' one-stage 640x352' if getattr(probe, 'one_stage', False) else ''} (dry run):")
     print(f"  {len(prompts)} shots in scope, {len(prompts) - len(todo)} already done, "
           f"{len(todo)} to generate as {parts} clips ({frames / probe.FPS / 60:.1f} min of video).")
@@ -989,34 +1016,42 @@ def dry_run_shot_plan(args) -> None:
           f"{len(characters_data.get('characters', [])) or 'none (no identity blocks)'}")
     if todo:
         print(f"  First prompt (shot {todo[0]['index']}): {probe.format_prompt(todo[0])[:400]}")
-    print("Dry run OK. No network call was made and nothing was written.")
 
 
 def dry_run_keyframes(args) -> None:
-    """Print which shots would get a keyframe and which fall back to text. No network, no files written."""
-    try:
-        prompts, _ = manifest.load_shots(args.output_dir)
-    except FileNotFoundError:
-        sys.exit(f"Error: {manifest.shots_path(args.output_dir)} not found. Run encoder first.")
-    if args.start_index:
-        prompts = [p for p in prompts if p["index"] >= args.start_index]
-    if args.limit:
-        prompts = prompts[:args.limit]
-    characters_data = {}
-    if os.path.exists(manifest.characters_path(args.output_dir)):
-        with open(manifest.characters_path(args.output_dir)) as f:
-            characters_data = json.load(f)
-    probe = object.__new__(RunPodLtx25KeyframeStrategy)   # skip __init__: it creates a RunPod session
-    probe._init_character_identity(
-        build_character_shot_map(characters_data), characters_data,
-        getattr(args, "style_prefix", None) or manifest.load_style_prefix(args.output_dir),
-        _scene_costumes(args, characters_data))
+    """Print which shots would get a keyframe and which fall back to text, then build
+    every remaining clip's graph as dry_run_shot_plan does, with a placeholder first
+    frame on keyframe shots. No network, no files written."""
+    prompts, characters_data, style = _dry_run_inputs(args)
+    probe = _dry_run_probe(args, RunPodLtx25KeyframeStrategy, characters_data, style)
     probe._fal_cap_usd = args.keyframe_fal_cap
     probe._generator_kind = args.keyframe_generator
     probe._mixed_shots = getattr(args, "keyframe_mixed_shots", False)
     probe._end_frame = getattr(args, "keyframe_end_frame", 0.0)
+    probe._anchor_end = getattr(args, "keyframe_anchor_end", 0.0)
+    probe._anchor_mid = getattr(args, "keyframe_anchor_mid", 0.0)
+    probe._ingredients = getattr(args, "keyframe_ingredients", False)
     print(f"Keyframe plan for {len(prompts)} shots of {args.output_dir} (dry run):")
     print("\n".join(probe.describe_plan(prompts)))
+
+    routes = {r.shot: r for r in probe.plan(prompts)}
+
+    def first_image(entry: dict) -> str | None:
+        # The state _first_part_start_image would leave after a successful upload.
+        route = routes[entry["index"]]
+        keyframed = route.keyframe
+        probe._anchor = "keyframe.png" if keyframed else None
+        probe._end = "end_frame.png" if (keyframed and probe._end_frame > 0
+                                          and probe._takes_end_frame(entry)) else None
+        probe._sheet = None
+        if keyframed and probe._ingredients:   # the sheet prompt reads only the panels' words
+            blank = np.zeros((1, 1, 3), np.uint8)
+            probe._sheet = ("reference_sheet.png", [
+                SheetPanel("Character", probe._characters_by_name[n]["description"] + probe.SHEET_VIEWS, blank)
+                for n in route.characters])
+        return probe._anchor
+
+    _print_shot_plan(args, probe, prompts, characters_data, style, first_image)
     print("Dry run OK. No network call was made and nothing was written.")
 
 
