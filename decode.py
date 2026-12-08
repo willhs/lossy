@@ -13,12 +13,14 @@ import json
 import os
 import sys
 import time
+from dataclasses import dataclass
 
 from keyframes import KeyframeSetupError, load_costumes  # noqa: E402
 from runpod_pod import GatedModelError, check_gated_access  # noqa: E402
 
 from config import (  # noqa: E402 -- re-export for backwards compat
     DECODE_AUDIO_STRATEGIES,
+    EXIT_ONLY_EXHAUSTED_SHOTS,
     MUSIC_STRATEGIES,
     VIDEO_STRATEGIES,
     VIDEO_STRATEGY_NAMES,
@@ -164,21 +166,41 @@ def _record_success(progress: dict, completed_set: set, idx: int, results: list)
 # ---------------------------------------------------------------------------
 
 
-def run_decode(args, strategy: GenerationStrategy) -> list[int]:
+@dataclass(frozen=True)
+class DecodeOutcome:
+    """How one decode pass ended.
+
+    ``incomplete``: shots in the --start-index/--limit scope still not decoded
+    (failed, or never reached). ``stopped_early``: the loop gave up on too many
+    exhausted shots in a row before trying every shot, so a resume has work to do.
+    """
+    incomplete: list[int]
+    stopped_early: bool
+
+    @property
+    def exit_code(self) -> int:
+        """0 finished; 1 stopped early (resume me); EXIT_ONLY_EXHAUSTED_SHOTS when every
+        shot was tried and only ones that failed every attempt are left, which a
+        supervisor must not relaunch for (review 2026-12-09 F5b)."""
+        if not self.incomplete:
+            return 0
+        return 1 if self.stopped_early else EXIT_ONLY_EXHAUSTED_SHOTS
+
+
+def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
     """Main decode loop: read prompts, generate clips, track progress.
 
-    Returns the indices (within the --start-index/--limit scope) of shots that
-    are still not completed: failed, or never reached because the loop stopped
-    on too many errors. ``main`` exits nonzero when this is non-empty, so a
-    supervisor (``tools/capped_run.py``) can tell an incomplete decode from a
-    finished one.
+    Returns a ``DecodeOutcome``; ``main`` exits with its ``exit_code``, so a
+    supervisor (``tools/capped_run.py``) can tell a finished decode, one that
+    stopped early, and one with only exhausted shots left apart.
 
     Retry budget: ``strategy.generate`` retries each *clip* internally (RunPod
     strategies tolerate two wedges per clip), and this loop then retries the
     whole *shot* once more after 10s. A shot that keeps wedging can therefore
-    cost up to 2 x the per-clip budget before it is recorded failed. Every
-    nonzero exit re-runs failed shots again under ``capped_run`` (up to
-    ``--retries`` times), each paying that budget again.
+    cost up to 2 x the per-clip budget before it is recorded failed. A pass that
+    stops early (exit 1) is relaunched by ``capped_run``, which re-runs the failed
+    shots again; a pass that tried every shot exits EXIT_ONLY_EXHAUSTED_SHOTS and
+    is not relaunched.
 
     Resume: only shots with every part on disk are adopted; a partial split
     shot is regenerated, overwriting its stray parts. Adopting a shot clears it
@@ -224,6 +246,7 @@ def run_decode(args, strategy: GenerationStrategy) -> list[int]:
     total = len(prompts)
     generated = 0
     consecutive_failures = 0
+    stopped_early = False
 
     print(f"Generating {total} clips via {strategy.name} ({len(completed_set)} already done)...")
 
@@ -289,6 +312,7 @@ def run_decode(args, strategy: GenerationStrategy) -> list[int]:
 
         if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
             print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")
+            stopped_early = True
             break
 
     # Finish pipelined audio (last shot + wait for thread)
@@ -328,7 +352,10 @@ def run_decode(args, strategy: GenerationStrategy) -> list[int]:
     if incomplete:
         print(f"  INCOMPLETE: {len(incomplete)} shots not decoded: {incomplete[:20]}"
               f"{' ...' if len(incomplete) > 20 else ''}")
-    return incomplete
+        if not stopped_early:
+            print("  Every shot was tried; the ones left failed every attempt. Not resuming them "
+                  "automatically: re-run decode to try them again.")
+    return DecodeOutcome(incomplete, stopped_early)
 
 
 # ---------------------------------------------------------------------------
@@ -908,11 +935,11 @@ def main():
             return
         strategy = strategies[args.strategy]()
         try:
-            incomplete = run_decode(args, strategy)
+            outcome = run_decode(args, strategy)
         except KeyframeSetupError as e:   # raised by prepare()'s preflight, before any pod exists
             sys.exit(f"Error: {e}")
-        if incomplete:
-            sys.exit(1)  # shots remain failed/undecoded: not a finished film
+        if outcome.exit_code:
+            sys.exit(outcome.exit_code)  # shots remain failed/undecoded: not a finished film
 
 
 def dry_run_shot_plan(args) -> None:

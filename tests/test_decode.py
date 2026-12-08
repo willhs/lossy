@@ -2831,19 +2831,20 @@ def _entries(*idxs):
 
 def test_run_decode_returns_failed_shots(tmp_path, monkeypatch):
     decode, strategy, args = _decode_harness(tmp_path, monkeypatch, _entries(1, 2, 3), {1, 3})
-    assert decode.run_decode(args, strategy) == [2]
+    assert decode.run_decode(args, strategy).incomplete == [2]
 
 
 def test_run_decode_returns_empty_when_complete(tmp_path, monkeypatch):
     decode, strategy, args = _decode_harness(tmp_path, monkeypatch, _entries(1, 2), {1, 2})
-    assert decode.run_decode(args, strategy) == []
+    assert decode.run_decode(args, strategy).incomplete == []
 
 
 def test_run_decode_counts_shots_skipped_by_error_cap_as_incomplete(tmp_path, monkeypatch):
     idxs = list(range(1, 30))
     decode, strategy, args = _decode_harness(tmp_path, monkeypatch, _entries(*idxs), set())
-    incomplete = decode.run_decode(args, strategy)
-    assert incomplete == idxs  # failed shots and the ones never reached
+    outcome = decode.run_decode(args, strategy)
+    assert outcome.incomplete == idxs  # failed shots and the ones never reached
+    assert outcome.stopped_early
 
 
 def test_run_decode_does_not_duplicate_failure_on_resume(tmp_path, monkeypatch):
@@ -2857,21 +2858,21 @@ def test_run_decode_does_not_duplicate_failure_on_resume(tmp_path, monkeypatch):
 
 def test_resume_adopting_clip_on_disk_clears_stale_failure(tmp_path, monkeypatch):
     decode, strategy, args = _decode_harness(tmp_path, monkeypatch, _entries(5), set())
-    assert decode.run_decode(args, strategy) == [5]
+    assert decode.run_decode(args, strategy).incomplete == [5]
     clips = decode.manifest.clips_dir(str(tmp_path), strategy.name)
     (open(os.path.join(clips, "0005.mp4"), "wb")).close()
     monkeypatch.setattr(decode.manifest, "probe_duration", lambda p: 1.0)
-    assert decode.run_decode(args, strategy) == []
+    assert decode.run_decode(args, strategy).incomplete == []
     path = decode.manifest.decode_progress_path(str(tmp_path), strategy.name)
     with open(path) as f:
         progress = json.load(f)
     assert progress["failed"] == [] and progress["completed"] == [5]
 
 
-@pytest.mark.parametrize("incomplete,code", [([2], 1), ([], None)])
-def test_main_exit_status_follows_run_decode(monkeypatch, tmp_path, incomplete, code):
+@pytest.mark.parametrize("incomplete,stopped_early,code", [([2], True, 1), ([2], False, 7), ([], False, None)])
+def test_main_exit_status_follows_run_decode(monkeypatch, tmp_path, incomplete, stopped_early, code):
     import decode
-    monkeypatch.setattr(decode, "run_decode", lambda a, s: incomplete)
+    monkeypatch.setattr(decode, "run_decode", lambda a, s: decode.DecodeOutcome(incomplete, stopped_early))
     monkeypatch.setattr(decode, "RunPodWanStrategy", lambda **kw: MagicMock())
     monkeypatch.setattr("sys.argv", ["decode.py", str(tmp_path), "--strategy", "runpod-wan"])
     if code is None:
@@ -2920,7 +2921,7 @@ def test_a_kill_during_a_progress_save_does_not_block_the_resume(tmp_path, monke
     with open(path) as f:
         assert json.load(f)["completed"] == [0, 1, 2, 3, 4]   # the save before the kill
 
-    assert decode.run_decode(args, Strategy()) == []           # resumes and finishes
+    assert decode.run_decode(args, Strategy()).incomplete == []   # resumes and finishes
     with open(path) as f:
         assert sorted(json.load(f)["completed"]) == list(range(12))
 

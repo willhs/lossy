@@ -23,6 +23,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 
 import capped_run  # noqa: E402
+import config  # noqa: E402
 import encode  # noqa: E402
 import face_swap  # noqa: E402
 from decode import build_character_shot_map  # noqa: E402
@@ -150,8 +151,8 @@ def test_shots_whose_retry_succeeds_do_not_stop_the_run(tmp_path, monkeypatch):
                 return []
             return [ClipResult(path=str(tmp_path / f"shot_{idx:04d}.mp4"), actual_duration_s=2.0, cost=0.0)]
 
-    incomplete = decode.run_decode(SimpleNamespace(output_dir=str(tmp_path), start_index=0, limit=None), Blippy())
-    assert incomplete == []
+    outcome = decode.run_decode(SimpleNamespace(output_dir=str(tmp_path), start_index=0, limit=None), Blippy())
+    assert (outcome.incomplete, outcome.exit_code) == ([], 0)
 
 
 # --------------------------------------------------------------------------- capped_run retry budget
@@ -170,8 +171,9 @@ class _Account:
         raise AssertionError("no pods in this test")
 
 
-def _child(tmp_path, per_attempt: int, total: int):
-    """A decode stand-in: each attempt completes `per_attempt` more shots and exits 1 until all are done."""
+def _child(tmp_path, per_attempt: int, total: int, unfinished_rc: int = 1):
+    """A decode stand-in: each attempt completes `per_attempt` more shots and exits `unfinished_rc`
+    until all are done (1: the process stopped early; EXIT_ONLY_EXHAUSTED_SHOTS: it tried every shot)."""
     progress, attempts = tmp_path / "progress.json", tmp_path / "attempts"
     script = (
         "import json, os, sys\n"
@@ -180,7 +182,7 @@ def _child(tmp_path, per_attempt: int, total: int):
         "done = json.load(open(p))['completed'] if os.path.exists(p) else []\n"
         f"done += list(range(len(done), min(len(done) + {per_attempt}, {total})))\n"
         "json.dump({'completed': done}, open(p, 'w'))\n"
-        f"sys.exit(0 if len(done) >= {total} else 1)\n")
+        f"sys.exit(0 if len(done) >= {total} else {unfinished_rc})\n")
     return [sys.executable, "-c", script], progress, attempts
 
 
@@ -206,21 +208,48 @@ def supervised(monkeypatch, restore_signal_handlers):
     return install
 
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} F5a: --retries counts every restart of the whole run, "
-                   "progress or not; a 35-60 h run that loses its process 7 times ends at exit 4 mid-film")
 def test_a_run_that_keeps_making_progress_is_not_cut_off_by_the_retry_budget(tmp_path, supervised):
     cmd, progress, attempts = _child(tmp_path, per_attempt=250, total=2070)   # 8 process deaths, 9th finishes
     rc = supervised(cmd, "--retries", "6", "--progress", str(progress))
     assert rc == 0, f"stopped after {len(attempts.read_text())} attempts with progress on every one"
 
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} F5b: a run whose only shots left fail every attempt is "
-                   "relaunched 6 more times, each a fresh pod boot and weight download, for no new shot")
 def test_a_run_that_stops_making_progress_is_not_relaunched_six_more_times(tmp_path, supervised):
-    cmd, progress, attempts = _child(tmp_path, per_attempt=0, total=2070)   # e.g. 3 shots that always fail
+    # 3 shots that always fail: decode tries every shot, then exits with its "only exhausted shots" code
+    cmd, progress, attempts = _child(tmp_path, per_attempt=0, total=2070,
+                                     unfinished_rc=config.EXIT_ONLY_EXHAUSTED_SHOTS)
     progress.write_text(json.dumps({"completed": list(range(2067))}))
-    supervised(cmd, "--retries", "6", "--progress", str(progress))
+    rc = supervised(cmd, "--retries", "6", "--progress", str(progress))
     assert len(attempts.read_text()) <= 2
+    assert rc == config.EXIT_ONLY_EXHAUSTED_SHOTS   # not 0 (shots are missing), not 4 (nothing stalled)
+
+
+def test_attempts_in_a_row_without_progress_still_exhaust_the_retry_budget(tmp_path, supervised):
+    cmd, progress, attempts = _child(tmp_path, per_attempt=0, total=10)   # e.g. every pod dies on arrival
+    rc = supervised(cmd, "--retries", "2", "--progress", str(progress))
+    assert (rc, len(attempts.read_text())) == (4, 3)
+
+
+def test_decode_that_tried_every_shot_exits_with_the_exhausted_code(tmp_path, monkeypatch):
+    import decode
+    from clip_types import ClipResult
+    from strategies_video import GenerationStrategy
+
+    entries = [{"index": i, "duration_s": 2.0, "description": {"action": "A door opens."}} for i in range(5)]
+    monkeypatch.setattr(decode.manifest, "load_shots", lambda _: (entries, {}))
+    monkeypatch.setattr(decode.manifest, "check_encode_fingerprint", lambda *a: True)
+    monkeypatch.setattr(decode.time, "sleep", lambda _: None)
+
+    class OneBadShot(GenerationStrategy):
+        name = "mock-one-bad"
+
+        def generate(self, prompt, clips_dir, idx, duration_s, **kw):
+            if idx == 2:
+                return []
+            return [ClipResult(path=str(tmp_path / f"shot_{idx:04d}.mp4"), actual_duration_s=2.0, cost=0.0)]
+
+    outcome = decode.run_decode(SimpleNamespace(output_dir=str(tmp_path), start_index=0, limit=None), OneBadShot())
+    assert (outcome.incomplete, outcome.exit_code) == ([2], config.EXIT_ONLY_EXHAUSTED_SHOTS)
 
 
 # --------------------------------------------------------------------------- the free plan check
@@ -260,6 +289,7 @@ def test_consecutive_exhausted_shots_stop_the_run(tmp_path, monkeypatch):
             self.calls.append(idx)
             return []
 
-    incomplete = decode.run_decode(SimpleNamespace(output_dir=str(tmp_path), start_index=0, limit=None), Dead())
-    assert len(incomplete) == 30
+    outcome = decode.run_decode(SimpleNamespace(output_dir=str(tmp_path), start_index=0, limit=None), Dead())
+    assert len(outcome.incomplete) == 30
+    assert outcome.exit_code == 1   # stopped early: capped_run resumes it
     assert len(set(Dead.calls)) == decode.MAX_CONSECUTIVE_FAILURES  # stopped, did not grind through all 30

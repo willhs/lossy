@@ -17,7 +17,10 @@ dies, so an unattended run needs a supervisor. This one:
     stopping (poll interval + the child's cleanup grace + the sweep) -- see
     `reserve_usd`; --margin is the floor;
   * re-runs the command after a non-zero exit (decode resumes from its progress
-    file), up to --retries times;
+    file) for as long as attempts keep completing shots: --retries is how many
+    attempts IN A ROW may end without a new shot in --progress (without
+    --progress, every attempt counts). Decode's exit 7 -- every shot tried, only
+    shots that failed every attempt left -- is never re-run;
   * always ends by terminating the pods THIS RUN OWNS and printing the final
     balance and pod list. Ownership is the pod ownership journal the child writes
     in --output-dir (`<output-dir>/runpod_journal/`, ADR 0010): pods it claims by
@@ -37,10 +40,13 @@ dies, so an unattended run needs a supervisor. This one:
 Not covered: fal and other non-RunPod spend; balance LAG (RunPod crediting spend
 late) beyond what the reserve and --burn-per-hr bound.
 
-Exit codes: 0 command succeeded, 3 stopped by the cap/projection, 4 retries exhausted,
-5 the command succeeded but a pod could not be confirmed terminated (check the
-RunPod console), 6 stopped because spend could not be measured (balance unreadable
-for --max-stale seconds, or the watcher failed), 130 interrupted.
+Exit codes: 0 command succeeded, 3 stopped by the cap/projection, 4 retries exhausted
+(--retries + 1 attempts in a row without progress), 5 the command succeeded but a pod
+could not be confirmed terminated (check the RunPod console), 6 stopped because spend
+could not be measured (balance unreadable for --max-stale seconds, or the watcher
+failed), 7 the command tried every shot and only ones that failed every attempt are
+left (decode's own exit 7; re-run to try them again, or accept the gaps),
+130 interrupted.
 """
 
 import argparse
@@ -64,6 +70,7 @@ config.load_env()
 
 RC_CAP = 3
 RC_BLIND = 6
+RC_EXHAUSTED = config.EXIT_ONLY_EXHAUSTED_SHOTS   # passed through from decode, not retried
 
 
 # -- spend knowledge ----------------------------------------------------------
@@ -347,7 +354,10 @@ def main() -> int:
     ap.add_argument("--max-stale", type=float, default=DEFAULT_MAX_STALE_S,
                     help="stop (exit 6) when the balance has not been read for this many seconds")
     ap.add_argument("--poll", type=int, default=90)
-    ap.add_argument("--retries", type=int, default=6)
+    ap.add_argument("--retries", type=int, default=6,
+                    help="relaunches allowed IN A ROW without a new completed shot in --progress "
+                         "(an attempt that completes a shot resets the count; without --progress "
+                         "every attempt counts)")
     ap.add_argument("--output-dir",
                     help="the child's output dir: pods are swept only if its ownership journals "
                          "(<dir>/runpod_journal/) claim them. Required unless --sweep-account")
@@ -451,8 +461,22 @@ def main() -> int:
     threading.Thread(target=watch, daemon=True).start()
 
     rc = 4
+    # The budget is for attempts that get nowhere, not for restarts: a 35-60 h run
+    # that completes shots on every attempt may lose its process any number of
+    # times (review 2026-12-09 F5a). Without --progress nothing counts as progress
+    # and this is the old "at most --retries restarts".
+    def progress_now() -> int:
+        try:
+            return done_shots(a.progress)
+        except Exception as e:  # an unreadable progress file counts as no progress, never a crash
+            print(f"[capped_run] progress read failed: {e!r}", flush=True)
+            return -1
+
+    stalled, done_before = 0, progress_now()
     try:
-        for attempt in range(1, a.retries + 2):
+        attempt = 0
+        while True:
+            attempt += 1
             if run.reason:
                 rc = run.rc
                 break
@@ -472,7 +496,21 @@ def main() -> int:
             if code == 0:
                 rc = 0
                 break
-            print(f"[capped_run] command exited {code}; resuming", flush=True)
+            if code == config.EXIT_ONLY_EXHAUSTED_SHOTS:
+                rc = RC_EXHAUSTED
+                print(f"[capped_run] command exited {code}: every shot was tried and only shots that "
+                      f"failed every attempt are left; not relaunching (re-run to try them again)",
+                      flush=True)
+                break
+            done_now = progress_now()
+            stalled = 0 if done_now > done_before >= 0 else stalled + 1
+            done_before = max(done_now, done_before)
+            if stalled > a.retries:
+                print(f"[capped_run] command exited {code}; {stalled} attempts in a row without a new "
+                      f"shot, giving up", flush=True)
+                break
+            print(f"[capped_run] command exited {code} ({done_now} shots done, "
+                  f"{stalled}/{a.retries} attempts without progress); resuming", flush=True)
             sweep(scope)  # a failed run may leave its pod up
             time.sleep(30)
     except KeyboardInterrupt:

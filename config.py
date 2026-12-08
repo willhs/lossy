@@ -138,6 +138,12 @@ CONCURRENT_AUDIO_STRATEGIES = frozenset(
     name for name, spec in VIDEO_STRATEGIES.items() if spec.supports_concurrent_audio
 )
 
+# decode.py's exit status when it tried every shot in scope and the only ones
+# left are shots that failed every attempt this pass. tools/capped_run.py does
+# not relaunch on it: a fresh pod would only fail the same shots again
+# (review 2026-12-09 F5b). Exit 1 still means "stopped early, resume me".
+EXIT_ONLY_EXHAUSTED_SHOTS = 7
+
 AUDIO_STRATEGIES = ["elevenlabs", "mmaudio", "runpod-mmaudio"]
 MUSIC_STRATEGIES = ["musicgen", "runpod-musicgen"]
 DECODE_AUDIO_STRATEGIES = AUDIO_STRATEGIES + MUSIC_STRATEGIES
