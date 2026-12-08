@@ -139,9 +139,10 @@ CONCURRENT_AUDIO_STRATEGIES = frozenset(
 )
 
 # decode.py's exit status when it tried every shot in scope and the only ones
-# left are shots that failed every attempt this pass. tools/capped_run.py does
-# not relaunch on it: a fresh pod would only fail the same shots again
-# (review 2026-12-09 F5b). Exit 1 still means "stopped early, resume me".
+# left are shots that failed every attempt this pass, including an end-of-pass
+# last try (research 0047 G6). tools/capped_run.py does not relaunch on it: a
+# fresh pod would only fail the same shots again (review 2026-12-09 F5b). Exit 1
+# still means "stopped early with untried shots left, resume me".
 EXIT_ONLY_EXHAUSTED_SHOTS = 7
 
 AUDIO_STRATEGIES = ["elevenlabs", "mmaudio", "runpod-mmaudio"]

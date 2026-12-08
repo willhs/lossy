@@ -174,7 +174,8 @@ class DecodeOutcome:
 
     ``incomplete``: shots in the --start-index/--limit scope still not decoded
     (failed, or never reached). ``stopped_early``: the loop gave up on too many
-    exhausted shots in a row before trying every shot, so a resume has work to do.
+    exhausted shots in a row while some shot in scope had never been tried, so a
+    resume has work to do.
     """
     incomplete: list[int]
     stopped_early: bool
@@ -196,13 +197,20 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
     supervisor (``tools/capped_run.py``) can tell a finished decode, one that
     stopped early, and one with only exhausted shots left apart.
 
+    Shot order (research 0047 G1, G6): a pass runs two rounds. The fresh round
+    tries every shot not yet in ``progress["failed"]``, in index order, twice 10 s
+    apart. The last-try round then gives every failed shot -- failed earlier in this
+    pass or in an earlier one -- one more try. So a relaunch reaches the shots after
+    a cluster of always-failing ones before it re-grinds the cluster, and a shot that
+    failed for a reason lasting longer than 10 s (a short outage, a pod lost near the
+    end) gets a later try before the pass gives up on it.
+
     Retry budget: ``strategy.generate`` retries each *clip* internally (RunPod
-    strategies tolerate two wedges per clip), and this loop then retries the
-    whole *shot* once more after 10s. A shot that keeps wedging can therefore
-    cost up to 2 x the per-clip budget before it is recorded failed. A pass that
-    stops early (exit 1) is relaunched by ``capped_run``, which re-runs the failed
-    shots again; a pass that tried every shot exits EXIT_ONLY_EXHAUSTED_SHOTS and
-    is not relaunched.
+    strategies tolerate two wedges per clip); this loop calls it up to three times
+    per shot per pass. MAX_CONSECUTIVE_FAILURES exhausted shots in a row stop a
+    round. A stop in the fresh round is exit 1 (untried shots remain; capped_run
+    relaunches); a pass that tried every shot exits EXIT_ONLY_EXHAUSTED_SHOTS and is
+    not relaunched.
 
     Resume: only shots with every part on disk are adopted; a partial split
     shot is regenerated, overwriting its stray parts. Adopting a shot clears it
@@ -247,8 +255,6 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
     completed_set = set(progress["completed"])
     total = len(prompts)
     generated = 0
-    consecutive_failures = 0
-    stopped_early = False
 
     print(f"Generating {total} clips via {strategy.name} ({len(completed_set)} already done)...")
 
@@ -257,11 +263,11 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
     # stops the run before anything bills (a pod-hosted keyframe pass boots the pod here).
     strategy.prepare([p for p in prompts if p["index"] not in completed_set])
 
-    for entry in prompts:
+    def decode_shot(entry, tries: int, label: str) -> bool:
+        """Adopt the shot's clips from disk, else generate it up to ``tries`` times 10 s
+        apart. Returns whether it is done; a failure is listed in ``failed``."""
+        nonlocal generated
         idx = entry["index"]
-
-        if idx in completed_set:
-            continue
 
         # Adopt clips already on disk, but only when EVERY part of the shot is
         # there. Interrupting a run mid-shot leaves a split shot with its first
@@ -281,32 +287,36 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
                 for p in existing
             ]
             progress["failed"] = [f for f in progress["failed"] if f != idx]
-            continue
+            return True
 
+        print(f"  {label} {idx} ({generated + 1}/{total - len(completed_set)} remaining)...")
         prompt_text = strategy.format_prompt(entry)
         seed = idx + getattr(args, "seed_offset", 0)
-        print(f"  Shot {idx} ({generated + 1}/{total - len(completed_set)} remaining)...")
-
-        results = strategy.generate(prompt_text, clips_dir, idx, entry["duration_s"], seed=seed, entry=entry)
-
-        if results:
-            generated += 1
-            _record_success(progress, completed_set, idx, results)
-        else:
-            if idx not in progress["failed"]:  # a resume re-fails a shot already listed
-                progress["failed"].append(idx)
-            # Retry once after a short wait
-            print(f"  Retrying shot {idx} in 10s...")
-            time.sleep(10)
+        for attempt in range(tries):
+            if attempt:
+                print(f"  Retrying shot {idx} in 10s...")
+                time.sleep(10)
             results = strategy.generate(prompt_text, clips_dir, idx, entry["duration_s"], seed=seed, entry=entry)
             if results:
                 generated += 1
                 _record_success(progress, completed_set, idx, results)
+                return True
+            if idx not in progress["failed"]:  # a resume re-fails a shot already listed
+                progress["failed"].append(idx)
+        return False
 
-        # Only a shot that failed both attempts counts, and only in a row: a
-        # recovered blip is not an error, and a lifetime total would stop a
-        # 2,000-shot run after 21 blips.
-        consecutive_failures = 0 if results else consecutive_failures + 1
+    def run_round(entries, tries: int, label: str) -> bool:
+        """Decode ``entries`` in order. Returns False if it stopped on
+        MAX_CONSECUTIVE_FAILURES exhausted shots in a row."""
+        consecutive_failures = 0
+        for entry in entries:
+            idx = entry["index"]
+            if idx in completed_set:
+                continue
+            # Only a shot that failed every try counts, and only in a row: a
+            # recovered blip is not an error, and a lifetime total would stop a
+            # 2,000-shot run after 21 blips.
+            consecutive_failures = 0 if decode_shot(entry, tries, label) else consecutive_failures + 1
 
         # Save after every shot, not every 5th: an attempt that raises later (out of
         # funds, setup retries exhausted, UnsafeToAllocateError) must still leave its
@@ -314,10 +324,23 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
         # (research 0047 G2). The file is small and written atomically.
         manifest.write_json_atomic(progress_path, progress)
 
-        if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
-            print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")
-            stopped_early = True
-            break
+            if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+                print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")
+                return False
+        return True
+
+    failed_before = set(progress["failed"])
+    fresh = [p for p in prompts if p["index"] not in failed_before]
+    stopped_early = not run_round(fresh, tries=2, label="Shot")
+    if not stopped_early:
+        # Every shot has been tried. Each failed one gets one more try, after the
+        # rest of the pass, before the pass reports only exhausted shots left. A
+        # stop here leaves no untried shot, so it is still exit 7, not a relaunch.
+        failed_now = set(progress["failed"])
+        last_try = [p for p in prompts if p["index"] in failed_now]
+        if last_try:
+            print(f"Last try for {len(last_try)} failed shot(s)...")
+            run_round(last_try, tries=1, label="Last try, shot")
 
     # Finish pipelined audio (last shot + wait for thread)
     strategy.finish_audio()

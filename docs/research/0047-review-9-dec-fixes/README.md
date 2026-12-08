@@ -67,6 +67,11 @@ keeps losing its process is never cut off") does not hold for it.
 Test: `test_a_cluster_of_always_failing_shots_does_not_wall_off_the_rest_of_the_film`. A
 relaunch leaves shots 11-19 untried. **[observed]**
 
+**Fixed (task `79246faa`, with G6):** a decode pass now tries shots never failed before
+ahead of shots already in `progress["failed"]`, so a relaunch reaches 11-19 first. Once every
+shot has been tried, a stop on 8 in a row is exit 7, not exit 1, so capped_run does not
+relaunch to re-grind the cluster. The test passes without its marker.
+
 ### G2. A crashed attempt's shots are not in the progress file
 
 `run_decode` saves progress only when `generated % 5 == 0` (`decode.py:310-311`) and at the
@@ -130,6 +135,11 @@ overnight unattended. **[observed in test]**
 
 Test: `test_transient_failures_get_one_more_try_before_exit_7`. Shots 17-19 recover on their
 third try, but the pass ends `[17, 18, 19]` incomplete with exit 7.
+
+**Fixed (task `79246faa`, with G1):** after the rest of the pass, every failed shot gets one
+more try before the pass reports exit 7, so a shot can now take three `generate` calls per pass
+(up to about 48 min of pod time for one that times out every time). The test passes without
+its marker.
 
 ## Per fix: what holds
 

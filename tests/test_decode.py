@@ -53,12 +53,12 @@ def test_exhausted_shot_is_recorded_failed_and_retried_on_resume(tmp_path, monke
     path = decode.manifest.decode_progress_path(str(tmp_path), strategy.name)
     with open(path) as f:
         assert json.load(f)["failed"] == [7]
-    assert strategy.attempts == 2  # decode's second whole-shot attempt also exhausted
+    assert strategy.attempts == 3  # two tries 10 s apart, then the end-of-pass last try
     strategy.succeeds = True
     decode.run_decode(args, strategy)
     with open(path) as f:
         progress = json.load(f)
-    assert strategy.attempts == 3
+    assert strategy.attempts == 4
     assert progress["completed"] == [7]
     assert progress["failed"] == []
 
@@ -80,11 +80,11 @@ def test_seed_offset_moves_every_attempt_of_a_shot(tmp_path, monkeypatch, extra,
 
         def generate(self, *a, **kw):
             seeds.append(kw["seed"])
-            return []   # both attempts fail, so both seeds are seen
+            return []   # every attempt fails, so every seed is seen
 
     decode.run_decode(SimpleNamespace(output_dir=str(tmp_path), start_index=0, limit=None, **extra), Strategy())
 
-    assert seeds == [seed, seed]
+    assert seeds == [seed, seed, seed]   # two tries, then the end-of-pass last try
 
 
 # ---------------------------------------------------------------------------

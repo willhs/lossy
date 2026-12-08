@@ -43,8 +43,6 @@ def _clip(tmp_path, idx):
 
 # --------------------------------------------------------------------------- G1: F4 x F5
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} G1: a run of MAX_CONSECUTIVE_FAILURES shots that always "
-                   "fail stops every resume at the same place, so the shots after it are never tried")
 def test_a_cluster_of_always_failing_shots_does_not_wall_off_the_rest_of_the_film(tmp_path, monkeypatch):
     _shots(monkeypatch, 20)
     bad = set(range(3, 3 + decode.MAX_CONSECUTIVE_FAILURES))   # e.g. a scene whose clips wedge two pods each
@@ -58,9 +56,11 @@ def test_a_cluster_of_always_failing_shots_does_not_wall_off_the_rest_of_the_fil
     first = decode.run_decode(_args(tmp_path), Cluster())
     assert first.exit_code == 1            # stopped early: capped_run relaunches
     second = decode.run_decode(_args(tmp_path), Cluster())   # the relaunch
-    # Today the relaunch retries the same 8 shots first, stops again, and 11-19 stay
-    # untried; capped_run then counts no progress and ends at exit 4 after --retries + 1.
+    # The relaunch decodes 11-19 before it re-tries the 8 bad shots (which used to stop
+    # every resume at the same place). With every shot tried, it ends at exit 7, so
+    # capped_run stops instead of relaunching to re-grind the cluster.
     assert second.incomplete == sorted(bad), second
+    assert second.exit_code == config.EXIT_ONLY_EXHAUSTED_SHOTS
 
 
 # --------------------------------------------------------------------------- G2: crash loses the count
@@ -163,9 +163,6 @@ def test_an_audio_pass_that_stops_early_exits_nonzero(tmp_path, monkeypatch):
 
 # --------------------------------------------------------------------------- G6: exit 7 too early
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} G6: exit 7 ends supervision after one pass; a shot that "
-                   "failed twice 10 s apart for a transient reason (a pod lost on the last shots, a short "
-                   "outage) is never tried again unattended. The old exit 1 relaunched for it")
 def test_transient_failures_get_one_more_try_before_exit_7(tmp_path, monkeypatch):
     _shots(monkeypatch, 20)
     calls: dict[int, int] = {}
