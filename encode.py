@@ -1668,6 +1668,11 @@ def run_cast(args):
     characters.json; writes characters.json (and cast_pass.json, the raw
     answers) to --out, which defaults to OUTPUT_DIR. Pass --out to leave the
     source encode untouched.
+
+    cast_pass.json is saved after every batch and marked complete at the
+    end; a rerun after a failure resumes from an unfinished one and only
+    asks about shots it has no answer for. Each call is retried
+    CAST_CALL_ATTEMPTS times before the run gives up.
     """
     from google.genai import types
 
@@ -1703,29 +1708,73 @@ def run_cast(args):
     if no_frames:
         print(f"  Warning: {len(no_frames)} shots have no keyframes and keep their cast: {no_frames[:10]}")
 
-    cast: dict[int, list[str]] = {}
-    log = {"model": ENCODE_MODEL, "frames_per_shot": args.frames_per_shot, "batches": [],
-           "input_tokens": 0, "output_tokens": 0, "no_frames": no_frames}
-    for b in range(0, len(indices), args.batch):
-        batch = indices[b: b + args.batch]
-        got, text, (in_tok, out_tok) = _cast_batch(
+    log_path = os.path.join(out_dir, "cast_pass.json")
+    log = _resume_cast_log(log_path, args.frames_per_shot)
+    cast: dict[int, list[str]] = {int(k): v for k, v in log["cast"].items()}
+    done = set(cast) | {i for b in log["batches"] for i in b.get("asked", [])}
+    if done:
+        print(f"  Resuming from {log_path}: {len(done)} shots already answered")
+    log["no_frames"] = no_frames
+    os.makedirs(out_dir, exist_ok=True)
+    todo = [i for i in indices if i not in done]
+    for b in range(0, len(todo), args.batch):
+        batch = todo[b: b + args.batch]
+        got, text, (in_tok, out_tok) = _cast_batch_with_retry(
             client, types, characters_data, src, scenes_by_index, batch, args.frames_per_shot)
         cast.update(got)
-        log["batches"].append({"shots": [batch[0], batch[-1]], "raw": text,
+        log["batches"].append({"shots": [batch[0], batch[-1]], "asked": batch, "raw": text,
                                "unanswered": [i for i in batch if i not in got]})
         log["input_tokens"] += in_tok
         log["output_tokens"] += out_tok
+        log["cast"] = {str(k): v for k, v in sorted(cast.items())}
+        # Saved after every batch: a later failure must not throw away paid answers.
+        manifest.write_json_atomic(log_path, log)
         print(f"  Shots {batch[0]}-{batch[-1]}: {len(got)}/{len(batch)} answered "
               f"({in_tok} in / {out_tok} out tokens)")
 
     updated = apply_cast(characters_data, cast)
-    os.makedirs(out_dir, exist_ok=True)
-    with open(manifest.characters_path(out_dir), "w") as f:
-        json.dump(updated, f, indent=2)
+    manifest.write_json_atomic(manifest.characters_path(out_dir), updated)
     log["cast"] = {str(k): v for k, v in sorted(cast.items())}
-    with open(os.path.join(out_dir, "cast_pass.json"), "w") as f:
-        json.dump(log, f, indent=2)
+    log["complete"] = True
+    manifest.write_json_atomic(log_path, log)
     print(f"Cast pass: {len(cast)}/{len(indices)} shots recast -> {manifest.characters_path(out_dir)}")
+
+
+CAST_CALL_ATTEMPTS = 3
+CAST_RETRY_WAIT_S = 30
+
+
+def _cast_batch_with_retry(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot):
+    """_cast_batch, retried CAST_CALL_ATTEMPTS times on any error (429, truncated or non-JSON reply)."""
+    for attempt in range(1, CAST_CALL_ATTEMPTS + 1):
+        try:
+            return _cast_batch(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot)
+        except Exception as e:
+            if attempt == CAST_CALL_ATTEMPTS:
+                raise
+            wait = CAST_RETRY_WAIT_S * attempt
+            print(f"  Shots {batch[0]}-{batch[-1]}: attempt {attempt}/{CAST_CALL_ATTEMPTS} failed ({e}); "
+                  f"retrying in {wait}s")
+            time.sleep(wait)
+
+
+def _resume_cast_log(log_path: str, frames_per_shot: int) -> dict:
+    """The unfinished cast_pass.json at log_path to resume, else a fresh log.
+
+    A finished log or one from another model or frame count
+    starts over: its answers are not comparable to this run's.
+    """
+    fresh = {"model": ENCODE_MODEL, "frames_per_shot": frames_per_shot, "batches": [],
+             "input_tokens": 0, "output_tokens": 0, "cast": {}, "complete": False}
+    if not os.path.exists(log_path):
+        return fresh
+    with open(log_path) as f:
+        prev = json.load(f)
+    # Only a log this code marked unfinished resumes; older logs have no "complete" key.
+    if prev.get("complete") is not False or prev.get("model") != ENCODE_MODEL or prev.get("frames_per_shot") != frames_per_shot:
+        return fresh
+    prev.setdefault("cast", {})
+    return prev
 
 
 # ---------------------------------------------------------------------------

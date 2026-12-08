@@ -108,16 +108,14 @@ def test_cast_pass_leaves_a_shot_it_has_no_frames_for_alone(tmp_path, monkeypatc
     assert sorted(shot_map.get(11, [])) == ["han_solo", "luke_skywalker"]
 
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} F3: one failed Gemini call (429, bad JSON) loses every "
-                   "batch already answered; nothing is written until the end, and there is no resume")
 def test_cast_pass_keeps_the_batches_it_already_has_when_a_later_call_fails(tmp_path, monkeypatch):
     src = _encode_dir(tmp_path, {"0011-01.jpg": b"\xff\xd8a", "0012-01.jpg": b"\xff\xd8b"})
     client = MagicMock()
-    client.models.generate_content.side_effect = [
-        _answer([{"shot": 10, "ids": ["P2"]}]),
-        RuntimeError("429 RESOURCE_EXHAUSTED"),
-    ]
+    # Shot 10 answers; shot 11's call fails on every retry.
+    client.models.generate_content.side_effect = [_answer([{"shot": 10, "ids": ["P2"]}])] + [
+        RuntimeError("429 RESOURCE_EXHAUSTED")] * encode.CAST_CALL_ATTEMPTS
     monkeypatch.setattr(encode, "_gemini_client", lambda key: client)
+    monkeypatch.setattr(encode.time, "sleep", lambda _: None)
     monkeypatch.setenv("GEMINI_API_KEY", "test")
     out = tmp_path / "out"
 

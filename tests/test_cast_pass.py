@@ -4,6 +4,8 @@ import argparse
 import json
 from unittest.mock import MagicMock
 
+import pytest
+
 import encode
 from decode import build_character_shot_map
 from encode import apply_cast, cast_registry_text, parse_cast_response, run_cast
@@ -86,3 +88,75 @@ def test_run_cast_writes_to_out_and_leaves_source_alone(tmp_path, monkeypatch):
     assert sum(1 for p in parts if getattr(p, "inline_data", None)) == 4
     log = json.loads((out / "cast_pass.json").read_text())
     assert log["cast"]["12"] == ["luke_skywalker", "stormtrooper"]
+
+
+def _two_shot_encode(tmp_path):
+    src = tmp_path / "enc"
+    (src / "keyframes").mkdir(parents=True)
+    shots = [{"index": i, "start_s": float(i), "end_s": i + 1.0, "duration_s": 1.0,
+              "description": {"subjects": "someone"}} for i in (10, 11)]
+    (src / "shots.json").write_text(json.dumps({"format": "v2", "shots": shots, "dialog": []}))
+    (src / "characters.json").write_text(json.dumps(REGISTRY))
+    for name in ("0011-01.jpg", "0012-01.jpg"):
+        (src / "keyframes" / name).write_bytes(b"\xff\xd8jpeg")
+    return src
+
+
+def _reply(shots):
+    response = MagicMock()
+    response.text = json.dumps({"people": [], "shots": shots})
+    response.usage_metadata = MagicMock(prompt_token_count=1, candidates_token_count=1)
+    return response
+
+
+def _cast_args(src, out):
+    return argparse.Namespace(output_dir=str(src), out=str(out), start_index=10, limit=2,
+                              frames_per_shot=4, batch=1)
+
+
+def test_run_cast_resumes_after_a_failed_call_and_only_asks_the_rest(tmp_path, monkeypatch):
+    src, out = _two_shot_encode(tmp_path), tmp_path / "out"
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(encode.time, "sleep", lambda _: None)
+
+    first = MagicMock()
+    first.models.generate_content.side_effect = [_reply([{"shot": 10, "ids": ["P2"]}])] + [
+        RuntimeError("429")] * encode.CAST_CALL_ATTEMPTS
+    monkeypatch.setattr(encode, "_gemini_client", lambda key: first)
+    with pytest.raises(RuntimeError):
+        run_cast(_cast_args(src, out))
+
+    second = MagicMock()
+    second.models.generate_content.return_value = _reply([{"shot": 11, "ids": ["P1"]}])
+    monkeypatch.setattr(encode, "_gemini_client", lambda key: second)
+    run_cast(_cast_args(src, out))
+
+    assert second.models.generate_content.call_count == 1   # shot 10 was not paid for again
+    shot_map = build_character_shot_map(json.loads((out / "characters.json").read_text()))
+    assert shot_map[10] == ["han_solo"]
+    assert shot_map[11] == ["luke_skywalker"]
+    log = json.loads((out / "cast_pass.json").read_text())
+    assert log["complete"] is True and log["cast"] == {"10": ["han_solo"], "11": ["luke_skywalker"]}
+
+    # A finished log is not resumed: a rerun asks about every shot again.
+    third = MagicMock()
+    third.models.generate_content.return_value = _reply([{"shot": 10, "ids": []}, {"shot": 11, "ids": []}])
+    monkeypatch.setattr(encode, "_gemini_client", lambda key: third)
+    run_cast(_cast_args(src, out))
+    assert third.models.generate_content.call_count == 2
+
+
+def test_run_cast_retries_a_bad_reply_and_keeps_going(tmp_path, monkeypatch):
+    src, out = _two_shot_encode(tmp_path), tmp_path / "out"
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(encode.time, "sleep", lambda _: None)
+    truncated = MagicMock(text='{"people": [], "shots": [{"sh', usage_metadata=None)
+    client = MagicMock()
+    client.models.generate_content.side_effect = [
+        _reply([{"shot": 10, "ids": ["P2"]}]), truncated, _reply([{"shot": 11, "ids": ["P1"]}])]
+    monkeypatch.setattr(encode, "_gemini_client", lambda key: client)
+
+    run_cast(_cast_args(src, out))
+
+    shot_map = build_character_shot_map(json.loads((out / "characters.json").read_text()))
+    assert shot_map[11] == ["luke_skywalker"]
