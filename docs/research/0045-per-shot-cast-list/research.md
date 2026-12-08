@@ -104,8 +104,16 @@ without Gemini.
 
 | Map | Exact (of 38) | Missing names | Extra (wrong) names | 1313 | 1315 | 1320 |
 |---|---|---|---|---|---|---|
-| current `characters.json` (stage 3, text only) | 24 (63%) | 10 | 11 | wrong | wrong | wrong |
+| current `characters.json` (stage 3, text only): the **Mac** copy | 24 (63%) | 10 | 11 | wrong | wrong | wrong |
+| the **run's** registry (budgie, 22 Nov: Mac + 0030's shot fixes), added 9 Dec | **27 (71%)** | 10 | **4** | wrong | wrong | wrong |
 | **cast pass, as registered** (4 frames/shot, one call) | **34 (89%)** | 4 | **0** | right | right | right |
+| same answers applied to the run's registry, added 9 Dec | 34 (89%) | 4 | 0 | right | right | right |
+
+**Correction (9 Dec, review 2026-12-09 F7):** the "current" map scored here was the Mac's
+`output/star_wars_iv_v2/characters.json`, which is **not** the registry the full run uses. Against
+the run's own registry the gain is **27 -> 34 exact and 4 -> 0 wrong names**, not 24 -> 34 and
+11 -> 0. The Owen/Beru (1285, 1307, 1314) and Tarkin (1291) rows of the table below were already
+fixed in the run's copy by 0030. See "Which registry is canonical" at the end.
 | repeat of the registered run | 34 (identical answers; temperature 0) | 4 | 0 | right | right | right |
 | post-hoc, not registered: every keyframe (up to 8) | 32 (84%) | 5 | 4 | right | right | right |
 
@@ -164,7 +172,10 @@ or partial figures. To build the window's `characters.json` for the re-render:
     LOSSY_GEMINI_BACKEND=vertex LOSSY_ENCODE_MODEL=gemini-3.1-flash-lite \
       uv run python encode.py cast output/star_wars_iv_v2 --start-index 1284 --limit 38 --out <new dir>
 
-(about $0.04), then decode with that `characters.json`. The re-render (about $0.40-0.60) waits for
+(about $0.04), then decode with that `characters.json`. **Do not copy that file to budgie as it
+is** (9 Dec, F7): it is built from the Mac's registry and would put 72 Owen and 29 Beru tags back
+outside the window (76 shots) and revert all 26 photographic descriptions. Apply its `cast_pass.json` answers
+to the run's registry instead (see "Which registry is canonical" below). The re-render (about $0.40-0.60) waits for
 Will's yes. A film-wide cast pass (2,012 shots, about 55 calls at 38 shots each, roughly $2 at
 these rates) is the follow-up if Will wants the same fix for the full run; it would need batches
 cut at scene boundaries rather than every 38 shots.
@@ -215,3 +226,47 @@ budgie full-run dir has no `keyframes/` or `manifest.json` (run the pass on the 
 
 Evidence (outside git, the repo is public): side-by-side jpgs and `alignment.json` in the job
 workspace's `evidence/keyframe_alignment/`.
+
+## Which registry is canonical (9 Dec 2026, review 2026-12-09 F7): budgie's
+
+Research 0046 found two SW4 `characters.json` files and that this note measured the one the full run
+does not use. Diffed film-wide here, $0, read-only, no Gemini, no render
+(`diff_registries.py`, output in the job workspace's `evidence/registry_diff.txt`).
+
+| | Mac `output/star_wars_iv_v2/characters.json` | budgie `~/lossy-runs/star_wars_iv_v2/characters.json` |
+|---|---|---|
+| Date | 8 Aug | 22 Nov (staged by 0030) |
+| Characters | 26 | the same 26 names, `display_name`s and `keep_name` flags (6 designs) |
+| Shot lists | stage 3's | the Mac's minus 0030's `sw4_character_shot_fixes.json`: **-75 Owen, -32 Beru, -1 Tarkin (1291)**; nothing added; the other 23 characters identical |
+| Descriptions | stage 3's sketches, all 26 | 0030's photographic identity blocks, all 26 |
+| Shots whose cast differs | | 80 of the 1,842 named shots (4 in the 1284-1321 window: 1285, 1291, 1307, 1314) |
+| 0045 window score | 24/38, 11 wrong | **27/38, 4 wrong** (`score_cast.py`, re-run here; same as 0046) |
+
+`shots.json` is byte-identical on both. The budgie file is fully explained by committed data: Mac
+shot lists minus the 0030 fixes equals budgie's shot lists exactly, and its 26 descriptions equal
+`0030-sw4-full-run-preflight/data/sw4_characters_photographic.json` as of `ea7b459`, i.e. **before**
+18e2855.
+
+**Premise corrected: budgie does not carry 18e2855's Chewbacca and Leia rewrites.** Its two blocks
+are the older ones (Chewbacca still "mane", "clawed hands", "primate-like"; Leia has no gown at all). 0030 said so on 23 Nov ("the run dir
+on budgie still carries the old blocks until the spec is copied over"); it was never done. The
+other 24 descriptions match the repo spec today.
+
+**Canonical: budgie's run registry**, i.e. the repo's `sw4_characters_photographic.json` (current,
+with 18e2855) plus `sw4_character_shot_fixes.json` applied. The Mac copy is stage 3's raw output
+and is kept only as the cast pass's source of keyframes (budgie has no `keyframes/`, F2/F8).
+Before the full run:
+
+1. Bring Chewbacca's and Leia's 18e2855 blocks to budgie's `characters.json` (descriptions only;
+   shot lists untouched).
+2. For any cast-pass result, run the pass on the Mac (it needs the keyframes) with `--out`, then
+   apply its `cast_pass.json` answers to budgie's file with `encode.apply_cast`, not the pass's own
+   `characters.json`. `apply_cast` keeps every field of its **source** registry outside the decided
+   shots, so the pass's file carries the Mac's shot lists and descriptions. Checked here: 0045's
+   recorded window answers applied to budgie's file give 34/38, 0 wrong
+   (`evidence/score_budgie_plus_0045_cast.txt`), and change only the window's shot lists.
+3. Caveat for a film-wide pass: the pass shows the model the registry's descriptions. 0045's window
+   answers were made with the Mac's sketches; with the photographic blocks they may differ. Not
+   measured (would need Gemini).
+
+**[Observed]** for the diff and scores; the 18e2855 gap is read from the files, not rendered.
