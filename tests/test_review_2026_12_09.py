@@ -57,8 +57,6 @@ class _Engine:
         return [*frame, ("swapped", landmarks)], None
 
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} F1: a one-name shot has no runner-up, so only the "
-                   "0.10 line guards it; research 0043's shot 1321 put Leia's face on a bystander this way")
 def test_one_name_shot_does_not_give_the_name_to_a_bystander_who_only_grazes_the_line():
     # Shot 1321's shape: the map names one person; two faces are followed through the shot.
     # The bystander (x=100) is a touch more like the sheet than the turned-away real person

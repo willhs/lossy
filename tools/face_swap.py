@@ -93,16 +93,27 @@ def decide_shot(frames):
     the woman in 1320), and a face that cannot tell its characters apart claims nobody. A
     character takes only the face most like them (a face that loses is not offered a second
     choice), and it is swapped if it reaches MIN_SIM at all. A character missing from the answer
-    is not swapped.
+    is not swapped. When the shot names one person there is no runner-up character, so the face
+    must instead beat every other followed face by MIN_MARGIN; a lone face is decided as before.
     """
     tracks = full_tracks(frames)
     if not tracks:
         return {}, "no face on every frame"
     claims, ambiguous = [], False
-    for track in tracks:
-        typical = {name: float(np.median([f.sims[name] for f in track])) for name in track[0].sims}
+    medians = [{name: float(np.median([f.sims[name] for f in track])) for name in track[0].sims}
+               for track in tracks]
+    for track, typical in zip(tracks, medians):
         name = max(typical, key=lambda n: typical[n])
-        if typical[name] - max((v for n, v in typical.items() if n != name), default=-1.0) < MIN_MARGIN:
+        if len(typical) == 1:
+            # One name has no runner-up character, so the runner-up is the next face: the claiming
+            # face must be more like the sheet than every other followed face by MIN_MARGIN
+            # (research 0043's shot 1321 gave Leia's face to a bystander). A face sharing a
+            # detection with this one is the same face, not a rival.
+            rivals = (m[name] for other, m in zip(tracks, medians)
+                      if not any(a is b for a, b in zip(track, other)))
+        else:
+            rivals = (v for n, v in typical.items() if n != name)
+        if typical[name] - max(rivals, default=-1.0) < MIN_MARGIN:
             ambiguous = True
             continue
         claims.append((typical[name], name, track))

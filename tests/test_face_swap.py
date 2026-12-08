@@ -130,6 +130,16 @@ def test_two_tracks_that_merge_into_one_face_are_swapped_once():
     assert got == [{"han": 100}, {"han": 120}]
 
 
+def test_one_person_shot_leaves_two_faces_alike_alone():
+    got = _swap([(100, 0.3), (600, 0.28)], [(102, 0.3), (602, 0.28)])
+    assert got == [None, None]
+
+
+def test_two_tracks_that_merge_into_one_face_do_not_block_each_other_in_a_one_person_shot():
+    got = _swap([(100, 0.5), (140, 0.45)], [(120, 0.4)])
+    assert got == [100, 120]
+
+
 def test_report_says_who_was_swapped_in_a_two_person_shot():
     _, decided, cast = _run(["han", "leia"], [(100, 0.3, 0.0), (600, 0.0, 0.05)])
     assert list(cast) == ["han"]
