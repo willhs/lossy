@@ -308,9 +308,11 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
         # 2,000-shot run after 21 blips.
         consecutive_failures = 0 if results else consecutive_failures + 1
 
-        # Save progress every 5 clips
-        if generated % 5 == 0:
-            manifest.write_json_atomic(progress_path, progress)
+        # Save after every shot, not every 5th: an attempt that raises later (out of
+        # funds, setup retries exhausted, UnsafeToAllocateError) must still leave its
+        # finished shots in the file, or capped_run counts it as no progress
+        # (research 0047 G2). The file is small and written atomically.
+        manifest.write_json_atomic(progress_path, progress)
 
         if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
             print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")

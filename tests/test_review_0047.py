@@ -65,9 +65,6 @@ def test_a_cluster_of_always_failing_shots_does_not_wall_off_the_rest_of_the_fil
 
 # --------------------------------------------------------------------------- G2: crash loses the count
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} G2: run_decode saves progress only every 5th clip and not "
-                   "on an exception, so capped_run's new progress check sees an attempt that crashed "
-                   "after 1-4 new shots as no progress")
 def test_a_decode_that_raises_still_records_the_shots_it_finished(tmp_path, monkeypatch):
     _shots(monkeypatch, 10)
 
@@ -122,9 +119,6 @@ def test_exit_7_with_a_pod_left_up_reports_the_pod(tmp_path, supervised, monkeyp
 
 # --------------------------------------------------------------------------- G4: keyframe phase
 
-@pytest.mark.xfail(strict=True, reason=f"{REVIEW} G4: --progress counts completed shots only; the keyframe "
-                   "strategy's prepare() draws ~800 klein frames (~2 h) before the first shot, and each "
-                   "KeyframePodLost there counts as an attempt without progress")
 def test_attempts_that_add_keyframes_count_as_progress(tmp_path, supervised):
     run = tmp_path / "run"
     progress = run / "decode_progress_runpod-ltx25-keyframe.json"

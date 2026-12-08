@@ -32,9 +32,9 @@ task's "2069 shots" is 2,070 (indices 0-2069, measured below). Nothing here was 
 | # | Finding | Fix under review | Severity | Evidence | Task |
 |---|---|---|---|---|---|
 | G1 | 8 always-failing shots in a row wall off the rest of the film | F4 x F5 | **High** if it happens; trigger unmeasured | test; source | `79246faa` |
-| G2 | A decode that crashes after 1-4 new shots looks like "no progress" to capped_run | F5 | Low | test; source | `08bbbbc3` |
+| G2 | A decode that crashes after 1-4 new shots looks like "no progress" to capped_run | F5 | Low | test; source | `08bbbbc3` (fixed: per-shot save) |
 | G3 | Exit 7 with a pod still up is reported as 7, not 5 | F5 | Low-medium (billing) | test; source | `32e0212d` |
-| G4 | capped_run's progress check can't see the keyframe phase | F5 | Low | test; source | `08bbbbc3` |
+| G4 | capped_run's progress check can't see the keyframe phase | F5 | Low | test; source | `08bbbbc3` (fixed: keyframes count) |
 | G5 | Audio and speech passes that stop early still exit 0 | F4 | Low (only if ambience runs) | test; source | `32e0212d` |
 | G6 | Exit 7 never gives a transient failure a second try | F5 | Low-medium | test; source | `79246faa` |
 
@@ -81,6 +81,8 @@ test, source]**
 Test: `test_a_decode_that_raises_still_records_the_shots_it_finished`. 3 shots done, the file
 says 0.
 
+**Fixed:** `run_decode` now saves the progress file after every shot, so a raise loses none.
+
 ### G3. Exit 7 hides a pod that is still billing
 
 capped_run's `finally` changes rc to 5 ("pod not confirmed terminated") only when rc is 0
@@ -102,6 +104,9 @@ F5, but F5 means to stop exactly this. Unlikely in ~2 h. **[observed in test]**
 
 Test: `test_attempts_that_add_keyframes_count_as_progress`. 8 attempts each add 100 frames;
 rc 4.
+
+**Fixed:** capped_run's progress check is `work_done` = completed shots + `kf_*.png` in the
+`keyframes/` dir beside `--progress`.
 
 ### G5. Audio and speech stop early but exit 0
 

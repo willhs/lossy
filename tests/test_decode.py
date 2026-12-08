@@ -2907,7 +2907,7 @@ def test_a_kill_during_a_progress_save_does_not_block_the_resume(tmp_path, monke
     def dump(obj, fp, **kw):
         if "decode_progress" in getattr(fp, "name", ""):
             saves["n"] += 1
-            if saves["n"] == 2:   # the second save (after 10 shots) is interrupted halfway
+            if saves["n"] == 2:   # the second save (after shot 1) is interrupted halfway
                 fp.write(json.dumps(obj, **kw)[:40])
                 raise KeyboardInterrupt
         return real_dump(obj, fp, **kw)
@@ -2919,7 +2919,7 @@ def test_a_kill_during_a_progress_save_does_not_block_the_resume(tmp_path, monke
 
     path = decode.manifest.decode_progress_path(str(tmp_path), "mock-kill")
     with open(path) as f:
-        assert json.load(f)["completed"] == [0, 1, 2, 3, 4]   # the save before the kill
+        assert json.load(f)["completed"] == [0]   # the save before the kill
 
     assert decode.run_decode(args, Strategy()).incomplete == []   # resumes and finishes
     with open(path) as f:

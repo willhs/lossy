@@ -18,8 +18,9 @@ dies, so an unattended run needs a supervisor. This one:
     `reserve_usd`; --margin is the floor;
   * re-runs the command after a non-zero exit (decode resumes from its progress
     file) for as long as attempts keep completing shots: --retries is how many
-    attempts IN A ROW may end without a new shot in --progress (without
-    --progress, every attempt counts). Decode's exit 7 -- every shot tried, only
+    attempts IN A ROW may end without a new shot in --progress or a new
+    keyframe in the keyframes/ dir beside it (without --progress, every
+    attempt counts). Decode's exit 7 -- every shot tried, only
     shots that failed every attempt left -- is never re-run;
   * always ends by terminating the pods THIS RUN OWNS and printing the final
     balance and pod list. Ownership is the pod ownership journal the child writes
@@ -62,6 +63,7 @@ from typing import Callable
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import config  # noqa: E402
+import manifest  # noqa: E402
 import pod_journal  # noqa: E402
 import runpod_account as account  # noqa: E402  (every RunPod question goes through it; tests fake it)
 from runpod_account import AccountPod as Pod, Presence  # noqa: E402
@@ -330,6 +332,23 @@ def done_shots(progress_path: str | None) -> int:
         return 0
 
 
+def work_done(progress_path: str | None) -> int:
+    """Units of decode work on disk: completed shots plus cached keyframes.
+
+    The keyframe strategy's prepare() draws ~800 frames (~2 GPU-h) into the run
+    dir's keyframes/ before the first shot, so an attempt that loses its pod there
+    still made progress (research 0047 G4). The keyframes sit beside --progress.
+    """
+    if not progress_path:
+        return 0
+    kdir = manifest.keyframes_dir(os.path.dirname(os.path.abspath(progress_path)))
+    try:
+        frames = sum(1 for n in os.listdir(kdir) if n.startswith("kf_") and n.endswith(".png"))
+    except OSError:
+        frames = 0
+    return done_shots(progress_path) + frames
+
+
 def done_seconds(progress_path: str | None, shots_path: str | None) -> float:
     """Seconds of source video whose shots are complete (cost follows duration, not shot count)."""
     try:
@@ -356,7 +375,8 @@ def main() -> int:
     ap.add_argument("--poll", type=int, default=90)
     ap.add_argument("--retries", type=int, default=6,
                     help="relaunches allowed IN A ROW without a new completed shot in --progress "
-                         "(an attempt that completes a shot resets the count; without --progress "
+                         "or a new kf_*.png in the keyframes/ dir beside it "
+                         "(an attempt that adds either resets the count; without --progress "
                          "every attempt counts)")
     ap.add_argument("--output-dir",
                     help="the child's output dir: pods are swept only if its ownership journals "
@@ -467,7 +487,7 @@ def main() -> int:
     # and this is the old "at most --retries restarts".
     def progress_now() -> int:
         try:
-            return done_shots(a.progress)
+            return work_done(a.progress)   # shots done + keyframes cached (G4)
         except Exception as e:  # an unreadable progress file counts as no progress, never a crash
             print(f"[capped_run] progress read failed: {e!r}", flush=True)
             return -1
@@ -507,9 +527,9 @@ def main() -> int:
             done_before = max(done_now, done_before)
             if stalled > a.retries:
                 print(f"[capped_run] command exited {code}; {stalled} attempts in a row without a new "
-                      f"shot, giving up", flush=True)
+                      f"shot or keyframe, giving up", flush=True)
                 break
-            print(f"[capped_run] command exited {code} ({done_now} shots done, "
+            print(f"[capped_run] command exited {code} ({done_now} shots + keyframes done, "
                   f"{stalled}/{a.retries} attempts without progress); resuming", flush=True)
             sweep(scope)  # a failed run may leave its pod up
             time.sleep(30)
