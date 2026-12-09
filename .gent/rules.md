@@ -116,7 +116,8 @@ external APIs. No real API calls in tests.
 Keys live in the 1Password vault `proj-lossy`, one item per key, value in the `credential`
 field: `FAL_KEY`, `GEMINI_API_KEY`, `HF_TOKEN`, `REPLICATE_API_TOKEN`, `RUNPOD_API_KEY`,
 `TMDB_API_KEY` (e.g. `op://proj-lossy/FAL_KEY/credential`). `.env.tpl` (committed) holds only
-`op://` references. Run anything that needs a key one of three ways:
+`op://` references. `.env.sw4.tpl` is the SW4 full run's two-key subset (`RUNPOD_API_KEY`, `FAL_KEY`) on
+budgie's `lossy-budgie` vault (research 0048, "Secrets for the run"). Run anything that needs a key one of three ways:
 
 - `op run --env-file .env.tpl -- <command>` (prompts 1Password on the Mac)
 - `op-scope lossy -- <command>` (the vault-scoped service account; refuses to run inside a Manager job)

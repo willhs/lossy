@@ -61,13 +61,13 @@ export LOSSY_FACE_MODELS=$HOME/lossy-runs/face_models
 STYLE="Live-action 1977 science-fiction film footage of real actors and practical sets, photographed on 35mm film."
 
 # 0. Go/no-go machine checks ($0; expect 0 FAIL once 322af4cb and step 1 are done)
-op run --env-file .env.tpl -- .venv/bin/python docs/research/0048-sw4-dress-rehearsal/check_ready.py $RUN
+op run --env-file .env.sw4.tpl -- .venv/bin/python docs/research/0048-sw4-dress-rehearsal/check_ready.py $RUN
 
 # 1. Speech for the 378 missing lines (fal, ~$0.82, outside capped_run). Exits nonzero if it stops early (365cbd6)
-op run --env-file .env.tpl -- uv run python decode.py $RUN --speech
+op run --env-file .env.sw4.tpl -- uv run python decode.py $RUN --speech
 
 # 2. Video, detached so it outlives the job session, then manager_wait
-MANAGER_KEEP_PROCESS=1 setsid nohup op run --env-file .env.tpl -- \
+MANAGER_KEEP_PROCESS=1 setsid nohup op run --env-file .env.sw4.tpl -- \
   uv run python tools/capped_run.py --cap 60 --margin 0.5 --no-project --output-dir $RUN \
     --progress $RUN/decode_progress_runpod-ltx25-keyframe.json --total-shots 2070 --shots $RUN/shots.json \
     -- uv run python decode.py $RUN --strategy runpod-ltx25-keyframe --keyframe-generator pod \
@@ -99,7 +99,7 @@ cost.
 | 4b | Supervision | `capped_run` + journal, `--output-dir $RUN`; no journal yet; no other capped_run on budgie | 360 tests pass on budgie's venv (`test_capped_run`, `test_review_0047`, `test_review_2026_12_09`, `test_ltx25`, `test_decode`) **[observed]** | - | - |
 | 5 | Stitch | 2,070 placeholder clips | **PASS: full-length stitch, rc 0, 7,484.04 s vs 7,484.02 s source, 92 min wall** (below) **[observed]** | - | $0 |
 | 6 | Machine | 83 GB free on `/`; 6 cores, 15 GB RAM; ffmpeg, uv, venv present | PASS **[observed]** | - | - |
-| 7 | Secrets | budgie has `op` but no token in a plain ssh shell; the vault resolves `RUNPOD_API_KEY`, `HF_TOKEN`, `FAL_KEY`, `GEMINI_API_KEY` (checked from the Mac, values not printed); lossy's Manager `secrets_default` is true | WARN until run under `op run` **[observed]** | A job dispatched without secrets (memory: needs cancel + retry) | - |
+| 7 | Secrets | budgie has `op` but no token in a plain ssh shell; as of 9 Dec it has none for lossy at all, so a job parks with missing-credentials. The run needs two keys, not six (see "Secrets for the run") | WARN until run under `op run --env-file .env.sw4.tpl` **[observed]** | A job with no token; a job dispatched without secrets (memory: needs cancel + retry) | - |
 
 ### The session-end reap (new)
 
@@ -156,6 +156,62 @@ Wall time is mostly pod time: one pod, clips in sequence, ~37-38 h. Add speech (
 before) and the stitch (2-3 h after; 92 min measured on placeholders). That is about 40-41 h end to
 end. 0030 measured 0.97 GPU-min per shot at low res: 2,070 x 0.97 = 33.5 h for video alone.
 **[inferred]**
+
+## Secrets for the run (10 Dec 2026, task `b8761072`)
+
+budgie has no 1Password token for lossy, so a job that needs keys parks with missing-credentials.
+The run needs **two** keys, not the six `.env.tpl` lists. Read from the code at `main` (no key
+was read or printed). **[source]**
+
+| Key | SW4 needs it? | Where it is read | What it is used for |
+|---|---|---|---|
+| `RUNPOD_API_KEY` | **Yes** | `runpod_account.py:105-107` (every account query), `runpod_pod.py:719`, `:872` (pod create/connect), `keyframes.py:591` (`--keyframe-generator pod` preflight), `tools/capped_run.py:409` (balance read before the child starts) | Pod lifecycle via the RunPod GraphQL API: `create_pod` (`runpod_pod.py:773`, secure/community A40-class, port 22 + ComfyUI), `get_pod`, `get_pods` (`runpod_account.py:115,121`), `terminate_pod` (`:148`), and `myself{clientBalance}` (`:163`) for capped_run's spend cap. No serverless endpoints, templates or network volumes. LTX and klein both run on the pod, so the video step is a RunPod job |
+| `FAL_KEY` | **Yes, speech only** | `fal_client` reads it from the env: `strategies_audio.py:893-900`, reached by `decode.py:944-951` (`--speech`) | One model: `fal-ai/elevenlabs/tts/turbo-v2.5` (`strategies_audio.py:878`), ~$0.05 per 1k characters, **$0.82** for the 378 missing lines. The video step does not use it: `keyframes.py:445` is `FalKleinGenerator.preflight`, built only for `--keyframe-generator fal` (`strategies_video.py:2013-2016`), and the run uses `pod` |
+| `HF_TOKEN` | No | `runpod_pod.py:200`, `:1508`, `decode.py:446`, `strategies_video.py:1860`, `:1978` | Only for a `PinnedModel` with a `gate_url`. The one in the tree is the Ingredients IC-LoRA (`strategies_video.py:1854`), reached only by `--keyframe-ingredients` or `--strategy runpod-ltx25-ingredients`. The LTX-2.5 files (`strategies_video.py:1685`) and klein's (`:1998`) are pinned mirrors with no `gate_url`, so the pod fetches them without a token. Off in the planned command |
+| `GEMINI_API_KEY` | No | `config.py:101`; callers `encode.py`, `voice_casting.py:128`, `eval.py` | Encode and voice casting, both finished. Nothing in check_ready, `--speech`, capped_run/decode video or the stitch reads it (`decode.py`, `stitch.py` and `tools/capped_run.py` have no reference) |
+| `TMDB_API_KEY` | No | `encode.py:1479` | Encode stage 3 only |
+| `REPLICATE_API_TOKEN` | No | `strategies_video.py:236-250` (`replicate-wan`; the SDK reads the env itself) | Replicate strategies only |
+
+Not secrets from the vault: the pod ssh key is a passphrase-less file on budgie (`pod_ssh.py`), and
+`LOSSY_FACE_MODELS` is a directory. The stitch (`decode.py --stitch`) reads no key at all.
+
+Vault `lossy-budgie` holds only those two items, and [`.env.sw4.tpl`](../../../.env.sw4.tpl) is the
+whole template:
+
+```
+RUNPOD_API_KEY=op://lossy-budgie/RUNPOD_API_KEY/credential
+FAL_KEY=op://lossy-budgie/FAL_KEY/credential
+```
+
+`check_ready.py` reads the keys to check from that template (`--env-template` picks another), warns
+if it lists a key SW4 does not read, and fails if it lacks one. It never fails on `GEMINI_API_KEY`,
+`HF_TOKEN` and the others.
+
+### Checklist for Will (before the morning of 12 Dec)
+
+- [ ] **Vault.** Create `lossy-budgie` in 1Password.
+- [ ] **Items.** Two items, each with the key in the field `credential`, named exactly:
+      `RUNPOD_API_KEY` and `FAL_KEY` (so the refs above resolve).
+- [ ] **RunPod key scope.** Make a *restricted* key, not a full-access one. What the code calls:
+      create, list, read and terminate pods, and read the account balance (`myself`). Nothing else.
+      If the console offers per-area toggles, give Pods read/write and the account/billing read;
+      leave Serverless, endpoints and storage off. If a restricted key cannot read the balance,
+      `capped_run` stops at its first balance read (`tools/capped_run.py:409`), before any pod
+      exists, so a too-narrow scope costs nothing: widen it and retry. (I could not confirm the
+      console's toggle names from here.)
+- [ ] **fal key scope.** An API-scope key (not admin) limited to the one model
+      `fal-ai/elevenlabs/tts/turbo-v2.5`, if the allowed-models list is available.
+- [ ] **Service account.** Read-only on `lossy-budgie` alone, expiry 2 weeks.
+- [ ] **Broker line.** On budgie, add this to `/etc/manager-broker/secrets.toml` (owned by
+      `mgrbroker`, mode 0600, so it needs sudo; the broker re-reads it on every request, no
+      restart): under `[projects]`, `lossy = "<the service-account token>"`.
+- [ ] **Top-ups** (prepaid, auto-reload off; figures from "Cost and wall time"):
+      - RunPod: **$30**. The run costs $23.4-24.2 on secure A40, and capped_run wants about $30 at
+        start for its projection plus 20%. $60 only if you want the whole `--cap 60` as headroom.
+        Nothing else may draw on this account for ~40 h.
+      - fal: **$2** or the platform's minimum. Speech is $0.82; the keyframes are drawn on the pod,
+        not on fal.
+- [ ] **Then** on job `52a0929a`: "Grant secrets and restart".
 
 ## Go/no-go for 13 Dec
 

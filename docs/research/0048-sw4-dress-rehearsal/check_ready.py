@@ -4,7 +4,8 @@ Run on budgie from the lossy checkout the run will use:
 
     .venv/bin/python docs/research/0048-sw4-dress-rehearsal/check_ready.py ~/lossy-runs/star_wars_iv_v2
 
-No network call except `git fetch` (skipped with --no-fetch), no pod, no paid model, no write.
+Run it under `op run --env-file .env.sw4.tpl --` (`--env-template` names another file) so the keys in
+that template are set. No network call except `git fetch` (skipped with --no-fetch), no pod, no paid model, no write.
 Prints one PASS/FAIL/WARN line per check and exits 1 if any check FAILs.
 """
 import argparse
@@ -29,7 +30,25 @@ FINGERPRINT = "8855b97c449f"
 SHOTS, CLIPS = 2070, 2687
 MIN_FREE_GB = 30
 
+# The env keys the SW4 path reads (README, "Secrets"): RUNPOD_API_KEY for the pod, its keyframes and
+# capped_run's balance; FAL_KEY for `decode.py --speech`. GEMINI_API_KEY, HF_TOKEN, TMDB_API_KEY and
+# REPLICATE_API_TOKEN are not read by it. Each key is checked against the template it is loaded from.
+SW4_KEYS = ("RUNPOD_API_KEY", "FAL_KEY")
+DEFAULT_TEMPLATE = os.path.join(REPO, ".env.sw4.tpl")
+
 results: list[tuple[str, str, str]] = []
+
+
+def read_template(path: str) -> dict[str, str]:
+    """`KEY=op://...` lines of an env template, as {KEY: ref}. Values are references, never secrets."""
+    refs: dict[str, str] = {}
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, ref = line.partition("=")
+                refs[key.strip()] = ref.strip()
+    return refs
 
 
 def check(name: str, ok: bool | None, detail: str) -> None:
@@ -57,6 +76,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir")
     ap.add_argument("--no-fetch", action="store_true")
+    ap.add_argument("--env-template", default=DEFAULT_TEMPLATE,
+                    help="env template the run's keys come from (default .env.sw4.tpl); its keys are "
+                         "the ones checked to be set in the environment")
     ap.add_argument("--checkout", default=REPO, help="lossy checkout the run launches from (git checks)")
     a = ap.parse_args()
     run = os.path.abspath(os.path.expanduser(a.run_dir))
@@ -113,9 +135,22 @@ def main() -> int:
         check("pod ssh key", True, f"{ident.private_path} {ident.fingerprint}")
     except (pod_ssh.SshKeyError, OSError) as e:
         check("pod ssh key", False, str(e))
-    for k in ("RUNPOD_API_KEY", "FAL_KEY"):
-        check(f"{k} in env", bool(os.environ.get(k)) or None,
-              "set" if os.environ.get(k) else "unset here; run under `op run --env-file .env.tpl --`")
+    template = os.path.abspath(os.path.expanduser(a.env_template))
+    try:
+        refs = read_template(template)
+    except OSError as e:
+        refs = None
+        check("env template", False, str(e))
+    if refs is not None:
+        absent, extra = [k for k in SW4_KEYS if k not in refs], sorted(set(refs) - set(SW4_KEYS))
+        check("env template lists the keys SW4 reads", not absent and (not extra or None),
+              f"{os.path.basename(template)}: {sorted(refs)}"
+              + (f"; missing {absent}" if absent else "")
+              + (f"; not read by SW4: {extra} (wider than the run needs)" if extra else ""))
+        for k in refs:
+            check(f"{k} in env", bool(os.environ.get(k)) or None,
+                  "set" if os.environ.get(k) else
+                  f"unset here; run under `op run --env-file {os.path.basename(template)} --`")
 
     # 5. the free decode plan
     dry = subprocess.run(
