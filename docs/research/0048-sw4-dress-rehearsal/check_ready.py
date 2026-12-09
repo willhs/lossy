@@ -1,0 +1,149 @@
+"""$0 go/no-go machine checks for the SW4 full run (research 0048). Read-only.
+
+Run on budgie from the lossy checkout the run will use:
+
+    .venv/bin/python docs/research/0048-sw4-dress-rehearsal/check_ready.py ~/lossy-runs/star_wars_iv_v2
+
+No network call except `git fetch` (skipped with --no-fetch), no pod, no paid model, no write.
+Prints one PASS/FAIL/WARN line per check and exits 1 if any check FAILs.
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+sys.path.insert(0, REPO)
+
+import faces
+import manifest
+import pod_ssh
+
+PHOTOGRAPHIC = os.path.join(REPO, "docs/research/0030-sw4-full-run-preflight/data/sw4_characters_photographic.json")
+STYLE = ("Live-action 1977 science-fiction film footage of real actors and practical sets, "
+         "photographed on 35mm film.")
+FINGERPRINT = "8855b97c449f"
+SHOTS, CLIPS = 2070, 2687
+MIN_FREE_GB = 30
+
+results: list[tuple[str, str, str]] = []
+
+
+def check(name: str, ok: bool | None, detail: str) -> None:
+    results.append(("PASS" if ok else "WARN" if ok is None else "FAIL", name, detail))
+
+
+CHECKOUT = REPO   # --checkout overrides: the git checks only, e.g. when this script runs from a copy
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", "-C", CHECKOUT, *args], capture_output=True, text=True, check=False).stdout.strip()
+
+
+def load_json(path: str):
+    with open(path) as f:
+        return json.load(f)
+
+
+def by_name(data: dict) -> dict:
+    chars = data.get("characters", data)
+    return {c["name"]: c for c in chars} if isinstance(chars, list) else chars
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("run_dir")
+    ap.add_argument("--no-fetch", action="store_true")
+    ap.add_argument("--checkout", default=REPO, help="lossy checkout the run launches from (git checks)")
+    a = ap.parse_args()
+    run = os.path.abspath(os.path.expanduser(a.run_dir))
+    global CHECKOUT
+    CHECKOUT = os.path.abspath(os.path.expanduser(a.checkout))
+
+    # 1. code: the checkout the run uses is main's tip
+    if not a.no_fetch:
+        subprocess.run(["git", "-C", CHECKOUT, "fetch", "-q", "origin"], capture_output=True, check=False)
+    behind = git("rev-list", "--count", "HEAD..origin/main")
+    dirty = git("status", "--porcelain", "--untracked-files=no")
+    check("checkout at origin/main", behind == "0" and not dirty,
+          f"{git('rev-parse', '--short', 'HEAD')}, {behind} behind origin/main, "
+          f"{'dirty' if dirty else 'clean'}")
+    check("checkout is not a job worktree", "/workspaces/" not in CHECKOUT,
+          f"{CHECKOUT} (Manager reaps processes whose cwd is under a removed job worktree)")
+
+    # 2. encode inputs
+    shots, dialog = manifest.load_shots(run)
+    fp = manifest.encode_fingerprint(run)
+    check("shots.json", len(shots) == SHOTS and fp == FINGERPRINT,
+          f"{len(shots)} shots, {len(dialog)} dialog lines, fingerprint {fp}")
+    chars = load_json(manifest.characters_path(run))
+    want = by_name(load_json(PHOTOGRAPHIC))
+    have = by_name(chars)
+    stale = [n for n in want if n in have and want[n]["description"] != have[n]["description"]]
+    check("identity blocks match 0030's photographic file (18e2855)", not stale,
+          f"{len(have)} characters; differ: {stale or 'none'}")
+
+    # 3. speech: every dialog line voiced before the stitch
+    sp = load_json(manifest.speech_progress_path(run))
+    done = set(sp["completed"])
+    missing = [i for i in range(len(dialog)) if i not in done]
+    chars_left = sum(len(dialog[i]["text"]) for i in missing)
+    check("speech covers every dialog line", not missing,
+          f"{len(done)}/{len(dialog)} done; {len(missing)} left, {chars_left} chars "
+          f"(~${chars_left * 0.05 / 1000:.2f} fal ElevenLabs); progress fingerprint "
+          f"{sp.get('encode_fingerprint')}")
+    vm = manifest.load_voice_map(run)
+    speakers = manifest.load_speakers(run)
+    unvoiced = sorted({c for c in speakers.values() if c and c not in vm})
+    n_unvoiced = sum(1 for c in speakers.values() if c in unvoiced)
+    check("every attributed speaker has a voice", not unvoiced or None,
+          f"{len(vm)} voices; {n_unvoiced} lines by {unvoiced or 'nobody'} use the fallback voice")
+
+    # 4. keyframe-phase inputs, checked as prepare() checks them
+    try:
+        faces.FaceIdentity.from_env().preflight()
+        check("face models (LOSSY_FACE_MODELS)", True, os.environ.get(faces.MODELS_ENV, "<unset>"))
+    except faces.FaceModelsMissing as e:
+        check("face models (LOSSY_FACE_MODELS)", False, str(e))
+    try:
+        ident = pod_ssh.resolve_ssh_identity()
+        check("pod ssh key", True, f"{ident.private_path} {ident.fingerprint}")
+    except (pod_ssh.SshKeyError, OSError) as e:
+        check("pod ssh key", False, str(e))
+    for k in ("RUNPOD_API_KEY", "FAL_KEY"):
+        check(f"{k} in env", bool(os.environ.get(k)) or None,
+              "set" if os.environ.get(k) else "unset here; run under `op run --env-file .env.tpl --`")
+
+    # 5. the free decode plan
+    dry = subprocess.run(
+        [sys.executable, os.path.join(REPO, "decode.py"), run, "--strategy", "runpod-ltx25-keyframe",
+         "--keyframe-generator", "pod", "--ltx-one-stage", "--style-prefix", STYLE, "--dry-run"],
+        capture_output=True, text=True, cwd=REPO, check=False)
+    plan = [ln.strip() for ln in dry.stdout.splitlines()
+            if "keyframe shots" in ln or "to generate as" in ln or "Pod klein" in ln]
+    check("keyframe dry-run", dry.returncode == 0 and any(f"as {CLIPS} clips" in ln for ln in plan),
+          f"rc {dry.returncode}; " + " | ".join(plan) if plan else dry.stderr[-300:])
+
+    # 6. machine state
+    free_gb = shutil.disk_usage(run).free / 1e9
+    check("disk free", free_gb >= MIN_FREE_GB, f"{free_gb:.0f} GB free (need ~{MIN_FREE_GB})")
+    busy = subprocess.run(["pgrep", "-af", "tools/capped_run.py"], capture_output=True, text=True, check=False).stdout.strip()
+    check("no other capped_run (balance is account-wide)", not busy, busy or "none")
+    journal = os.path.join(run, "runpod_journal")
+    check("no pod journal claims left", not os.path.isdir(journal) or not os.listdir(journal),
+          journal if os.path.isdir(journal) else "no journal yet")
+
+    width = max(len(n) for _, n, _ in results)
+    for verdict, name, detail in results:
+        print(f"{verdict:4}  {name:<{width}}  {detail}")
+    fails = sum(v == "FAIL" for v, _, _ in results)
+    print(f"\n{fails} FAIL, {sum(v == 'WARN' for v, _, _ in results)} WARN, "
+          f"{sum(v == 'PASS' for v, _, _ in results)} PASS")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
