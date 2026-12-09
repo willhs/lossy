@@ -161,8 +161,8 @@ end. 0030 measured 0.97 GPU-min per shot at low res: 2,070 x 0.97 = 33.5 h for v
 
 **Machine checks** (rerun `check_ready.py` on launch day; GO when it prints 0 FAIL):
 
-- [ ] budgie checkout at main (`322af4cb`)
-- [ ] Leia/Chewbacca blocks match 18e2855 (`322af4cb`)
+- [x] budgie checkout at main (`322af4cb`, done 9 Dec: see addendum)
+- [x] Leia/Chewbacca blocks match 18e2855 (`322af4cb`, done 9 Dec: see addendum)
 - [ ] speech covers all 1,298 lines (run step 1, $0.82 fal)
 - [x] shots.json 2,070 shots, fingerprint `8855b97c449f`
 - [x] face models, pod ssh key
@@ -187,6 +187,43 @@ end. 0030 measured 0.97 GPU-min per shot at low res: 2,070 x 0.97 = 33.5 h for v
 **Run job's steps** (append to `0725e309`): `check_ready` → speech → detached capped_run with
 `MANAGER_KEEP_PROCESS=1` → `manager_wait` → stitch → report (0030's list: FINAL line, $/shot,
 min/shot, `pods []`, empty journal, resume command).
+
+## Addendum, 9 Dec 2026: budgie prepped (task 322af4cb)
+
+$0, no pod, no paid call. Two writes on budgie, nothing else:
+
+1. `~/projects/lossy` fast-forwarded `d4a955a` → `011a418` (`git pull --ff-only`; it was clean and
+   12 behind). `pyproject.toml` and `uv.lock` did not change, so no `uv sync`.
+2. `~/lossy-runs/star_wars_iv_v2/characters.json`: backed up to
+   `characters.pre-18e2855-2026-12-09.json`, then only the `description` of
+   `princess_leia_organa` and `chewbacca` copied from
+   `0030-sw4-full-run-preflight/data/sw4_characters_photographic.json`. Checked after: the raw
+   diff is those 2 lines; field-by-field, all 26 characters match the backup except those two
+   descriptions; every `shots` list is identical (0030's Owen/Beru/Tarkin fixes kept).
+
+`check_ready.py` re-run (LOSSY_FACE_MODELS set, from `~/projects/lossy`), exit 1:
+
+```
+PASS  checkout at origin/main                                   011a418, 0 behind origin/main, clean
+PASS  checkout is not a job worktree
+PASS  shots.json                                                2070 shots, 1298 dialog lines, fingerprint 8855b97c449f
+PASS  identity blocks match 0030's photographic file (18e2855)  26 characters; differ: none
+FAIL  speech covers every dialog line                           920/1298 done; 378 left, 16367 chars (~$0.82 fal ElevenLabs)
+WARN  every attributed speaker has a voice                      18 voices; 11 lines by ['commander_1', 'general_motti', 'general_taggi', 'gold_leader'] use the fallback voice
+PASS  face models (LOSSY_FACE_MODELS)
+PASS  pod ssh key
+WARN  RUNPOD_API_KEY in env                                     unset here; run under `op run --env-file .env.tpl --`
+WARN  FAL_KEY in env                                            unset here; run under `op run --env-file .env.tpl --`
+PASS  keyframe dry-run                                          rc 0; 793 keyframe shots, 1277 text shots; 2070 shots as 2687 clips (126.3 min)
+PASS  disk free                                                 82 GB free (need ~30)
+PASS  no other capped_run (balance is account-wide)             none
+PASS  no pod journal claims left                                no journal yet
+
+1 FAIL, 3 WARN, 10 PASS
+```
+
+As predicted: the only FAIL left is speech (run step 1, which the run job does). The WARNs are the
+env keys (gone under `op run`) and the known fallback-voice lines (row 2b).
 
 ## Not done
 
