@@ -22,6 +22,9 @@ Confidence tags: **observed** (run here), **source** (read in code or docs), **i
 
 ## Answer
 
+> **Update, 10 Dec:** see "Go/no-go, 10 Dec 2026" near the end. It is NO-GO until the pre-spawn
+> secrets template is settled (G1, task `1c0df348`). Everything else checks out.
+
 **Not ready today. It can be ready by 13 Dec with one $0 prep job and Will's three steps.** Every
 stage's dry run passes on budgie, and nothing in the code blocks the run. Three things in budgie's
 *state* do:
@@ -206,12 +209,15 @@ if it lists a key SW4 does not read, and fails if it lacks one. It never fails o
       `mgrbroker`, mode 0600, so it needs sudo; the broker re-reads it on every request, no
       restart): under `[projects]`, `lossy = "<the service-account token>"`.
 - [ ] **Top-ups** (prepaid, auto-reload off; figures from "Cost and wall time"):
-      - RunPod: **$30**. The run costs $23.4-24.2 on secure A40, and capped_run wants about $30 at
-        start for its projection plus 20%. $60 only if you want the whole `--cap 60` as headroom.
+      - RunPod: **$30** at least. The run costs $23.4-24.2 on secure A40. (Correction, 10 Dec: with
+        `--no-project` capped_run checks no projection at start. Also, `--cap 60` only works if the
+        balance is above $60. With $30, launch with `--cap 28`. See "Go/no-go, 10 Dec".)
         Nothing else may draw on this account for ~40 h.
       - fal: **$2** or the platform's minimum. Speech is $0.82; the keyframes are drawn on the pod,
         not on fal.
-- [ ] **Then** on job `52a0929a`: "Grant secrets and restart".
+- [ ] **Then** on job `52a0929a`: "Grant secrets and restart". **Blocked as written (10 Dec):**
+      Manager's pre-spawn check resolves `.env.tpl`, not `.env.sw4.tpl`, so a token that reads only
+      `lossy-budgie` parks the job. See "Go/no-go, 10 Dec", G1.
 
 ## Go/no-go for 13 Dec
 
@@ -280,6 +286,96 @@ PASS  no pod journal claims left                                no journal yet
 
 As predicted: the only FAIL left is speech (run step 1, which the run job does). The WARNs are the
 env keys (gone under `op run`) and the known fallback-voice lines (row 2b).
+
+## Go/no-go, 10 Dec 2026 (sceptical review, task `1e6bb784`)
+
+Run on budgie from a job worktree at `1818214` (= main = budgie's `~/projects/lossy`). $0: no
+secret was read, no pod was started and nothing was paid for. The run dir was not written: `find -newer` after
+check_ready returned nothing. Tags are as above.
+
+**Verdict: NO-GO as the checklist stands, GO once G1 is settled.** The code, the commands, the
+model pulls and the disk all hold. One step in Will's secrets plan would park the run job before it
+starts (G1). Two runbook gaps would cost money or a day mid-run (G2, G3), and the run job's notes
+now cover both.
+
+### Findings
+
+| # | Finding | Severity | Status |
+|---|---|---|---|
+| G1 | **The pre-spawn secrets check reads `.env.tpl`, not `.env.sw4.tpl`.** Before Manager spawns any secrets=true job, it runs `op run --env-file <checkout>/.env.tpl -- true`. The file name is hard-coded in Manager's `daemon/secrets.go` (`envTplFileName`), and the call is at `daemon/job_body.go:356-385`. On budgie the checkout resolves to `~/projects/lossy`, and its `.env.tpl` names six refs in vault `proj-lossy`. A service account that can read only `lossy-budgie` cannot resolve them, so job `08db840b` (and `52a0929a` after "Grant secrets and restart") parks with `missing-credentials` before any session starts. **[source]** It costs no money, but if it is found on the morning of 12 Dec the launch day is lost | **Blocker** | Filed `1c0df348` (bet). Will picks one: (a) Manager learns a per-project template (option 1 in the task), or (b) the budgie token also reads `proj-lossy`. Under (b), keep `.env.sw4.tpl` in the commands only if `lossy-budgie` stays readable too |
+| G2 | **`--cap 60` does not bind at a $30 balance.** capped_run measures spend as the starting balance minus the balance now (`tools/capped_run.py`, `SpendGuard`), and the stop line is cap minus reserve, which is **$59.50** here (reserve = max(0.5, $3/h x (90 + 240 + 25) s) = $0.50) **[observed, computed with the code]**. With $30 in the account the balance runs out first. The GPU matrix tries community first and falls back to secure up to an L40S at ~$1.42/h (`runpod_pod.py` `rate_for`, `SECURE_MARKUP` 1.8), so a long stretch on secure L40S could pass $30 **[inferred]** | Money / a stalled night | Runbook: **launch with `--cap` = balance at launch - $2** (for example `--cap 28` with $30), or top up past $62 to keep `--cap 60`. Then the run stops cleanly with exit 3, sweeps the pod, and resumes after a top-up |
+| G3 | **A relaunch resets the cap and has no runbook.** If budgie reboots or capped_run dies, a new capped_run takes *today's* balance as its baseline, so the cap starts again from zero. `--baseline` exists for exactly this case **[source]** | Money | Resume command below; also in `0725e309`'s notes |
+| G4 | **manager_wait limits.** One wait is at most 24 h (`HardMaxWaitSeconds`). Each call's `max_rewakes` defaults to 10 (ceiling 50) and is checked against the job's total number of waits. Job `08db840b` already has one. A 40-43 h run with 4 h timers needs about 11 waits, so the 11th would be refused **[source: manager `server/waits.go:270`, `shared/types.go:3859-3862`]** | A run left unwatched | Runbook: `timer`, `rewake_in_seconds` 14400, **`max_rewakes` 30 on every call** |
+| G5 | **A stale subtask on `0725e309`.** "Land defects 5 + 6" was unticked although its blocker `0b8d08c0` is done. This job's last implement phase ended with `needs-human:remaining-subtasks` | A park | **Fixed**: ticked in Steady |
+| G6 | `MANAGER_KEEP_PROCESS=1` is read from each process's own environment (`leftover_procs.go:60`). `setsid nohup op run -- uv run ... capped_run ... decode` passes it down to every child (op run, uv, `subprocess.Popen` and ssh all inherit the env) **[source]**. The reap was still not seen on a live job | - | OK, still inferred |
+
+### Verified
+
+- **Key trace (1818214) holds.** Every `os.environ`/`getenv` in the non-test, non-research code was
+  listed. On the SW4 path (check_ready, `--speech`, capped_run + `decode.py --strategy
+  runpod-ltx25-keyframe --keyframe-generator pod --ltx-one-stage`, `--stitch`), the only keys read
+  are `RUNPOD_API_KEY` and `FAL_KEY`. Gemini appears only in encode, voice casting, eval and
+  tools. The "Gemma" on the pod is the LTX text-encoder weights file, not an API. Enrichment
+  (`LOSSY_NO_ENRICH`) is local string work. The pod is created with one env var, `PUBLIC_KEY`
+  (`runpod_pod.py` `create_pod`). `config.load_env()` would read `~/projects/lossy/.env`, but there
+  is none on budgie (only `.env.tpl` and `.env.sw4.tpl`). **[source, observed]**
+- **HF_TOKEN is not needed for the pod's pulls.** The planned strategy pulls 8 pinned files: 5 LTX-2.5
+  files from the `comfyicu` mirror, the klein UNet from `black-forest-labs/FLUX.2-klein-4b-fp8`, and
+  2 files from `Comfy-Org/Flux-2-Klein-4B`. None has a `gate_url`. With no token, each answered a HEAD
+  with 302 (a gated repo answers 401) and a 16-byte Range GET with 206. Total 52.2 GB. **[observed]**
+  Apart from those, the pod uses only public GitHub (the ComfyUI version bump) and the public
+  `runpod/comfyui:latest` image. `latest` is unpinned, but `ensure_comfyui_version` corrects the
+  ComfyUI version.
+- **The commands match main.** Every flag in the launch block exists (`decode.py --help`,
+  `capped_run.py --help`). The progress file name matches `manifest.decode_progress_path`.
+  `--output-dir $RUN` is an argument of the child, so the journal sweep covers it. budgie's
+  checkout has a `.venv`. `uv lock --check` passes, so `uv run` will not touch `uv.lock`. The run's
+  writes in the checkout (`__pycache__`) are gitignored, so Manager's main-checkout write guard
+  (`git status`) will not trip. **[observed]**
+- **check_ready**, no secrets, `--no-fetch --checkout ~/projects/lossy --env-template .env.sw4.tpl`:
+  **1 FAIL, 3 WARN, 11 PASS**, exactly as expected. The FAIL is speech: 920/1,298 lines, 378 left,
+  ~$0.82, and the run job's step 1 fixes it. The WARNs are the 11 fallback-voice lines and the
+  two keys being unset in a plain shell. The checkout is at origin/main and clean. The identity
+  blocks differ: none. The keyframe dry run gives rc 0 and 2,687 clips. Disk: 77 GB free.
+  There is no other capped_run and no journal. **[observed]**
+- **Job wiring.** `08db840b`: `target_machine` budgie, size L, headless, secrets project-default
+  (secrets on), dependency `48e1ee36` completed. It is still **scheduled for 1 Jun 2027** under the
+  28 Nov hold, so it starts only when Will reschedules it. **[observed via Manager]**
+- **Crash and pod loss.** A lost pod is handled inside decode, and capped_run relaunches it. Only
+  attempts that make no progress count against `--retries 6`. Pod creation is bounded, with one
+  pass over the cloud x GPU matrix. At $0, creation fails, so capped_run gives up with exit 4
+  within minutes, and clips on disk are kept. **[source]** The journal reconciles a dead run's
+  pod before the next create (ADR 0010).
+- **Disk.** 77 GB free (70 GiB) on `/`, down from 83 GB on 9 Dec. The run needs about 10 GB:
+  clips ~2-3 GB (0030: 0.66 MB/shot at full res), keyframes <1 GB, adjusted + audio ~3 GB, final
+  ~2-4 GB. There is 7x headroom. **[observed, inferred]**
+
+### Assumed (not verifiable at $0)
+
+- RunPod stops a pod when the balance reaches $0, and auto-reload is off. If auto-reload were on,
+  each reload would raise the balance, lower the measured spend, and so widen the cap by the
+  reload amount. Will should confirm it is off.
+- The restricted RunPod key can read `myself{clientBalance}`. If it cannot, capped_run stops at its
+  first balance read, before any pod exists.
+- An A40-class pod boots at the 0030 speeds. Real clip sizes are larger than the placeholders.
+- `runpod/comfyui:latest` has not changed in a way that `ensure_comfyui_version` cannot fix.
+
+### Resume and watch (for the run job)
+
+```bash
+# after manager_wait(condition_type=timer, rewake_in_seconds=14400, max_rewakes=30), every time:
+pgrep -af tools/capped_run.py; tail -5 $RUN/capped_run.log
+# capped_run gone without a FINAL line (reboot), or exit 3/4/6 after a fix or top-up: relaunch the
+# same detached command with the ORIGINAL baseline from the log's first line:
+#   ... tools/capped_run.py --cap <cap> --baseline <baseline $> --margin 0.5 --no-project ...
+```
+
+### What remains for Will
+
+1. **Settle G1 before the morning of 12 Dec**: land `1c0df348`, or let the budgie token read `proj-lossy`.
+2. The secrets checklist above: vault, items, scopes and the broker line. Confirm RunPod auto-reload is off.
+3. Top up RunPod, then launch with `--cap` = balance - $2 (G2).
+4. GO: reschedule job `08db840b` from 1 Jun 2027 to the launch time, and lift the hold on `0725e309`.
 
 ## Not done
 
