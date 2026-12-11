@@ -1608,7 +1608,7 @@ class TestVaceStrategyIntegration:
 # ---------------------------------------------------------------------------
 
 import argparse  # noqa: E402,F811 (already imported above, harmless re-import)
-from decode import run_speech  # noqa: E402
+from decode import run_speech, MAX_CONSECUTIVE_FAILURES  # noqa: E402
 
 
 class TestRunSpeechV2:
@@ -2977,3 +2977,92 @@ def test_ltx25_dry_run_plans_every_clip_without_a_pod(tmp_path, monkeypatch, cap
     assert "2 to generate as 4 clips" in out   # 10 s splits into three <=4.84 s parts
     assert "Dry run OK" in out
     assert sorted(os.listdir(tmp_path)) == ["shots.json"]
+
+
+class TestRunSpeechOverridesAndPolicy:
+    """speech_overrides.json and content-policy rejections (no network)."""
+
+    def _setup(self, tmp_path, texts):
+        dialog = [{"text": t, "start_s": float(i), "end_s": i + 0.5}
+                  for i, t in enumerate(texts)]
+        (tmp_path / "shots.json").write_text(json.dumps({
+            "format": "v2",
+            "shots": [{"index": 0, "start_s": 0.0, "end_s": 99.0, "duration_s": 99.0}],
+            "dialog": dialog,
+        }))
+        (tmp_path / "speech").mkdir()
+
+    def _args(self, tmp_path):
+        return argparse.Namespace(output_dir=str(tmp_path), start_index=None, limit=None)
+
+    def _ok(self, tmp_path, i):
+        return MagicMock(path=str(tmp_path / "speech" / f"{i:04d}-00.mp3"),
+                         duration_s=1.0, offset_s=float(i), cost=0.001)
+
+    def test_override_text_is_spoken_and_recorded(self, tmp_path):
+        self._setup(tmp_path, ["first line", "second line"])
+        (tmp_path / "speech_overrides.json").write_text(json.dumps({"1": "reworded line"}))
+        strategy = MagicMock()
+        strategy.voice = "Roger"
+        strategy.last_rejected_by_policy = False
+        strategy.generate.side_effect = [self._ok(tmp_path, 0), self._ok(tmp_path, 1)]
+
+        run_speech(self._args(tmp_path), strategy)
+
+        spoken = [c[0][0] for c in strategy.generate.call_args_list]
+        assert spoken == ["first line", "reworded line"]
+        # Clip keeps the original line's index and timing.
+        assert strategy.generate.call_args_list[1][0][2] == 1
+        assert strategy.generate.call_args_list[1][0][4] == 1.0
+        clips = json.loads((tmp_path / "speech_progress.json").read_text())["clips"]
+        assert "spoken_from_override" not in clips["0"]
+        assert clips["1"]["spoken_from_override"] is True
+
+    def test_policy_rejections_do_not_trip_the_consecutive_failure_stop(self, tmp_path):
+        n = MAX_CONSECUTIVE_FAILURES + 3
+        self._setup(tmp_path, [f"line {i}" for i in range(n)])
+        strategy = MagicMock()
+        strategy.voice = "Roger"
+        strategy.last_rejected_by_policy = True
+        strategy.generate.side_effect = [None] * n
+
+        outcome = run_speech(self._args(tmp_path), strategy)
+
+        assert strategy.generate.call_count == n  # every line attempted
+        progress = json.loads((tmp_path / "speech_progress.json").read_text())
+        assert progress["rejected"] == list(range(n))
+        assert progress["failed"] == []
+        assert outcome.stopped_early is False
+
+    def test_other_failures_still_stop_the_run(self, tmp_path):
+        n = MAX_CONSECUTIVE_FAILURES + 3
+        self._setup(tmp_path, [f"line {i}" for i in range(n)])
+        strategy = MagicMock()
+        strategy.voice = "Roger"
+        strategy.last_rejected_by_policy = False
+        strategy.generate.side_effect = [None] * n
+
+        run_speech(self._args(tmp_path), strategy)
+
+        assert strategy.generate.call_count == MAX_CONSECUTIVE_FAILURES
+
+    def test_rejected_line_leaves_rejected_list_once_it_speaks(self, tmp_path):
+        self._setup(tmp_path, ["only line"])
+        strategy = MagicMock()
+        strategy.voice = "Roger"
+        strategy.last_rejected_by_policy = True
+        strategy.generate.side_effect = [None]
+        run_speech(self._args(tmp_path), strategy)
+
+        (tmp_path / "speech_overrides.json").write_text(json.dumps({"0": "softer line"}))
+        strategy.generate.side_effect = [self._ok(tmp_path, 0)]
+        run_speech(self._args(tmp_path), strategy)
+
+        progress = json.loads((tmp_path / "speech_progress.json").read_text())
+        assert progress["rejected"] == []
+        assert 0 in progress["completed"]
+
+    def test_policy_error_detection(self):
+        from strategies_audio import is_content_policy_error
+        assert is_content_policy_error(Exception("422: content_policy_violation"))
+        assert not is_content_policy_error(Exception("503 upstream timeout"))

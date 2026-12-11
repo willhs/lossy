@@ -389,6 +389,22 @@ def load_speakers(output_dir: str) -> dict[int, str | None]:
     }
 
 
+def load_speech_overrides(output_dir: str) -> dict[int, str]:
+    """Read the optional speech_overrides.json as ``{line_idx: spoken text}``.
+
+    An override replaces the subtitle text sent to TTS (for example to reword
+    a line the provider's content filter refuses); the clip keeps the line's
+    own index and timing. Returns ``{}`` if the file doesn't exist.
+    """
+    path = os.path.join(output_dir, "speech_overrides.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        data = json.load(f)
+    return {int(idx): text for idx, text in data.items()
+            if isinstance(text, str) and text.strip()}
+
+
 def load_voice_map(output_dir: str) -> dict[str, str | None]:
     """Read voice_map.json (voice_casting.py output) as ``{character: voice}``.
 

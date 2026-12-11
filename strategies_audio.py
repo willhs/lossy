@@ -880,6 +880,10 @@ class SpeechStrategy:
 
     def __init__(self, voice: str = "Roger"):
         self.voice = voice
+        # Set by each generate() call: True when it returned None because the
+        # provider's content filter refused the text (reword it; retrying the
+        # same text cannot help), False for any other failure.
+        self.last_rejected_by_policy = False
 
     def generate(
         self,
@@ -891,6 +895,7 @@ class SpeechStrategy:
     ) -> SpeechClipResult | None:
         """Generate a single TTS clip for one dialogue line."""
         import fal_client
+        self.last_rejected_by_policy = False
         import httpx
 
         clip_name = manifest.speech_clip_filename(shot_index, line_index)
@@ -930,7 +935,13 @@ class SpeechStrategy:
 
         except Exception as e:
             print(f"  Error generating speech {clip_name}: {e}")
+            self.last_rejected_by_policy = is_content_policy_error(e)
             return None
+
+
+def is_content_policy_error(exc: Exception) -> bool:
+    """True if a fal error is the provider's content filter, not an outage."""
+    return "content_policy_violation" in str(exc).lower()
 
 
 class KokoroSpeechStrategy:

@@ -745,6 +745,8 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
     generated = 0
     consecutive_failures = 0
     stopped_early = False
+    rejected_this_run: list[int] = []
+    overrides = manifest.load_speech_overrides(output_dir)
 
     print(f"Generating speech for {len(line_indices)} dialog lines via ElevenLabs TTS "
           f"({len(completed_set)} done)...")
@@ -768,18 +770,32 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
             continue
 
         line_strategy = strategy_for_line(i)
-        result = line_strategy.generate(line["text"], speech_dir, i, 0, line["start_s"])
+        spoken = overrides.get(i, line["text"])
+        result = line_strategy.generate(spoken, speech_dir, i, 0, line["start_s"])
         if result:
             progress["clips"][str(i)] = {
                 "path": os.path.basename(result.path),
                 "start_s": line["start_s"],
                 "end_s": line["end_s"],
             }
+            if i in overrides:
+                progress["clips"][str(i)]["spoken_from_override"] = True
+            progress.setdefault("rejected", [])
+            if i in progress["rejected"]:
+                progress["rejected"].remove(i)
             progress["total_cost_estimate"] += result.cost
             progress["completed"].append(i)
             completed_set.add(i)
             generated += 1
             consecutive_failures = 0
+        elif getattr(line_strategy, "last_rejected_by_policy", False) is True:
+            # The filter refused this text: an outage-free, per-line verdict,
+            # so it must not count toward the consecutive-failure stop. Listed
+            # for rewording via speech_overrides.json.
+            rejected = progress.setdefault("rejected", [])
+            if i not in rejected:
+                rejected.append(i)
+            rejected_this_run.append(i)
         else:
             consecutive_failures += 1
             progress["failed"].append(i)
@@ -792,6 +808,10 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
             break
 
     print(f"\nDone. Generated {generated} speech clips.")
+    if rejected_this_run:
+        print(f"  Refused by the content filter ({len(rejected_this_run)}): "
+              f"{', '.join(f'{i:04d}' for i in rejected_this_run)}; "
+              "reword via speech_overrides.json")
     print(f"  Estimated cost: ${progress['total_cost_estimate']:.2f}")
     return _pass_outcome([i for i in line_indices if i not in completed_set], stopped_early, "dialog lines")
 
