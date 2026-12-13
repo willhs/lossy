@@ -345,3 +345,43 @@ Evidence in the Manager workspace: `evidence/budget_registry_audit.json`,
 `check_ready_after_matched_env.txt`. The repeatable audit deliberately has no apply
 mode. Before a future run, keep its one-shot output separate from this off-protocol
 partial pass and gate on the projected total, including all prior attempts.
+
+## Film-wide cast pass applied ($6 cap approved, 13 Dec 2026)
+
+Will approved raising the Gemini cap to **$6.00** total and running fresh 1-call-per-shot
+over all 2,070 SW4 shots (`run_film_cast.py`, `--batch 1`, 4 frames/shot,
+`gemini-3.1-flash-lite` via Vertex Flex PayGo, 10 parallel shards `s00`–`s09` sharing one
+`flock`-guarded `ledger.jsonl`, seeded with `$2.0405` prior spend). Deterministic
+`PROHIBITED_CONTENT` refusals were recorded as unanswered so `encode.apply_cast` kept
+those shots' existing cast without modifying `encode.py`.
+
+- **Coverage and spend:** `1,973 / 2,070` shots answered, `97` refused (`PROHIBITED_CONTENT`,
+  kept existing cast). Total spend upper bound: **$3.800 of $6.00** (`~$1.76` for the
+  compliant 1-call-per-shot film pass).
+- **Film-wide diff** (`apply_film_cast.py`): **1,007 shots changed**, **1,085 names added**,
+  **1,014 names removed**. Only `shots` lists changed; all 26 character `name`,
+  `display_name`, `description`, and `keep_name` fields are identical.
+- **0035 window (1284–1321) against `labels.json`:** **27/38 -> 35/38 exact** (`10 -> 2`
+  missing, `4 -> 1` extra). `1313` (`['chewbacca', 'han_solo']`) and `1320`
+  (`['luke_skywalker', 'princess_leia_organa']`) are exact; `1315` has one extra
+  (`['luke_skywalker', 'princess_leia_organa', 'stormtrooper']`).
+- **10 random changed shots checked by eye** (`--seed 20261213`, contact sheets in
+  `../evidence/eye_check/`): **5 right, 1 mostly right, 4 wrong**:
+  - `704` (`[] -> han_solo, obi_wan_ben_kenobi, uncle_owen`): **wrong** (cantina confrontation; Obi-Wan present, Owen/Han not visible).
+  - `706` (`darth_vader -> []`): **right** (two cantina aliens, no Vader).
+  - `876` (`luke_skywalker, obi_wan_ben_kenobi -> han_solo, luke_skywalker, obi_wan_ben_kenobi, r2_d2`): **mostly right** (Han added correctly on Falcon; `r2_d2` not visible).
+  - `1146` (`stormtrooper -> chewbacca, han_solo`): **wrong** (Luke in stormtrooper armor firing; neither Han nor Chewbacca in frame).
+  - `1156` (`chewbacca, darth_vader, stormtrooper -> chewbacca, stormtrooper`): **right** (Chewbacca and troopers in corridor, no Vader).
+  - `1265` (`stormtrooper -> princess_leia_organa, stormtrooper`): **wrong** (Han in stormtrooper armor on intercom + troopers; no Leia).
+  - `1397` (`darth_vader -> darth_vader, obi_wan_ben_kenobi`): **right** (Obi-Wan vs Vader duel).
+  - `1744` (`luke_skywalker -> red_two`): **right** (Wedge Antilles in X-wing cockpit, not Luke).
+  - `1887` (`luke_skywalker -> red_two_wedge_antilles`): **right** (Wedge Antilles in X-wing cockpit, not Luke).
+  - `1893` (`luke_skywalker -> red_two_wedge_antilles`): **wrong** (Luke Skywalker in X-wing cockpit, misassigned without neighbour-shot context).
+- **Budgie canonical registry:** backed up old `characters.json` (`sha256: 40718691...`) to
+  `~/lossy-runs/star_wars_iv_v2/characters.json.bak-20261213` and replaced `characters.json`
+  (`sha256: 2d52ec04...`). Nothing else was written in the run directory.
+- **0048 `check_ready.py` afterwards:** `2 FAIL, 3 WARN, 10 PASS` (pre-existing 3-line speech
+  FAIL plus unrelated `checkout at origin/main: ca7d566, 1 behind origin/main`; `identity
+  blocks` PASS; `keyframe dry-run` PASS with `747` keyframe shots / `1,323` text shots, down
+  from `793` / `1,277`, `<= 795` klein images vs `<= 829`).
+
