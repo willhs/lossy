@@ -270,3 +270,78 @@ Before the full run:
    measured (would need Gemini).
 
 **[Observed]** for the diff and scores; the 18e2855 gap is read from the files, not rendered.
+
+## Film-wide attempt stopped at the budget gate (13 Dec 2026)
+
+Steady task `8eee0014-c816-49b2-98cb-efe2f3713f59`, Manager job `d8659ee7`.
+**Incomplete: no film-wide cast has been applied to budgie.** The task explicitly says to
+stop and report when the projection exceeds $3.00. No additional paid call was made in
+the recovery session. No RunPod, fal, render, launch, or post.
+
+The recovery session inherited 738 answers covering part of shots 0-753, with
+`complete: false`. These are **not the task's requested one-call-per-shot run**:
+the earlier attempt used batches up to 40 (the CLI default), Flex PayGo, and an
+uncommitted encoder modification that narrowed refused requests and dropped frames.
+Do not apply these answers or silently resume them as the registered method. They
+do not cover the 0035 window. A completed window or film score cannot be claimed.
+The original research's "one call" wording and CLI default should not be mistaken
+for this task's explicit "one call per shot" requirement.
+
+The inherited ledger starts with a **$1.65 estimate**, then records another
+$0.3904885, totalling **$2.0404885 estimated spend**. This is not a verified bill or
+a proven upper bound: the earlier wrapper only recorded responses, so a timeout
+or exception could escape accounting. Its cap checked the next request rather
+than the projection to finish the film, which did not implement the task's stop rule.
+
+Read-only selection with `shot_keyframes(..., 4)` finds 1,876 four-frame shots and
+194 two-frame shots, all 2,070 with frames. The retained Flex ledger's modal input
+counts are 6,405 tokens for four images and 5,334 for three. Extrapolating that
+slope/intercept gives **12,842,802 input tokens** for separate calls over the film.
+This is a measured projection, not a tokenizer guarantee. At Google's published
+[global Vertex pricing](https://cloud.google.com/model-garden/pricing) checked on
+13 Dec ($0.25/M input standard, $0.125/M Flex), that is:
+
+| Projection, input only | Fresh full pass | Including inherited spend estimate |
+|---|---:|---:|
+| Standard | $3.2107 | $5.2512 |
+| Flex | $1.6054 | $3.6458 |
+
+Outputs, refusals and retries would add to these projections. The remaining budget
+cannot conservatively cover a compliant fresh pass even at Flex rates. **Stopped;
+revised budget/method authorization is needed before another paid attempt.**
+
+Budgie's `characters.json` was read back and compared byte-for-byte to the saved
+pre-attempt registry. **Zero shots changed, zero names added, zero names removed.**
+No backup was created because there was no replacement; this session wrote nothing
+in the canonical run directory. The requested `apply_cast(old, film_answers)` result
+and 10 random changed-shot visual checks remain undone: there is no compliant film
+answer set and no applied changed-shot population to sample. The existing registry's
+window score is emitted by the audit below; the expected new 34/38 was not measured.
+
+0048's read-only readiness check with the baseline environment
+(`LOSSY_FACE_MODELS=/home/will/lossy-runs/face_models`) still reports
+**1 FAIL / 3 WARN / 11 PASS**, matching the baseline. The failure is the pre-existing
+three missing speech lines. An initial recovery check without that variable gave
+2 FAIL / 3 WARN / 10 PASS; setting the documented baseline path resolved that
+observation error without changing any file on budgie. Keys were unset in both
+baseline and recovery checks; no account or paid-model calls were needed.
+
+The out-of-scope encoder/test modifications and the runner were archived under the
+workspace's `evidence/` and removed from the final source diff. No library files
+are changed by this commit. Paid partial answers remain in the job workspace for
+inspection, not in the public repository.
+
+Reproduce the read-only budget/registry audit (no Gemini client is constructed):
+
+```bash
+uv run python docs/research/0045-per-shot-cast-list/audit_film_cast.py \
+  /Users/will/projects/lossy/output/star_wars_iv_v2 ../evidence
+```
+
+Evidence in the Manager workspace: `evidence/budget_registry_audit.json`,
+`partial_cast_pass.json`, `partial_ledger.jsonl`, `cast_pass.log`,
+`budgie_characters_before.json`, `budgie_characters_after.json`,
+`check_ready_before.txt`, `check_ready_after.txt`, and
+`check_ready_after_matched_env.txt`. The repeatable audit deliberately has no apply
+mode. Before a future run, keep its one-shot output separate from this off-protocol
+partial pass and gate on the projected total, including all prior attempts.
