@@ -7,12 +7,16 @@ Run from the repo root. BASE is the unswapped window, SWAPPED the output of tool
         per swapped face: frames that changed inside its own box, and how often that toggles
         (swap_flicker.py's test and threshold 5, on one face rather than the whole frame)
 
-    audit.py crops BASE SWAPPED -o DIR [--every 6]
+    audit.py crops BASE SWAPPED -o DIR [--every 6] [--shots 1319,1321]
         every swapped face on its first, every Nth and last frame, unswapped | swapped, one
         page per shot, for the wrong-face audit
 
     audit.py look BASE SWAPPED --sheets DIR -o OUT.jpg SHOT/CHARACTER/FRAME [...]
         sheet | unswapped | swapped, one row per pick (FRAME counts from the shot's start)
+
+    audit.py suspects BASE SWAPPED -o DIR
+        one tile per swapped face, unswapped | swapped, weakest sheet similarity first, 30 a page:
+        the wrong-person check for a whole film
 """
 import argparse
 import json
@@ -56,10 +60,12 @@ def text(img, s):
     return img
 
 
-def each_face(base, swapped):
+def each_face(base, swapped, shots=None):
     """``(shot, character, offset in shot, box, base frame, swapped frame)`` for every swapped face."""
     at: dict = {}
     for shot, name, first, boxes in tracks(swapped):
+        if shots is not None and shot not in shots:
+            continue
         for k, box in enumerate(boxes):
             at.setdefault(first + k, []).append((shot, name, k, box, len(boxes)))
     for n, (a, b) in enumerate(zip(read(base), read(swapped))):
@@ -86,7 +92,7 @@ def switches(a):
 def crops(a):
     os.makedirs(a.out, exist_ok=True)
     pages: dict = {}
-    for shot, name, k, length, box, f1, f2 in each_face(a.base, a.swapped):
+    for shot, name, k, length, box, f1, f2 in each_face(a.base, a.swapped, a.shots):
         if k % a.every and k != length - 1:
             continue
         pair = np.hstack([crop(f1, box, 200), crop(f2, box, 200), np.zeros((200, 8, 3), np.uint8)])
@@ -97,6 +103,30 @@ def crops(a):
         page = np.vstack([np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)])
         cv2.imwrite(os.path.join(a.out, f"{shot}_{name}.jpg"), page)
     print(f"{len(pages)} swapped faces -> {a.out}")
+
+
+def suspects(a):
+    """One tile per swapped face (its middle frame), weakest match to the sheet first: the
+    order to look in for a face given to the wrong person (research 0043's shot 1321)."""
+    with open(a.swapped + ".json") as f:
+        report = json.load(f)["shots"]
+    weak = {(int(shot), name): p["median_sim"] for shot, r in report.items()
+            for name, p in r.get("people", {r.get("character"): r}).items()}
+    tiles = {}
+    for shot, name, k, length, box, f1, f2 in each_face(a.base, a.swapped):
+        if k != length // 2:
+            continue
+        pair = np.hstack([crop(f1, box, 200, 0.8), crop(f2, box, 200, 0.8), np.zeros((200, 8, 3), np.uint8)])
+        tiles[weak[(shot, name)], shot, name] = text(pair, f"{shot} {name.split('_')[0]} {weak[(shot, name)]}")
+    os.makedirs(a.out, exist_ok=True)
+    ordered = [tiles[key] for key in sorted(tiles)]
+    cols, per_page = 3, 30
+    for page, at in enumerate(range(0, len(ordered), per_page), 1):
+        these = ordered[at:at + per_page]
+        these += [np.zeros_like(these[0])] * (-len(these) % cols)
+        cv2.imwrite(os.path.join(a.out, f"page_{page:03d}.jpg"),
+                    np.vstack([np.hstack(these[i:i + cols]) for i in range(0, len(these), cols)]))
+    print(f"{len(ordered)} swapped faces, weakest first -> {a.out}")
 
 
 def look(a):
@@ -125,7 +155,7 @@ def look(a):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("switches", "crops", "look"):
+    for name in ("switches", "crops", "look", "suspects"):
         p = sub.add_parser(name)
         p.add_argument("base")
         p.add_argument("swapped")
@@ -133,11 +163,13 @@ def main():
             p.add_argument("-o", "--out", required=True)
         if name == "crops":
             p.add_argument("--every", type=int, default=6)
+            p.add_argument("--shots", type=lambda s: {int(i) for i in s.split(",")},
+                           help="only these comma-separated shot indexes")
         if name == "look":
             p.add_argument("--sheets", required=True)
             p.add_argument("picks", nargs="+")
     a = ap.parse_args()
-    {"switches": switches, "crops": crops, "look": look}[a.cmd](a)
+    {"switches": switches, "crops": crops, "look": look, "suspects": suspects}[a.cmd](a)
 
 
 if __name__ == "__main__":

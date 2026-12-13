@@ -2,15 +2,19 @@
 a shot naming two or three people each face goes to at most one of them (research 0039).
 
 The swap engine is faked: a test frame names its own faces (left edge and similarity to each
-sheet), and "swapping" a face records it on the frame. No models, no video files.
+sheet), and "swapping" a face records it on the frame. Resume tests use small synthetic videos
+with audio. No model downloads or API calls.
 """
 
 import json
 import os
+import subprocess
 import sys
 from dataclasses import dataclass
 
+import cv2
 import numpy as np
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 
@@ -164,3 +168,137 @@ def test_cut_is_the_biggest_change_near_each_expected_boundary():
     diffs = [1.0] * 30
     diffs[13], diffs[19] = 60.0, 40.0
     assert face_swap.find_cuts(diffs, [10, 20]) == [13, 19]
+
+
+# ------------------------------------------------- a whole film: stop, resume, leave
+
+FRAMES_PER_SHOT = 50
+
+# A stand-in for screenquote's engine file: one face on every frame, "swapped" by nothing. It logs
+# each swap to FAKE_LOG and dies after FAKE_STOP_AFTER of them.
+_ENGINE = '''
+import os
+import numpy as np
+
+
+class _Face:
+    box, landmarks = (8, 8, 56, 56), None
+
+
+class OnnxEngine:
+    def __init__(self, models_dir, threads=2):
+        self.swaps = 0
+
+    def detect(self, img):
+        return [_Face()]
+
+    def embed(self, img, face):
+        return np.array([1.0, 0.0])
+
+    def swap_aligned(self, img, landmarks, identity):
+        self.swaps += 1
+        if self.swaps > int(os.environ.get("FAKE_STOP_AFTER") or 10**9):
+            raise KeyboardInterrupt("stopped")
+        with open(os.environ["FAKE_LOG"], "a") as f:
+            f.write("swap\\n")
+        return img, None
+'''
+
+
+@pytest.fixture
+def film(tmp_path, monkeypatch):
+    """Four 2 s shots of different greys with a tone, all naming han; parts of two shots."""
+    engine = tmp_path / "engine.py"
+    engine.write_text(_ENGINE)
+    monkeypatch.setenv("LOSSY_FACE_SWAP_ENGINE", str(engine))
+    monkeypatch.setenv("FAKE_LOG", str(tmp_path / "swaps.log"))
+    monkeypatch.delenv("FAKE_STOP_AFTER", raising=False)
+    monkeypatch.setattr(face_swap, "PART_FRAMES", 2 * FRAMES_PER_SHOT)
+    video = tmp_path / "film.mp4"
+    inputs, joins = [], ""
+    for k, grey in enumerate(("202020", "e0e0e0", "606060", "a0a0a0")):
+        inputs += ["-f", "lavfi", "-i", f"color=c=0x{grey}:s=64x64:r=25:d=2"]
+        joins += f"[{k}:v]"
+    subprocess.run(["ffmpeg", "-v", "error", *inputs, "-f", "lavfi", "-i", "sine=d=8", "-filter_complex",
+                    f"{joins}concat=n=4:v=1[v]", "-map", "[v]", "-map", "4:a", "-pix_fmt", "yuv420p",
+                    str(video)], check=True)
+    run = tmp_path / "run"
+    (run / "characters").mkdir(parents=True)
+    shots = [{"index": i, "start_s": 2.0 * i, "end_s": 2.0 * i + 2} for i in range(4)]
+    (run / "shots.json").write_text(json.dumps({"shots": shots}))
+    (run / "characters.json").write_text(json.dumps({"characters": [{"name": "han", "shots": [0, 1, 2, 3]}]}))
+    cv2.imwrite(str(run / "characters" / "han_sheet.png"), np.zeros((64, 64, 3), np.uint8))
+    out = tmp_path / "swapped.mp4"
+    return tmp_path, [str(video), str(run), "0", "4", str(tmp_path), str(out)], out
+
+
+def _swaps(tmp_path):
+    log = tmp_path / "swaps.log"
+    n = len(log.read_text().splitlines()) if log.exists() else 0
+    log.unlink(missing_ok=True)
+    return n
+
+
+def _streams(video):
+    got = subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-show_entries",
+                          "stream=codec_type,nb_read_packets", "-of", "json", str(video)],
+                         capture_output=True, text=True, check=True)
+    return {s["codec_type"]: int(s["nb_read_packets"]) for s in json.loads(got.stdout)["streams"]}
+
+
+def test_a_stopped_film_resumes_from_its_finished_parts_with_every_frame_and_the_audio(film, monkeypatch):
+    tmp_path, args, out = film
+    monkeypatch.setenv("FAKE_STOP_AFTER", "130")   # inside the third shot, so inside the second part
+    with pytest.raises(KeyboardInterrupt):
+        face_swap.main(args)
+    assert not out.exists()
+    assert _swaps(tmp_path) == 130
+
+    monkeypatch.delenv("FAKE_STOP_AFTER")
+    face_swap.main(args)
+
+    assert _swaps(tmp_path) == 2 * FRAMES_PER_SHOT   # the second part only
+    assert _streams(out) == {"video": 4 * FRAMES_PER_SHOT, "audio": _streams(args[0])["audio"]}
+    report = json.loads((tmp_path / "swapped.mp4.json").read_text())
+    assert {shot: r["swapped"] for shot, r in report["shots"].items()} == dict.fromkeys("0123", 50)
+
+
+def test_leaving_a_shot_renders_only_its_part_again(film):
+    tmp_path, args, out = film
+    face_swap.main(args)
+    _swaps(tmp_path)
+
+    face_swap.main([*args, "--leave", "3"])
+
+    assert _swaps(tmp_path) == FRAMES_PER_SHOT   # shot 2 again; shot 3, its neighbour, not at all
+    assert sorted(json.loads((tmp_path / "swapped.mp4.json").read_text())["shots"]) == ["0", "1", "2"]
+    assert _streams(out)["video"] == 4 * FRAMES_PER_SHOT
+
+
+def test_parts_of_other_inputs_are_refused(film):
+    tmp_path, args, _ = film
+    face_swap.main(args)
+    cv2.imwrite(str(tmp_path / "run" / "characters" / "han_sheet.png"), np.full((64, 64, 3), 9, np.uint8))
+    with pytest.raises(SystemExit, match="sheets changed"):
+        face_swap.main(args)
+
+
+def test_a_damaged_completed_part_is_rendered_again(film):
+    tmp_path, args, out = film
+    face_swap.main(args)
+    _swaps(tmp_path)
+    (tmp_path / "swapped.mp4.parts" / "0000.mp4").write_bytes(b"truncated")
+    face_swap.main(args)
+    assert _swaps(tmp_path) == 2 * FRAMES_PER_SHOT
+    assert _streams(out)["video"] == 4 * FRAMES_PER_SHOT
+
+
+def test_jobs_render_the_same_film_between_them(film):
+    tmp_path, args, out = film
+    video, run, start, limit, models, _ = args
+    # The jobs are new processes with the real part size, so the two parts are planned here for them.
+    plan = face_swap.load_plan(f"{out}.parts", video, run, int(start), int(limit), models)
+    assert len(plan["parts"]) == 2
+    subprocess.run([sys.executable, face_swap.__file__, *args, "--jobs", "2"], check=True)
+    assert _swaps(tmp_path) == 4 * FRAMES_PER_SHOT
+    assert _streams(out)["video"] == 4 * FRAMES_PER_SHOT

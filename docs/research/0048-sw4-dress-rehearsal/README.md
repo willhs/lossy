@@ -383,7 +383,8 @@ pgrep -af tools/capped_run.py; tail -5 $RUN/capped_run.log
   larger than the placeholders: 0030's window is the only size evidence.
 - The reap was read in Manager's source, not seen on a live job.
 - Face swap (`tools/face_swap.py`) is a post-pass on the stitched film. It is not part of the
-  launch and was not rehearsed (screenquote is on budgie).
+  launch. The 13 Dec follow-up is in the [CPU post-pass runbook](face-swap-runbook.md), including
+  the full-length rehearsal, resume procedure and wrong-person audit.
 
 ## Files
 
