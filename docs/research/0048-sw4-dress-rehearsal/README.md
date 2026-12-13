@@ -74,7 +74,7 @@ MANAGER_KEEP_PROCESS=1 setsid nohup op run --env-file .env.sw4.tpl -- \
   uv run python tools/capped_run.py --cap 60 --margin 0.5 --no-project --output-dir $RUN \
     --progress $RUN/decode_progress_runpod-ltx25-keyframe.json --total-shots 2070 --shots $RUN/shots.json \
     -- uv run python decode.py $RUN --strategy runpod-ltx25-keyframe --keyframe-generator pod \
-       --ltx-one-stage --style-prefix "$STYLE" \
+       --ltx-one-stage --style-prefix "$STYLE" --costume-file $RUN/costumes.json \
   > $RUN/capped_run.log 2>&1 < /dev/null &
 
 # 3. Stitch (local ffmpeg, $0): native audio + speech, upscaled
@@ -85,6 +85,12 @@ capped_run's exit codes are now 0 (done), 3 (cap), 4 (no progress), 5 (pod not c
 and 7 (only shots that failed every try are left; with a pod still up it now says so, 365cbd6).
 `--no-project` stays as 0030 had it: the projection would stop the run at $60, not at the real
 cost.
+
+**Costume lock on (Will, 13 Dec).** `--costume-file $RUN/costumes.json` is the film-wide file of
+[0049](../0049-film-wide-costume-lines/research.md), already in the run dir. The checkout needs
+0049's code (pull first): older code refuses a multi-scene file before any pod. A dry run prints
+`Costume lines: 1095 of 2070 shots; in 1412 of 1412 video prompts, 692 of 692 keyframe editor
+prompts`. Keep the flag on every resume.
 
 ## Stage by stage
 
@@ -242,8 +248,8 @@ if it lists a key SW4 does not read, and fails if it lacks one. It never fails o
       20%, or $60+ to cover the whole cap. Not read here (no RunPod call).
 - [ ] Keep the RunPod account free of other paid jobs for ~40 h. capped_run reads the
       account-wide balance.
-- [ ] Decide on the film-wide cast pass (~$2 Gemini, 0045) and the costume lock (`1fb1b209`,
-      idea). Both are off in the command above. Neither blocks the run.
+- [x] Film-wide cast pass (0045) applied to budgie's `characters.json`, and the costume lock
+      (0049) is on in the command above (13 Dec).
 - [ ] Start by the morning of 12 Dec if the film must exist on 13 Dec.
 
 **Run job's steps** (append to `0725e309`): `check_ready` → speech → detached capped_run with

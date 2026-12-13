@@ -29,7 +29,8 @@ def probe(costumes):
     return s
 
 
-plain, dressed = probe(None), probe(load_costumes(costume_file, by_name))
+costumes = load_costumes(costume_file, by_name)
+plain, dressed = probe(None), probe(costumes)
 changed = []
 for entry in shots:
     (route,) = dressed.plan([entry])
@@ -39,7 +40,8 @@ for entry in shots:
     if a == b:
         continue
     changed.append(entry["index"])
-    worn = [n for n, line in dressed._costumes.lines.items() if line in b and line not in a]
+    worn = [n for n in by_name
+            if (line := costumes.line(entry["index"], n)) and line in b and line not in a]
     if "--lines" in sys.argv:
         print(f"{entry['index']}  {'keyframe' if route.keyframe else 'text    '}  {'+'.join(worn)}")
 print(" ".join(map(str, changed)))

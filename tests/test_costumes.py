@@ -72,6 +72,58 @@ def test_a_file_that_would_do_nothing_or_dress_the_wrong_thing_is_refused(tmp_pa
         load_costumes(_file(tmp_path, **kwargs), _by_name())
 
 
+CAPE = "He wears a short blue cape."
+
+
+def _scenes_file(tmp_path, *scenes):
+    path = tmp_path / "film_costumes.json"
+    path.write_text(json.dumps({"scenes": [{"first_shot": a, "last_shot": b, "costumes": c}
+                                           for a, b, c in scenes]}))
+    return str(path)
+
+
+def test_each_scene_of_a_film_file_dresses_only_its_own_shots(tmp_path):
+    costumes = load_costumes(_scenes_file(tmp_path, (2, 2, {"jerry": CAPE}), (1, 1, {"jerry": COAT})),
+                             _by_name())
+    dressed, plain = _strategy(tmp_path, costumes=costumes), _strategy(tmp_path)
+    assert f"{JERRY} {COAT}" in dressed.format_prompt(_shot(1)) and CAPE not in dressed.format_prompt(_shot(1))
+    assert f"{JERRY} {CAPE}" in dressed.format_prompt(_shot(2)) and COAT not in dressed.format_prompt(_shot(2))
+    assert dressed.format_prompt(_shot(3)) == plain.format_prompt(_shot(3))
+
+
+@pytest.mark.parametrize("scenes, why", [
+    ([(1, 2, {"jerry": COAT}), (2, 3, {"jerry": CAPE})], "overlap"),
+    ([], "non-empty list"),
+    ([(1, 1, {"jerry": COAT}), (2, 2, {"newman": CAPE})], "shots 2-2: 'newman' is not in characters.json"),
+])
+def test_a_wrong_film_file_is_refused(tmp_path, scenes, why):
+    with pytest.raises(ValueError, match=why):
+        load_costumes(_scenes_file(tmp_path, *scenes), _by_name())
+
+
+@pytest.mark.parametrize("strategy, kinds", [
+    ("runpod-ltx25", ["video"]),
+    ("runpod-ltx25-keyframe", ["video", "keyframe editor"]),
+])
+def test_the_dry_run_counts_the_prompts_that_carry_a_costume_sentence(tmp_path, monkeypatch, capsys,
+                                                                      strategy, kinds):
+    _write_output_dir(tmp_path)
+    _run_main(monkeypatch, tmp_path, "--strategy", strategy, "--dry-run",
+              "--costume-file", _scenes_file(tmp_path, (1, 1, {"jerry": COAT})))
+    (line,) = [ln for ln in capsys.readouterr().out.splitlines() if "Costume lines:" in ln]
+    assert "Costume lines: 1 of " in line and COAT in line
+    for kind in kinds:
+        assert f"1 of 1 {kind} prompts" in line
+
+
+def test_the_dry_run_fails_when_a_sentence_does_not_reach_a_prompt(tmp_path, monkeypatch):
+    _write_output_dir(tmp_path)
+    monkeypatch.setattr(RunPodLtx25KeyframeStrategy, "_editor_prompt", lambda self, entry, route: "no clothes")
+    with pytest.raises(SystemExit, match="did not reach"):
+        _run_main(monkeypatch, tmp_path, "--strategy", "runpod-ltx25-keyframe", "--dry-run",
+                  "--costume-file", _file(tmp_path))
+
+
 def _run_main(monkeypatch, tmp_path, *flags):
     monkeypatch.setattr(sys, "argv", ["decode.py", str(tmp_path), *flags])
     decode.main()

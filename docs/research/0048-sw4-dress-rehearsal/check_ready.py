@@ -80,8 +80,11 @@ def main() -> int:
                     help="env template the run's keys come from (default .env.sw4.tpl); its keys are "
                          "the ones checked to be set in the environment")
     ap.add_argument("--checkout", default=REPO, help="lossy checkout the run launches from (git checks)")
+    ap.add_argument("--costume-file", default=None,
+                    help="the run's --costume-file (default RUN_DIR/costumes.json, research 0049)")
     a = ap.parse_args()
     run = os.path.abspath(os.path.expanduser(a.run_dir))
+    costumes = os.path.abspath(os.path.expanduser(a.costume_file or os.path.join(run, "costumes.json")))
     global CHECKOUT
     CHECKOUT = os.path.abspath(os.path.expanduser(a.checkout))
 
@@ -152,15 +155,20 @@ def main() -> int:
                   "set" if os.environ.get(k) else
                   f"unset here; run under `op run --env-file {os.path.basename(template)} --`")
 
-    # 5. the free decode plan
+    # 5. the free decode plan, with the costume lock the launch command passes
+    check("costume file", os.path.isfile(costumes), costumes)
     dry = subprocess.run(
         [sys.executable, os.path.join(REPO, "decode.py"), run, "--strategy", "runpod-ltx25-keyframe",
-         "--keyframe-generator", "pod", "--ltx-one-stage", "--style-prefix", STYLE, "--dry-run"],
+         "--keyframe-generator", "pod", "--ltx-one-stage", "--style-prefix", STYLE,
+         "--costume-file", costumes, "--dry-run"],
         capture_output=True, text=True, cwd=REPO, check=False)
     plan = [ln.strip() for ln in dry.stdout.splitlines()
-            if "keyframe shots" in ln or "to generate as" in ln or "Pod klein" in ln]
-    check("keyframe dry-run", dry.returncode == 0 and any(f"as {CLIPS} clips" in ln for ln in plan),
-          f"rc {dry.returncode}; " + " | ".join(plan) if plan else dry.stderr[-300:])
+            if "keyframe shots" in ln or "to generate as" in ln or "Pod klein" in ln
+            or "Costume lines:" in ln]
+    check("keyframe dry-run", dry.returncode == 0 and any(f"as {CLIPS} clips" in ln for ln in plan)
+          and any("Costume lines:" in ln for ln in plan),
+          f"rc {dry.returncode}; " + " | ".join(ln.split(". First,")[0] for ln in plan) if plan
+          else dry.stderr[-300:])
 
     # 6. machine state
     free_gb = shutil.disk_usage(run).free / 1e9

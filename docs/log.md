@@ -71,3 +71,6 @@ Folded research 0025, `runpod-ltx25` and the SECURE-rate fix into `design/archit
 
 ## [2026-12-09] research | 0046 review of the 1-8 Dec landings
 `research/0046-review-1-8-dec-landings/` reviews the 23 commits of 30 Nov-6 Dec against the pending SW4 full run (task `0725e309`, job `08db840b`, untouched), $0: mocks and dry runs on a copy of budgie's run dir. Nine findings, each a Steady task under goal `b33ea4e0`; the six code findings have expected-fail tests in `tests/test_review_2026_12_09.py` ("review 2026-12-09 Fn"). Most important for an unattended run: decode's "Too many errors" counts recovered shots (F4), and capped_run's retry budget ignores progress (F5). Also: 0045 measured the Mac's registry, while the run's own registry scores 27/38, not 24/38 (F7).
+
+## [2026-12-13] research | 0049 film-wide costume lines
+`research/0049-film-wide-costume-lines/` makes the SW4 full run's costume file: one line per person per scene, read from the film's keyframes (Gemini $0.30), covering 1,095 of 2,070 shots. `--costume-file` now reads a list of scenes and is on in 0048's launch command. No render. budgie's checkout must be pulled before the launch.

@@ -15,9 +15,9 @@ import faces
 import manifest
 from clip_types import AudioClipResult, ClipResult
 from ingredients import SheetPanel, compose_sheet, format_sheet_prompt
-from keyframes import (KLEIN_TEXT_ENCODER, KLEIN_UNET, KLEIN_VAE, SHEET_ATTEMPTS, DiskCache, FaceEmbedder,
-                       Fallback, FalKleinGenerator, KeyframeGenerator, KeyframeJob, KeyframeSetupError,
-                       PodKleinGenerator, SceneCostumes, ShotRoute, end_keyframe_prompt, keyframe_prompt,
+from keyframes import (KLEIN_TEXT_ENCODER, KLEIN_UNET, KLEIN_VAE, SHEET_ATTEMPTS, Costumes, DiskCache,
+                       FaceEmbedder, Fallback, FalKleinGenerator, KeyframeGenerator, KeyframeJob,
+                       KeyframeSetupError, PodKleinGenerator, ShotRoute, end_keyframe_prompt, keyframe_prompt,
                        make_keyframes, make_sheets, plan_route)
 from runpod_pod import PinnedModel, check_gated_access
 from prompt_format import (_format_prompt_wan, _format_prompt_seedance, format_prompt,
@@ -95,14 +95,14 @@ class CharacterIdentityMixin(GenerationStrategy):
     GenerationStrategy base in the MRO so super().format_prompt() reaches it.
     """
 
-    _costumes: SceneCostumes | None = None
+    _costumes: Costumes | None = None
 
     def _init_character_identity(
         self,
         character_shot_map: dict | None = None,
         characters_data: dict | None = None,
         style_prefix: str | None = None,
-        costumes: SceneCostumes | None = None,
+        costumes: Costumes | None = None,
     ) -> None:
         self._costumes = costumes
         self._character_shot_map = character_shot_map or {}
@@ -1389,7 +1389,7 @@ class RunPodLtx2Strategy(CharacterIdentityMixin, RunPodWanStrategy):
         character_shot_map: dict | None = None,
         characters_data: dict | None = None,
         style_prefix: str | None = None,
-        costumes: SceneCostumes | None = None,
+        costumes: Costumes | None = None,
     ):
         # No concurrent-audio pipelining for this spike -- LTX-2's own audio
         # path is evaluated separately (see class docstring).

@@ -150,29 +150,55 @@ class SceneCostumes:
         return self.lines.get(name) if self.first_shot <= shot <= self.last_shot else None
 
 
-def load_costumes(path: str, chars_by_name: dict) -> SceneCostumes:
-    """Read ``{"first_shot": n, "last_shot": n, "costumes": {name: sentence}}``.
+@dataclass(frozen=True)
+class Costumes:
+    """A --costume-file: its scenes in shot order, no two sharing a shot (research 0049),
+    so a shot has at most one sentence per character."""
+
+    scenes: tuple[SceneCostumes, ...]
+
+    def line(self, shot: int, name: str) -> str | None:
+        return next((s for scene in self.scenes if (s := scene.line(shot, name))), None)
+
+
+def load_costumes(path: str, chars_by_name: dict) -> Costumes:
+    """Read one scene, ``{"first_shot": n, "last_shot": n, "costumes": {name: sentence}}``,
+    or many, ``{"scenes": [scene, ...]}``.
 
     Raises ValueError for anything that would make the file silently do nothing or
     dress the wrong thing: an unknown name, a design character (its block already is
-    its look), an empty sentence, or an empty shot range.
+    its look), an empty sentence, an empty shot range, no scenes, or two scenes that
+    share a shot.
     """
     with open(path) as f:
         data = json.load(f)
+    raw = data.get("scenes") if isinstance(data, dict) and "scenes" in data else [data]
+    if not isinstance(raw, list) or not raw:
+        raise ValueError(f"{path}: scenes must be a non-empty list")
+    scenes = sorted((_load_scene(path, s, chars_by_name) for s in raw), key=lambda s: s.first_shot)
+    for before, after in zip(scenes, scenes[1:]):
+        if after.first_shot <= before.last_shot:
+            raise ValueError(f"{path}: scenes {before.first_shot}-{before.last_shot} and "
+                             f"{after.first_shot}-{after.last_shot} overlap")
+    return Costumes(tuple(scenes))
+
+
+def _load_scene(path: str, data, chars_by_name: dict) -> SceneCostumes:
     try:
         first, last, lines = int(data["first_shot"]), int(data["last_shot"]), dict(data["costumes"])
     except (KeyError, TypeError, ValueError) as e:
         raise ValueError(f"{path}: needs first_shot, last_shot and a costumes object ({e!r})") from e
+    where = f"{path}: shots {first}-{last}"
     if first > last or not lines:
         raise ValueError(f"{path}: empty scene (shots {first}-{last}, {len(lines)} costumes)")
     for name, line in lines.items():
         char = chars_by_name.get(name)
         if char is None:
-            raise ValueError(f"{path}: {name!r} is not in characters.json")
+            raise ValueError(f"{where}: {name!r} is not in characters.json")
         if char.get("keep_name"):
-            raise ValueError(f"{path}: {name!r} is a design character; its description is its look")
+            raise ValueError(f"{where}: {name!r} is a design character; its description is its look")
         if not isinstance(line, str) or not line.strip():
-            raise ValueError(f"{path}: {name!r} has no costume sentence")
+            raise ValueError(f"{where}: {name!r} has no costume sentence")
     return SceneCostumes(first, last, {name: line.strip() for name, line in lines.items()})
 
 

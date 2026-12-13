@@ -880,8 +880,9 @@ def main():
                              "sitcom footage of real actors, photographed on 35mm film.'). Default: "
                              "the optional top-level style_prefix in shots.json. LTX strategies only.")
     parser.add_argument("--costume-file", default=None, metavar="JSON",
-                        help="What each person wears in one scene: {\"first_shot\": n, \"last_shot\": n, "
-                             "\"costumes\": {character name: sentence}}. The sentence follows that "
+                        help="What each person wears, per scene: {\"scenes\": [{\"first_shot\": n, "
+                             "\"last_shot\": n, \"costumes\": {character name: sentence}}, ...]}, or one "
+                             "such scene on its own. The sentence follows that "
                              "character's identity block in the video and keyframe prompts of those shots; "
                              "characters.json and the sheets are untouched. Off by default. LTX strategies "
                              "only; use a separate output dir, as finished clips are not redrawn "
@@ -1039,7 +1040,7 @@ def _dry_run_probe(args, strategy_cls, characters_data: dict, style: str | None)
     """A strategy instance with its prompt state set and no RunPod session (__init__ is skipped)."""
     probe = object.__new__(strategy_cls)
     probe._init_character_identity(build_character_shot_map(characters_data), characters_data, style,
-                                   _scene_costumes(args, characters_data))
+                                   _load_costume_file(args, characters_data))
     if getattr(args, "ltx_one_stage", False) is True:
         if not issubclass(strategy_cls, RunPodLtx25Strategy):
             sys.exit("--ltx-one-stage needs an LTX-2.5 strategy (runpod-ltx25*).")
@@ -1057,13 +1058,51 @@ def dry_run_shot_plan(args) -> None:
     print("Dry run OK. No network call was made and nothing was written.")
 
 
+class _CostumeReach:
+    """Which of the prompts a dry run builds carry their shot's costume sentences.
+
+    A shot's sentences are those of the characters who get an identity block in it."""
+
+    def __init__(self, probe):
+        self.probe = probe
+        self.counts = {"video": [0, 0], "keyframe editor": [0, 0]}   # kind -> [carrying, due]
+        self.shots: set[int] = set()
+        self.sample: str | None = None
+
+    def see(self, kind: str, shot: int, prompt: str) -> None:
+        costumes = self.probe._costumes
+        if costumes is None:
+            return
+        names = self.probe._cap_to_most_prominent(self.probe._character_shot_map.get(shot, []))
+        due = [s for name in names if (s := costumes.line(shot, name))]
+        if not due:
+            return
+        self.shots.add(shot)
+        self.counts[kind][1] += 1
+        if all(s in prompt for s in due):
+            self.counts[kind][0] += 1
+            if self.sample is None:
+                self.sample = f"shot {shot}: {' '.join(due)}"
+
+    def report(self, todo: int) -> None:
+        """Print the counts; exit nonzero if a prompt that is due a sentence lacks it."""
+        if self.probe._costumes is None:
+            return
+        print(f"  Costume lines: {len(self.shots)} of {todo} shots; in "
+              + ", ".join(f"{got} of {due} {kind} prompts" for kind, (got, due) in self.counts.items() if due)
+              + f". First, {self.sample}")
+        if any(got != due for got, due in self.counts.values()):
+            sys.exit("Error: a costume sentence did not reach every prompt it belongs in.")
+
+
 def _print_shot_plan(args, probe, prompts: list[dict], characters_data: dict, style: str | None,
-                     first_image=lambda entry: None) -> None:
+                     first_image=lambda entry: None, editor_prompt=lambda entry: None) -> None:
     """Build the graph of every clip the run would still render, and print the totals.
 
     Shots the progress file has are skipped, as a real decode skips them.
     ``first_image(entry)`` returns the shot's part-0 start image (a placeholder
     name) and sets any per-shot state the probe's graph builder reads.
+    ``editor_prompt(entry)`` returns the shot's keyframe prompt, if it gets one.
     """
     done = set()
     progress_path = manifest.decode_progress_path(args.output_dir, probe.name)
@@ -1072,13 +1111,18 @@ def _print_shot_plan(args, probe, prompts: list[dict], characters_data: dict, st
             done = set(json.load(f).get("completed", []))
     todo = [p for p in prompts if p["index"] not in done]
     parts = frames = 0
+    reach = _CostumeReach(probe)
     for entry in todo:
         counts = probe._target_durations(entry["duration_s"])
         text = probe.format_prompt(entry)
         start = first_image(entry)
+        if editor := editor_prompt(entry):
+            reach.see("keyframe editor", entry["index"], editor)
         for i, n in enumerate(counts):   # building the graph is what rejects a bad frame count
-            probe._build_clip_workflow(probe._part_prompt(text, entry, i, len(counts)),
-                                       entry["index"] + i, n, start_image="chain.png" if i else start)
+            prompt = probe._part_prompt(text, entry, i, len(counts))
+            reach.see("video", entry["index"], prompt)
+            probe._build_clip_workflow(prompt, entry["index"] + i, n,
+                                       start_image="chain.png" if i else start)
         parts += len(counts)
         frames += sum(counts)
     print(f"Shot plan for {args.output_dir} via {probe.name}"
@@ -1089,6 +1133,7 @@ def _print_shot_plan(args, probe, prompts: list[dict], characters_data: dict, st
           f"{len(characters_data.get('characters', [])) or 'none (no identity blocks)'}")
     if todo:
         print(f"  First prompt (shot {todo[0]['index']}): {probe.format_prompt(todo[0])[:400]}")
+    reach.report(len(todo))
 
 
 def dry_run_keyframes(args) -> None:
@@ -1124,7 +1169,11 @@ def dry_run_keyframes(args) -> None:
                 for n in route.characters])
         return probe._anchor
 
-    _print_shot_plan(args, probe, prompts, characters_data, style, first_image)
+    def editor_prompt(entry: dict) -> str | None:
+        route = routes[entry["index"]]
+        return probe._editor_prompt(entry, route) if route.keyframe else None
+
+    _print_shot_plan(args, probe, prompts, characters_data, style, first_image, editor_prompt)
     print("Dry run OK. No network call was made and nothing was written.")
 
 
@@ -1178,8 +1227,8 @@ def _create_keyframe_strategy(args):
                                  end_frame=getattr(args, "keyframe_end_frame", 0.0))
 
 
-def _scene_costumes(args, characters_data):
-    """The --costume-file scene, or None. A wrong file exits here, before any pod."""
+def _load_costume_file(args, characters_data):
+    """The --costume-file's scenes, or None. A wrong file exits here, before any pod."""
     path = getattr(args, "costume_file", None)
     if not isinstance(path, str):
         return None
@@ -1187,7 +1236,9 @@ def _scene_costumes(args, characters_data):
         costumes = load_costumes(path, {c["name"]: c for c in characters_data.get("characters", [])})
     except (OSError, ValueError) as e:
         sys.exit(f"Error: --costume-file: {e}")
-    print(f"Costumes: shots {costumes.first_shot}-{costumes.last_shot}, {len(costumes.lines)} characters")
+    scenes = costumes.scenes
+    print(f"Costumes: {len(scenes)} scene(s), shots {scenes[0].first_shot}-{scenes[-1].last_shot}, "
+          f"{len({name for s in scenes for name in s.lines})} characters")
     return costumes
 
 
@@ -1215,7 +1266,7 @@ def _create_ltx2_strategy(args, strategy_cls=RunPodLtx2Strategy, **extra):
         character_shot_map=character_shot_map,
         characters_data=characters_data,
         style_prefix=style_prefix,
-        costumes=_scene_costumes(args, characters_data),
+        costumes=_load_costume_file(args, characters_data),
         **extra,
     )
     if getattr(args, "ltx_one_stage", False) is True:

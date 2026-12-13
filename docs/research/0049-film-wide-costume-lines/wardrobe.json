@@ -1,0 +1,150 @@
+{
+  "outfits": {
+    "luke_skywalker": {
+      "farm": "He wears a cream-white wrap tunic, a brown leather belt and tan trousers.",
+      "plain": "He wears a cream-white wrap tunic and tan trousers.",
+      "poncho": "He wears a tan poncho over a cream-white wrap tunic, and tan trousers.",
+      "armour": "He wears white stormtrooper armour over a black bodysuit.",
+      "after_armour": "He wears a cream-white wrap tunic, a white equipment belt and tan trousers.",
+      "flight": "He wears an orange flight suit with a white chest harness.",
+      "cockpit": "He wears an orange flight suit with a white chest harness, and a white flight helmet with a yellow visor.",
+      "ceremony": "He wears a yellow jacket over a black shirt, brown trousers and black boots."
+    },
+    "han_solo": {
+      "vest": "He wears a cream open-collared shirt under a black vest, and dark trousers.",
+      "armour": "He wears white stormtrooper armour over a black bodysuit.",
+      "after_armour": "He wears a cream open-collared shirt under a black vest, a white equipment belt and dark trousers.",
+      "ceremony": "He wears a black vest over a cream shirt, dark trousers and black boots."
+    },
+    "princess_leia_organa": {
+      "gown": "She wears a plain white floor-length long-sleeved gown with a high neckline.",
+      "gown_hood": "She wears a plain white long-sleeved gown with its hood up.",
+      "projection": "She wears a long white hooded robe.",
+      "ceremony": "She wears a white floor-length gown with a low rounded neckline, long sheer sleeves, a silver necklace and a silver belt."
+    },
+    "obi_wan_ben_kenobi": {
+      "cloak": "He wears a dark brown hooded cloak over a cream tunic.",
+      "robe": "He wears a cream robe over a dark brown high-necked shirt."
+    },
+    "uncle_owen": {
+      "farm": "He wears a tan open robe over a dark brown shirt."
+    },
+    "aunt_beru": {
+      "farm": "She wears a dark blue jacket over a rust-red patterned shirt."
+    },
+    "grand_moff_tarkin": {
+      "uniform": "He wears an olive-grey high-collared military tunic with a coloured rank badge."
+    },
+    "general_motti": {
+      "uniform": "He wears an olive-grey high-collared military tunic with a rank badge."
+    },
+    "general_taggi": {
+      "uniform": "He wears an olive-grey high-collared military tunic."
+    },
+    "general_dodonna": {
+      "base": "He wears a tan jacket over a brown shirt.",
+      "ceremony": "He wears a cream tunic."
+    },
+    "commander_1": {
+      "black": "He wears a black high-collared military uniform and a black peaked cap.",
+      "white": "He wears a white high-collared military tunic with a rank badge.",
+      "grey": "He wears an olive-grey high-collared military tunic.",
+      "controller": "He wears a light grey high-necked uniform and a headset.",
+      "flight": "He wears an orange flight suit with a white chest harness."
+    },
+    "red_leader": {
+      "flight": "He wears an orange flight suit with a white chest harness.",
+      "cockpit": "He wears an orange flight suit with a white chest harness, and a white flight helmet with a yellow visor."
+    },
+    "red_two": {
+      "flight": "He wears an orange flight suit with a white chest harness.",
+      "cockpit": "He wears an orange flight suit with a white chest harness, and a white flight helmet with a yellow visor."
+    },
+    "red_two_wedge_antilles": {
+      "flight": "He wears an orange flight suit with a white chest harness.",
+      "cockpit": "He wears an orange flight suit with a white chest harness, and a white flight helmet with a yellow visor."
+    },
+    "red_three": {
+      "flight": "He wears an orange flight suit with a white chest harness.",
+      "cockpit": "He wears an orange flight suit with a white chest harness, and a white flight helmet with a yellow visor."
+    },
+    "red_four": {
+      "flight": "He wears an orange flight suit with a white chest harness.",
+      "cockpit": "He wears an orange flight suit with a white chest harness, and a white flight helmet with a yellow visor."
+    },
+    "red_six": {
+      "flight": "He wears an orange flight suit with a white chest harness.",
+      "cockpit": "He wears an orange flight suit with a white chest harness, and a white flight helmet with a yellow visor."
+    },
+    "gold_leader": {
+      "flight": "He wears an orange flight suit with a white chest harness.",
+      "cockpit": "He wears an orange flight suit with a white chest harness, and a white flight helmet with a yellow visor."
+    },
+    "gold_two": {
+      "flight": "He wears an orange flight suit with a white chest harness.",
+      "cockpit": "He wears an orange flight suit with a white chest harness, and a white flight helmet with a yellow visor."
+    },
+    "gold_five": {
+      "flight": "He wears an orange flight suit with a white chest harness.",
+      "cockpit": "He wears an orange flight suit with a white chest harness, and a white flight helmet with a yellow visor."
+    }
+  },
+  "scenes": {
+    "19": {"general_dodonna": null, "luke_skywalker": null, "red_four": null, "red_leader": null, "red_two_wedge_antilles": null, "uncle_owen": null},
+    "83": {"princess_leia_organa": "gown_hood"},
+    "96": {"princess_leia_organa": "gown"},
+    "99": {"uncle_owen": null, "red_two_wedge_antilles": null},
+    "111": {"princess_leia_organa": "gown", "general_motti": null, "luke_skywalker": null},
+    "139": {"princess_leia_organa": "gown", "commander_1": "black", "general_motti": null, "luke_skywalker": null},
+    "257": {"luke_skywalker": "farm", "uncle_owen": "farm", "aunt_beru": "farm", "obi_wan_ben_kenobi": null, "han_solo": null},
+    "316": {"luke_skywalker": "farm", "princess_leia_organa": "projection"},
+    "370": {"luke_skywalker": "farm", "uncle_owen": "farm", "aunt_beru": "farm", "obi_wan_ben_kenobi": null, "general_dodonna": null, "general_taggi": null, "han_solo": null},
+    "403": {"luke_skywalker": "farm"},
+    "407": {"luke_skywalker": "farm"},
+    "424": {"luke_skywalker": "farm", "aunt_beru": "farm", "general_dodonna": null, "general_taggi": null},
+    "432": {"luke_skywalker": "farm"},
+    "454": {"luke_skywalker": "farm", "obi_wan_ben_kenobi": "cloak"},
+    "519": {"luke_skywalker": "farm", "obi_wan_ben_kenobi": "robe", "princess_leia_organa": "projection"},
+    "577": {"grand_moff_tarkin": "uniform", "general_motti": "uniform", "general_taggi": "uniform", "commander_1": "white"},
+    "607": {"luke_skywalker": "farm", "obi_wan_ben_kenobi": "cloak"},
+    "622": {"princess_leia_organa": "gown", "luke_skywalker": null},
+    "633": {"luke_skywalker": "farm", "obi_wan_ben_kenobi": "cloak", "han_solo": null, "general_dodonna": null, "red_leader": null, "uncle_owen": null},
+    "662": {"luke_skywalker": "farm", "obi_wan_ben_kenobi": "cloak", "han_solo": "vest", "uncle_owen": null, "general_dodonna": null, "red_leader": null, "aunt_beru": null, "princess_leia_organa": null, "red_three": null, "red_two": null},
+    "754": {"han_solo": "vest", "luke_skywalker": "farm", "obi_wan_ben_kenobi": "cloak"},
+    "776": {"grand_moff_tarkin": "uniform", "general_motti": "uniform"},
+    "778": {"general_motti": null, "grand_moff_tarkin": null, "luke_skywalker": null, "obi_wan_ben_kenobi": null, "uncle_owen": null},
+    "786": {"han_solo": "vest", "uncle_owen": null, "luke_skywalker": null, "princess_leia_organa": null},
+    "794": {"han_solo": "vest", "luke_skywalker": "poncho", "obi_wan_ben_kenobi": "cloak", "general_dodonna": null, "princess_leia_organa": null, "uncle_owen": null},
+    "812": {"han_solo": "vest", "luke_skywalker": "farm", "obi_wan_ben_kenobi": "robe"},
+    "816": {"han_solo": "vest", "luke_skywalker": "farm", "obi_wan_ben_kenobi": "robe", "general_motti": null, "grand_moff_tarkin": null},
+    "839": {"princess_leia_organa": "gown", "general_motti": "uniform", "grand_moff_tarkin": "uniform", "commander_1": "grey"},
+    "873": {"luke_skywalker": "farm", "han_solo": "vest", "obi_wan_ben_kenobi": "robe"},
+    "928": {"grand_moff_tarkin": "uniform", "general_motti": null},
+    "932": {"han_solo": "vest", "obi_wan_ben_kenobi": "robe", "luke_skywalker": "farm", "princess_leia_organa": null},
+    "976": {"general_motti": null, "commander_1": "black", "grand_moff_tarkin": "uniform", "han_solo": "vest", "luke_skywalker": "farm", "obi_wan_ben_kenobi": "cloak"},
+    "1003": {"obi_wan_ben_kenobi": "cloak"},
+    "1005": {"luke_skywalker": "armour", "han_solo": "armour", "obi_wan_ben_kenobi": "cloak"},
+    "1049": {"general_motti": null, "obi_wan_ben_kenobi": "cloak"},
+    "1060": {"general_motti": null, "grand_moff_tarkin": null, "han_solo": "armour", "commander_1": "black", "luke_skywalker": null, "princess_leia_organa": null},
+    "1096": {"princess_leia_organa": "gown", "luke_skywalker": "armour"},
+    "1105": {"grand_moff_tarkin": "uniform", "general_motti": null, "obi_wan_ben_kenobi": "cloak"},
+    "1115": {"luke_skywalker": "armour", "princess_leia_organa": "gown", "han_solo": "armour"},
+    "1172": {"princess_leia_organa": "gown", "luke_skywalker": "armour", "han_solo": "armour", "general_motti": null, "red_two_wedge_antilles": null, "uncle_owen": null},
+    "1271": {"obi_wan_ben_kenobi": "cloak", "han_solo": "after_armour", "luke_skywalker": "after_armour", "princess_leia_organa": "gown"},
+    "1298": {"luke_skywalker": "after_armour", "princess_leia_organa": "gown", "han_solo": "after_armour", "obi_wan_ben_kenobi": "cloak"},
+    "1364": {"obi_wan_ben_kenobi": "cloak", "luke_skywalker": "after_armour", "han_solo": "after_armour", "princess_leia_organa": "gown"},
+    "1456": {"luke_skywalker": "plain", "han_solo": "vest", "princess_leia_organa": "gown"},
+    "1481": {"han_solo": "vest", "luke_skywalker": "plain", "princess_leia_organa": "gown", "obi_wan_ben_kenobi": null},
+    "1554": {"grand_moff_tarkin": "uniform"},
+    "1555": {"han_solo": "vest", "luke_skywalker": "plain", "princess_leia_organa": "gown", "red_two": null},
+    "1578": {"han_solo": "vest", "luke_skywalker": "poncho", "princess_leia_organa": "gown", "general_dodonna": "base"},
+    "1584": {"grand_moff_tarkin": "uniform"},
+    "1586": {"obi_wan_ben_kenobi": null, "princess_leia_organa": "gown", "general_dodonna": "base", "luke_skywalker": "plain", "red_two_wedge_antilles": "flight", "red_leader": "flight", "general_taggi": null, "gold_leader": "flight", "han_solo": "vest", "red_six": "flight", "red_four": "flight", "commander_1": "flight", "general_motti": null, "gold_five": "flight", "gold_two": "flight", "red_three": "flight", "red_two": "flight", "uncle_owen": null},
+    "1609": {"grand_moff_tarkin": "uniform"},
+    "1612": {"luke_skywalker": "flight", "red_two_wedge_antilles": "flight", "han_solo": "vest", "princess_leia_organa": "gown", "red_leader": "flight", "red_two": "flight", "uncle_owen": null, "general_dodonna": null, "red_three": "flight", "commander_1": null, "general_taggi": null, "gold_five": "flight", "gold_two": "flight", "obi_wan_ben_kenobi": null},
+    "1676": {"red_two_wedge_antilles": "cockpit", "red_two": "cockpit", "luke_skywalker": "cockpit", "princess_leia_organa": "gown", "uncle_owen": null, "general_taggi": null, "han_solo": null, "general_dodonna": "base", "obi_wan_ben_kenobi": null, "red_leader": "cockpit", "grand_moff_tarkin": "uniform", "general_motti": null, "commander_1": "controller", "red_three": "cockpit", "gold_five": "cockpit", "gold_leader": "cockpit", "gold_two": "cockpit", "red_four": "cockpit", "red_six": "cockpit"},
+    "2006": {"han_solo": "vest", "general_motti": null, "luke_skywalker": "cockpit", "general_taggi": null, "grand_moff_tarkin": "uniform", "obi_wan_ben_kenobi": null, "princess_leia_organa": "gown", "red_two_wedge_antilles": "cockpit"},
+    "2030": {"general_dodonna": null, "han_solo": null, "luke_skywalker": "flight", "princess_leia_organa": "gown", "red_two_wedge_antilles": null},
+    "2032": {"princess_leia_organa": "ceremony", "luke_skywalker": "ceremony", "han_solo": "ceremony", "obi_wan_ben_kenobi": null, "general_taggi": null, "red_leader": null, "general_dodonna": "ceremony"}
+  }
+}
