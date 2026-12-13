@@ -34,6 +34,7 @@ from clip_types import (  # noqa: E402,F401 -- re-export for backwards compat
     SpeechClipResult,
 )
 import manifest  # noqa: E402
+from pass_progress import MAX_CONSECUTIVE_FAILURES, FailureStop, PassProgress  # noqa: E402,F401
 
 
 from prompt_format import (  # noqa: E402,F401 -- re-export for backwards compat
@@ -146,21 +147,11 @@ def build_character_shot_map(characters_data: dict) -> dict:
 
 
 def _record_success(progress: dict, completed_set: set, idx: int, results: list) -> None:
-    """Record a successful generation (first attempt or retry) in the progress dict."""
-    progress["completed"].append(idx)
-    completed_set.add(idx)
-    # A shot that failed on an *earlier* run and succeeds on this one must stop
-    # being reported as failed. Only the in-run retry path used to clear this,
-    # so a resumed run accumulated shots sitting in both lists at once -- the
-    # full run's first checkpoint showed shots 10-14 completed and failed
-    # simultaneously, which makes the failed list useless as a QC signal over
-    # 2069 shots. Clearing it here covers every success path.
-    progress["failed"] = [f for f in progress["failed"] if f != idx]
-    progress["total_cost_estimate"] += sum(r.cost for r in results)
-    progress["clips"][str(idx)] = [
-        {"path": os.path.basename(r.path), "duration_s": r.actual_duration_s}
-        for r in results
-    ]
+    """Record a successful generation in a bare progress dict (kept for callers that
+    hold one; the run loops use ``PassProgress.succeed``)."""
+    run = PassProgress("", progress)
+    run.done = completed_set
+    run.succeed(idx, results)
 
 
 # ---------------------------------------------------------------------------
@@ -237,22 +228,11 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
     os.makedirs(clips_dir, exist_ok=True)
 
     # Track progress for resume (per-strategy)
-    progress_path = manifest.decode_progress_path(output_dir, strategy.name)
-    if os.path.exists(progress_path):
-        with open(progress_path) as f:
-            progress = json.load(f)
-        progress["_mtime"] = os.path.getmtime(progress_path)
-        if not manifest.check_encode_fingerprint(progress, output_dir, f"decode progress for {strategy.name}"):
-            sys.exit(1)
-        progress.pop("_mtime", None)
-    else:
-        progress = {"completed": [], "failed": [], "total_cost_estimate": 0.0}
-
-    # Initialize clips metadata in progress if not present
-    if "clips" not in progress:
-        progress["clips"] = {}
-
-    completed_set = set(progress["completed"])
+    run = PassProgress.load(
+        manifest.decode_progress_path(output_dir, strategy.name), output_dir,
+        f"decode progress for {strategy.name}",
+        fresh={"completed": [], "failed": [], "total_cost_estimate": 0.0, "clips": {}})
+    progress, completed_set = run.data, run.done
     total = len(prompts)
     generated = 0
 
@@ -279,14 +259,10 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
         expected_parts = strategy.expected_part_count(entry["duration_s"])
         existing = manifest.existing_clip_parts(clips_dir, idx, expected_parts)
         if existing:
-            completed_set.add(idx)
-            if idx not in progress["completed"]:
-                progress["completed"].append(idx)
-            progress["clips"][str(idx)] = [
+            run.complete(idx, clips=[
                 {"path": os.path.basename(p), "duration_s": manifest.probe_duration(p)}
                 for p in existing
-            ]
-            progress["failed"] = [f for f in progress["failed"] if f != idx]
+            ])
             return True
 
         print(f"  {label} {idx} ({generated + 1}/{total - len(completed_set)} remaining)...")
@@ -299,32 +275,28 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
             results = strategy.generate(prompt_text, clips_dir, idx, entry["duration_s"], seed=seed, entry=entry)
             if results:
                 generated += 1
-                _record_success(progress, completed_set, idx, results)
+                run.succeed(idx, results)
                 return True
-            if idx not in progress["failed"]:  # a resume re-fails a shot already listed
-                progress["failed"].append(idx)
+            run.fail(idx)
         return False
 
     def run_round(entries, tries: int, label: str) -> bool:
         """Decode ``entries`` in order. Returns False if it stopped on
         MAX_CONSECUTIVE_FAILURES exhausted shots in a row."""
-        consecutive_failures = 0
+        stop = FailureStop(MAX_CONSECUTIVE_FAILURES)
         for entry in entries:
             idx = entry["index"]
             if idx in completed_set:
                 continue
-            # Only a shot that failed every try counts, and only in a row: a
-            # recovered blip is not an error, and a lifetime total would stop a
-            # 2,000-shot run after 21 blips.
-            consecutive_failures = 0 if decode_shot(entry, tries, label) else consecutive_failures + 1
+            ok = decode_shot(entry, tries, label)
 
             # Save after every shot, not every 5th: an attempt that raises later (out of
             # funds, setup retries exhausted, UnsafeToAllocateError) must still leave its
             # finished shots in the file, or capped_run counts it as no progress
             # (research 0047 G2). The file is small and written atomically.
-            manifest.write_json_atomic(progress_path, progress)
+            run.save()
 
-            if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+            if stop.note(ok):
                 print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")
                 return False
         return True
@@ -346,7 +318,7 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
     strategy.finish_audio()
 
     # Final save
-    manifest.write_json_atomic(progress_path, progress)
+    run.save()
 
     # Save audio progress if pipelined audio was used
     audio_results, audio_failures = strategy.get_audio_results()
@@ -388,9 +360,6 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
 # ---------------------------------------------------------------------------
 # A/B manifest runner (research 0028)
 # ---------------------------------------------------------------------------
-
-# A dead pod fails every shot; a blip fails one. Stop on this many exhausted shots in a row.
-MAX_CONSECUTIVE_FAILURES = 8
 
 AB_JOB_KEYS = ("shot", "arm", "seed", "frames", "prompt")
 
@@ -556,23 +525,16 @@ def run_audio(args, strategy: AudioStrategy) -> DecodeOutcome:
     os.makedirs(audio_dir, exist_ok=True)
 
     # Progress tracking (per audio strategy)
-    progress_path = manifest.audio_progress_path(output_dir, strategy.name)
-    if os.path.exists(progress_path):
-        with open(progress_path) as f:
-            progress = json.load(f)
-        progress["_mtime"] = os.path.getmtime(progress_path)
-        if not manifest.check_encode_fingerprint(progress, output_dir, f"audio progress for {strategy.name}"):
-            sys.exit(1)
-        progress.pop("_mtime", None)
-    else:
-        progress = {"completed": [], "failed": [], "skipped": [], "total_cost_estimate": 0.0, "clips": {}}
-
-    completed_set = set(progress["completed"])
-    skipped_set = set(progress.get("skipped", []))
+    run = PassProgress.load(
+        manifest.audio_progress_path(output_dir, strategy.name), output_dir,
+        f"audio progress for {strategy.name}",
+        fresh={"completed": [], "failed": [], "skipped": [], "total_cost_estimate": 0.0, "clips": {}})
+    progress, completed_set = run.data, run.done
+    skipped_set = set(progress["skipped"])
     total = len(prompts)
     generated = 0
     skipped = 0
-    consecutive_failures = 0
+    stop = FailureStop(MAX_CONSECUTIVE_FAILURES)
     stopped_early = False
 
     to_generate = total - len(completed_set) - len(skipped_set)
@@ -593,6 +555,7 @@ def run_audio(args, strategy: AudioStrategy) -> DecodeOutcome:
             skipped += 1
             progress["skipped"].append(idx)
             skipped_set.add(idx)
+            run.save()
             continue
 
         # An all-speech description has nothing for an ambience model to make;
@@ -603,14 +566,14 @@ def run_audio(args, strategy: AudioStrategy) -> DecodeOutcome:
             skipped_set.add(idx)
             if idx in progress["failed"]:
                 progress["failed"].remove(idx)
+            run.save()
             continue
 
         # Skip if already generated
         ext = ".mp3" if isinstance(strategy, ElevenLabsStrategy) else ".flac"
         if manifest.clip_exists_for_shot(audio_dir, idx, ext=ext):
-            completed_set.add(idx)
-            if idx not in progress["completed"]:
-                progress["completed"].append(idx)
+            run.complete(idx)
+            run.save()
             continue
 
         print(f"  Shot {idx} ({generated + 1}/{to_generate} remaining)...")
@@ -619,33 +582,28 @@ def run_audio(args, strategy: AudioStrategy) -> DecodeOutcome:
 
         if results:
             generated += 1
-            _record_success(progress, completed_set, idx, results)
+            run.succeed(idx, results)
         else:
-            if idx not in progress["failed"]:  # a resume re-fails a shot already listed
-                progress["failed"].append(idx)
+            run.fail(idx)
             print(f"  Retrying shot {idx} in 10s...")
             time.sleep(10)
             results = strategy.generate(sound, audio_dir, idx, entry["duration_s"], seed=idx)
             if results:
                 generated += 1
-                _record_success(progress, completed_set, idx, results)
+                run.succeed(idx, results)
 
-        # Only a shot that failed both attempts counts, and only in a row: a
-        # recovered blip is not an error, and a lifetime total would stop a
-        # 2,000-shot run after 21 blips.
-        consecutive_failures = 0 if results else consecutive_failures + 1
+        # Save after every shot, as the video pass does (research 0047 G2): this
+        # used to save every 5th clip, so a run that raised in between lost up to
+        # 4 finished clips from the file and capped_run saw less progress than there was.
+        run.save()
 
-        # Save progress every 5 clips
-        if generated % 5 == 0:
-            manifest.write_json_atomic(progress_path, progress)
-
-        if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+        if stop.note(bool(results)):
             print(f"{MAX_CONSECUTIVE_FAILURES} shots failed in a row, saving progress and stopping.")
             stopped_early = True
             break
 
     # Final save
-    manifest.write_json_atomic(progress_path, progress)
+    run.save()
 
     print(f"\nDone. Generated {generated} audio clips, skipped {skipped}.")
     print(f"  Total: {len(progress['completed'])} completed, "
@@ -725,25 +683,16 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
     speech_dir = manifest.speech_dir(output_dir)
     os.makedirs(speech_dir, exist_ok=True)
 
-    progress_path = manifest.speech_progress_path(output_dir)
-    progress = {"format": "v2", "completed": [], "failed": [],
-                "total_cost_estimate": 0.0, "clips": {}}
-    if os.path.exists(progress_path):
-        with open(progress_path) as f:
-            loaded = json.load(f)
-        if loaded.get("format") == "v2":
-            # Speech clips are keyed by dialog-line index, which a re-encode
-            # renumbers just as it renumbers shots -- reusing them would put
-            # the wrong words on the wrong moments.
-            loaded["_mtime"] = os.path.getmtime(progress_path)
-            if not manifest.check_encode_fingerprint(loaded, output_dir, "speech progress"):
-                sys.exit(1)
-            loaded.pop("_mtime", None)
-            progress = loaded
-
-    completed_set = set(progress["completed"])
+    # Speech clips are keyed by dialog-line index, which a re-encode renumbers just
+    # as it renumbers shots, so the fingerprint check guards this file too. A file
+    # from before the v2 (global dialog) layout is ignored.
+    run = PassProgress.load(
+        manifest.speech_progress_path(output_dir), output_dir, "speech progress",
+        fresh={"format": "v2", "completed": [], "failed": [], "total_cost_estimate": 0.0, "clips": {}},
+        accept=lambda loaded: loaded.get("format") == "v2")
+    progress, completed_set = run.data, run.done
     generated = 0
-    consecutive_failures = 0
+    stop = FailureStop(MAX_CONSECUTIVE_FAILURES)
     stopped_early = False
     rejected_this_run: list[int] = []
     overrides = manifest.load_speech_overrides(output_dir)
@@ -758,36 +707,33 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
 
         expected_path = manifest.speech_clip_path(speech_dir, i)
         if os.path.exists(expected_path):
-            progress["clips"][str(i)] = {
+            run.complete(i, clips={
                 "path": os.path.basename(expected_path),
                 "start_s": line["start_s"],
                 "end_s": line["end_s"],
-            }
-            progress["completed"].append(i)
-            completed_set.add(i)
+            })
             generated += 1
-            manifest.write_json_atomic(progress_path, progress)
+            run.save()
             continue
 
         line_strategy = strategy_for_line(i)
         spoken = overrides.get(i, line["text"])
         result = line_strategy.generate(spoken, speech_dir, i, 0, line["start_s"])
+        should_stop = False
         if result:
-            progress["clips"][str(i)] = {
+            clip = {
                 "path": os.path.basename(result.path),
                 "start_s": line["start_s"],
                 "end_s": line["end_s"],
             }
             if i in overrides:
-                progress["clips"][str(i)]["spoken_from_override"] = True
+                clip["spoken_from_override"] = True
             progress.setdefault("rejected", [])
             if i in progress["rejected"]:
                 progress["rejected"].remove(i)
-            progress["total_cost_estimate"] += result.cost
-            progress["completed"].append(i)
-            completed_set.add(i)
+            run.complete(i, clips=clip, cost=result.cost)
             generated += 1
-            consecutive_failures = 0
+            stop.note(True)
         elif getattr(line_strategy, "last_rejected_by_policy", False) is True:
             # The filter refused this text: an outage-free, per-line verdict,
             # so it must not count toward the consecutive-failure stop. Listed
@@ -797,12 +743,12 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
                 rejected.append(i)
             rejected_this_run.append(i)
         else:
-            consecutive_failures += 1
-            progress["failed"].append(i)
+            run.fail(i)
+            should_stop = stop.note(False)
 
-        manifest.write_json_atomic(progress_path, progress)
+        run.save()
 
-        if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+        if should_stop:
             print(f"{MAX_CONSECUTIVE_FAILURES} lines failed in a row, saving progress and stopping.")
             stopped_early = True
             break
