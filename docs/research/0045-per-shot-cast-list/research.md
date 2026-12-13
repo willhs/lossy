@@ -395,7 +395,7 @@ inventory only by the replaced `characters.json` and dated backup. Window score
 remains 35/38. Evidence: `evidence/cast_recheck.json`, the readback JSON files, and
 `rundir_recheck.sha256` in Manager workspace `d8659ee7`.
 
-The task's readiness acceptance criterion is **still unmet**: a fresh 0048 check
+At this recheck, the task's readiness acceptance criterion was **still unmet**: a fresh 0048 check
 reports **2 FAIL / 3 WARN / 10 PASS**, versus baseline **1 / 3 / 11**. The extra
 failure is checkout drift: budgie is at `ca7d566`, one commit behind `origin/main`
 (`cf52f0f`, a separate face-swap change including `tools/face_swap.py`). No checkout
@@ -403,3 +403,27 @@ update was made in this cast-only task. The other failure remains the three miss
 speech lines. Identity blocks and keyframe dry-run pass. See
 `evidence/check_ready_recheck.txt`. The applied cast is verified, but the whole
 Steady task must remain incomplete until the checkout readiness requirement is met.
+
+## Checkout readiness fixed (13 Dec 2026)
+
+Confirmed `/home/will/projects/lossy` on budgie was clean on `main`, fetched
+`origin`, and fast-forwarded it from `ca7d566` to `cf52f0f` with
+`git merge --ff-only origin/main`. This resolves the extra checkout failure.
+No encode inputs or generated run files were changed by this fix.
+
+Reran the real 0048 readiness check from that canonical checkout:
+
+```bash
+env -u RUNPOD_API_KEY -u FAL_KEY \
+  LOSSY_FACE_MODELS=/home/will/lossy-runs/face_models \
+  .venv/bin/python docs/research/0048-sw4-dress-rehearsal/check_ready.py \
+  /home/will/lossy-runs/star_wars_iv_v2
+```
+
+Result: **1 FAIL / 3 WARN / 11 PASS**, meeting the absolute readiness baseline.
+Checkout: `cf52f0f`, zero behind `origin/main`, clean. Identity blocks and keyframe
+dry-run pass (747 keyframe shots, 1,323 text shots, 2,687 clips). The remaining
+failure is speech at 1,295/1,298 lines; the three warnings are fallback voices and
+the two unset API keys. Exit 1 is expected for that known speech failure; this
+meets the cast task's baseline, not the full run's zero-failure launch gate.
+No paid calls, pod allocation, or rendering occurred.
