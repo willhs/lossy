@@ -385,3 +385,21 @@ those shots' existing cast without modifying `encode.py`.
   blocks` PASS; `keyframe dry-run` PASS with `747` keyframe shots / `1,323` text shots, down
   from `793` / `1,277`, `<= 795` klein images vs `<= 829`).
 
+## Live recheck of the applied pass (13 Dec 2026)
+
+The paid execution and application already exist in `c369fe4`; no further paid
+calls or canonical writes were made in this recheck. Live readbacks verify that
+budgie's registry equals `apply_cast(dated_backup, film_answers)`, only character
+`shots` fields differ, and the run directory differs from its saved pre-pass hash
+inventory only by the replaced `characters.json` and dated backup. Window score
+remains 35/38. Evidence: `evidence/cast_recheck.json`, the readback JSON files, and
+`rundir_recheck.sha256` in Manager workspace `d8659ee7`.
+
+The task's readiness acceptance criterion is **still unmet**: a fresh 0048 check
+reports **2 FAIL / 3 WARN / 10 PASS**, versus baseline **1 / 3 / 11**. The extra
+failure is checkout drift: budgie is at `ca7d566`, one commit behind `origin/main`
+(`cf52f0f`, a separate face-swap change including `tools/face_swap.py`). No checkout
+update was made in this cast-only task. The other failure remains the three missing
+speech lines. Identity blocks and keyframe dry-run pass. See
+`evidence/check_ready_recheck.txt`. The applied cast is verified, but the whole
+Steady task must remain incomplete until the checkout readiness requirement is met.
