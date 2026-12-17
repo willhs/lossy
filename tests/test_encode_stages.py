@@ -24,6 +24,7 @@ def _chars():
 def test_scene_ranges_cut_at_starts_and_at_max_length():
     assert es.scene_ranges({3}, list(range(6))) == [(0, 2), (3, 5)]
     assert es.scene_ranges(set(), list(range(5)), max_len=2) == [(0, 1), (2, 3), (4, 4)]
+    assert es.scene_ranges({1, 2, 3, 6}, list(range(8)), min_len=3) == [(0, 2), (3, 5), (6, 7)]
 
 
 def test_per_shot_lines_follow_outfit_ranges_and_cast():

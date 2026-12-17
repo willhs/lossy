@@ -266,7 +266,7 @@ def run_identity(args) -> None:
 
 SCENE_SYSTEM = """You split a film's shots into scenes for a costume department.
 
-You get consecutive shots, each with its number, its setting and who/what is in it. A new scene starts at a shot where the place changes (a cut to another location) or where time clearly jumps. A cut back and forth inside one conversation or action is the same scene.
+You get consecutive shots, each with its number, its setting and who/what is in it. A new scene starts at a shot where the place changes (a cut to another location) or where time clearly jumps. A cut back and forth inside one conversation or action is the same scene, and so is a change of camera angle or of who is in frame in the same place. Most scenes run 10 to 80 shots; a film has dozens of scenes, not hundreds.
 
 Return JSON {"starts": [shot numbers where a new scene begins]}. The first shot given always starts a scene. Output ONLY valid JSON."""
 
@@ -287,20 +287,23 @@ Return JSON: {"people": [{"id": "P1", "visible": true, "outfits": [{"first_shot"
 
 SCENE_BATCH = 150
 MAX_SCENE_SHOTS = 60
+MIN_SCENE_SHOTS = 12   # bounds the calls: on SW4 the model marked up to 148 starts in 150 shots
 COSTUME_FRAMES, COSTUME_SHOTS_PER_PERSON = 24, 8
 MIN_SPLIT = 3
 
 
-def scene_ranges(starts: set[int], indices: list[int], max_len: int = MAX_SCENE_SHOTS) -> list[tuple[int, int]]:
-    """Contiguous (first, last) shot ranges covering ``indices``, cut at ``starts`` and every
-    ``max_len`` shots."""
+def scene_ranges(starts: set[int], indices: list[int], max_len: int = MAX_SCENE_SHOTS,
+                 min_len: int = 1) -> list[tuple[int, int]]:
+    """Contiguous (first, last) shot ranges covering ``indices``, cut at ``starts`` once a scene
+    has ``min_len`` shots, and every ``max_len`` shots. A costume read handles an outfit change
+    inside a scene, so a scene too long costs accuracy only; one too short costs a call."""
     out: list[tuple[int, int]] = []
     first = prev = None
     count = 0
     for i in indices:
         if first is None:
             first, count = i, 0
-        elif i in starts or count >= max_len:
+        elif (i in starts and count >= min_len) or count >= max_len:
             out.append((first, prev))
             first, count = i, 0
         prev = i
@@ -327,7 +330,7 @@ def find_scenes(client, shots: list[dict]) -> list[tuple[int, int]]:
         asked = {s["index"] for s in batch}
         starts.update(int(x) for x in got if str(x).lstrip("-").isdigit() and int(x) in asked)
         print(f"  scenes: shots {batch[0]['index']}-{batch[-1]['index']}: {len(got)} starts", flush=True)
-    return scene_ranges(starts, indices)
+    return scene_ranges(starts, indices, MAX_SCENE_SHOTS, MIN_SCENE_SHOTS)
 
 
 def people_of(indices: list[int], cast: dict[int, list[str]], by_name: dict) -> list[str]:

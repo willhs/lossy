@@ -66,16 +66,20 @@ def bundle(run: str, files: list[str], extra: dict[str, bytes] | None = None) ->
             "raw_total": sum(len(b) for b in blobs.values()), "xz_tar_total": xz_size(blobs)}
 
 
-def prompt_text(run: str) -> str:
-    """shots.json minus dialog (spoken, not drawn) + characters.json + costumes.json."""
-    raw = load(manifest.shots_path(run))
-    text = json.dumps({k: v for k, v in raw.items() if k != "dialog"}) + json.dumps(load(manifest.characters_path(run)))
-    return text + json.dumps(load(os.path.join(run, "costumes.json"), {}))
-
-
 def term_counts(run: str) -> dict:
-    t = prompt_text(run)
-    return {term: len(re.findall(re.escape(term), t, flags=re.IGNORECASE)) for term in TERMS}
+    """Raw case-insensitive counts in shots.json and characters.json as files (the task's 15 Dec
+    grep), and in the prompt-side text (no dialog, no JSON keys or ids, costume lines included)."""
+    raw = {f: open(os.path.join(run, f)).read() for f in ("shots.json", "characters.json")}
+    shots = load(manifest.shots_path(run))
+    prompt = [json.dumps(s.get("description", {})) + json.dumps(s.get("temporal_segments", []))
+              for s in shots["shots"]] + [shots.get("style_prefix", "")]
+    prompt += [c.get("description", "") for c in load(manifest.characters_path(run))["characters"]]
+    prompt += [line for e in load(os.path.join(run, "costumes.json"), {"scenes": []})["scenes"]
+               for line in e["costumes"].values()]
+    text = "\n".join(prompt)
+    n = lambda term, t: len(re.findall(re.escape(term), t, flags=re.IGNORECASE))  # noqa: E731
+    return {term: {"shots.json": n(term, raw["shots.json"]), "characters.json": n(term, raw["characters.json"]),
+                   "prompt_text": n(term, text)} for term in TERMS}
 
 
 def speakers_eval(encode: str, old: str) -> dict:
@@ -91,6 +95,7 @@ def speakers_eval(encode: str, old: str) -> dict:
         "old_stage4_right_on_fixed_lines": sum(old_stage4.get(i) == v for i, v in fixes.items()),
         "window_lines": len(window),
         "new_agrees_with_old_hand_fixed_file_in_windows": sum(new.get(i) == old_final.get(i) for i in window),
+        "old_stage4_agrees_with_old_hand_fixed_file_in_windows": sum(old_stage4.get(i) == old_final.get(i) for i in window),
         "lines": len(new),
         "new_by_speaker": count(new.values()),
         "old_by_speaker": count(old_final.values()),
@@ -121,10 +126,12 @@ def costume_eval(run: str, design_of) -> dict:
             for n, s in e["costumes"].items():
                 line[(i, n)] = s
     pairs = [(i, c["name"]) for c in chars if not design_of(c) for i in c.get("shots", [])]
+    pairs = list(dict.fromkeys(pairs))
     window = {}
     for n in WINDOW_PEOPLE:
         window[n] = sorted({line[(i, n)] for i in range(WINDOW[0], WINDOW[1] + 1) if (i, n) in line})
-    return {"entries": len(cos), "shots_with_a_line": len({i for i, _ in line}),
+    dressed = {p for p in pairs if p in line}
+    return {"entries": len(cos), "shots_with_a_line": len({i for i, _ in dressed}),
             "person_shot_pairs": len(pairs), "pairs_with_a_line": sum(p in line for p in pairs),
             "characters_dressed": len({n for _, n in line}), "window_lines": window}
 
