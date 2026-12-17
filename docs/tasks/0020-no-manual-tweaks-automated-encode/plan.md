@@ -115,4 +115,4 @@ stage built before the steer was removed; the run dir is a copy of the encode di
 
 ## Phase 7: Wrap
 
-- [ ] Commit; envelope
+- [x] Commit; envelope
