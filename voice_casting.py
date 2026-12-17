@@ -3,9 +3,8 @@
 voice_casting.py: propose a per-character ElevenLabs voice map from characters.json.
 
 Since ADR 0011 (no manual tweaks) this is an encode step: its voice_map.json
-is what the decoder reads, unedited. It runs on the name-free registry, so
-the pick rests on each character's description (age, sex, build), never on
-the model knowing who the character is. --sample renders a short clip per
+is what the decoder reads, unedited. The prompt asks for picks from each
+character's description (age, sex, build). --sample renders a short clip per
 voice so the casting can be heard; a re-cast means changing this step
 (prompt, voice bank), not editing the file.
 

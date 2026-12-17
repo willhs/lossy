@@ -53,32 +53,41 @@ check below was re-run on `c6b5d96`. Run task `0725e309` still has an open subta
 
 ## The run as it will be launched
 
+> **Update, 17 Dec 2026 (task `ec53191d`, research
+> [0050](../0050-sw4-automated-name-free-encode/README.md)).** The run now reads
+> `~/lossy-runs/star_wars_iv_v3`: every input made by automated encode steps and used as written
+> (ADR 0011, no manual tweaks). `star_wars_iv_v2` is kept untouched as the old hand-fixed baseline. The style
+> line is in `shots.json` (`encode.py style`), so `--style-prefix` is gone. The render is **native
+> 1280x704** (Will, 17 Dec): no `--ltx-one-stage`, no `--scale` at the stitch. Two-stage costs more
+> pod time than 0030's one-stage measure: about 1.7x by 0025's per-clip ratio (20.5 vs 11.8 s),
+> so roughly **$38 RunPod instead of $22** **[inferred, not measured on SW4]**. Every dialogue line
+> needs speech again (new speakers and voices), about $2.6 of fal for 1,298 lines.
+
 From task `0725e309` (Will, 22-23 Nov, and the 9 Dec registry note) and 0030's command, with
-today's flags. On budgie, from `~/projects/lossy` (never a job worktree), under the job's 1Password
+the 17 Dec changes. On budgie, from `~/projects/lossy` (never a job worktree), under the job's 1Password
 token:
 
 ```bash
-cd ~/projects/lossy                     # must be at main: task 322af4cb
-RUN=$HOME/lossy-runs/star_wars_iv_v2
+cd ~/projects/lossy                     # must be at main (git pull --ff-only)
+RUN=$HOME/lossy-runs/star_wars_iv_v3    # research 0050's automated encode inputs
 export LOSSY_FACE_MODELS=$HOME/lossy-runs/face_models
-STYLE="Live-action 1977 science-fiction film footage of real actors and practical sets, photographed on 35mm film."
 
-# 0. Go/no-go machine checks ($0; expect 0 FAIL once 322af4cb and step 1 are done)
+# 0. Go/no-go machine checks ($0; expect 0 FAIL once step 1 is done)
 op run --env-file .env.sw4.tpl -- .venv/bin/python docs/research/0048-sw4-dress-rehearsal/check_ready.py $RUN
 
-# 1. Speech for the 378 missing lines (fal, ~$0.82, outside capped_run). Exits nonzero if it stops early (365cbd6)
+# 1. Speech for every dialogue line (fal, ~$2.6, outside capped_run). Exits nonzero if it stops early (365cbd6)
 op run --env-file .env.sw4.tpl -- uv run python decode.py $RUN --speech
 
-# 2. Video, detached so it outlives the job session, then manager_wait
+# 2. Video at native 1280x704, detached so it outlives the job session, then manager_wait
 MANAGER_KEEP_PROCESS=1 setsid nohup op run --env-file .env.sw4.tpl -- \
   uv run python tools/capped_run.py --cap 60 --margin 0.5 --no-project --output-dir $RUN \
     --progress $RUN/decode_progress_runpod-ltx25-keyframe.json --total-shots 2070 --shots $RUN/shots.json \
     -- uv run python decode.py $RUN --strategy runpod-ltx25-keyframe --keyframe-generator pod \
-       --ltx-one-stage --style-prefix "$STYLE" --costume-file $RUN/costumes.json \
+       --costume-file $RUN/costumes.json \
   > $RUN/capped_run.log 2>&1 < /dev/null &
 
-# 3. Stitch (local ffmpeg, $0): native audio + speech, upscaled
-uv run python decode.py $RUN --strategy runpod-ltx25-keyframe --stitch --audio-strategy native --scale 1280x704
+# 3. Stitch (local ffmpeg, $0): native audio + speech, clips already 1280x704
+uv run python decode.py $RUN --strategy runpod-ltx25-keyframe --stitch --audio-strategy native
 ```
 
 capped_run's exit codes are now 0 (done), 3 (cap), 4 (no progress), 5 (pod not confirmed gone)

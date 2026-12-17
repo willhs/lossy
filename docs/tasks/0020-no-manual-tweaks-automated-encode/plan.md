@@ -48,6 +48,14 @@ Decoder facts: `keep_name` drives keyframe routing (`keyframes.py:125`), the cos
 Character ids: neutral `p01..` (person) / `d01..` (design), ordered by shot count. Option of
 descriptive ids rejected: an id is not a prompt, and a neutral id cannot leak.
 
+## Steer, 17 Dec (Will, e0e0308a)
+
+The name-free stage and the named vs name-free comparison are **dropped**: one generic, automated
+process for any movie or show, its output used as written; a post-hoc name strip is its own kind
+of bias. Model familiarity with SW4 is accepted and recorded (grep counts only). The `namefree`
+stage built before the steer was removed; the run dir is a copy of the encode dir's outputs and
+`voice_casting.py` runs on the encode dir. Everything else stands.
+
 ## Assumptions
 
 - Existing `shots.json` kept (automated); stage 2 not re-run (task.md).

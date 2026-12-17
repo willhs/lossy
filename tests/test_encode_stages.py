@@ -1,6 +1,5 @@
 """Encode stages that replace hand-made decoder inputs (ADR 0011, research 0050)."""
 
-import argparse
 import json
 
 import pytest
@@ -20,62 +19,6 @@ def _chars():
         {"name": "leia", "display_name": "Princess Leia", "description": "A real woman, age 19.",
          "design": False, "shots": [2]},
     ]
-
-
-def test_neutral_ids_mark_kind_and_carry_no_name():
-    ids = es.neutral_ids(_chars())
-    assert ids == {"luke": "p01", "leia": "p02", "vader": "d01"}
-
-
-def test_rename_bundle_rekeys_every_file_and_drops_names():
-    chars = _chars()
-    ids = es.neutral_ids(chars)
-    speakers = {"model": "m", "assignments": {"0": {"character": "luke", "confidence": 1},
-                                               "1": {"character": "narrator", "confidence": 0.2}}}
-    costumes = {"scenes": [{"first_shot": 0, "last_shot": 2, "costumes": {"luke": "He wears a tunic."}}]}
-    out, spk, vm, cos = es.rename_bundle(chars, speakers, {"luke": "Liam"}, costumes, ids)
-    assert [c["name"] for c in out] == ["d01", "p01", "p02"]
-    assert all("display_name" not in c and "keep_name" not in c for c in out)
-    assert spk["assignments"]["0"]["character"] == "p01"
-    assert spk["assignments"]["1"]["character"] == "narrator"
-    assert vm == {"p01": "Liam"}
-    assert cos["scenes"][0]["costumes"] == {"p01": "He wears a tunic."}
-
-
-def test_rename_bundle_refuses_a_speaker_outside_the_registry():
-    chars = _chars()
-    with pytest.raises(ValueError):
-        es.rename_bundle(chars, {"assignments": {"0": {"character": "owen"}}}, None, None, es.neutral_ids(chars))
-
-
-def test_residual_names_finds_whole_words_any_case():
-    names = es.registry_names(_chars())
-    assert "Luke" in es.residual_names("luke runs", names) or "luke" in es.residual_names("luke runs", names)
-    assert es.residual_names("A lukewarm drink", names) == []
-    assert "Darth Vader" in es.residual_names("Darth Vader walks", names)
-
-
-def test_text_units_cover_prompt_text_but_not_dialog():
-    shots = [{"index": 0, "description": {"subjects": "Luke", "action": "runs"}, "dialogue": "Hi Luke",
-              "temporal_segments": [{"start_s": 0, "end_s": 1, "description": {"action": "Luke jumps"}}]}]
-    costumes = {"scenes": [{"first_shot": 0, "last_shot": 0, "costumes": {"luke": "He wears a tunic."}}]}
-    uids = {u.uid for u in es.text_units(shots, _chars(), costumes)}
-    assert {"s0.subjects", "s0.action", "s0.t0.action", "c.luke", "k0.luke"} <= uids
-    assert not any("dialog" in u for u in uids)
-
-
-def test_apply_rewrites_writes_back_every_kind_of_unit():
-    shots = [{"index": 0, "description": {"subjects": "Luke"},
-              "temporal_segments": [{"description": {"action": "Luke jumps"}}]}]
-    chars = _chars()
-    costumes = {"scenes": [{"first_shot": 0, "last_shot": 0, "costumes": {"luke": "He wears X-wing gear."}}]}
-    es.apply_rewrites(shots, chars, costumes, {
-        "s0.subjects": "A young man", "s0.t0.action": "A young man jumps",
-        "c.vader": "A tall armoured figure.", "k0.luke": "He wears a flight suit."})
-    assert shots[0]["description"]["subjects"] == "A young man"
-    assert shots[0]["temporal_segments"][0]["description"]["action"] == "A young man jumps"
-    assert chars[1]["description"] == "A tall armoured figure."
-    assert costumes["scenes"][0]["costumes"]["luke"] == "He wears a flight suit."
 
 
 def test_scene_ranges_cut_at_starts_and_at_max_length():
@@ -147,9 +90,3 @@ def test_cast_pass_splits_a_refused_batch_and_keeps_going(tmp_path, monkeypatch)
     data = {"characters": [{"name": "luke", "description": "A man.", "shots": [1]}]}
     got, _, _ = encode._cast_batch_with_retry(_Client(), types, data, str(tmp_path), {}, [0, 1, 2, 3], 1)
     assert got == {0: ["luke"], 2: ["luke"], 3: ["luke"]}
-
-
-def test_namefree_refuses_to_overwrite_the_encode_dir(tmp_path):
-    with pytest.raises(SystemExit):
-        es.run_namefree(argparse.Namespace(output_dir=str(tmp_path), out=str(tmp_path), workers=1,
-                                           keep_voice_map=False))

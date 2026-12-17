@@ -9,12 +9,11 @@ file the decoder reads, with no hand edits in between:
   per outfit from the scene's keyframes (replaces research 0049's agent-drawn file).
 - ``style``     -- one style line from keyframes sampled across the film, stored as
   shots.json ``style_prefix`` (replaces the typed --style-prefix).
-- ``namefree``  -- the decoder bundle: every proper noun rewritten as a generic visual
-  description, characters renamed to neutral ids (p01.., d01..). The encode dir keeps its
-  names; only the bundle goes to the decoder.
 
-0021's rule holds throughout: the model sees characters as anonymous ids with their
-appearance, never a name, when it is asked what is on screen.
+The stages' outputs go to the decoder as written. Names the describe pass wrote stay (Will,
+17 Dec: no post-hoc name strip; model familiarity with a famous film is a known limitation).
+When the model is asked what is *on screen* (costumes), it sees characters as anonymous ids
+with their appearance (0021), so the answer rests on the frames.
 
 Gemini clients come from ``config.gemini_client`` at call time, so a runner can wrap it
 (research 0050's ``run_encode.py`` caps and books every call).
@@ -28,7 +27,6 @@ import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
 
 import config
 import manifest
@@ -141,7 +139,6 @@ def identity_system_prompt() -> str:
         "or fully armoured figure, a robot or droid, or a non-human creature, so that the costume, "
         "shell or body IS the look.\n"
         f"- description: {IDENTITY_DESCRIPTION_SPEC}\n"
-        "- Never name the character, the actor or the film. Describe only.\n"
         "- If one character recurs in every frame, describe that one; ignore anyone who appears "
         "only in some frames.\n"
         "Output ONLY valid JSON."
@@ -270,7 +267,7 @@ def scene_ranges(starts: set[int], indices: list[int], max_len: int = MAX_SCENE_
     return out
 
 
-def find_scenes(client, shots: list[dict], names: set[str]) -> list[tuple[int, int]]:
+def find_scenes(client, shots: list[dict]) -> list[tuple[int, int]]:
     indices = [s["index"] for s in shots]
     starts: set[int] = set()
     for b in range(0, len(shots), SCENE_BATCH):
@@ -279,7 +276,7 @@ def find_scenes(client, shots: list[dict], names: set[str]) -> list[tuple[int, i
         for s in batch:
             d = s.get("description") or {}
             text = f"Shot {s['index']}: setting: {d.get('setting', '')} | in shot: {d.get('subjects', '')}"
-            lines.append(strip_character_names(text, names))
+            lines.append(text)
         try:
             got = _ask(client, ["\n".join(lines)], SCENE_SYSTEM).get("starts", [])
         except Refused:
@@ -355,7 +352,7 @@ def run_costumes(args) -> None:
     client = _client()
 
     if "scenes" not in log:
-        log["scenes"] = [list(r) for r in find_scenes(client, shots, names)]
+        log["scenes"] = [list(r) for r in find_scenes(client, shots)]
         log["reads"] = {}
         manifest.write_json_atomic(log_path, log)
     print(f"  {len(log['scenes'])} scenes", flush=True)
@@ -461,222 +458,3 @@ def run_style(args) -> None:
     raw["style_prefix"] = style
     manifest.write_json_atomic(path, raw)
     print(f"Style: {style}")
-
-
-# ---------------------------------------------------------------------------
-# namefree: the decoder bundle, with no proper nouns
-# ---------------------------------------------------------------------------
-
-NAMEFREE_SYSTEM = """You remove proper nouns from descriptions of a film's shots, so that a video model draws only what the words describe and cannot recall the film.
-
-You get a list of known characters with a short description of their look, then numbered text entries.
-
-In every entry, replace each of these with a plain visual description of what it is:
-- names of people or characters (also nicknames, titles used as names, and parts of names), and actors' names;
-- the film's title or franchise;
-- names of places, planets, ships, vehicles, organisations, ranks used as names, species, droid or robot models, weapons and devices;
-- words invented for this fiction (a coined name for a weapon, creature, soldier or machine), even when written in lower case.
-Use the known character's look for a named character (e.g. "a young man with light blond hair"). For anything else, describe how it looks if the entry says, otherwise use a common noun (a man, a starship, a laser sword, a desert planet, a space station, an armoured soldier).
-
-Keep everything else exactly as written: same sentences, same order, same details. Do not shorten or reword anything that is not a name. Keep the grammar correct.
-
-Return JSON {"changed": [{"id": "...", "text": "..."}]} listing ONLY the entries you changed, each with its full new text. Output ONLY valid JSON."""
-
-NAMEFREE_BATCH_CHARS = 40_000
-
-
-@dataclass(frozen=True)
-class TextUnit:
-    """One string of the bundle that may hold a name: where it lives and what it says."""
-
-    uid: str
-    text: str
-
-
-def neutral_ids(characters: list[dict]) -> dict[str, str]:
-    """Registry name -> neutral id: p01.. for people, d01.. for designs, most shots first.
-
-    The id is never a prompt; it only joins characters.json to the shot map, speakers,
-    voices and costumes, so it carries nothing but its kind.
-    """
-    order = sorted(characters, key=lambda c: (-len(c.get("shots", [])), c["name"]))
-    out, n = {}, {"p": 0, "d": 0}
-    for c in order:
-        k = "d" if manifest.is_design(c) else "p"
-        n[k] += 1
-        out[c["name"]] = f"{k}{n[k]:02d}"
-    return out
-
-
-def text_units(shots: list[dict], characters: list[dict], costumes: dict | None) -> list[TextUnit]:
-    """Every string the decoder may put in a prompt. Dialog is not one: it is spoken, not drawn."""
-    units = []
-    for s in shots:
-        for k, v in (s.get("description") or {}).items():
-            if isinstance(v, str) and v.strip():
-                units.append(TextUnit(f"s{s['index']}.{k}", v))
-        for j, seg in enumerate(s.get("temporal_segments") or []):
-            for k, v in (seg.get("description") or seg if isinstance(seg, dict) else {}).items():
-                if isinstance(v, str) and v.strip() and k not in ("start_s", "end_s"):
-                    units.append(TextUnit(f"s{s['index']}.t{j}.{k}", v))
-    for c in characters:
-        units.append(TextUnit(f"c.{c['name']}", c.get("description", "")))
-    for e, entry in enumerate((costumes or {}).get("scenes", [])):
-        for name, line in entry.get("costumes", {}).items():
-            units.append(TextUnit(f"k{e}.{name}", line))
-    return units
-
-
-def batches(units: list[TextUnit], max_chars: int = NAMEFREE_BATCH_CHARS) -> list[list[TextUnit]]:
-    out, cur, size = [], [], 0
-    for u in units:
-        if cur and size + len(u.text) > max_chars:
-            out.append(cur)
-            cur, size = [], 0
-        cur.append(u)
-        size += len(u.text)
-    if cur:
-        out.append(cur)
-    return out
-
-
-def residual_names(text: str, names: set[str]) -> list[str]:
-    """Registry name forms still in ``text`` (whole words, any case)."""
-    return [n for n in sorted(names, key=len, reverse=True)
-            if re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", text, flags=re.IGNORECASE)]
-
-
-def _seg_desc(seg: dict) -> dict:
-    return seg.get("description") if isinstance(seg.get("description"), dict) else seg
-
-
-def apply_rewrites(shots: list[dict], characters: list[dict], costumes: dict | None,
-                   rewrites: dict[str, str]) -> None:
-    """Write ``rewrites`` (uid -> text) back into the structures, in place."""
-    by_index = {s["index"]: s for s in shots}
-    by_name = {c["name"]: c for c in characters}
-    for uid, text in rewrites.items():
-        head, _, field = uid.partition(".")
-        if head.startswith("s"):
-            shot = by_index[int(head[1:])]
-            if field.startswith("t") and "." in field:
-                j, _, key = field.partition(".")
-                _seg_desc(shot["temporal_segments"][int(j[1:])])[key] = text
-            else:
-                shot["description"][field] = text
-        elif head == "c":
-            by_name[field]["description"] = text
-        elif head.startswith("k"):
-            costumes["scenes"][int(head[1:])]["costumes"][field] = text
-
-
-def rename_bundle(characters: list[dict], speakers: dict | None, voice_map: dict | None,
-                  costumes: dict | None, ids: dict[str, str]):
-    """Characters, speakers, voices and costumes keyed by neutral ids; names dropped."""
-    chars = [{"name": ids[c["name"]], "description": c.get("description", ""),
-              "design": manifest.is_design(c), "shots": sorted(c.get("shots", []))}
-             for c in characters]
-    chars.sort(key=lambda c: c["name"])
-    spk = None
-    if speakers is not None:
-        spk = {k: v for k, v in speakers.items() if k != "assignments"}
-        spk["assignments"] = {
-            idx: {**a, "character": ids.get(a.get("character"), a.get("character"))}
-            for idx, a in speakers.get("assignments", {}).items()}
-        unknown = {a["character"] for a in spk["assignments"].values()} - set(ids.values()) - {"narrator", None}
-        if unknown:
-            raise ValueError(f"speakers.json names characters not in the registry: {sorted(unknown)}")
-    vm = None if voice_map is None else {ids.get(k, k): v for k, v in voice_map.items()}
-    cos = None
-    if costumes is not None:
-        cos = {"scenes": [{**e, "costumes": {ids[n]: line for n, line in e["costumes"].items()}}
-                          for e in costumes.get("scenes", [])]}
-    return chars, spk, vm, cos
-
-
-def run_namefree(args) -> None:
-    src, out = args.output_dir, args.out
-    if os.path.abspath(src) == os.path.abspath(out):
-        sys.exit("Error: --out must differ from the encode dir (it keeps the names).")
-    with open(manifest.shots_path(src)) as f:
-        raw = json.load(f)
-    shots = raw["shots"]
-    data = _load_characters(src)
-    chars = data["characters"]
-    if not all("design" in c for c in chars):
-        sys.exit("Error: characters.json has no design flags; run `encode.py identity` first.")
-    names = registry_names(chars)
-
-    def load_opt(name):
-        p = os.path.join(src, name)
-        return json.load(open(p)) if os.path.exists(p) else None
-
-    speakers, costumes = load_opt("speakers.json"), load_opt("costumes.json")
-    units = text_units(shots, chars, costumes)
-    log_path = os.path.join(src, "namefree_pass.json")
-    log = json.load(open(log_path)) if os.path.exists(log_path) else {"model": config.ENCODE_MODEL, "done": [], "changed": {}}
-    done = set(log["done"])
-    glossary = "Known characters:\n" + "\n".join(
-        f"- {c.get('display_name') or c['name']}: {strip_character_names(c.get('description', ''), names)[:200]}"
-        for c in chars)
-    client = _client()
-
-    def rewrite(batch: list[TextUnit]) -> tuple[list[str], dict[str, str]]:
-        body = "\n".join(json.dumps({"id": u.uid, "text": u.text}) for u in batch)
-        try:
-            got = _ask(client, [glossary, "Entries:\n" + body], NAMEFREE_SYSTEM).get("changed", [])
-        except Refused:
-            if len(batch) == 1:
-                return [batch[0].uid], {}
-            half = len(batch) // 2
-            a, b = rewrite(batch[:half]), rewrite(batch[half:])
-            return a[0] + b[0], {**a[1], **b[1]}
-        asked = {u.uid for u in batch}
-        changed = {str(g.get("id")): g.get("text") for g in got
-                   if str(g.get("id")) in asked and isinstance(g.get("text"), str) and g["text"].strip()}
-        return [u.uid for u in batch], changed
-
-    todo = [b for b in batches([u for u in units if u.uid not in done])]
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        for n, (asked, changed) in enumerate(pool.map(rewrite, todo), 1):
-            log["done"] += asked
-            log["changed"].update(changed)
-            manifest.write_json_atomic(log_path, log)
-            print(f"  batch {n}/{len(todo)}: {len(changed)}/{len(asked)} changed", flush=True)
-
-    # Residual check: a registry name the rewrite left in gets one stricter ask, then the
-    # decoder's regex strip as the floor. Nothing with a registry name reaches the bundle.
-    current = {u.uid: log["changed"].get(u.uid, u.text) for u in units}
-    left = [TextUnit(uid, t) for uid, t in current.items() if residual_names(t, names)]
-    if left and "residual" not in log:
-        retry = {}
-        for b in batches(left, 8_000):
-            retry.update(rewrite(b)[1])
-        log["residual"] = {"asked": [u.uid for u in left], "changed": retry}
-        manifest.write_json_atomic(log_path, log)
-    for uid, t in (log.get("residual") or {}).get("changed", {}).items():
-        current[uid] = t
-    floor = {uid: strip_character_names(t, names) for uid, t in current.items() if residual_names(t, names)}
-    current.update(floor)
-    original = {u.uid: u.text for u in units}
-    rewrites = {uid: t for uid, t in current.items() if t != original[uid]}
-    apply_rewrites(shots, chars, costumes, rewrites)
-
-    ids = neutral_ids(chars)
-    voice_map = load_opt("voice_map.json") if args.keep_voice_map else None
-    chars_out, spk_out, vm_out, cos_out = rename_bundle(chars, speakers, voice_map, costumes, ids)
-    os.makedirs(out, exist_ok=True)
-    bundle = {k: v for k, v in raw.items() if k != "shots"}
-    bundle["shots"] = shots
-    manifest.write_json_atomic(manifest.shots_path(out), bundle)
-    manifest.write_json_atomic(manifest.characters_path(out), {"characters": chars_out})
-    if spk_out is not None:
-        manifest.write_json_atomic(manifest.speakers_path(out), spk_out)
-    if vm_out is not None:
-        manifest.write_json_atomic(manifest.voice_map_path(out), vm_out)
-    if cos_out is not None:
-        manifest.write_json_atomic(os.path.join(out, "costumes.json"), cos_out)
-    # The encoder-side key from neutral ids back to names: stays in the encode dir.
-    manifest.write_json_atomic(os.path.join(src, "namefree_ids.json"), ids)
-    print(f"Name-free bundle -> {out}: {len(rewrites)} texts rewritten "
-          f"({len(floor)} by the regex floor), {len(chars_out)} characters as neutral ids")

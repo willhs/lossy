@@ -2,7 +2,10 @@
 
 Run on budgie from the lossy checkout the run will use:
 
-    .venv/bin/python docs/research/0048-sw4-dress-rehearsal/check_ready.py ~/lossy-runs/star_wars_iv_v2
+    .venv/bin/python docs/research/0048-sw4-dress-rehearsal/check_ready.py ~/lossy-runs/star_wars_iv_v3
+
+The run dir is research 0050's automated encode output (ADR 0011: no manual tweaks). The
+render is native 1280x704 (two-stage LTX-2.5, no --ltx-one-stage, no --scale at the stitch).
 
 Run it under `op run --env-file .env.sw4.tpl --` (`--env-template` names another file) so the keys in
 that template are set. No network call except `git fetch` (skipped with --no-fetch), no pod, no paid model, no write.
@@ -23,9 +26,9 @@ import faces
 import manifest
 import pod_ssh
 
-PHOTOGRAPHIC = os.path.join(REPO, "docs/research/0030-sw4-full-run-preflight/data/sw4_characters_photographic.json")
-STYLE = ("Live-action 1977 science-fiction film footage of real actors and practical sets, "
-         "photographed on 35mm film.")
+# ADR 0011: the decoder reads only what the encode wrote. These files are hand-made and must
+# not be in a run dir (speech_overrides: hand rewordings; scenes.json: hand-picked stitch cuts).
+HAND_MADE = ("speech_overrides.json", "scenes.json")
 FINGERPRINT = "8855b97c449f"
 SHOTS, CLIPS = 2070, 2687
 MIN_FREE_GB = 30
@@ -105,14 +108,19 @@ def main() -> int:
     check("shots.json", len(shots) == SHOTS and fp == FINGERPRINT,
           f"{len(shots)} shots, {len(dialog)} dialog lines, fingerprint {fp}")
     chars = load_json(manifest.characters_path(run))
-    want = by_name(load_json(PHOTOGRAPHIC))
     have = by_name(chars)
-    stale = [n for n in want if n in have and want[n]["description"] != have[n]["description"]]
-    check("identity blocks match 0030's photographic file (18e2855)", not stale,
-          f"{len(have)} characters; differ: {stale or 'none'}")
+    hand = [n for n, c in have.items() if "keep_name" in c or not isinstance(c.get("design"), bool)]
+    check("registry is encode-made (design flags from `encode.py identity`, no keep_name; ADR 0011)",
+          not hand, f"{len(have)} characters, {sum(c.get('design') is True for c in have.values())} design; "
+          f"hand-set or unflagged: {hand or 'none'}")
+    present = [f for f in HAND_MADE if os.path.exists(os.path.join(run, f))]
+    check("no hand-made input in the run dir", not present, f"found: {present or 'none'}")
+    style = manifest.load_style_prefix(run)
+    check("style line from the encode (shots.json style_prefix)", bool(style), style or "missing")
 
     # 3. speech: every dialog line voiced before the stitch
-    sp = load_json(manifest.speech_progress_path(run))
+    sp_path = manifest.speech_progress_path(run)
+    sp = load_json(sp_path) if os.path.exists(sp_path) else {"completed": [], "encode_fingerprint": None}
     done = set(sp["completed"])
     missing = [i for i in range(len(dialog)) if i not in done]
     chars_left = sum(len(dialog[i]["text"]) for i in missing)
@@ -159,14 +167,13 @@ def main() -> int:
     check("costume file", os.path.isfile(costumes), costumes)
     dry = subprocess.run(
         [sys.executable, os.path.join(REPO, "decode.py"), run, "--strategy", "runpod-ltx25-keyframe",
-         "--keyframe-generator", "pod", "--ltx-one-stage", "--style-prefix", STYLE,
-         "--costume-file", costumes, "--dry-run"],
+         "--keyframe-generator", "pod", "--costume-file", costumes, "--dry-run"],
         capture_output=True, text=True, cwd=REPO, check=False)
     plan = [ln.strip() for ln in dry.stdout.splitlines()
             if "keyframe shots" in ln or "to generate as" in ln or "Pod klein" in ln
             or "Costume lines:" in ln]
-    check("keyframe dry-run", dry.returncode == 0 and any(f"as {CLIPS} clips" in ln for ln in plan)
-          and any("Costume lines:" in ln for ln in plan),
+    check("keyframe dry-run (native 1280x704)", dry.returncode == 0 and any(f"as {CLIPS} clips" in ln for ln in plan)
+          and any("Costume lines:" in ln for ln in plan) and not any("640x352" in ln for ln in plan),
           f"rc {dry.returncode}; " + " | ".join(ln.split(". First,")[0] for ln in plan) if plan
           else dry.stderr[-300:])
 

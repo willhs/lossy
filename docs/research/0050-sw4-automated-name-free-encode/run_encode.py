@@ -26,8 +26,11 @@ sys.path.insert(0, REPO)
 
 import config  # noqa: E402
 
-# gemini-3.1-flash-lite on Flex PayGo, $ per token (half of $0.25 / $1.50 per M; research 0045)
-IN_PRICE, OUT_PRICE = 0.125e-6, 0.75e-6
+# gemini-3.1-flash-lite, $ per token: standard $0.25 / $1.50 per M; Flex PayGo half that (research 0045).
+# Flex queued each call for minutes on 17 Dec, so the default is standard.
+PRICES = {"standard": (0.25e-6, 1.50e-6), "flex": (0.125e-6, 0.75e-6)}
+IN_PRICE, OUT_PRICE = PRICES["standard"]
+TIER = "standard"
 FLEX_HEADERS = {"X-Vertex-AI-LLM-Request-Type": "shared", "X-Vertex-AI-LLM-Shared-Request-Type": "flex"}
 TOKENS_PER_IMAGE, TOKENS_BASE, OUT_ESTIMATE = 1100, 500, 4000
 
@@ -63,6 +66,7 @@ class Ledger:
 
 
 def estimate(contents) -> float:
+    """Upper-bound dollars for one call, before it is sent."""
     images, chars = 0, 0
     items = contents if isinstance(contents, list) else [contents]
     for c in items:
@@ -88,7 +92,8 @@ class _Models:
         est = estimate(contents)
         self.ledger.reserve(est)
         config = config or types.GenerateContentConfig()
-        config.http_options = types.HttpOptions(headers=FLEX_HEADERS, timeout=600_000)
+        config.http_options = types.HttpOptions(
+            headers=FLEX_HEADERS if TIER == "flex" else None, timeout=600_000)
         try:
             response = self.inner.models.generate_content(model=model, contents=contents, config=config, **kw)
         except Exception as e:
@@ -117,10 +122,14 @@ def main() -> None:
     ap.add_argument("--ledger", required=True)
     ap.add_argument("--cap", type=float, default=10.0)
     ap.add_argument("--label", default="")
+    ap.add_argument("--tier", choices=sorted(PRICES), default="standard")
     ap.add_argument("script", help="encode.py or voice_casting.py")
     ap.add_argument("args", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     args = [x for x in a.args if x != "--"] if a.args[:1] == ["--"] else a.args
+    global IN_PRICE, OUT_PRICE, TIER
+    TIER = a.tier
+    IN_PRICE, OUT_PRICE = PRICES[a.tier]
     ledger = Ledger(os.path.abspath(a.ledger), a.cap)
     label = a.label or " ".join([os.path.basename(a.script)] + args[:1])
     real = config.gemini_client

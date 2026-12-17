@@ -1719,20 +1719,19 @@ def run_cast(args):
     log["no_frames"] = no_frames
     os.makedirs(out_dir, exist_ok=True)
     todo = [i for i in indices if i not in done]
-    for b in range(0, len(todo), args.batch):
-        batch = todo[b: b + args.batch]
-        got, text, (in_tok, out_tok) = _cast_batch_with_retry(
+    batches = [todo[b: b + args.batch] for b in range(0, len(todo), args.batch)]
+
+    def ask(batch):
+        return _cast_batch_with_retry(
             client, types, characters_data, src, scenes_by_index, batch, args.frames_per_shot)
-        cast.update(got)
-        log["batches"].append({"shots": [batch[0], batch[-1]], "asked": batch, "raw": text,
-                               "unanswered": [i for i in batch if i not in got]})
-        log["input_tokens"] += in_tok
-        log["output_tokens"] += out_tok
-        log["cast"] = {str(k): v for k, v in sorted(cast.items())}
-        # Saved after every batch: a later failure must not throw away paid answers.
-        manifest.write_json_atomic(log_path, log)
-        print(f"  Shots {batch[0]}-{batch[-1]}: {len(got)}/{len(batch)} answered "
-              f"({in_tok} in / {out_tok} out tokens)")
+
+    # Batches are independent (each carries its own frames and the whole registry), so
+    # --workers asks several at once; answers are still logged in film order.
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=max(1, getattr(args, "workers", 1) or 1)) as pool:
+        answers = pool.map(ask, batches)
+        for batch, (got, text, (in_tok, out_tok)) in zip(batches, answers):
+            _log_cast_batch(log, log_path, cast, batch, got, text, in_tok, out_tok)
 
     updated = apply_cast(characters_data, cast)
     manifest.write_json_atomic(manifest.characters_path(out_dir), updated)
@@ -1740,6 +1739,19 @@ def run_cast(args):
     log["complete"] = True
     manifest.write_json_atomic(log_path, log)
     print(f"Cast pass: {len(cast)}/{len(indices)} shots recast -> {manifest.characters_path(out_dir)}")
+
+
+def _log_cast_batch(log, log_path, cast, batch, got, text, in_tok, out_tok):
+    cast.update(got)
+    log["batches"].append({"shots": [batch[0], batch[-1]], "asked": batch, "raw": text,
+                           "unanswered": [i for i in batch if i not in got]})
+    log["input_tokens"] += in_tok
+    log["output_tokens"] += out_tok
+    log["cast"] = {str(k): v for k, v in sorted(cast.items())}
+    # Saved after every batch: a later failure must not throw away paid answers.
+    manifest.write_json_atomic(log_path, log)
+    print(f"  Shots {batch[0]}-{batch[-1]}: {len(got)}/{len(batch)} answered "
+          f"({in_tok} in / {out_tok} out tokens)", flush=True)
 
 
 CAST_CALL_ATTEMPTS = 3
@@ -2086,6 +2098,7 @@ def main():
                     help="Write characters.json + cast_pass.json here instead of OUTPUT_DIR")
     sc.add_argument("--frames-per-shot", type=int, default=CAST_FRAMES_PER_SHOT)
     sc.add_argument("--batch", type=int, default=CAST_BATCH, help="Consecutive shots per Gemini call")
+    sc.add_argument("--workers", type=int, default=1, help="Batches asked at once")
     sc.set_defaults(func=run_cast)
 
     # Stages that replace hand-made decoder inputs (ADR 0011, research 0050).
@@ -2104,14 +2117,6 @@ def main():
     ss = subparsers.add_parser("style", help="One style line from sampled keyframes -> shots.json style_prefix")
     ss.add_argument("output_dir")
     ss.set_defaults(func=encode_stages.run_style)
-    sn = subparsers.add_parser(
-        "namefree", help="Write the decoder bundle with no proper nouns and neutral character ids")
-    sn.add_argument("output_dir", help="Encode dir (keeps its names)")
-    sn.add_argument("--out", required=True, help="Bundle dir the decoder reads")
-    sn.add_argument("--workers", type=int, default=4)
-    sn.add_argument("--keep-voice-map", action="store_true",
-                    help="Carry the encode dir's voice_map.json into the bundle (default: cast it on the bundle)")
-    sn.set_defaults(func=encode_stages.run_namefree)
 
     args = parser.parse_args()
     load_env()

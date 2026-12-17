@@ -139,7 +139,7 @@ class CharacterIdentityMixin(GenerationStrategy):
                     # For a design -- Vader, a stormtrooper, an astromech --
                     # the name IS the description, and dropping it costs the
                     # look for nothing gained. Those keep their label.
-                    if char.get("keep_name") and char.get("display_name"):
+                    if manifest.is_design(char) and char.get("display_name"):
                         identity_parts.append(
                             f"{char['display_name']}: {char['description']}")
                     else:
@@ -200,15 +200,14 @@ class CharacterIdentityMixin(GenerationStrategy):
         Chewbacca, Stormtrooper and the Jawas -- the same carve-out 0023 made
         for costume descriptions, for the same reason.
 
-        Since ADR 0011 (no manual tweaks) the encoder's ``namefree`` stage
-        removes every proper noun, design names included, before the decoder
-        sees any text, and characters carry neutral ids with no
-        ``display_name``. This strip then has nothing to do; it stays for run
-        dirs encoded before that.
+        Since ADR 0011 (no manual tweaks) the carve-out is no longer a hand
+        judgement: ``encode.py identity`` writes ``design`` from the frames
+        (masked, armoured, mechanical or creature, no bare face), read through
+        ``manifest.is_design``, which still honours an old run dir's ``keep_name``.
         """
         names = set()
         for key, char in self._characters_by_name.items():
-            if char.get("keep_name"):
+            if manifest.is_design(char):
                 continue
             names.add(key)
             display = char.get("display_name")
