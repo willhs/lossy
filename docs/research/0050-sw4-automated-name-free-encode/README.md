@@ -44,8 +44,14 @@ What the automation gives up, plainly:
   others.
 - **Some identity blocks are wrong because the minor characters' shot lists are wrong:**
   Dodonna's block describes Tarkin (gaunt, grey, slicked back; one sentence is shared word for
-  word), Motti is "20s". The leads' blocks read right. Two blocks carry a word 0030 banned
-  (Jawa "hunched", Chewbacca "sharp").
+  word), Motti is "20s". Two blocks carry a word 0030 banned (Jawa "hunched", Chewbacca "sharp").
+- **Luke's identity block was written without any keyframe.** On a refusal the identity stage
+  keeps the first half of the frames and tries again; for Luke that halved down to zero, so his
+  block is a text-only rewrite of stage 3's description (`identity_pass.json`: `shots: []`,
+  `refused: false`). A defect of the step, to fix and re-run before trusting his sheet.
+- **The costume "scenes" are mostly a fixed grid.** The model marks scene starts almost
+  everywhere, so the 12-shot minimum picks the cuts: 136 of 159 scenes are exactly 12 shots. This
+  is likely part of why outfit lines vary from range to range.
 - **R2-D2 gets 9 lines, Chewbacca 1, the Jawa 1** (stage 4's misattributions), now voiced with a
   cast voice instead of the hand-set `null` fallback.
 - **26 lines fal refused before** (`speech_overrides.json`, hand rewordings) are not reworded; if
