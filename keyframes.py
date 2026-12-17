@@ -48,6 +48,7 @@ from typing import Callable, Protocol, Sequence
 import numpy as np
 
 import faces
+import manifest
 
 # Face cosine between two different characters' sheets above which the pair is
 # "the same-looking person" (research 0029: Jerry/Kramer 0.78; K's cross-character
@@ -122,7 +123,7 @@ def plan_route(shot: int, names: list[str], chars_by_name: dict,
     chars = [chars_by_name.get(n) for n in names]
     if any(c is None for c in chars):
         return ShotRoute(shot, (), Fallback.NO_DESCRIPTION)
-    designs = tuple(n for n in names if chars_by_name[n].get("keep_name"))
+    designs = tuple(n for n in names if manifest.is_design(chars_by_name[n]))
     people = [n for n in names if n not in designs]
     if designs and (not mixed or not people):
         return ShotRoute(shot, (), Fallback.DESIGN_CHARACTER)
@@ -195,7 +196,7 @@ def _load_scene(path: str, data, chars_by_name: dict) -> SceneCostumes:
         char = chars_by_name.get(name)
         if char is None:
             raise ValueError(f"{where}: {name!r} is not in characters.json")
-        if char.get("keep_name"):
+        if manifest.is_design(char):
             raise ValueError(f"{where}: {name!r} is a design character; its description is its look")
         if not isinstance(line, str) or not line.strip():
             raise ValueError(f"{where}: {name!r} has no costume sentence")

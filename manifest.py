@@ -232,7 +232,7 @@ def existing_clip_parts(clips_dir_path: str, shot_idx: int,
 #                  "temporal_segments"?: [...] },
 #                ... ],
 #     "dialog":  [ { "text", "start_s", "end_s" }, ... ],
-#     "style_prefix"?: "Live-action ... footage ..."   (hand-set, optional)
+#     "style_prefix"?: "Live-action ... footage ..."   (encode.py style, optional)
 #   }
 #
 # ``shots`` is the per-shot list. ``dialog`` is a global subtitle timeline
@@ -286,11 +286,22 @@ def load_style_prefix(output_dir: str) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
+def is_design(char: dict) -> bool:
+    """A design character: masked, armoured, mechanical or a creature, whose look is its
+    costume or shell (no human face to draw a sheet from).
+
+    ``design`` is written by the encoder (``encode.py identity``, research 0050).
+    ``keep_name`` is the older hand-set flag from before the no-manual-tweaks rule
+    (ADR 0011); it is still read so old run dirs decode the same.
+    """
+    return bool(char.get("design") or char.get("keep_name"))
+
+
 def save_shots(output_dir: str, shots: list[dict], dialog: list[dict]) -> str:
     path = shots_path(output_dir)
     data = {"format": PROMPTS_FORMAT_VERSION, "shots": shots, "dialog": dialog}
-    # A re-encode rewrites this file wholesale; the style prefix is hand-set
-    # and must survive it.
+    # A re-encode rewrites this file wholesale; the style prefix comes from
+    # its own stage (`encode.py style`) and must survive it.
     prefix = load_style_prefix(output_dir)
     if prefix:
         data["style_prefix"] = prefix

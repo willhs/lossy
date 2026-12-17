@@ -2,10 +2,12 @@
 """
 voice_casting.py: propose a per-character ElevenLabs voice map from characters.json.
 
-Casting is Will's call, not this script's — it PROPOSES a default mapping
-with reasoning and (optionally) renders a short sample per character so it
-can be judged by ear, then writes a plain, hand-editable voice_map.json.
-Re-casting later is just editing that file; nothing here is authoritative.
+Since ADR 0011 (no manual tweaks) this is an encode step: its voice_map.json
+is what the decoder reads, unedited. It runs on the name-free registry, so
+the pick rests on each character's description (age, sex, build), never on
+the model knowing who the character is. --sample renders a short clip per
+voice so the casting can be heard; a re-cast means changing this step
+(prompt, voice bank), not editing the file.
 
 Usage:
     python voice_casting.py output/star_wars_iv
@@ -73,7 +75,7 @@ def propose_casting(client, characters: list[dict]) -> dict:
 
     bank_text = "\n".join(f"- {name}: {desc}" for name, desc in CURATED_VOICE_BANK.items())
     registry_text = "\n".join(
-        f"- {c['name']} ({c['display_name']}): {c['description']}" for c in characters
+        f"- {c['name']}: {c['description']}" for c in characters
     )
     user_text = f"Voice bank:\n{bank_text}\n\nCharacter registry:\n{registry_text}"
 
@@ -141,16 +143,16 @@ def main():
     with open(voice_map_file, "w") as f:
         json.dump(voice_map, f, indent=2)
     print(f"\nProposed voice map saved to {voice_map_file} "
-          f"(PROPOSAL ONLY — edit freely, this is not a final casting call)")
+          f"(the decoder reads it as written; ADR 0011)")
 
     casting_md_path = os.path.join(output_dir, "voice_casting.md")
     with open(casting_md_path, "w") as f:
-        f.write("# Proposed voice casting (NOT FINAL — edit voice_map.json to re-cast)\n\n")
+        f.write("# Voice casting (encode step, ADR 0011; reasons only, voice_map.json is the output)\n\n")
         for char in characters:
             entry = casting.get(char["name"])
             if not entry:
                 continue
-            f.write(f"- **{char['display_name']}** (`{char['name']}`) -> "
+            f.write(f"- **{char.get('display_name') or char['name']}** (`{char['name']}`) -> "
                     f"**{entry['voice']}** — {entry.get('reasoning', '')}\n")
         f.write(f"- **narrator** (unattributed lines) -> **{narrator['voice']}** — "
                 f"{narrator.get('reasoning', '')}\n")

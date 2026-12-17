@@ -1658,6 +1658,8 @@ def _cast_batch(client, types, characters_data, output_dir, scenes_by_index, bat
     text = response.text or ""
     usage = getattr(response, "usage_metadata", None)
     tokens = (getattr(usage, "prompt_token_count", 0) or 0, getattr(usage, "candidates_token_count", 0) or 0)
+    if not text.strip():
+        raise GeminiRefused(f"shots {batch[0]}-{batch[-1]}: empty reply (blocked or refused)")
     return parse_cast_response(text, cast_registry_ids(characters_data), batch), text, tokens
 
 
@@ -1744,11 +1746,40 @@ CAST_CALL_ATTEMPTS = 3
 CAST_RETRY_WAIT_S = 30
 
 
+class GeminiRefused(Exception):
+    """Gemini answered with no text: the request was blocked (SW4: PROHIBITED_CONTENT on
+    violent frames). Asking again gets the same answer, so a caller narrows the request."""
+
+
 def _cast_batch_with_retry(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot):
-    """_cast_batch, retried CAST_CALL_ATTEMPTS times on any error (429, truncated or non-JSON reply)."""
+    """_cast_batch, retried CAST_CALL_ATTEMPTS times on any error (429, truncated or non-JSON reply).
+
+    A refused batch is split in halves and each half asked; a refused single shot is
+    left unanswered (it keeps its stage-3 cast). Unattended runs must not crash on a
+    deterministic refusal (research 0045 hit 97 of them film-wide)."""
+    try:
+        return _cast_batch_retrying(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot)
+    except GeminiRefused:
+        if len(batch) == 1:
+            print(f"  Shot {batch[0]}: refused; keeps its existing cast")
+            return {}, "", (0, 0)
+        half = len(batch) // 2
+        got, texts, tok_in, tok_out = {}, [], 0, 0
+        for part in (batch[:half], batch[half:]):
+            g, t, (i, o) = _cast_batch_with_retry(
+                client, types, characters_data, output_dir, scenes_by_index, part, frames_per_shot)
+            got.update(g)
+            texts.append(t)
+            tok_in, tok_out = tok_in + i, tok_out + o
+        return got, "\n".join(texts), (tok_in, tok_out)
+
+
+def _cast_batch_retrying(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot):
     for attempt in range(1, CAST_CALL_ATTEMPTS + 1):
         try:
             return _cast_batch(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot)
+        except GeminiRefused:
+            raise
         except Exception as e:
             if attempt == CAST_CALL_ATTEMPTS:
                 raise
@@ -2056,6 +2087,31 @@ def main():
     sc.add_argument("--frames-per-shot", type=int, default=CAST_FRAMES_PER_SHOT)
     sc.add_argument("--batch", type=int, default=CAST_BATCH, help="Consecutive shots per Gemini call")
     sc.set_defaults(func=run_cast)
+
+    # Stages that replace hand-made decoder inputs (ADR 0011, research 0050).
+    import encode_stages
+
+    si = subparsers.add_parser(
+        "identity", help="Photographic identity block + design flag per character, from its keyframes")
+    si.add_argument("output_dir")
+    si.add_argument("--workers", type=int, default=4)
+    si.set_defaults(func=encode_stages.run_identity)
+    sk = subparsers.add_parser(
+        "costumes", help="Film scenes from shot text, then costume lines per person from keyframes")
+    sk.add_argument("output_dir")
+    sk.add_argument("--workers", type=int, default=4)
+    sk.set_defaults(func=encode_stages.run_costumes)
+    ss = subparsers.add_parser("style", help="One style line from sampled keyframes -> shots.json style_prefix")
+    ss.add_argument("output_dir")
+    ss.set_defaults(func=encode_stages.run_style)
+    sn = subparsers.add_parser(
+        "namefree", help="Write the decoder bundle with no proper nouns and neutral character ids")
+    sn.add_argument("output_dir", help="Encode dir (keeps its names)")
+    sn.add_argument("--out", required=True, help="Bundle dir the decoder reads")
+    sn.add_argument("--workers", type=int, default=4)
+    sn.add_argument("--keep-voice-map", action="store_true",
+                    help="Carry the encode dir's voice_map.json into the bundle (default: cast it on the bundle)")
+    sn.set_defaults(func=encode_stages.run_namefree)
 
     args = parser.parse_args()
     load_env()

@@ -199,6 +199,12 @@ class CharacterIdentityMixin(GenerationStrategy):
         heuristic this code guesses. Star Wars keeps Vader, C-3PO, R2-D2,
         Chewbacca, Stormtrooper and the Jawas -- the same carve-out 0023 made
         for costume descriptions, for the same reason.
+
+        Since ADR 0011 (no manual tweaks) the encoder's ``namefree`` stage
+        removes every proper noun, design names included, before the decoder
+        sees any text, and characters carry neutral ids with no
+        ``display_name``. This strip then has nothing to do; it stays for run
+        dirs encoded before that.
         """
         names = set()
         for key, char in self._characters_by_name.items():

@@ -41,6 +41,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import faces as fid  # noqa: E402
+import manifest  # noqa: E402
 
 MIN_SIM = 0.10      # ArcFace cosine to the sheet a face must reach in some frame: strangers and helmets sit below
 MIN_MARGIN = 0.05   # a face's median cosine to its character must beat every other named character's by this much
@@ -216,7 +217,7 @@ def shot_spans(video, run, start, limit):
 def person_shots(run, start, limit):
     """``{shot index: [character names]}`` for the window's shots naming one to MAX_PEOPLE people."""
     chars = json.load(open(os.path.join(run, "characters.json")))["characters"]
-    people = {c["name"] for c in chars if not c.get("keep_name")}
+    people = {c["name"] for c in chars if not manifest.is_design(c)}
     shot_map: dict = {}
     for c in chars:
         for s in c.get("shots", []):
