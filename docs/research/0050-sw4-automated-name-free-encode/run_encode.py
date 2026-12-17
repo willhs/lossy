@@ -107,7 +107,11 @@ class _Models:
             text = response.text
         except Exception:
             pass
-        self.ledger.add(tin * IN_PRICE + tout * OUT_PRICE if tin else est, label=self.label,
+        # A blocked prompt reports no usage and produces no output: book its input estimate
+        # (an upper bound on what it could cost). Before 20:25 on 17 Dec these were booked at the
+        # full estimate including OUT_ESTIMATE output tokens.
+        input_only = est - OUT_ESTIMATE * OUT_PRICE
+        self.ledger.add(tin * IN_PRICE + tout * OUT_PRICE if tin else input_only, label=self.label,
                         in_tokens=tin, out_tokens=tout, blocked=not text)
         return response
 

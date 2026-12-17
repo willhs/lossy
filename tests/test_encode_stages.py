@@ -90,3 +90,9 @@ def test_cast_pass_splits_a_refused_batch_and_keeps_going(tmp_path, monkeypatch)
     data = {"characters": [{"name": "luke", "description": "A man.", "shots": [1]}]}
     got, _, _ = encode._cast_batch_with_retry(_Client(), types, data, str(tmp_path), {}, [0, 1, 2, 3], 1)
     assert got == {0: ["luke"], 2: ["luke"], 3: ["luke"]}
+
+
+def test_identity_shots_trust_shots_both_reads_agree_on():
+    cast = {0: ["trooper"], 1: ["trooper"], 2: ["trooper"], 3: ["trooper"]}
+    text = {2: ["trooper"], 3: ["trooper"]}
+    assert es.identity_shots("trooper", cast, {}, 2, text) == [2, 3]

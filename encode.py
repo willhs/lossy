@@ -1734,6 +1734,10 @@ def run_cast(args):
             _log_cast_batch(log, log_path, cast, batch, got, text, in_tok, out_tok)
 
     updated = apply_cast(characters_data, cast)
+    # The registry before this pass: `encode.py identity` trusts shots both reads agree on.
+    pre = os.path.join(out_dir, "characters.pre_cast.json")
+    if not os.path.exists(pre):
+        manifest.write_json_atomic(pre, characters_data)
     manifest.write_json_atomic(manifest.characters_path(out_dir), updated)
     log["cast"] = {str(k): v for k, v in sorted(cast.items())}
     log["complete"] = True

@@ -33,6 +33,7 @@ import manifest
 from prompt_format import strip_character_names
 
 CALL_ATTEMPTS = 3
+PRE_CAST = "characters.pre_cast.json"   # `encode.py cast` keeps stage 3's registry here
 RETRY_WAIT_S = 20
 
 
@@ -137,23 +138,40 @@ def identity_system_prompt() -> str:
         "- kind is \"person\" when the character is a human whose bare face is visible and is how "
         "you would recognise them. It is \"design\" when no human face is seen: a masked, helmeted "
         "or fully armoured figure, a robot or droid, or a non-human creature, so that the costume, "
-        "shell or body IS the look.\n"
+        "shell or body IS the look. Decide by the majority of the frames: if in most frames the "
+        "figure's face is covered (helmet, mask, armour) it is \"design\", and you describe that "
+        "covered look, even if one frame shows someone with the helmet off.\n"
         f"- description: {IDENTITY_DESCRIPTION_SPEC}\n"
-        "- If one character recurs in every frame, describe that one; ignore anyone who appears "
-        "only in some frames.\n"
+        "- The shot list can be wrong. Describe the character who recurs across most of the "
+        "frames and matches the earlier description; ignore anyone seen in only a few frames.\n"
         "Output ONLY valid JSON."
     )
 
 
-IDENTITY_SHOTS, IDENTITY_FRAMES_PER_SHOT = 6, 2
+IDENTITY_SHOTS, IDENTITY_FRAMES_PER_SHOT = 8, 2
+
+KIND_SYSTEM = """You get numbered frames from shots believed to show one character of a film (the shot list can be wrong), and an earlier description of that character.
+
+For each frame, find the figure that best fits the description and say whether its face is covered: true for a helmet visor, mask or full armour hiding the face, or a robot, droid or creature with no human face; false when a human face is visible, including under an open-face helmet, a hood or a hat. If no figure fits, judge the most prominent figure.
+
+Return JSON {"frames": [{"frame": 1, "covered": true}, ...]} with one entry per frame, in order. Output ONLY valid JSON."""
 CLOSE_SHOT_TYPES = ("close-up", "medium close-up", "medium")
 
 
-def identity_shots(name: str, cast: dict[int, list[str]], shots_by_index: dict, limit: int) -> list[int]:
-    """The character's shots to show: alone in the cast first, closer framings first, spread."""
+def identity_shots(name: str, cast: dict[int, list[str]], shots_by_index: dict, limit: int,
+                   text_cast: dict[int, list[str]] | None = None) -> list[int]:
+    """The character's shots to show, spread through the film.
+
+    Most trusted first: shots where the frame-based cast pass and stage 3's text-based
+    lists agree the character is there (two independent reads; on SW4 the cast pass
+    alone put a minor character on others' shots), then shots it is alone in, then the
+    rest. Closer framings are preferred within that pool.
+    """
     own = sorted(i for i, names in cast.items() if name in names)
-    solo = [i for i in own if len(cast[i]) == 1]
-    pool = solo if len(solo) >= limit else own
+    agree = [i for i in own if text_cast is None or name in text_cast.get(i, [])]
+    pools = [[i for i in agree if len(cast[i]) == 1], agree,
+             [i for i in own if len(cast[i]) == 1], own]
+    pool = next((p for p in pools if len(p) >= limit), agree or own)
 
     def close(i):
         st = ((shots_by_index.get(i) or {}).get("description") or {}).get("shot_type", "")
@@ -175,28 +193,53 @@ def run_identity(args) -> None:
     scenes = _scenes_by_index(src)
     cast = film_cast(chars)
     names = registry_names(chars)
+    pre = os.path.join(src, PRE_CAST)
+    text_cast = film_cast(json.load(open(pre))["characters"]) if os.path.exists(pre) else None
     log_path = os.path.join(src, "identity_pass.json")
     log = json.load(open(log_path)) if os.path.exists(log_path) else {"model": config.ENCODE_MODEL, "characters": {}}
     client = _client()
     system = identity_system_prompt()
 
-    def ask(char: dict) -> dict:
-        picked = identity_shots(char["name"], cast, shots_by_index, IDENTITY_SHOTS)
-        frames = [(i, p) for i in picked
-                  for p in shot_keyframes(src, scenes, i, IDENTITY_FRAMES_PER_SHOT)]
-        earlier = strip_character_names(char.get("description", ""), names)
+    def frame_parts(frames: list) -> list:
+        parts: list = []
+        for k, (i, path) in enumerate(frames, 1):
+            subj = ((shots_by_index.get(i) or {}).get("description") or {}).get("subjects", "")
+            parts += [f"Frame {k} (shot {i}): {strip_character_names(str(subj), names)}", _image(path)]
+        return parts
+
+    def asked(build, system_prompt: str, frames: list):
+        """(answer dict or None, the frames it was asked with): fewer frames on a refusal."""
         while True:
-            parts: list = [f"Earlier text-only description (may be wrong): {earlier or '(none)'}"]
-            for i, path in frames:
-                subj = ((shots_by_index.get(i) or {}).get("description") or {}).get("subjects", "")
-                parts += [f"Shot {i}: {strip_character_names(str(subj), names)}", _image(path)]
             try:
-                answer = _ask(client, parts, system)
-                return {"shots": [i for i, _ in frames], **answer}
+                answer = _ask(client, build(frames), system_prompt)
+                if isinstance(answer, list):   # the model sometimes wraps the object in a list
+                    answer = next((a for a in answer if isinstance(a, dict)), {})
+                return answer, frames
             except Refused:
                 if not frames:
-                    return {"shots": [], "refused": True}
+                    return None, []
                 frames = frames[: len(frames) // 2]   # fewer frames; at 0, text only
+
+    def ask(char: dict) -> dict:
+        picked = identity_shots(char["name"], cast, shots_by_index, IDENTITY_SHOTS, text_cast)
+        frames = [(i, p) for i in picked
+                  for p in shot_keyframes(src, scenes, i, IDENTITY_FRAMES_PER_SHOT)]
+        earlier = f"Earlier text-only description (may be wrong): {strip_character_names(char.get('description', ''), names) or '(none)'}"
+        # 1. Kind by majority of frames, counted here: asked as one free choice, the model
+        # followed the single bare face among armoured frames (SW4's armoured soldiers).
+        votes_answer, frames = asked(lambda f: [earlier, *frame_parts(f)], KIND_SYSTEM, frames)
+        votes = [bool(v.get("covered")) for v in (votes_answer or {}).get("frames", []) if isinstance(v, dict)]
+        design = sum(votes) * 2 > len(votes) if votes else None
+        keep = ([f for f, v in zip(frames, votes) if v == design]
+                if votes and len(votes) == len(frames) else frames)
+        # 2. The block, from the frames that agree with the majority.
+        told = ([] if design is None else
+                [f"This character is a {'design (face covered, machine or creature)' if design else 'person (bare human face)'}."])
+        answer, used = asked(lambda f: [earlier, *told, *frame_parts(f)], system, keep or frames)
+        answer = answer or {}
+        kind = answer.get("kind") if design is None else ("design" if design else "person")
+        return {"shots": [i for i, _ in used], "votes": votes, "kind": kind,
+                "description": answer.get("description"), "refused": not answer}
 
     todo = [c for c in chars if c["name"] not in log["characters"]]
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
