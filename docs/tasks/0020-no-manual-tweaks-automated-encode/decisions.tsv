@@ -1,0 +1,20 @@
+phase	decision	why	evidence	result
+0	Playbook feature, size L	new encode stages and a run-dir rebuild that Will and the run will use	task.md	spec + plan committed (0282854)
+0	Keep v2 shots.json (stage 1+2) rather than re-run stage 2	automated output already; budgie and Mac copies byte-identical	md5 3be6c590... on both	shots.json reused; style_prefix added only
+0	Run the encode on the Mac, copy to budgie	budgie has no Gemini creds and no keyframes; AI Studio key 429 quota 0; Vertex ADC works outside op run	429 RESOURCE_EXHAUSTED; vertex 'say ok' test	encode dir in workspace, synced to budgie v3 + v3_encode
+0	Cap and book every Gemini call in a research runner, not in the encoder	spend policy is per job; encoder stays unchanged apart from generic fixes	run_encode.py	ledger.jsonl, $8.31 upper bound
+1	TMDB cast lookup allowed under the rule	keyed by the film id like the source file; generic for any film	ADR 0011 point 1	stage3 --tmdb-id 11: 20 characters
+2	design flag replaces keep_name via manifest.is_design, old runs still read	keep_name was a hand judgement; decoder behaviour kept identical	tests/test_encode_stages.py	design set from frames == old keep_name set (6)
+3	Built namefree stage (Gemini rewrite + neutral ids)	task scope (b) as written 17 Dec	commit 7ccf3dd	removed after steer
+3	STEER e0e0308a applied: drop name-free stage and comparison; output used as written	Will: one generic process; post-hoc strip is its own bias	steer text in session	namefree, probe_window removed (bff27b6); counts recorded only
+3	Keep the decoder's pre-existing person-name strip	not part of this task; removing it changes decoder output; flagged for Will	strategies_video._all_character_names	open question in research 0050
+4	Flex -> standard tier	Flex queued each call for minutes	cast.log timings, 3 calls in ~4 min	2x price, finished in ~20 min with --workers 6
+4	cast: split refused batches instead of crash	0045 saw 97 refusals; unattended step must not stop	test_cast_pass_splits_a_refused_batch_and_keeps_going	73 shots refused, kept stage-3 cast
+4	identity: agree-shots + kind by frame majority + open-face helmet rule	runs 1-3 gave stormtrooper a bare-faced block / pilots design	identity_pass.try1-4.json	final design set == hand keep_name set
+4	Did not hand-pick or rerun single characters	rule: fix the step, rerun all	identity runs re-ran all 20	Dodonna/Motti/Willard blocks still wrong, reported
+4	costumes: scenes held to 12-60 shots in code	model marked up to 148 starts per 150 shots	costumes.log first attempt	159 scenes, $0.60
+4	Drop scenes.json and speech_overrides.json	hand-made; decoder works without (stitch extras; refused lines stay silent)	stitch.py scenes.json optional; manifest.load_speech_overrides optional	v3 has neither
+4	Voice casting runs on the encode dir as written	rule point 5; null voices were hand-set	voice_map.json	11 lines to droid/creature get a cast voice (regression, reported)
+5	Measure speakers against both the 23 fixes and the 56-line windows	fixes alone are only the lines the old file got wrong	measure.py	8/23; 24/56
+6	check_ready from a scratch archive of this branch with --checkout ~/projects/lossy	branch not on main yet; must not write budgie checkout beyond pulling main	evidence/check_ready_v3.txt	1 FAIL (speech) 2 WARN 15 PASS
+6	Native 1280x704: drop --ltx-one-stage and --scale in launch + dry run	Will 17 Dec	evidence/dry_run_v3.txt	2687 clips, rc 0

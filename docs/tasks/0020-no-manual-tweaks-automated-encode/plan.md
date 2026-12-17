@@ -73,46 +73,45 @@ stage built before the steer was removed; the run dir is a copy of the encode di
 
 ## Phase 1: Rule
 
-- [ ] Write `docs/design/adr/0011-no-manual-tweaks.md`
-- [ ] Add the rule to `AGENTS.md` Guardrails; fix the "casting is a human call" text
+- [x] Write `docs/design/adr/0011-no-manual-tweaks.md`
+- [x] Add the rule to `AGENTS.md` Guardrails; fix the "casting is a human call" text
 
 ## Phase 2: Decoder reads `design`, not names
 
-- [ ] `manifest.is_design(char)` (`design` or legacy `keep_name`); use it in keyframes routing,
+- [x] `manifest.is_design(char)` (`design` or legacy `keep_name`); use it in keyframes routing,
       costume loader, name strip, face swap
-- [ ] `voice_casting.py` tolerates no `display_name`
-- [ ] Tests: a name-free registry routes designs to text and refuses a design costume
+- [x] `voice_casting.py` tolerates no `display_name`
+- [x] Tests: a name-free registry routes designs to text and refuses a design costume
 
 ## Phase 3: Encode stages
 
-- [ ] `encode_stages.py` (new): `identity` (photographic block + design flag per character, from
+- [x] `encode_stages.py` (new): `identity` (photographic block + design flag per character, from
       its solo keyframes), `costumes` (scene ranges from shot text, one call per scene from frames,
       outfits split by their shot ranges), `style` (one line from sampled keyframes into
-      `shots.json` `style_prefix`), `namefree` (bundle writer)
-- [ ] `encode.py` subcommands for the four; cast pass splits a refused batch instead of crashing
-- [ ] Unit tests for the pure parts (name map, rename across files, costume range split,
-      residual-name check)
-- [ ] Run: `uv run python -m pytest tests/ -q -x` — pass
+      `shots.json` `style_prefix`); `namefree` built then dropped (steer)
+- [x] `encode.py` subcommands for the four; cast pass splits a refused batch instead of crashing
+- [x] Unit tests for the pure parts (costume range split, identity shot choice, refused-batch split, design routing)
+- [x] Run: `uv run python -m pytest tests/ -q -x` — pass
 
 ## Phase 4: Rebuild SW4 (Gemini, cap $10)
 
-- [ ] Encode dir: shots.json + manifest.json from the Mac encode, keyframes symlinked (read only)
-- [ ] stage3 --tmdb-id 11 -> cast -> identity -> stage4 -> costumes -> style -> namefree -> voice_casting
-- [ ] Copy bundle to `budgie:~/lossy-runs/star_wars_iv_v3` (v2 untouched); encode dir copied beside it
+- [x] Encode dir: shots.json + manifest.json from the Mac encode, keyframes symlinked (read only)
+- [x] stage3 --tmdb-id 11 -> cast -> identity -> stage4 -> costumes -> style -> voice_casting (no namefree, steer)
+- [x] Copy bundle to `budgie:~/lossy-runs/star_wars_iv_v3` (v2 untouched); encode dir copied beside it
 
 ## Phase 5: Measure
 
-- [ ] Bundle size xz -9e; grep counts old vs new; speakers on the 23 hand lines; cast on 0045's
-      window (labels.json); costume coverage; identity-block checks vs 0030's hand-fix list;
-      named vs name-free on the window (cast score, Gemini "which film/who" probe)
-- [ ] Research 0050 written
+- [x] Bundle size xz -9e; grep counts old vs new; speakers on the 23 hand lines; cast on 0045's
+      window (labels.json); costume coverage; identity-block checks vs 0030's hand-fix list
+      (named vs name-free probe dropped by the steer)
+- [x] Research 0050 written
 
 ## Phase 6: Ready
 
-- [ ] check_ready.py: new dir, style from shots.json, name-free check, no speech progress tolerated,
+- [x] check_ready.py: new dir, style from shots.json, encode-made registry check, no speech progress tolerated,
       native 1280x704 (no `--ltx-one-stage`)
-- [ ] 0048 launch command updated
-- [ ] Run check_ready on budgie: 0 FAIL except speech
+- [x] 0048 launch command updated
+- [x] Run check_ready on budgie: 0 FAIL except speech
 
 ## Phase 7: Wrap
 

@@ -1,10 +1,10 @@
 ---
-status: in-progress
+status: done
 steady_task: ec53191d-f142-4bb1-b89d-6ed4a73f91b5
 created: 2026-12-17
 ---
 
-# 0020: no manual tweaks: an automated, name-free SW4 encode
+# 0020: no manual tweaks: an automated SW4 encode
 
 Vision alignment: Have an online presence (goal: complete a movie or TV show reconstruction, Star Wars IV).
 
@@ -12,7 +12,7 @@ Vision alignment: Have an online presence (goal: complete a movie or TV show rec
 
 Every file the decoder reads is made by an automated encode step run on the source (plus generic,
 film-independent model, voice and config choices). No edits by a person, or by an agent who looked
-at the film, its frames or its audio. The SW4 run's inputs are rebuilt that way, name-free, into a
+at the film, its frames or its audio. The SW4 run's inputs are rebuilt that way into a
 new budgie run dir that passes `check_ready.py`.
 
 ## Context
@@ -29,7 +29,7 @@ from its sub-1 MB compressed form. The 15 Dec audit found hand/agent-made inputs
 5. `scenes.json`: two hand-picked cuts.
 6. `--style-prefix` typed by Will.
 
-17 Dec (Will): SW4 stays, with a **name-free** encode: proper-noun stripping is an automated encode
+17 Dec (Will, later dropped by his steer the same evening): SW4 stays, with a **name-free** encode: proper-noun stripping is an automated encode
 step, so the decoder sees generic descriptions only. The launch command targets native 1280x704.
 The Better Call Saul control run is a separate task.
 
@@ -39,7 +39,7 @@ The Better Call Saul control run is a separate task.
 
 - Write the rule into `AGENTS.md` (Guardrails) and an ADR (`docs/design/adr/0011-no-manual-tweaks.md`).
 - Automate or drop each hand-made input; decide voice casting.
-- Automated name stripping as an encode stage; re-count the names; named vs name-free on 0045's window.
+- ~~Automated name stripping; named vs name-free on 0045's window~~ dropped by Will's steer (17 Dec); names re-counted and recorded only.
 - Rebuild SW4 inputs into a new budgie run dir (old dir untouched); update check_ready and the 0048
   launch command (new dir, native 1280x704).
 - Measure bundle size (xz -9e) and automated-vs-hand quality in research 0050.
@@ -67,8 +67,8 @@ The Better Call Saul control run is a separate task.
 ## Assumptions
 
 - The existing `shots.json` (stage 1 + stage 2, Aug 2026) is automated encode output and is kept;
-  stage 2 is not re-run. Its names are removed by the new name-free stage instead.
+  stage 2 is not re-run. (Its names stay: Will's steer, 17 Dec.)
 - TMDB's cast list (stage 3 `--tmdb-id 11`) is allowed: it is looked up by the film's id, like
-  choosing the source file, and its names never reach the decoder in a name-free encode.
+  choosing the source file.
 - Encode stages run on the Mac (Gemini via Vertex and the keyframes are only here); budgie has no
   Gemini credentials and no keyframes. Outputs are copied to budgie.
