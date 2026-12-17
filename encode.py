@@ -1863,13 +1863,23 @@ def _build_shot_character_map(characters: list[dict]) -> dict[int, list[str]]:
 
 
 def _candidate_characters_for_line(line: dict, shots: list[dict],
-                                    shot_character_map: dict[int, list[str]]) -> list[str]:
-    """Union of character names from every shot overlapping this dialog line's timestamp."""
+                                    shot_character_map: dict[int, list[str]], pad: int = 0) -> list[str]:
+    """Union of character names from every shot overlapping this dialog line's timestamp.
+
+    With ``pad`` > 0, also the characters of the ``pad`` shots on each side of those (after
+    them in the list): the speaker is often off screen or just out of the cast list for the
+    shot the line falls in (a comlink, a voice behind the camera, a face in a helmet).
+    Research 0050, addendum: on the hand-checked lines the speaker is a candidate in 24 of 34
+    at pad 0 and in 31 of 34 at pad 2.
+    """
+    hit = [k for k, shot in enumerate(shots)
+           if shot["start_s"] < line["end_s"] and shot["end_s"] > line["start_s"]]
+    if not hit:
+        return []
+    near = list(range(max(hit[0] - pad, 0), hit[0])) + list(range(hit[-1] + 1, min(hit[-1] + pad, len(shots) - 1) + 1))
     candidates: list[str] = []
-    for shot in shots:
-        if shot["start_s"] >= line["end_s"] or shot["end_s"] <= line["start_s"]:
-            continue
-        for name in shot_character_map.get(shot["index"], []):
+    for k in [*hit, *near]:
+        for name in shot_character_map.get(shots[k]["index"], []):
             if name not in candidates:
                 candidates.append(name)
     return candidates
@@ -1918,7 +1928,8 @@ def run_stage4(args):
         lines_text = []
         for i in batch_indices:
             line = dialog[i]
-            candidates = _candidate_characters_for_line(line, shots, shot_character_map)
+            candidates = _candidate_characters_for_line(line, shots, shot_character_map,
+                                                        getattr(args, "candidate_pad", 0))
             candidate_desc = ", ".join(
                 f"{name} ({descriptions.get(name, '')[:60]})" for name in candidates
             ) or "(none on screen)"
@@ -2090,6 +2101,9 @@ def main():
     # Stage 4
     s4 = subparsers.add_parser("stage4", help="Attribute dialog lines to characters (speakers.json)")
     s4.add_argument("output_dir", help="Output directory from stage 3")
+    s4.add_argument("--candidate-pad", type=int, default=0, metavar="N",
+                    help="Also offer the characters of the N shots either side of a line's own shots "
+                         "as its candidates (default 0; research 0050 addendum)")
     s4.set_defaults(func=run_stage4)
 
     # Cast pass (after stage 3): who is on screen, from the keyframes

@@ -24,8 +24,10 @@ from __future__ import annotations
 import json
 import os
 import re
+import statistics
 import sys
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 import config
@@ -182,6 +184,39 @@ def identity_shots(name: str, cast: dict[int, list[str]], shots_by_index: dict, 
     return spread(chosen, limit)
 
 
+NO_FRAMES = {"shots": [], "votes": [], "kind": None, "description": None, "refused": True,
+             "status": "no_frames"}
+
+
+def _read_from_frames(entry: dict | None) -> bool:
+    """Whether a pass-log entry holds an answer made from frames (logs before ``status`` count
+    an entry with frames as one, and one with none as the text-only block it was)."""
+    if not entry:
+        return False
+    return entry.get("status", "frames" if entry.get("shots") else "no_frames") == "frames"
+
+
+def ask_surviving(call, frames: list):
+    """``call(frames)`` -> answer, on as many of ``frames`` as the model will look at.
+
+    A refused request (``Refused``) is split in halves and each half asked on its own, so
+    frames that were never the problem are not lost with the ones that were; the answer
+    that kept the most frames wins (ties go to the earlier half). One refused frame is
+    dropped. Returns ``(None, [])`` when every frame is refused: never an answer made
+    without frames (a text-only block would be recorded as if it came from them).
+    """
+    if not frames:
+        return None, []
+    try:
+        return call(frames), frames
+    except Refused:
+        if len(frames) == 1:
+            return None, []
+    mid = len(frames) // 2
+    first, second = ask_surviving(call, frames[:mid]), ask_surviving(call, frames[mid:])
+    return second if len(second[1]) > len(first[1]) else first
+
+
 def run_identity(args) -> None:
     from encode import shot_keyframes
 
@@ -208,17 +243,13 @@ def run_identity(args) -> None:
         return parts
 
     def asked(build, system_prompt: str, frames: list):
-        """(answer dict or None, the frames it was asked with): fewer frames on a refusal."""
-        while True:
-            try:
-                answer = _ask(client, build(frames), system_prompt)
-                if isinstance(answer, list):   # the model sometimes wraps the object in a list
-                    answer = next((a for a in answer if isinstance(a, dict)), {})
-                return answer, frames
-            except Refused:
-                if not frames:
-                    return None, []
-                frames = frames[: len(frames) // 2]   # fewer frames; at 0, text only
+        """(answer dict or None, the frames it was asked with); see ``ask_surviving``."""
+        def call(subset):
+            answer = _ask(client, build(subset), system_prompt)
+            if isinstance(answer, list):   # the model sometimes wraps the object in a list
+                answer = next((a for a in answer if isinstance(a, dict)), {})
+            return answer
+        return ask_surviving(call, frames)
 
     def ask(char: dict) -> dict:
         picked = identity_shots(char["name"], cast, shots_by_index, IDENTITY_SHOTS, text_cast)
@@ -228,6 +259,8 @@ def run_identity(args) -> None:
         # 1. Kind by majority of frames, counted here: asked as one free choice, the model
         # followed the single bare face among armoured frames (SW4's armoured soldiers).
         votes_answer, frames = asked(lambda f: [earlier, *frame_parts(f)], KIND_SYSTEM, frames)
+        if votes_answer is None:
+            return NO_FRAMES   # every frame refused: say so, write no block
         votes = [bool(v.get("covered")) for v in (votes_answer or {}).get("frames", []) if isinstance(v, dict)]
         design = sum(votes) * 2 > len(votes) if votes else None
         keep = ([f for f, v in zip(frames, votes) if v == design]
@@ -236,39 +269,49 @@ def run_identity(args) -> None:
         told = ([] if design is None else
                 [f"This character is a {'design (face covered, machine or creature)' if design else 'person (bare human face)'}."])
         answer, used = asked(lambda f: [earlier, *told, *frame_parts(f)], system, keep or frames)
-        answer = answer or {}
+        if not answer:
+            return NO_FRAMES
         kind = answer.get("kind") if design is None else ("design" if design else "person")
         return {"shots": [i for i, _ in used], "votes": votes, "kind": kind,
-                "description": answer.get("description"), "refused": not answer}
+                "description": answer.get("description"), "refused": False, "status": "frames"}
 
-    todo = [c for c in chars if c["name"] not in log["characters"]]
+    # A character with no usable frame is asked again on a re-run (a refusal can be transient).
+    todo = [c for c in chars if not _read_from_frames(log["characters"].get(c["name"]))]
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         for char, answer in zip(todo, pool.map(ask, todo)):
             log["characters"][char["name"]] = answer
             manifest.write_json_atomic(log_path, log)
-            print(f"  {char['name']}: {answer.get('kind')} ({len(answer.get('shots', []))} frames)", flush=True)
+            print(f"  {char['name']}: {answer.get('kind') or 'NO FRAMES (every frame refused)'} "
+                  f"({len(answer.get('shots', []))} frames)", flush=True)
 
+    unread = []
     for char in chars:
         answer = log["characters"].get(char["name"], {})
+        if not _read_from_frames(answer):
+            # No frame was readable: keep stage 3's text description and say so in the file,
+            # so nothing downstream mistakes it for a description made from frames.
+            char["identity_basis"] = "no_frames"
+            char.pop("design", None)
+            unread.append(char["name"])
+            continue
         desc = (answer.get("description") or "").strip()
         if desc:
             char["description"] = desc
         char["design"] = answer.get("kind") == "design"
+        char["identity_basis"] = "frames"
         char.pop("keep_name", None)
     manifest.write_json_atomic(manifest.characters_path(src), data)
-    print(f"Identity: {sum(c['design'] for c in chars)} design, "
-          f"{sum(not c['design'] for c in chars)} person -> {manifest.characters_path(src)}")
+    print(f"Identity: {sum(bool(c.get('design')) for c in chars)} design, "
+          f"{sum(c.get('design') is False for c in chars)} person, "
+          f"{len(unread)} with no frames -> {manifest.characters_path(src)}")
+    if unread:
+        print(f"WARNING: no frame of these could be read, their description is stage 3's text only: "
+              f"{', '.join(unread)}", file=sys.stderr)
 
 
 # ---------------------------------------------------------------------------
 # costumes: film scenes from shot text, outfits from keyframes
 # ---------------------------------------------------------------------------
-
-SCENE_SYSTEM = """You split a film's shots into scenes for a costume department.
-
-You get consecutive shots, each with its number, its setting and who/what is in it. A new scene starts at a shot where the place changes (a cut to another location) or where time clearly jumps. A cut back and forth inside one conversation or action is the same scene, and so is a change of camera angle or of who is in frame in the same place. Most scenes run 10 to 80 shots; a film has dozens of scenes, not hundreds.
-
-Return JSON {"starts": [shot numbers where a new scene begins]}. The first shot given always starts a scene. Output ONLY valid JSON."""
 
 COSTUME_SYSTEM = """You are the costume supervisor writing continuity notes for one scene of a film.
 
@@ -285,9 +328,10 @@ Rules:
 
 Return JSON: {"people": [{"id": "P1", "visible": true, "outfits": [{"first_shot": 1, "last_shot": 2, "wears": "He wears ..."}]}]} with one entry for every id given. Output ONLY valid JSON."""
 
-SCENE_BATCH = 150
 MAX_SCENE_SHOTS = 60
-MIN_SCENE_SHOTS = 12   # bounds the calls: on SW4 the model marked up to 148 starts in 150 shots
+MIN_SCENE_SHOTS = 3    # a cut closer than this to the last one is a wobble in the curve, not a scene
+SCENE_WINDOW = 6       # shots each side of a candidate cut that are compared (TextTiling's block size)
+SCENE_CUT_SD = 1.0     # a cut must be this many standard deviations deeper than the average valley
 COSTUME_FRAMES, COSTUME_SHOTS_PER_PERSON = 24, 8
 MIN_SPLIT = 3
 
@@ -313,24 +357,76 @@ def scene_ranges(starts: set[int], indices: list[int], max_len: int = MAX_SCENE_
     return out
 
 
-def find_scenes(client, shots: list[dict]) -> list[tuple[int, int]]:
-    indices = [s["index"] for s in shots]
-    starts: set[int] = set()
-    for b in range(0, len(shots), SCENE_BATCH):
-        batch = shots[b: b + SCENE_BATCH]
-        lines = []
-        for s in batch:
-            d = s.get("description") or {}
-            text = f"Shot {s['index']}: setting: {d.get('setting', '')} | in shot: {d.get('subjects', '')}"
-            lines.append(text)
-        try:
-            got = _ask(client, ["\n".join(lines)], SCENE_SYSTEM).get("starts", [])
-        except Refused:
-            got = []
-        asked = {s["index"] for s in batch}
-        starts.update(int(x) for x in got if str(x).lstrip("-").isdigit() and int(x) in asked)
-        print(f"  scenes: shots {batch[0]['index']}-{batch[-1]['index']}: {len(got)} starts", flush=True)
-    return scene_ranges(starts, indices, MAX_SCENE_SHOTS, MIN_SCENE_SHOTS)
+_STOP = frozenset(
+    "a an the of and in with to on at is are its it as by from or that this which his her their into out up "
+    "over while behind near under visible background foreground can be seen appears appear some several "
+    "large small white black dark light bright".split())
+
+
+def _setting_words(shot: dict) -> list[str]:
+    text = str((shot.get("description") or {}).get("setting", "")).lower()
+    return [w for w in re.findall(r"[a-z]+", text) if len(w) > 2 and w not in _STOP]
+
+
+def _cosine(a: dict, b: dict) -> float:
+    dot = sum(n * b[w] for w, n in a.items() if w in b)
+    norm = (sum(n * n for n in a.values()) * sum(n * n for n in b.values())) ** 0.5
+    return dot / norm if norm else 0.0
+
+
+def scene_cuts(shots: list[dict], window: int = SCENE_WINDOW, cut_sd: float = SCENE_CUT_SD) -> set[int]:
+    """Shot indices where the setting changes (TextTiling, Hearst 1997, on the shots' setting text).
+
+    A scene is a run of shots that keep describing the same place. At each gap between two
+    shots, compare the setting words of the ``window`` shots before it with the ``window``
+    after (cosine), smooth the curve over one gap each side, and score every valley by its
+    depth below the nearest peaks on both sides. A valley deeper than the average by
+    ``cut_sd`` standard deviations is a cut. No model call, no per-film setting: it was
+    written after the model, asked for scene starts, marked 75 to 150 of every 150 shots
+    (research 0050), so the minimum length, not the model, had picked SW4's cuts.
+    """
+    if len(shots) < 3:
+        return set()
+    words = [Counter(_setting_words(s)) for s in shots]
+
+    def side(lo: int, hi: int) -> Counter:
+        total: Counter = Counter()
+        for c in words[max(lo, 0):hi]:
+            total.update(c)
+        return total
+
+    sim = [_cosine(side(g - window, g), side(g, g + window)) for g in range(1, len(shots))]
+    sim = [sum(sim[max(0, g - 1): g + 2]) / len(sim[max(0, g - 1): g + 2]) for g in range(len(sim))]
+    depth = []
+    for g, v in enumerate(sim):
+        left = g
+        while left > 0 and sim[left - 1] >= sim[left]:
+            left -= 1
+        right = g
+        while right < len(sim) - 1 and sim[right + 1] >= sim[right]:
+            right += 1
+        depth.append((sim[left] - v) + (sim[right] - v))
+    cut_at = statistics.mean(depth) + cut_sd * statistics.pstdev(depth)
+    return {shots[g + 1]["index"] for g, d in enumerate(depth)
+            if d > cut_at and sim[g] <= min(sim[max(0, g - 1)], sim[min(len(sim) - 1, g + 1)])}
+
+
+SCENES_BY = "setting-text-tiling"
+
+
+def load_costume_log(path: str) -> dict:
+    """The costume pass log to resume, or a fresh one. A log whose scenes were not cut by the
+    current method (the model-marked 12-shot grid of 17 Dec) starts over: its reads are keyed
+    by those scenes, so keeping them would leave the grid in the file."""
+    log = json.load(open(path)) if os.path.exists(path) else {}
+    if log.get("scenes_by") != SCENES_BY:
+        log = {"model": config.ENCODE_MODEL}
+    return log
+
+
+def find_scenes(shots: list[dict]) -> list[tuple[int, int]]:
+    """The film's scenes: cuts where the setting text changes, none shorter than MIN_SCENE_SHOTS or longer than MAX_SCENE_SHOTS."""
+    return scene_ranges(scene_cuts(shots), [s["index"] for s in shots], MAX_SCENE_SHOTS, MIN_SCENE_SHOTS)
 
 
 def people_of(indices: list[int], cast: dict[int, list[str]], by_name: dict) -> list[str]:
@@ -394,11 +490,12 @@ def run_costumes(args) -> None:
     subjects = {s["index"]: str((s.get("description") or {}).get("subjects", "")) for s in shots}
     scenes_idx = _scenes_by_index(src)
     log_path = os.path.join(src, "costume_pass.json")
-    log = json.load(open(log_path)) if os.path.exists(log_path) else {"model": config.ENCODE_MODEL}
+    log = load_costume_log(log_path)
     client = _client()
 
     if "scenes" not in log:
-        log["scenes"] = [list(r) for r in find_scenes(client, shots)]
+        log["scenes"] = [list(r) for r in find_scenes(shots)]
+        log["scenes_by"] = SCENES_BY
         log["reads"] = {}
         manifest.write_json_atomic(log_path, log)
     print(f"  {len(log['scenes'])} scenes", flush=True)

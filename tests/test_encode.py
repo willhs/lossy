@@ -1532,6 +1532,16 @@ class TestCandidateCharactersForLine:
         line = {"start_s": 100.0, "end_s": 101.0}
         assert _candidate_characters_for_line(line, SHOTS, shot_map) == []
 
+    def test_pad_adds_neighbouring_shots_after_the_line_own_shots(self):
+        shot_map = _build_shot_character_map(CHARACTERS)
+        line = {"start_s": 6.0, "end_s": 7.0}   # shot 1 only, whose cast is luke
+        assert _candidate_characters_for_line(line, SHOTS, shot_map, pad=0) == ["luke"]
+        assert _candidate_characters_for_line(line, SHOTS, shot_map, pad=1) == ["luke", "leia"]
+        # an empty shot's neighbours are the only candidates; the ends of the film are clamped
+        shot_map = {0: ["luke"], 2: ["leia"]}
+        assert _candidate_characters_for_line({"start_s": 6.0, "end_s": 7.0}, SHOTS, shot_map, pad=5) == ["luke", "leia"]
+        assert _candidate_characters_for_line({"start_s": 100.0, "end_s": 101.0}, SHOTS, shot_map, pad=2) == []
+
 
 class TestRunStage4:
     def _write_inputs(self, tmp_path):

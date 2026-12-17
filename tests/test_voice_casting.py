@@ -88,3 +88,48 @@ class TestMainWritesVoiceMap:
             assert False, "expected SystemExit"
         except SystemExit:
             pass
+
+
+class TestSilentDesigns:
+    """A design character with next to no lines gets no voice; the rule reads only encode outputs."""
+
+    def _chars(self):
+        return [
+            {"name": "droid", "design": True, "shots": list(range(100))},     # beeps: 3 stray lines
+            {"name": "talker", "design": True, "shots": list(range(100))},    # masked, speaks
+            {"name": "person", "design": False, "shots": list(range(100))},   # never silenced
+            {"name": "cameo", "design": True, "shots": []},                   # no shots, no lines
+        ]
+
+    def test_stray_lines_do_not_buy_a_design_character_a_voice(self):
+        from voice_casting import silent_designs
+
+        speakers = {**{i: "droid" for i in range(3)}, **{10 + i: "talker" for i in range(30)},
+                    **{50 + i: "person" for i in range(1)}, 99: None, 98: "narrator"}
+        assert silent_designs(self._chars(), speakers) == {"droid": (3, 100)}
+
+    def test_boundary_is_ten_percent_of_shots(self):
+        from voice_casting import silent_designs
+
+        chars = [{"name": "d", "design": True, "shots": list(range(50))}]
+        assert silent_designs(chars, {i: "d" for i in range(4)}) == {"d": (4, 50)}
+        assert silent_designs(chars, {i: "d" for i in range(5)}) == {}
+
+    def test_main_maps_them_to_null_and_leaves_them_out_of_the_casting_prompt(self, tmp_path, monkeypatch):
+        chars = [{"name": "droid", "description": "A small droid.", "design": True, "shots": list(range(100))},
+                 {"name": "luke", "description": "A young man.", "design": False, "shots": [0]}]
+        (tmp_path / "characters.json").write_text(json.dumps({"characters": chars}))
+        (tmp_path / "speakers.json").write_text(json.dumps({"format": "v1", "assignments": {
+            "0": {"character": "droid", "confidence": 1.0}, "1": {"character": "luke", "confidence": 1.0}}}))
+        client = MagicMock()
+        client.models.generate_content.return_value = MagicMock(text=json.dumps({
+            "casting": {"luke": {"voice": "Charlie", "reasoning": "young"}},
+            "narrator": {"voice": "Roger", "reasoning": "default"}}))
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+        monkeypatch.setattr("google.genai.Client", lambda **kw: client)
+        monkeypatch.setattr("sys.argv", ["voice_casting.py", str(tmp_path)])
+        main()
+        assert manifest.load_voice_map(str(tmp_path)) == {"droid": None, "luke": "Charlie", "narrator": "Roger"}
+        prompt = client.models.generate_content.call_args.kwargs["contents"][0].parts[0].text
+        assert "droid" not in prompt and "luke" in prompt
+        assert "no voice" in (tmp_path / "voice_casting.md").read_text()

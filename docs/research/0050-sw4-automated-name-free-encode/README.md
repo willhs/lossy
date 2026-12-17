@@ -218,3 +218,194 @@ call for minutes, so the run used the standard tier (twice the price).
 - Speech for all 1,298 lines (~$2.69 fal) is the run's step 1 (0048 launch command).
 - Native 1280x704 is two-stage LTX-2.5; its SW4 pod time is not measured (about $38 by 0025's
   per-clip ratio, vs $22 one-stage).
+
+## Addendum (18 Dec 2026): the encode-step defects, fixed in the steps, and the paid re-run
+
+Steady task `bdaf2518`. Spend **$0**: no Gemini, RunPod or fal call, no pod; `star_wars_iv_v2` and
+`star_wars_iv_v3` were only read. Everything below was measured on the saved v3 files by scripts in
+this directory (no model), and each fix is in the generic step, never in an output file (ADR 0011).
+Vision alignment: Have an online presence (goal: the SW4 reconstruction).
+
+### 1. Identity: a refusal no longer ends in a block written without frames
+
+**Cause (read from `identity_pass.json`, not guessed).** On a refused request `asked()` kept the
+first half of the frames and tried again, 16 -> 8 -> 4 -> 2 -> 1 -> 0, and at 0 frames it sent the
+text alone and took the answer. The same leading frames were kept every time, so one blocked frame
+among the first few cost every frame; Luke's entry is `shots: []`, `refused: false`, a rewrite of
+stage 3's text recorded as a success.
+
+**Fix** (`encode_stages.ask_surviving`). A refused request is split in halves and each half is asked
+on its own, so the frames that were never the problem survive; the answer with the most frames wins;
+one refused frame is dropped. If every frame is refused (or the character has none) the entry is
+`{"status": "no_frames", "refused": true}`, no description is written, `characters.json` gets
+`identity_basis: "no_frames"` with stage 3's text kept and no `design` flag, and a warning names the
+character on stderr. A re-run asks such a character again (a log entry from before `status` counts
+as `no_frames` if it holds no frames, so v3's Luke is picked up). Tests:
+`test_ask_surviving_drops_only_the_refused_frames`,
+`test_identity_keeps_the_frames_a_refusal_leaves`,
+`test_identity_records_no_frames_instead_of_a_text_only_block`,
+`test_an_old_pass_log_entry_without_frames_is_asked_again` (run against the old code, `test_identity_keeps_the_frames_a_refusal_leaves` reproduces Luke:
+it gets `shots: []` and a block written from text alone).
+
+The fix is unproven on the real blocker: I have not seen which Luke frame is refused (no keyframes on
+budgie, no calls allowed). Re-running Luke is part of the paid re-run below.
+
+### 2. Costumes: scenes are cut where the setting text changes, not marked by the model
+
+**Cause.** The scene call returned 75 to 150 "starts" per 150 shots (`costumes.log`: 150, 150, 150,
+146, 145, ...), so the 12-shot minimum, not the model, chose the cuts: 136 of 159 scenes were
+exactly 12 shots. Asking the model again with the same prompt would give the same answer; the
+premise (a per-shot yes/no from a text-only model) is what failed.
+
+**Fix** (`encode_stages.scene_cuts`, `find_scenes`). TextTiling (Hearst 1997) on stage 2's `setting`
+text: at every gap compare the words of the 6 shots before with the 6 after (cosine), smooth, score
+each valley by its depth, cut at valleys more than 1 standard deviation deeper than average; no scene
+shorter than 3 or longer than 60 shots. Deterministic, $0, no model, nothing film-specific (stop words
+only). The scene prompt and its batching are deleted. A costume log made by the old method is
+discarded on re-run (`scenes_by`), because its reads are keyed by the old scenes.
+
+Measured on v3's `shots.json` (`scene_eval.py`, full sweep in `evidence/scene_eval.txt`):
+
+| | scenes | median length | exactly 12 shots | old scene labels within 3 shots of a cut |
+|---|---:|---:|---:|---:|
+| old: model starts + 12-shot minimum | 159 | 12 | **136** | not measured |
+| new: TextTiling, window 6, 1.0 sd | **128** | 12 | **5** | **46 / 53** |
+
+Read it with these limits. The labels are the agent-drawn costume scenes of 0049: an evaluation label
+only, and they cover only stretches with people on screen, so recall is the meaningful number and
+precision is not. The window and threshold were chosen after seeing the sweep (13 settings, one
+film): 6 and 1.0 give a scene count a film of this length plausibly has and keep recall near the best
+(0.0 sd cuts 214 scenes for 48/53; 1.0 sd with window 10 gives 86 for 35/53). That is a judgment, not a
+fit to a held-out film, and the cuts are only as good as stage 2's setting sentences. I did not measure
+whether outfit lines now vary less from range to range: that needs the paid re-run.
+
+### 3. Voice casting: a design character that barely speaks gets no voice
+
+**Can a generic rule do it?** Partly. The encoder cannot know from a description alone whether a droid
+talks (C-3PO and R2-D2 are both "design"), and it must not use what the model remembers about the
+film. What it does have is its own stage 4 output: a figure that speaks has lines in a good share of
+its shots; one that beeps or roars is credited with stray lines by stage 4's errors. On v3:
+
+| design character | lines credited | shots cast in | share |
+|---|---:|---:|---:|
+| R2-D2 | 9 | 317 | 2.8% |
+| Chewbacca | 1 | 206 | 0.5% |
+| Jawa | 1 | 104 | 1.0% |
+| stormtrooper | 77 | 304 | 25% |
+| Vader | 83 | 180 | 46% |
+| C-3PO | 176 | 297 | 59% |
+
+**Rule** (`voice_casting.silent_designs`, `MIN_LINE_SHARE = 0.10`): a `design` character credited
+with fewer lines than 10% of its shots gets `null` in `voice_map.json` and is left out of the casting
+prompt. A person is never silenced. It finds exactly R2-D2, Chewbacca and the Jawa, the three the
+hand-made `voice_map.json` of v2 set to `null` (that file is the evaluation label here, not an
+input). Limits: the gap is 3% to 25% on one film with six design characters, and it leans on stage 4,
+which is the weakest step; a speaking design character that stage 4 starves of lines falls below the
+line, and its lines are then voiced with the fallback voice (not dropped); fixing stage 4 moves it
+back. The rule is stated, tested (`TestSilentDesigns`, three tests incl. `main`) and not tuned on any
+other film. Lines of a null-voice character still use the decoder's existing fallback.
+
+### 4. Speakers: errors sorted by cause, a plan, a test, a cost
+
+**Correction to the headline first.** "24 of 56" counted 28 lines of window 797-824 as labels. Only 7
+of them are hand fixes; the other 21 are the old stage 4's output, which 0030 counted right. Ten of
+them give a stormtrooper lines such as "She's rich." and "Rich?" that two named leads trade
+(804-813, 815). I do not trust them and have left them out of the score. Reliable labels (`speaker_errors.py`):
+the **23 hand-fixed lines** and the full **hand-checked window 959-986** (28 lines, 16 of them fixes),
+35 lines in all. **Stage 4 as saved is right on 18 of 35 (51%).** The 17 errors, first cause that fits
+(the order stage 4 could have caught them, `evidence/speaker_errors_pad0.json`):
+
+| Cause | Lines | What it is |
+|---|---:|---|
+| Speaker is not among the line's candidates | **10** | stage 4 only sees characters cast in the shots that overlap the line. The speaker is off screen (a comlink: 975, 976, 977, 979; a voice behind the camera: 959, 967, 986) or a lead in a trooper's armour is cast as "stormtrooper" (800, 824; 802 is unexplained), so the model must pick someone wrong |
+| Swapped turn: speaker and the wrong pick are both candidates | **6** | two-handers (Han/Luke 803, 809, 814, 816; Leia/Han 965; Luke/Leia 985). The prompt gets a name and the first 60 characters of a description, which for every person now begins "A real man, 19 years old ..." and cannot tell two people apart, and no audio |
+| Label says narrator | 1 | 969, a crowd line the old file called narrator; the pick is a trooper: unclear who is right |
+| Picked a character that never speaks | 0 here | R2-D2's 9 lines, Chewbacca's and the Jawa's are outside these windows; 11 lines film-wide |
+| Speaker missing from the registry | 0 here | Owen (no TMDB cast entry) would be this; his 23 old lines are outside the windows |
+
+Three-fifths of the errors are the **candidate list**, so no prompt or model can fix them. That is
+testable with no model: widen the list and count how often the speaker is on it.
+
+| `--candidate-pad` (shots either side) | speaker is a candidate | mean candidates per line |
+|---:|---:|---:|
+| 0 (now) | 24 / 34 | 2.8 |
+| 2 | **31 / 34** | 5.5 |
+| 8 | 33 / 34 | 7.6 |
+
+**Built, because it can be tested with no API call:** `encode.py stage4 --candidate-pad N` (default
+0 = unchanged behaviour), tested in `TestCandidateCharactersForLine`, and `speaker_errors.py --pad`,
+which sorts a `speakers.json` against the labels. At pad 2 the candidate-missing errors fall from 10 to
+3 on the *saved picks* (`evidence/speaker_errors_pad2.json`); the other 7 become swaps (or a narrator pick) until a model
+picks again, so this shows the ceiling, not an accuracy. **Not built:** the audio step and a model
+change, which cannot be shown to work without calls.
+
+**Plan for stage 4**, in the order the evidence ranks it, each step run and measured before the next:
+
+1. *Candidates* (built): `--candidate-pad 2`; candidates still ordered with the line's own shots first.
+   Same model, same prompt. Expect right 18 -> at most 25 of 35.
+2. *Say who is who* (not built, no extra cost): replace the 60-character description slice with each
+   character's `display_name` and one distinguishing clause (sex, age band, build, costume of the
+   scene from `costumes.json`), so a two-hander is not two identical sentences. Decide after step 1's
+   swap count.
+3. *Audio per line* (not built): send each line's audio (line +/- 1 s) and ask only for voice traits
+   (sex, age band, accent) and "same voice as the previous line?"; turn-taking and the pick are made in
+   code from those, with the candidate list. This is what separates Han from Luke when text cannot.
+   Tokens: 1,298 lines hold 3,612 s of speech; with 1 s either side about 6,200 s, x 32 tokens/s =
+   **about 200k audio tokens**, plus about 50k output tokens.
+4. *Model*: stage 4 only, one tier up from flash-lite, if swaps remain after 1-3.
+
+**The test that shows it worked** (labels: the 35 reliable lines; `speaker_errors.py`, rerun on the
+new `speakers.json`, free):
+
+- gate A, after step 1: `speaker_is_candidate` 31/34 (already true, offline) and `not_cand` <= 3 of 35;
+  right >= 22 of 35 (it was 18);
+- gate B, after steps 2-4: right >= 28 of 35 (80%), swaps <= 3;
+- a failure either way is reported as such: the 21 doubtful lines are not used to pass or fail it.
+- Will could settle the 21 unfixed lines of window 797-824 by watching them (about 2 minutes of
+  film); then the label set is 56 lines. Not required for the gates above.
+
+**Gemini cost** at the token counts the ledger holds for v3's stage 4 (111,590 in / 38,752 out for the
+1,298 lines = $0.086 at flash-lite standard $0.25 / $1.50 per M):
+
+| Run | Estimate |
+|---|---:|
+| Step 1, pad 2 (about 210k in / 39k out) | **about $0.11** |
+| Step 3, audio pass (about 250k in/out tokens, audio possibly priced above text) | about $0.25 |
+| Step 4, one tier up, if it costs 10x flash-lite per token (assumed, not looked up) | about $1.1 |
+
+### 5. The paid re-run on v3, for Will to approve
+
+Writes **`star_wars_iv_v4`**; `v2` and `v3` (run dirs and the v3 encode dir) stay as they are. Runs on the
+Mac, where the keyframes are (budgie has none, 0045 F8). Not started: no spend before approval. Only the
+steps this addendum changed are re-run; `stage3`, `cast`, `style` and the shot list are kept.
+
+```bash
+R=docs/research/0050-sw4-automated-name-free-encode/run_encode.py
+ENC=/Users/will/workspaces/lossy-no-manual-tweaks-replace-every-3a13e1/encode/sw4   # the v3 encode dir
+ENC4=${ENC}_v4 && cp -R $ENC $ENC4 && rm -f $ENC4/ledger.jsonl*      # a copy; a fresh ledger for this cap
+L=$ENC4/ledger.jsonl
+uv run python $R --ledger $L --cap 2 encode.py identity $ENC4 --workers 6        # asks only the characters with no frames: Luke
+uv run python $R --ledger $L --cap 2 encode.py stage4 $ENC4 --candidate-pad 2
+uv run python $R --ledger $L --cap 2 encode.py costumes $ENC4 --workers 6        # old costume_pass.json is discarded by itself
+uv run python $R --ledger $L --cap 2 voice_casting.py $ENC4
+ssh budgie 'mkdir -p lossy-runs/star_wars_iv_v4' && rsync $ENC4/{shots,characters,speakers,voice_map,costumes}.json budgie:lossy-runs/star_wars_iv_v4/
+# checks, no model (on budgie, from a checkout of this branch):
+uv run python docs/research/0050-sw4-automated-name-free-encode/speaker_errors.py --old ~/lossy-runs/star_wars_iv_v2 --encode ~/lossy-runs/star_wars_iv_v4 --pad 2
+uv run python docs/research/0050-sw4-automated-name-free-encode/scene_eval.py --encode ~/lossy-runs/star_wars_iv_v4 --labels ~/lossy-runs/star_wars_iv_v2/costumes.json
+python3 -c "import json; print({n: c['identity_basis'] for n, c in ((c['name'], c) for c in json.load(open('$HOME/lossy-runs/star_wars_iv_v4/characters.json'))['characters'])})"
+```
+
+| Step | Estimate (flash-lite, standard tier, as in the ledger) | Why |
+|---|---:|---|
+| identity (Luke; others kept) | $0.02, worst case $0.15 | 177 calls cost $0.70 over four runs; one character is 2 calls, up to about 30 if a frame must be found by splitting |
+| stage 4, pad 2 | $0.11 | section 4 |
+| costumes | $0.60 | v3 paid $0.599 for 244 calls incl. 14 scene calls and 52 blocked; 128 scenes read instead of 159, the scene calls are gone |
+| voice casting | $0.002 | v3: $0.002 |
+| **Total** | **about $0.75, cap $2** | the cap leaves room for blocked requests, which the runner books at their input estimate |
+
+RunPod $0, fal $0. What to look at afterwards: (1) Luke's `identity_basis` is `frames` and his block
+is not the text-only paragraph; if `no_frames`, the warning names it and that is the answer, not a
+failure to hide; (2) `speaker_errors.py` gate A; (3) `voice_map.json` has `null` for R2-D2, Chewbacca
+and the Jawa and a voice for the rest; (4) outfit lines per range for the 0035 window: do they vary
+less, now that scenes are real? Not decided here and still open: the audio pass and the stage-4 model
+change (section 4) each need their own approval and a build that can only be tested with calls.

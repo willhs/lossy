@@ -49,11 +49,19 @@ CURATED_VOICE_BANK = {
     "Jessica": "young adult female, American, expressive",
 }
 
-# In a hand-edited voice_map.json, a character mapped to null does not speak a
-# human language (a droid that beeps, a Wookiee, Jawas). Subtitled lines
-# attributed to one are misattributions; speech voices them with the fallback
-# voice rather than dropping real dialogue. Their own sounds come from the
-# ambience track (the shot's "sound" description), not from TTS.
+# A character mapped to null in voice_map.json does not speak a human language
+# (a droid that beeps, a Wookiee, Jawas). Subtitled lines attributed to one are
+# misattributions; speech voices them with the fallback voice rather than
+# dropping real dialogue. Their own sounds come from the ambience track (the
+# shot's "sound" description), not from TTS. The encoder decides who gets null
+# with `silent_designs` below (research 0050, addendum): it used to be hand-set.
+
+# A design character (droid, creature, masked figure) needs a voice only if it talks
+# for a real share of its screen time. A figure that beeps or roars is credited with
+# stray lines by stage 4's errors, a few per hundred shots; one that speaks has lines in
+# a quarter of its shots or more. On SW4 the two groups sit at 0.5-3% (R2-D2, Chewbacca,
+# a Jawa) and 25-59% (C-3PO, Vader, stormtroopers); 10% is between them.
+MIN_LINE_SHARE = 0.10
 
 VOICE_CASTING_SYSTEM_PROMPT = """You are a casting director for an audiobook/film dub. You are given a curated bank of available TTS voices (with a short tone/age/gender description each) and a character registry (with each character's canonical visual description).
 
@@ -67,6 +75,28 @@ Rules:
 - Base the pick on the character's description (age, gender, tone implied by role), not the character's name.
 
 Output ONLY valid JSON."""
+
+
+def silent_designs(characters: list[dict], speakers: dict[int, str | None]) -> dict[str, tuple[int, int]]:
+    """Design characters that should get no voice: ``{name: (lines credited, shots cast in)}``.
+
+    Film-independent: only the encoder's own outputs are read (the ``design`` flag, the
+    shot lists, stage 4's attributions). A person always gets a voice; a design
+    character gets one when lines are at least ``MIN_LINE_SHARE`` of its shots. A speaking
+    design character below the line is not silenced for good: its lines are voiced with the
+    fallback voice, and re-running stage 4 and this step moves it back above it.
+    """
+    credited: dict[str, int] = {}
+    for name in speakers.values():
+        if name:
+            credited[name] = credited.get(name, 0) + 1
+    out = {}
+    for c in characters:
+        if manifest.is_design(c):
+            lines, shots = credited.get(c["name"], 0), len(c.get("shots", []))
+            if lines < MIN_LINE_SHARE * shots:
+                out[c["name"]] = (lines, shots)
+    return out
 
 
 def propose_casting(client, characters: list[dict]) -> dict:
@@ -128,14 +158,17 @@ def main():
     from config import gemini_client
     client = gemini_client()
 
-    print(f"Proposing casting for {len(characters)} characters against a "
-          f"{len(CURATED_VOICE_BANK)}-voice bank...")
-    proposal = propose_casting(client, characters)
+    silent = silent_designs(characters, manifest.load_speakers(output_dir))
+    cast_for = [c for c in characters if c["name"] not in silent]
+    print(f"Proposing casting for {len(cast_for)} characters against a "
+          f"{len(CURATED_VOICE_BANK)}-voice bank ({len(silent)} design characters get no voice)...")
+    proposal = propose_casting(client, cast_for)
     casting = proposal.get("casting", {})
     narrator = proposal.get("narrator", {"voice": "Roger", "reasoning": "default"})
 
     voice_map = {name: entry["voice"] for name, entry in casting.items()
                  if entry.get("voice") in CURATED_VOICE_BANK}
+    voice_map.update({name: None for name in silent})
     voice_map["narrator"] = narrator["voice"] if narrator.get("voice") in CURATED_VOICE_BANK else "Roger"
 
     voice_map_file = manifest.voice_map_path(output_dir)
@@ -148,6 +181,12 @@ def main():
     with open(casting_md_path, "w") as f:
         f.write("# Voice casting (encode step, ADR 0011; reasons only, voice_map.json is the output)\n\n")
         for char in characters:
+            if char["name"] in silent:
+                lines, shots = silent[char["name"]]
+                f.write(f"- **{char.get('display_name') or char['name']}** (`{char['name']}`) -> "
+                        f"**no voice** — design character credited with {lines} lines in {shots} shots "
+                        f"(under {MIN_LINE_SHARE:.0%}), so its lines use the fallback voice.\n")
+                continue
             entry = casting.get(char["name"])
             if not entry:
                 continue
@@ -165,6 +204,8 @@ def main():
         total_cost = 0.0
 
         for i, (name, voice) in enumerate(voice_map.items()):
+            if voice is None:
+                continue
             text = (_sample_line_for(name, output_dir) if name != "narrator"
                     else "This is the narrator voice for unattributed dialogue lines.")
             strategy = SpeechStrategy(voice=voice)
