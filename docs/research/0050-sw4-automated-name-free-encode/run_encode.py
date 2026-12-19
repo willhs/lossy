@@ -33,6 +33,12 @@ IN_PRICE, OUT_PRICE = PRICES["standard"]
 TIER = "standard"
 FLEX_HEADERS = {"X-Vertex-AI-LLM-Request-Type": "shared", "X-Vertex-AI-LLM-Shared-Request-Type": "flex"}
 TOKENS_PER_IMAGE, TOKENS_BASE, OUT_ESTIMATE = 1100, 500, 4000
+# Audio input is priced above text: $0.50 per M on Vertex global for flash-lite (pricing page via
+# search, 19 Dec; task 0021), flex assumed half. 16 kHz 16-bit mono WAV is 32 kB/s and Gemini counts
+# 32 tokens/s, so an audio part is about bytes / 1000 tokens.
+AUDIO_PRICES = {"standard": 0.50e-6, "flex": 0.25e-6}
+AUDIO_PRICE = AUDIO_PRICES["standard"]
+AUDIO_BYTES_PER_TOKEN = 1000
 
 
 class Ledger:
@@ -67,19 +73,35 @@ class Ledger:
 
 def estimate(contents) -> float:
     """Upper-bound dollars for one call, before it is sent."""
-    images, chars = 0, 0
+    images, chars, audio_tokens = 0, 0, 0
     items = contents if isinstance(contents, list) else [contents]
     for c in items:
         if isinstance(c, str):
             chars += len(c)
             continue
         for p in getattr(c, "parts", None) or []:
-            if getattr(p, "inline_data", None) is not None:
+            blob = getattr(p, "inline_data", None)
+            if blob is not None and str(getattr(blob, "mime_type", "")).startswith("audio/"):
+                audio_tokens += len(blob.data or b"") // AUDIO_BYTES_PER_TOKEN + 1
+            elif blob is not None:
                 images += 1
             elif getattr(p, "text", None):
                 chars += len(p.text)
     tokens = images * TOKENS_PER_IMAGE + chars // 3 + TOKENS_BASE
-    return tokens * IN_PRICE + OUT_ESTIMATE * OUT_PRICE
+    return tokens * IN_PRICE + audio_tokens * AUDIO_PRICE + OUT_ESTIMATE * OUT_PRICE
+
+
+def audio_tokens_of(usage) -> int:
+    """Audio input tokens in a reply's usage (its per-modality breakdown), 0 if none is reported."""
+    for d in getattr(usage, "prompt_tokens_details", None) or []:
+        if "AUDIO" in str(getattr(d, "modality", "")).upper():
+            return getattr(d, "token_count", 0) or 0
+    return 0
+
+
+def cost(tin: int, tout: int, audio: int = 0) -> float:
+    """Dollars for one reply: audio input at the audio price, the rest of the input at text price."""
+    return (tin - audio) * IN_PRICE + audio * AUDIO_PRICE + tout * OUT_PRICE
 
 
 class _Models:
@@ -111,8 +133,9 @@ class _Models:
         # (an upper bound on what it could cost). Before 20:25 on 17 Dec these were booked at the
         # full estimate including OUT_ESTIMATE output tokens.
         input_only = est - OUT_ESTIMATE * OUT_PRICE
-        self.ledger.add(tin * IN_PRICE + tout * OUT_PRICE if tin else input_only, label=self.label,
-                        in_tokens=tin, out_tokens=tout, blocked=not text)
+        audio = audio_tokens_of(usage) if usage else 0
+        self.ledger.add(cost(tin, tout, audio) if tin else input_only, label=self.label,
+                        in_tokens=tin, audio_tokens=audio, out_tokens=tout, blocked=not text)
         return response
 
 
@@ -131,9 +154,10 @@ def main() -> None:
     ap.add_argument("args", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     args = [x for x in a.args if x != "--"] if a.args[:1] == ["--"] else a.args
-    global IN_PRICE, OUT_PRICE, TIER
+    global IN_PRICE, OUT_PRICE, TIER, AUDIO_PRICE
     TIER = a.tier
     IN_PRICE, OUT_PRICE = PRICES[a.tier]
+    AUDIO_PRICE = AUDIO_PRICES[a.tier]
     ledger = Ledger(os.path.abspath(a.ledger), a.cap)
     label = a.label or " ".join([os.path.basename(a.script)] + args[:1])
     real = config.gemini_client

@@ -1836,7 +1836,7 @@ def _resume_cast_log(log_path: str, frames_per_shot: int) -> dict:
 
 SPEAKER_ATTRIBUTION_SYSTEM_PROMPT = """You are a film dialogue editor. You are given a batch of subtitle lines from a film, each with the characters known to be on-screen around that moment (candidates), plus neighboring lines for conversational context.
 
-For each line, decide who is speaking.
+For each line, decide who is speaking. Each candidate is given as `name (display name: sex, age, build, hair; what they wear in this scene)`, candidates separated by `|`; answer with the `name` before the parenthesis.
 
 Return a JSON object with an "assignments" array. Each entry has:
 - "line": the line index (integer)
@@ -1885,6 +1885,28 @@ def _candidate_characters_for_line(line: dict, shots: list[dict],
     return candidates
 
 
+def candidate_clauses(line: dict, shots: list[dict], candidates: list[str], traits: dict, scenes: list[dict]) -> str:
+    """Stage 4's candidate text: ``name (who is who)`` per candidate, ``|``-separated.
+
+    Research 0050 step 2: display name plus one distinguishing clause (sex, age, build, hair, and
+    the costume of the scene the line starts in), instead of the first 60 characters of the
+    description, which read the same for every person.
+    """
+    import speaker_voices
+
+    hit = [s for s in shots if s["start_s"] < line["end_s"] and s["end_s"] > line["start_s"]]
+    first = min(hit, key=lambda s: s["start_s"])["index"] if hit else None
+    out = []
+    for name in candidates:
+        t = traits.get(name)
+        if t is None:
+            out.append(name)
+            continue
+        costume = speaker_voices.costume_at(scenes, first, name) if first is not None else None
+        out.append(f"{name} ({speaker_voices.who_is_who(t, costume)})")
+    return " | ".join(out)
+
+
 def run_stage4(args):
     """Stage 4: Attribute each dialog line to a character via Gemini."""
     from google.genai import types
@@ -1909,8 +1931,10 @@ def run_stage4(args):
         sys.exit(0)
 
     valid_names = {c["name"] for c in characters}
-    descriptions = {c["name"]: c["description"] for c in characters}
     shot_character_map = _build_shot_character_map(characters)
+    import speaker_voices
+    traits = {c["name"]: speaker_voices.traits_of(c) for c in characters}
+    scenes = speaker_voices.load_costume_scenes(output_dir)
 
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key and GEMINI_BACKEND != "vertex":
@@ -1930,9 +1954,7 @@ def run_stage4(args):
             line = dialog[i]
             candidates = _candidate_characters_for_line(line, shots, shot_character_map,
                                                         getattr(args, "candidate_pad", 0))
-            candidate_desc = ", ".join(
-                f"{name} ({descriptions.get(name, '')[:60]})" for name in candidates
-            ) or "(none on screen)"
+            candidate_desc = candidate_clauses(line, shots, candidates, traits, scenes) or "(none on screen)"
             lines_text.append(
                 f"Line {i}: \"{line['text']}\"\n  Candidates: {candidate_desc}"
             )
@@ -2105,6 +2127,15 @@ def main():
                     help="Also offer the characters of the N shots either side of a line's own shots "
                          "as its candidates (default 0; research 0050 addendum)")
     s4.set_defaults(func=run_stage4)
+
+    import speaker_voices
+    sv = subparsers.add_parser(
+        "voices", help="After stage4: voice traits per line from the film's audio, the pick made in code")
+    sv.add_argument("output_dir", help="Encode dir with speakers.json from stage4")
+    sv.add_argument("--video", required=True, help="Source film (its audio is extracted to OUTPUT_DIR/audio.wav)")
+    sv.add_argument("--candidate-pad", type=int, default=0, metavar="N", help="As in stage4")
+    sv.add_argument("--workers", type=int, default=4, help="Batches asked at once")
+    sv.set_defaults(func=speaker_voices.run_voices)
 
     # Cast pass (after stage 3): who is on screen, from the keyframes
     sc = subparsers.add_parser(
