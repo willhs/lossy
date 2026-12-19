@@ -2,7 +2,10 @@
 
 Run on budgie from the lossy checkout the run will use:
 
-    .venv/bin/python docs/research/0048-sw4-dress-rehearsal/check_ready.py ~/lossy-runs/star_wars_iv_v3
+    uv run python docs/research/0048-sw4-dress-rehearsal/check_ready.py ~/lossy-runs/star_wars_iv_v7
+
+`--before-speech` is for the pass before `decode.py --speech` is paid for: lines with no clip yet
+only WARN, everything else still FAILs (so a run dir with no voice_map.json stops there).
 
 The run dir is research 0050's automated encode output (ADR 0011: no manual tweaks). The
 render is native 1280x704 (two-stage LTX-2.5, no --ltx-one-stage, no --scale at the stitch).
@@ -75,9 +78,45 @@ def by_name(data: dict) -> dict:
     return {c["name"]: c for c in chars} if isinstance(chars, list) else chars
 
 
+def voice_status(voice_map: dict, speakers: dict) -> tuple[bool | None, str]:
+    """Whether `decode.py --speech` would cast the film, not read it all in one voice.
+
+    It falls back to the single `--speech-voice` for any speaker it cannot look up, so a missing
+    or all-null voice_map.json (or no speakers.json) is a FAIL. A few unmapped speakers only WARN.
+    A speaker mapped to null is a silent design and is fine.
+    """
+    if not any(speakers.values()):
+        return False, "speakers.json is missing or names nobody: every line would use the fallback voice"
+    if not any(voice_map.values()):
+        return False, ("voice_map.json is missing or casts nobody: every line would use the fallback "
+                       "voice (make it with `voice_casting.py`, on a machine with Gemini access)")
+    unvoiced = sorted({c for c in speakers.values() if c and c not in voice_map})
+    n_unvoiced = sum(1 for c in speakers.values() if c in unvoiced)
+    return (not unvoiced or None,
+            f"{len(voice_map)} voices; {n_unvoiced} lines by {unvoiced or 'nobody'} use the fallback voice")
+
+
+def speech_status(dialog: list[dict], progress: dict, before_speech: bool) -> tuple[bool | None, str]:
+    """Whether every dialog line has a speech clip, or never can.
+
+    A line the TTS provider's content filter refused stays silent: ADR 0011 bans rewording it, so
+    it only WARNs. Any other line with no clip FAILs, or WARNs with `before_speech`.
+    """
+    done = set(progress["completed"])
+    refused = set(progress.get("rejected", [])) - done
+    missing = [i for i in range(len(dialog)) if i not in done and i not in refused]
+    chars_left = sum(len(dialog[i]["text"]) for i in missing)
+    ok = (None if before_speech else False) if missing else (None if refused else True)
+    return ok, (f"{len(done)}/{len(dialog)} done; {len(refused)} refused by the content filter (silent); "
+                f"{len(missing)} left, {chars_left} chars (~${chars_left * 0.05 / 1000:.2f} fal ElevenLabs); "
+                f"progress fingerprint {progress.get('encode_fingerprint')}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir")
+    ap.add_argument("--before-speech", action="store_true",
+                    help="speech not generated yet: lines with no clip WARN instead of FAIL")
     ap.add_argument("--no-fetch", action="store_true")
     ap.add_argument("--env-template", default=DEFAULT_TEMPLATE,
                     help="env template the run's keys come from (default .env.sw4.tpl); its keys are "
@@ -118,22 +157,12 @@ def main() -> int:
     style = manifest.load_style_prefix(run)
     check("style line from the encode (shots.json style_prefix)", bool(style), style or "missing")
 
-    # 3. speech: every dialog line voiced before the stitch
+    # 3. speech: a cast voice map, and every dialog line voiced before the stitch
     sp_path = manifest.speech_progress_path(run)
     sp = load_json(sp_path) if os.path.exists(sp_path) else {"completed": [], "encode_fingerprint": None}
-    done = set(sp["completed"])
-    missing = [i for i in range(len(dialog)) if i not in done]
-    chars_left = sum(len(dialog[i]["text"]) for i in missing)
-    check("speech covers every dialog line", not missing,
-          f"{len(done)}/{len(dialog)} done; {len(missing)} left, {chars_left} chars "
-          f"(~${chars_left * 0.05 / 1000:.2f} fal ElevenLabs); progress fingerprint "
-          f"{sp.get('encode_fingerprint')}")
-    vm = manifest.load_voice_map(run)
-    speakers = manifest.load_speakers(run)
-    unvoiced = sorted({c for c in speakers.values() if c and c not in vm})
-    n_unvoiced = sum(1 for c in speakers.values() if c in unvoiced)
-    check("every attributed speaker has a voice", not unvoiced or None,
-          f"{len(vm)} voices; {n_unvoiced} lines by {unvoiced or 'nobody'} use the fallback voice")
+    check("speech covers every dialog line", *speech_status(dialog, sp, a.before_speech))
+    check("every attributed speaker has a voice",
+          *voice_status(manifest.load_voice_map(run), manifest.load_speakers(run)))
 
     # 4. keyframe-phase inputs, checked as prepare() checks them
     try:

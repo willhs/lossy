@@ -21,14 +21,16 @@ screenquote HyperSwap engine as the window experiments. No API key or paid servi
 All writes go to a separate post-production directory; the canonical run remains read-only.
 The engine only enables ONNX's CPUExecutionProvider.
 
-The 13 Dec check found the canonical registry and shots on budgie, and the four swap weights
-under `~/projects/screenquote/state/face_swap_models` there. The Mac's screenquote venv has
-OpenCV, numpy and onnxruntime; its engine is at screenquote commit `12867d7`.
+The shots, registry, sheets and film come from the run dir,
+`budgie:~/lossy-runs/star_wars_iv_v7`, and the swap weights from
+`~/projects/screenquote/state/face_swap_models` on budgie. The Mac's screenquote venv has
+OpenCV, numpy and onnxruntime; the staging was rehearsed with its engine at commit `03fec87`
+(20 Dec: the engine loaded and ran detection on the staged weights).
 YuNet/SFace in `LOSSY_FACE_MODELS` are not the post-pass's weights: it needs SCRFD, ArcFace,
 HyperSwap and BiSeNet. The sheets must be the final run's accepted sheets, not actor portraits
-or the Mac's old registry. Currently budgie has portraits but no `*_sheet.png`; keyframe
-preparation writes these to `characters/`. Check again after the render. A missing sheet
-is printed and that character is not swapped; zero eligible sheets is an error.
+or an older registry. The v7 run dir has none until the render's keyframe preparation writes
+`characters/*_sheet.png`. A missing sheet is printed and that character is not swapped; zero
+eligible sheets is an error.
 
 Will explicitly authorized read-only copying out of primary checkouts for this task.
 Runtime copies and footage for the rehearsal live in this job's `evidence/`, outside git.
@@ -36,48 +38,29 @@ No swapped video, model weights, or resolved credential is committed.
 
 ## After the real stitch
 
-Run from a checkout containing this change. Provision an isolated runtime once by copying
-screenquote's existing venv and engine; no project dependency is added. The following is for
-the Mac shell and reads the final film from the real run directory on budgie:
+The commands are part C of
+[the one launch page](README.md#the-run-as-it-will-be-launched); they are not repeated here.
+They copy screenquote's venv and engine into an isolated runtime (no project dependency is added)
+and are safe to paste again: `rsync -a` keeps mtimes, so an unchanged input does not invalidate
+the plan. Do not update screenquote between attempts, since the engine's content is part of the
+plan.
+
+The input filename comes from `manifest.reconstructed_path`: run dir name, keyframe strategy,
+native audio. Use the stitched film, not a scene video.
+
+The commands below need these, from a checkout of lossy:
 
 ```bash
-POST=$HOME/lossy-post/sw4
-SQ=$HOME/projects/screenquote
-mkdir -p "$POST/runtime" "$POST/run" "$POST/result"
-cp -R "$SQ/.venv" "$POST/runtime/venv"
-cp "$SQ/screenquote_web/face_swap_engine.py" "$POST/runtime/face_swap_engine.py"
-scp -r budgie:projects/screenquote/state/face_swap_models "$POST/runtime/models"
-scp budgie:lossy-runs/star_wars_iv_v2/shots.json "$POST/run/"
-scp budgie:lossy-runs/star_wars_iv_v2/characters.json "$POST/run/"
-scp -r budgie:lossy-runs/star_wars_iv_v2/characters "$POST/run/characters"
-scp budgie:lossy-runs/star_wars_iv_v2/star_wars_iv_v2_reconstructed_runpod-ltx25-keyframe+native.mp4 "$POST/run/input.mp4"
-
-export PYTHONDONTWRITEBYTECODE=1
-export LOSSY_FACE_SWAP_ENGINE=$POST/runtime/face_swap_engine.py
+POST=$HOME/lossy-post/sw4-v7
+export PYTHONDONTWRITEBYTECODE=1 LOSSY_FACE_SWAP_ENGINE=$POST/runtime/face_swap_engine.py
 PY=$POST/runtime/venv/bin/python
-N=$($PY -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["shots"]))' "$POST/run/shots.json")
-
-# Inspect sheet names before rendering; ordinary NAME.png portraits do not count.
-find "$POST/run/characters" -name '*_sheet.png' -print
-
-# Foreground and bounded. On macOS /usr/bin/time -l reports wall seconds and max RSS bytes.
-# timeout is installed on the rehearsal Mac. Keep the log and OUT.mp4.parts/ until QC passes.
-/usr/bin/time -l timeout -s TERM -k 30s 21600 \
-  "$PY" tools/face_swap.py "$POST/run/input.mp4" "$POST/run" 0 "$N" \
-    "$POST/runtime/models" "$POST/result/sw4-swapped.mp4" --jobs 3 \
-  > "$POST/result/swap.log" 2>&1
+N=2070
 ```
-
-The input filename comes from `manifest.reconstructed_path`: film basename, keyframe strategy,
-native audio. Use the stitched film, not a scene video. `N` is read from the final encode
-(2,070 in the checked copy), not the stale 2,012/2,069 task title.
-Copy into empty staging directories once; on resume skip every `cp`/`scp` above. Copying the
-source again changes its mtime and deliberately invalidates the plan.
 
 ## Stop, resume and wrong-person repair
 
 Interrupt with Ctrl-C or let the timeout send TERM. Exit 124 means the timeout stopped work;
-it does not mean all parts are done. Run exactly the same timed swap command again. Complete
+it does not mean all parts are done. Paste part C again. Complete
 parts are kept; only unfinished parts are rendered. Each part covers whole shots, nominally
 60 seconds; a long shot can make it longer. `--jobs` may be changed between attempts.
 

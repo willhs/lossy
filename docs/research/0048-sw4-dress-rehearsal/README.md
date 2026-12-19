@@ -1,7 +1,7 @@
 ---
 id: 0048-sw4-dress-rehearsal
 type: note
-purpose: "$0 dress rehearsal of the Star Wars IV full run on budgie: every stage's inputs and dry-run, what would stop it, what it costs and how long it takes, and a go/no-go list for 13 Dec 2026."
+purpose: "The one current launch page for the Star Wars IV full run ('The run as it will be launched', 20 Dec 2026), after the record of the $0 dress rehearsal on budgie (9-10 Dec): stage inputs, dry runs, costs and go/no-go."
 scope: ["research", "full-run", "decode", "stitch", "speech", "capped-run", "preflight", "budgie"]
 tags: ["research", "dress-rehearsal", "star-wars", "full-run", "go-no-go", "cost", "wall-time"]
 related:
@@ -21,6 +21,10 @@ Confidence tags: **observed** (run here), **source** (read in code or docs), **i
 (arithmetic from those).
 
 ## Answer
+
+> **To launch, use only [The run as it will be launched](#the-run-as-it-will-be-launched)**
+> (updated 20 Dec). Everything else here is the dated record of 9-13 Dec: its run dirs, flags,
+> costs and dates are out of date.
 
 > **Update, 10 Dec:** see "Go/no-go, 10 Dec 2026" near the end. It is NO-GO until the pre-spawn
 > secrets template is settled (G1, task `1c0df348`). Everything else checks out.
@@ -53,53 +57,122 @@ check below was re-run on `c6b5d96`. Run task `0725e309` still has an open subta
 
 ## The run as it will be launched
 
-> **Update, 17 Dec 2026 (task `ec53191d`, research
-> [0050](../0050-sw4-automated-name-free-encode/README.md)).** The run now reads
-> `~/lossy-runs/star_wars_iv_v3`: every input made by automated encode steps and used as written
-> (ADR 0011, no manual tweaks). `star_wars_iv_v2` is kept untouched as the old hand-fixed baseline. The style
-> line is in `shots.json` (`encode.py style`), so `--style-prefix` is gone. The render is **native
-> 1280x704** (Will, 17 Dec): no `--ltx-one-stage`, no `--scale` at the stitch. Two-stage costs more
-> pod time than 0030's one-stage measure: about 1.7x by 0025's per-clip ratio (20.5 vs 11.8 s),
-> so roughly **$38 RunPod instead of $22** **[inferred, not measured on SW4]**. Every dialogue line
-> needs speech again (new speakers and voices), about $2.6 of fal for 1,298 lines.
+**This is the one launch page (20 Dec 2026).** It replaces every earlier command: the older
+sections of this note, research 0030 and the notes on task `0725e309` are a dated record. The run
+reads `budgie:~/lossy-runs/star_wars_iv_v7`: research
+[0050](../0050-sw4-automated-name-free-encode/README.md)'s automated encode (ADR 0011, no manual
+tweaks) with speakers frozen at v7 ([0051](../0051-speaker-gate-strategy-memo/README.md)). It
+renders at **native 1280x704**, with the style line from `shots.json` and the film-wide costume
+file ([0049](../0049-film-wide-costume-lines/research.md)).
 
-From task `0725e309` (Will, 22-23 Nov, and the 9 Dec registry note) and 0030's command, with
-the 17 Dec changes. On budgie, from `~/projects/lossy` (never a job worktree), under the job's 1Password
-token:
+**Do not start without Will's GO.** Task `0725e309` is on hold, and job `08db840b` stays
+unscheduled until Will moves it.
+
+Before the block:
+
+- [ ] Will's GO.
+- [ ] `voice_map.json` is in the v7 run dir (task `7d9c888b`: `voice_casting.py` on a machine with
+      Gemini, then copy the file in). Without it step 1 FAILs: the whole film would be one voice.
+- [ ] No `speech/` in the run dir from before that voice map (old clips are not re-voiced; delete
+      `speech/` and `speech_progress.json` if there is one). There is none today.
+- [ ] RunPod balance of $62 or more for a $60 cap, auto-reload off. fal balance of $3 or more.
+- [ ] No other paid job on the RunPod account until the run ends.
+- [ ] Set `CAP` to the smaller of 60 and (RunPod balance - 2), for example `CAP=60`.
+
+Run it in `bash` on both machines (budgie's zsh chokes on pasted `#` comments), **one part at a
+time**: B after A's run has ended, C after B. Each part is a subshell that stops at its first
+failure, so a part pasted too early does nothing.
 
 ```bash
-cd ~/projects/lossy                     # must be at main (git pull --ff-only)
-RUN=$HOME/lossy-runs/star_wars_iv_v3    # research 0050's automated encode inputs
+# ---- A. budgie: check, speech, check, launch the video --------------------------------------
+(
+set -eu
+: "${CAP:?set CAP to the smaller of 60 and (RunPod balance - 2)}"
+cd ~/projects/lossy                                   # never a job worktree
+git pull --ff-only
+RUN=$HOME/lossy-runs/star_wars_iv_v7
 export LOSSY_FACE_MODELS=$HOME/lossy-runs/face_models
+CHECK=docs/research/0048-sw4-dress-rehearsal/check_ready.py
 
-# 0. Go/no-go machine checks ($0; expect 0 FAIL once step 1 is done)
-op run --env-file .env.sw4.tpl -- .venv/bin/python docs/research/0048-sw4-dress-rehearsal/check_ready.py $RUN
-
-# 1. Speech for every dialogue line (fal, ~$2.6, outside capped_run). Exits nonzero if it stops early (365cbd6)
-op run --env-file .env.sw4.tpl -- uv run python decode.py $RUN --speech
-
-# 2. Video at native 1280x704, detached so it outlives the job session, then manager_wait
+# 1. Machine checks before any money. Stops on any FAIL.
+op run --env-file .env.sw4.tpl -- uv run python $CHECK $RUN --before-speech
+# 2. Speech (fal, ~$2.7). Exit 7 = only refused or failed lines are left; step 3 says which.
+op run --env-file .env.sw4.tpl -- uv run python decode.py $RUN --speech || [ $? -eq 7 ]
+# 3. The same checks, speech now required. A line that failed (not refused): paste A again.
+op run --env-file .env.sw4.tpl -- uv run python $CHECK $RUN
+# 4. Video, detached so it outlives the shell or the job session
 MANAGER_KEEP_PROCESS=1 setsid nohup op run --env-file .env.sw4.tpl -- \
-  uv run python tools/capped_run.py --cap 60 --margin 0.5 --no-project --output-dir $RUN \
-    --progress $RUN/decode_progress_runpod-ltx25-keyframe.json --total-shots 2070 --shots $RUN/shots.json \
+  uv run python tools/capped_run.py --cap "$CAP" ${BASELINE:+--baseline $BASELINE} --margin 0.5 --no-project \
+    --output-dir $RUN --progress $RUN/decode_progress_runpod-ltx25-keyframe.json \
+    --total-shots 2070 --shots $RUN/shots.json \
     -- uv run python decode.py $RUN --strategy runpod-ltx25-keyframe --keyframe-generator pod \
        --costume-file $RUN/costumes.json \
-  > $RUN/capped_run.log 2>&1 < /dev/null &
+  >> $RUN/capped_run.log 2>&1 < /dev/null &
+)
 
-# 3. Stitch (local ffmpeg, $0): native audio + speech, clips already 1280x704
+# ---- B. budgie, once the log ends "FINAL rc=0": stitch ($0, native audio + speech) ----------
+(
+set -eu
+cd ~/projects/lossy
+RUN=$HOME/lossy-runs/star_wars_iv_v7
+grep 'FINAL rc=' $RUN/capped_run.log | tail -1 | grep 'FINAL rc=0[ ;]'
 uv run python decode.py $RUN --strategy runpod-ltx25-keyframe --stitch --audio-strategy native
+)
+
+# ---- C. the Mac, after B: face swap on the CPU ($0); paste again to resume ------------------
+(
+set -eu
+[ "$(uname)" = Darwin ]
+cd ~/projects/lossy                                   # a checkout at main; nothing is written in it
+SRC=budgie:lossy-runs/star_wars_iv_v7
+SQ=$HOME/projects/screenquote
+POST=$HOME/lossy-post/sw4-v7
+mkdir -p $POST/runtime $POST/run $POST/result
+rsync -a $SQ/.venv/ $POST/runtime/venv/
+rsync -a $SQ/screenquote_web/face_swap_engine.py $POST/runtime/
+rsync -a budgie:projects/screenquote/state/face_swap_models/ $POST/runtime/models/
+rsync -a $SRC/shots.json $POST/run/
+rsync -a $SRC/characters.json $POST/run/
+rsync -a $SRC/characters/ $POST/run/characters/        # the sheets the render drew
+rsync -a $SRC/star_wars_iv_v7_reconstructed_runpod-ltx25-keyframe+native.mp4 $POST/run/input.mp4
+export PYTHONDONTWRITEBYTECODE=1 LOSSY_FACE_SWAP_ENGINE=$POST/runtime/face_swap_engine.py
+PY=$POST/runtime/venv/bin/python
+N=$($PY -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["shots"]))' $POST/run/shots.json)
+timeout -s TERM -k 30s 21600 $PY tools/face_swap.py $POST/run/input.mp4 $POST/run 0 $N \
+  $POST/runtime/models $POST/result/sw4-swapped.mp4 --jobs 3 >> $POST/result/swap.log 2>&1
+)
 ```
 
-capped_run's exit codes are now 0 (done), 3 (cap), 4 (no progress), 5 (pod not confirmed gone)
-and 7 (only shots that failed every try are left; with a pod still up it now says so, 365cbd6).
-`--no-project` stays as 0030 had it: the projection would stop the run at $60, not at the real
-cost.
+**While A's run is going.** A Manager job waits with `manager_wait` (`timer`,
+`rewake_in_seconds` 14400, `max_rewakes` 30 **on every call**; the job needs `secrets=true`), then
+checks `pgrep -af tools/capped_run.py` and `tail $RUN/capped_run.log`.
 
-**Costume lock on (Will, 13 Dec).** `--costume-file $RUN/costumes.json` is the film-wide file of
-[0049](../0049-film-wide-costume-lines/research.md), already in the run dir. The checkout needs
-0049's code (pull first): older code refuses a multi-scene file before any pod. A dry run prints
-`Costume lines: 1095 of 2070 shots; in 1412 of 1412 video prompts, 692 of 692 keyframe editor
-prompts`. Keep the flag on every resume.
+**If it stops early.** capped_run's exit codes: 0 done, 3 cap, 4 no progress, 5 pod not confirmed
+gone (check the RunPod console first), 6 balance unreadable, 7 only shots that failed every try
+are left. After fixing the cause, paste A again with `BASELINE` set to the figure in the log's
+**first** `baseline $` line, plus any top-up since, so the cap keeps counting from the start.
+Finished clips and speech are skipped. If a check FAILs on pod journal claims (a reboot), confirm
+in the RunPod console that no pod is left, then see `uv run python -m pod_journal list $RUN`.
+
+**After C.** QC and wrong-person repair are in the [face-swap runbook](face-swap-runbook.md). The
+film is `~/lossy-post/sw4-v7/result/sw4-swapped.mp4`. Publishing is Will's.
+
+**Expected.** Dry run on a copy of v7, 20 Dec: 2,070 shots as 2,687 clips (126.3 min), 703
+keyframe shots, at most 745 klein images, costume lines on 1,127 shots, 1,298 lines to speak
+(~$2.69). **RunPod about $40 and 60-65 h of pod time [inferred, never measured on SW4]**: 0030's
+one-stage clip time times 1.7 (0025's two-stage ratio) on a secure A40. On a dearer fallback GPU
+the run can reach the cap first; it then stops with exit 3 and resumes.
+
+**Dry run of 20 Dec** (part A on budgie against a scratch clone and a scratch copy of v7, with a
+stub `op` so nothing paid could start):
+
+| `check_ready.py` run | Result | FAILs, and why |
+|---|---|---|
+| `--before-speech`, v7 as it is | 1 FAIL, 3 WARN, 14 PASS; part A stopped | no `voice_map.json`: expected until task `7d9c888b` |
+| without the flag | 2 FAIL, 2 WARN, 14 PASS | the same, and speech 0 of 1,298: step 2 makes it at launch |
+| `--before-speech`, copy with a placeholder voice map | 0 FAIL, 3 WARN, 15 PASS | none; WARNs are speech not yet made and two keys unset outside `op run` |
+
+budgie's own checkout was still at `1dffb7a`, 22 commits behind main; part A pulls it.
 
 ## Stage by stage
 
@@ -376,6 +449,9 @@ now cover both.
 - `runpod/comfyui:latest` has not changed in a way that `ensure_comfyui_version` cannot fix.
 
 ### Resume and watch (for the run job)
+
+> Superseded 20 Dec: see "If it stops early" under
+> [The run as it will be launched](#the-run-as-it-will-be-launched).
 
 ```bash
 # after manager_wait(condition_type=timer, rewake_in_seconds=14400, max_rewakes=30), every time:

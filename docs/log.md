@@ -86,3 +86,6 @@ Fixed four defects found in 0050 (`1dffb7a`: `ask_surviving` split-on-refusal so
 
 ## [2026-12-20] research | 0051 speaker gate memo and 0050 task 0025 Light-ASD addendum
 `research/0051-speaker-gate-strategy-memo/README.md` (`e36c7d3`) shows 35 lines cannot judge gate B, notes speaker swaps rank below face/costume/cast/shot errors, and recommends freezing SW4 speakers at v7 (`voice_casting.py` next), retiring gate B, and measuring film-wide accuracy on screenplay-aligned evaluation labels. `speaker_sight.py` (`encode.py sight`, Light-ASD + SFace, task `0025`) fused with seeded voices (`sw4_v9`, 21/35, LOO 25.5) also failed gate B and is off by default / not recommended.
+
+## [2026-12-20] prune | one current SW4 launch page (research 0048)
+`research/0048-sw4-dress-rehearsal/README.md`, "The run as it will be launched", is now the only live launch command: one block (check, speech, `capped_run`, stitch, face swap) for `star_wars_iv_v7` at native 1280x704. The face-swap runbook points at it and no longer copies from v2; `check_ready.py` FAILs on a missing or empty `voice_map.json` and gains `--before-speech`. The rest of 0048 is a dated record.
