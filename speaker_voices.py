@@ -284,10 +284,14 @@ def run_voices(args) -> None:
     with open(manifest.characters_path(out_dir)) as f:
         characters = json.load(f)["characters"]
     text_path = os.path.join(out_dir, TEXT_PICKS_FILE)
+    speakers = manifest.speakers_path(out_dir)
+    if os.path.exists(speakers):
+        with open(speakers) as f:
+            fresh = "voices" not in json.load(f)    # no "voices" key: stage4 wrote it, (re)keep it
+        if fresh:
+            shutil.copyfile(speakers, text_path)
     if not os.path.exists(text_path):
-        if not os.path.exists(manifest.speakers_path(out_dir)):
-            sys.exit("Error: speakers.json not found. Run stage4 first.")
-        shutil.copyfile(manifest.speakers_path(out_dir), text_path)
+        sys.exit("Error: speakers.json not found. Run stage4 first.")
     with open(text_path) as f:
         text_data = json.load(f)
     text_picks = {int(k): v.get("character") for k, v in text_data.get("assignments", {}).items()}

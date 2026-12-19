@@ -245,6 +245,12 @@ def test_run_voices_writes_traits_and_picks_and_is_idempotent(tmp_path, monkeypa
     assert client.models.generate_content.call_count == 1
     assert json.loads((tmp_path / "speakers.json").read_text()) == out
 
+    # stage4 run again: its new text picks replace the kept ones
+    (tmp_path / "speakers.json").write_text(json.dumps({"format": "v1", "model": "m", "assignments": {
+        "0": {"character": "han", "confidence": 0.9}}}))
+    sv.run_voices(args)
+    assert json.loads((tmp_path / "speakers.json").read_text())["assignments"]["0"]["text_pick"] == "han"
+
 
 # --- the ledger books audio at the audio price ---------------------------------------------------
 
