@@ -1,0 +1,5 @@
+when	decision	why	evidence	result
+2026-12-20	Trial runs the real stage 3, not v3 registry + grafted entries	A re-encode re-runs stage 3, so the trial predicts it best; cost: other descriptions also drift	stage3 ledger $0.027 in v3	chosen
+2026-12-20	Full display-name match in dialogue, not first names	Single tokens collide with ordinary words (0052 name strip: Red, Two)	dialogue scan: Uncle Owen in 302,303,309,616,617	chosen
+2026-12-20	Dialogue names only add missing characters, never grow existing shot lists	A spoken name is not proof the person is on screen	-	chosen
+2026-12-20	Strangers get first-class N ids in the cast answer	The old schema had only registry ids, so every person seen was pushed to the closest one	CAST_SYSTEM_PROMPT before this change	chosen
