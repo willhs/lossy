@@ -355,6 +355,7 @@ def neighbour_votes(vecs: Mapping[int, np.ndarray], text_picks: Mapping[int, str
 # ---------------------------------------------------------------------------
 
 MIN_SEEDS = 2      # a name gets a voice only from at least this many certain lines
+SEED = "seed: certain line"   # the basis of a seed's pick
 
 
 def seed_lines(vecs: Mapping[int, np.ndarray], text_picks: Mapping[int, str | None],
@@ -408,7 +409,7 @@ def pick_seeded(i: int, vec: np.ndarray | None, text_pick: str | None, cands: li
     compared, so a line whose text pick has none (or is not a candidate, e.g. narrator) keeps
     ``fallback`` rather than being forced onto a name that merely has seeds."""
     if i in seeds:
-        return Pick(seeds[i], "seed: certain line")
+        return Pick(seeds[i], SEED)
     if vec is None or text_pick not in cands or text_pick not in cents:
         return fallback
     scored = [c for c in cands if c in cents]
@@ -612,6 +613,20 @@ def run_voices(args) -> None:
                                 "distinct_turns": getattr(args, "distinct_turns", True),
                                 "voices": {n: c.seeds for n, c in sorted(cents.items())}}
         print(f"Seeded: {len(seeds)} certain lines, {len(cents)} named voices")
+        if getattr(args, "sight", False):
+            import speaker_sight
+            if not os.path.exists(os.path.join(out_dir, speaker_sight.SIGHT_FILE)):
+                sys.exit(f"Error: --sight needs {speaker_sight.SIGHT_FILE} (run `encode.py sight` first).")
+            tracks, lines_done = speaker_sight.load_tracks(out_dir)
+            sight, sight_info = speaker_sight.line_sights(tracks, characters, cands)
+            rule = speaker_sight.DEFAULT_RULE
+            before = picks
+            picks = speaker_sight.fuse(picks, sight, cands, speaker_sight.voice_orders(emb.vecs, cands, cents), rule)
+            sight_info.update({"rule": rule.label, "lines_done": len(lines_done),
+                               "changed": sum(picks[i].character != before[i].character for i in picks)})
+            embed_info["sight"] = sight_info
+            print(f"Sight: {sight_info['named_tracks']} of {len(tracks)} face tracks named, "
+                  f"{sight_info['changed']} picks changed ({rule.label})")
     text_assign = text_data.get("assignments", {})
     data = {
         "format": "v1",

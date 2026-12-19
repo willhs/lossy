@@ -1,0 +1,70 @@
+ 797 window1 narrator              1.29s  #0:-0.47/h116                            | What are you talking about?
+ 798 window1 narrator              1.92s  #2:+0.12/h117 #3:-1.17/h120              | She's the one in the message. We gotta help her.
+ 799 window1 narrator              2.88s  #4:-1.72/h117 #5:+0.50/h122              | Don't get any funny ideas. The old man wants us to
+ 800 fixed   luke_skywalker        3.29s  #6:-0.79/h101 #7:-0.66/h54               | He didn't know she was here. Find a way into that 
+ 801 window1 stormtrooper          1.32s  #10:-0.85/h89 #11:-0.89/h53              | They're gonna execute her.
+ 802 fixed   luke_skywalker        3.59s  #12:-0.74/h29 #13:-1.30/h36 #14:-0.28/h42 | You said you didn't want to just wait to be captur
+ 803 fixed   han_solo              3.09s  #15:+0.02/h80 #16:-1.89/h91              | Marching into the detention area is not what I had
+ 804 window1 stormtrooper          1.67s  #17:-1.16/h82 #18:-0.01/h82              | But they're gonna kill her.
+ 805 window1 stormtrooper          1.38s  #21:-0.23/h83 #22:-0.46/h68              | She's rich.
+ 806 window1 stormtrooper          1.42s  #23:-0.74/h96 #24:-1.58/h94              | Rich?
+ 807 window1 stormtrooper          4.04s  #25:-1.95/h97 #26:-0.08/h91              | Rich, powerful. If you were to rescue her, the rew
+ 808 window1 stormtrooper           2.4s  #27:-1.01/h97 #28:-2.26/h96 #29:-0.48/h84 | Well, more well than you can imagine.
+ 809 fixed   han_solo               2.0s  #30:+0.40/h95 #31:-0.28/h92              | I don't know. I can imagine quite a bit.
+ 810 window1 stormtrooper          1.25s  #32:-1.50/h89 #33:-0.56/h86              | You'll get it.
+ 811 window1 stormtrooper           1.5s  #36:-2.18/h84 #37:-1.72/h87              | You will.
+ 812 window1 stormtrooper          2.47s  #38:-0.13/h86 #39:-0.88/h88              | All right, kid. You better be right about this.
+ 813 window1 stormtrooper          1.25s  #42:-0.96/h114                           | What's your plan?
+ 814 fixed   luke_skywalker         2.5s  #43:-0.97/h69 #44:-2.43/h88              | 3PO, hand me those binders there, will you?
+ 815 window1 stormtrooper          1.42s  #45:-1.84/h66 #46:-2.71/h98              | Okay.
+ 816 fixed   luke_skywalker        1.96s  #47:-2.06/h44 #48:-1.75/h68 #49:-1.22/h142 | Now, I'm gonna put these on you.
+ 817 window1 han_solo              3.21s  #50:-1.35/h46 #51:-0.49/h59 #52:-1.07/h34 | Okay, Han, you put those on.
+ 818 window1 luke_skywalker        2.51s  #53:+0.26/h91                            | Don't worry, Chewie. I think I know what he has in
+ 819 window1 c_3po                 2.42s  -                                        | Master Luke, sir, pardon me for asking...
+ 820 window1 c_3po                 3.26s  -                                        | but what should R2 and I do if we're discovered he
+ 821 window1 stormtrooper          2.72s  #56:+0.03/h83 #57:-1.27/h46              | And hope they don't have blasters.
+ 822 window1 c_3po                 2.04s  #58:-1.13/h53                            | That isn't very reassuring.
+ 823 window1 stormtrooper          4.63s  #59:-2.88/h31 #60:-1.97/h31              | 517 to scan control. 517 to scan control.
+ 824 fixed   luke_skywalker        2.33s  #61:-1.76/h60                            | I can't see a thing in this helmet.
+ 959 fixed   han_solo              1.16s  #62:-0.81/h42                            | Chewie, come here.
+ 960 window2 princess_leia_organa  2.75s  #64:-0.14/h185                           | I don't know who you are or where you came from...
+ 961 window2 princess_leia_organa  2.84s  #65:+0.35/h185 #66:-1.92/h201 #67:-2.34/h143 | but from now on, you do as I tell you, okay?
+ 962 window2 han_solo              2.91s  #68:-1.37/h36 #69:-0.34/h60 #70:-0.45/h70 | Look, Your Worshipfulness, let's get one thing str
+ 963 window2 han_solo              2.67s  #71:-0.89/h65 #72:-0.79/h48 #73:-0.24/h60 | I take orders from just one person... me.
+ 964 fixed   princess_leia_organa  1.92s  #74:-0.89/h47 #75:-0.54/h57 #76:-0.93/h53 | It's a wonder you're still alive.
+ 965 fixed   princess_leia_organa  3.21s  #77:-0.47/h76 #78:-0.72/h55 #79:-1.82/h55 | Will somebody get this big walking carpet out of m
+ 966 window2 han_solo               2.3s  #80:-0.40/h98 #81:-0.78/h64              | No reward is worth this.
+ 967 window2 obi_wan_ben_kenobi    1.91s  -                                        | Give me regular reports, please.
+ 968 window2 stormtrooper          1.08s  -                                        | Right.
+ 969 window2 narrator              1.69s  #82:-1.14/h28                            | Do you know what's going on?
+ 970 fixed   stormtrooper          2.04s  -                                        | You seen that new VT-16?
+ 971 fixed   stormtrooper          2.46s  -                                        | Yeah. Some of the other guys were telling me about
+ 972 fixed   stormtrooper          1.92s  -                                        | They say it's quite a thing to see.
+ 973 fixed   stormtrooper          2.01s  #84:-0.76/h24                            | What was that?
+ 974 fixed   stormtrooper          3.25s  #85:-1.85/h35                            | It's nothing. Outgassing. Don't worry about it.
+ 975 fixed   luke_skywalker        1.21s  #86:-0.48/h52                            | C-3PO, do you copy?
+ 976 fixed   c_3po                 1.08s  -                                        | Yes, sir.
+ 977 fixed   c_3po                 1.02s  -                                        | For the moment.
+ 978 window2 c_3po                 2.38s  -                                        | We're in the main hangar across from the ship.
+ 979 fixed   luke_skywalker        1.63s  -                                        | We're right above you. Stand by.
+ 980 window2 princess_leia_organa   2.8s  #87:-2.52/h42 #88:-1.70/h30 #89:-1.00/h50 #90:-1.15/h48 #91:-0.74/h45 | You came in that thing? You're braver than I thoug
+ 981 fixed   han_solo               2.0s  #92:-0.79/h52 #93:-0.81/h50 #94:-0.83/h42 | Nice. Come on.
+ 982 window2 stormtrooper           1.8s  #95:-2.49/h27 #96:-1.64/h26              | It's them. Blast them.
+ 983 window2 han_solo              1.79s  #97:-2.53/h28                            | Get back to the ship!
+ 984 fixed   princess_leia_organa  1.11s  -                                        | He certainly has courage.
+ 985 fixed   luke_skywalker        3.71s  #98:-0.45/h82 #99:-1.55/h76              | What good will it do us if he gets himself killed?
+ 986 fixed   han_solo               2.0s  -                                        | I think we took a wrong turn.
+
+lines 56: no face 13, one face 12, more 31
+ 813 window1 face=luke_skywalker       label=stormtrooper         asd=silent    RIGHT
+ 818 window1 face=han_solo             label=luke_skywalker       asd=speaking  wrong
+ 822 window1 face=c_3po                label=c_3po                asd=silent    wrong
+ 824 fixed   face=imperial_officer     label=luke_skywalker       asd=silent    RIGHT
+ 959 fixed   face=chewbacca            label=han_solo             asd=silent    RIGHT
+ 960 window2 face=princess_leia_organa label=princess_leia_organa asd=silent    wrong
+ 973 fixed   face=obi_wan_ben_kenobi   label=stormtrooper         asd=silent    RIGHT
+ 974 fixed   face=obi_wan_ben_kenobi   label=stormtrooper         asd=silent    RIGHT
+ 975 fixed   face=luke_skywalker       label=luke_skywalker       asd=silent    wrong
+ 983 window2 face=han_solo             label=han_solo             asd=silent    wrong
+
+probe: ASD right on 5/10 single-face lines (50%); wrong 5 (50%, stop line > 60%); masked faces 1

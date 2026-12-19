@@ -1580,6 +1580,7 @@ fidelity = [
     { name = "torch" },
 ]
 speakers = [
+    { name = "python-speech-features" },
     { name = "speechbrain" },
     { name = "torch" },
     { name = "torchaudio" },
@@ -1599,6 +1600,7 @@ requires-dist = [
     { name = "numpy" },
     { name = "open-clip-torch", marker = "extra == 'fidelity'", specifier = ">=4.2.2" },
     { name = "opencv-python" },
+    { name = "python-speech-features", marker = "extra == 'speakers'", specifier = ">=0.6" },
     { name = "replicate" },
     { name = "runpod" },
     { name = "scenedetect" },
@@ -2975,6 +2977,12 @@ sdist = { url = "https://files.pythonhosted.org/packages/94/01/979e98d542a70714b
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1b/d0/397f9626e711ff749a95d96b7af99b9c566a9bb5129b8e4c10fc4d100304/python_multipart-0.0.22-py3-none-any.whl", hash = "sha256:2b2cd894c83d21bf49d702499531c7bafd057d730c201782048f7945d82de155", size = 24579, upload-time = "2026-01-25T10:15:54.811Z" },
 ]
+
+[[package]]
+name = "python-speech-features"
+version = "0.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ff/d1/94c59e20a2631985fbd2124c45177abaa9e0a4eee8ba8a305aa26fc02a8e/python_speech_features-0.6.tar.gz", hash = "sha256:a0aebf746464bc929dc3162cb369d7ff967c398c5120ddf5fb40a65f01b92b11", size = 5588, upload-time = "2017-08-16T01:46:13.644Z" }
 
 [[package]]
 name = "pyyaml"

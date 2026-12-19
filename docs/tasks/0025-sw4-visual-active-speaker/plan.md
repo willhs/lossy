@@ -88,23 +88,23 @@ named by face.
 
 ## Phase 1: Light-ASD scoring and the probe
 
-- [ ] Create `speaker_sight.py`: Light-ASD model (vendored architecture, MIT notice), loader from
+- [x] Create `speaker_sight.py`: Light-ASD model (vendored architecture, MIT notice), loader from
   `LOSSY_ASD_MODEL`, span reader (ffmpeg 25 fps frames + 16 kHz audio), IoU tracker, per-track ASD
   score and SFace embedding, `run_sight` writing `visual_tracks.npz` (with `--lines a-b` for a range)
-- [ ] Wire `encode.py sight` subcommand
-- [ ] Run `sight` on the labelled windows of a scratch copy of v8; write `asd_probe.py` (research
+- [x] Wire `encode.py sight` subcommand
+- [x] Run `sight` on the labelled windows of a scratch copy of v8; write `asd_probe.py` (research
   0050 dir) listing single-face labelled lines, a crop montage for eye labels (kept in workspace
   evidence, not git), and the probe score
-- [ ] Gate: if ASD is wrong on > 60% of single-face lines -> write the research addendum, stop.
+- [x] Gate: if ASD is wrong on > 60% of single-face lines -> write the research addendum, stop. Result: wrong on 5 of 10 (50%), continue (evidence_0025/asd_probe.txt)
 
 ## Phase 2: Face names and fusion (pure, tested)
 
-- [ ] `face_seeds`, `face_centroids`, `name_tracks`, `line_sight`, `FusionRule`, `pick_sighted` in
+- [x] `face_seeds`, `face_centroids`, `name_tracks`, `line_sight`, `FusionRule`, `pick_sighted` in
   `speaker_sight.py`
-- [ ] `tests/test_speaker_sight.py`: tracker linking/cut, seeds (one person + one face only;
+- [x] `tests/test_speaker_sight.py`: tracker linking/cut, seeds (one person + one face only;
   designs never), naming threshold, fusion cases (override, seed protected, silent move, design
   ignored, non-candidate ignored) with literal expected names
-- [ ] `voices --sight` applies `pick_sighted` after `distinct_turns`, records `sight` info in speakers.json
+- [x] `voices --sight` applies `pick_sighted` after `distinct_turns`, records `sight` info in speakers.json
 - [ ] Run: `uv run --extra speakers pytest tests/test_speaker_sight.py tests/test_speaker_voices.py -q` — pass
 
 ## Phase 3: Run sw4_v9 and score

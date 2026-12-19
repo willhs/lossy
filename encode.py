@@ -2148,6 +2148,9 @@ def main():
                          "and give other lines the nearest named voice among their candidates (task 0023)")
     sv.add_argument("--no-distinct-turns", dest="distinct_turns", action="store_false",
                     help="With --seeded: let two turns of one split subtitle keep the same name (task 0024)")
+    sv.add_argument("--sight", action="store_true",
+                    help="With --seeded: let who is seen speaking (visual_tracks.npz, `encode.py sight`) "
+                         "change the voice pick (task 0025)")
     sv.set_defaults(func=speaker_voices.run_voices)
 
     ve = subparsers.add_parser(
@@ -2156,6 +2159,17 @@ def main():
     ve.add_argument("--video", required=True, help="Source film (its audio is extracted to OUTPUT_DIR/audio.wav)")
     import speaker_embed
     ve.set_defaults(func=speaker_embed.run_voice_embed)
+
+    sg = subparsers.add_parser(
+        "sight", help="Before voices --sight: face tracks scored by Light-ASD per dialog line "
+                      "(task 0025; needs --extra speakers, LOSSY_ASD_MODEL, LOSSY_FACE_MODELS)")
+    sg.add_argument("output_dir", help="Encode dir with shots.json")
+    sg.add_argument("--video", required=True, help="Source film")
+    sg.add_argument("--lines", help="Only these dialog lines, e.g. 797-824,959-986 (default: all)")
+    sg.add_argument("--crops", metavar="DIR", help="Also write one face crop per track here (never into git)")
+    sg.add_argument("--fresh", action="store_true", help="Ignore an existing visual_tracks.npz")
+    import speaker_sight
+    sg.set_defaults(func=speaker_sight.run_sight)
 
     sd = subparsers.add_parser(
         "split-dialog", help="Split an existing encode's two-speaker subtitles into one line per turn (task 0024)")

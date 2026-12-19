@@ -27,6 +27,7 @@ speakers = [
     "torch>=2.15.0",
     "torchaudio",
     "speechbrain>=1.1",
+    "python-speech-features>=0.6",
 ]
 
 [tool.uv]

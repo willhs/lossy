@@ -1,0 +1,1225 @@
+{
+  "lines": [
+    {
+      "line": 797,
+      "dialog_line": 841,
+      "trust": "window1",
+      "label": "narrator",
+      "text": "What are you talking about?",
+      "dur": 1.29,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 0,
+          "score": -0.47,
+          "height": 116,
+          "frames": 29
+        }
+      ]
+    },
+    {
+      "line": 798,
+      "dialog_line": 843,
+      "trust": "window1",
+      "label": "narrator",
+      "text": "She's the one in the message. We gotta help her.",
+      "dur": 1.92,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 2,
+          "score": 0.12,
+          "height": 117,
+          "frames": 48
+        },
+        {
+          "id": 3,
+          "score": -1.17,
+          "height": 120,
+          "frames": 48
+        }
+      ]
+    },
+    {
+      "line": 799,
+      "dialog_line": 844,
+      "trust": "window1",
+      "label": "narrator",
+      "text": "Don't get any funny ideas. The old man wants us to",
+      "dur": 2.88,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 4,
+          "score": -1.72,
+          "height": 117,
+          "frames": 60
+        },
+        {
+          "id": 5,
+          "score": 0.5,
+          "height": 122,
+          "frames": 72
+        }
+      ]
+    },
+    {
+      "line": 800,
+      "dialog_line": 845,
+      "trust": "fixed",
+      "label": "luke_skywalker",
+      "text": "He didn't know she was here. Find a way into that ",
+      "dur": 3.29,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 6,
+          "score": -0.79,
+          "height": 101,
+          "frames": 83
+        },
+        {
+          "id": 7,
+          "score": -0.66,
+          "height": 54,
+          "frames": 61
+        }
+      ]
+    },
+    {
+      "line": 801,
+      "dialog_line": 847,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "They're gonna execute her.",
+      "dur": 1.32,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 10,
+          "score": -0.85,
+          "height": 89,
+          "frames": 33
+        },
+        {
+          "id": 11,
+          "score": -0.89,
+          "height": 53,
+          "frames": 33
+        }
+      ]
+    },
+    {
+      "line": 802,
+      "dialog_line": 848,
+      "trust": "fixed",
+      "label": "luke_skywalker",
+      "text": "You said you didn't want to just wait to be captur",
+      "dur": 3.59,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 12,
+          "score": -0.74,
+          "height": 29,
+          "frames": 23
+        },
+        {
+          "id": 13,
+          "score": -1.3,
+          "height": 36,
+          "frames": 90
+        },
+        {
+          "id": 14,
+          "score": -0.28,
+          "height": 42,
+          "frames": 90
+        }
+      ]
+    },
+    {
+      "line": 803,
+      "dialog_line": 849,
+      "trust": "fixed",
+      "label": "han_solo",
+      "text": "Marching into the detention area is not what I had",
+      "dur": 3.09,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 15,
+          "score": 0.02,
+          "height": 80,
+          "frames": 78
+        },
+        {
+          "id": 16,
+          "score": -1.89,
+          "height": 91,
+          "frames": 78
+        }
+      ]
+    },
+    {
+      "line": 804,
+      "dialog_line": 850,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "But they're gonna kill her.",
+      "dur": 1.67,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 17,
+          "score": -1.16,
+          "height": 82,
+          "frames": 42
+        },
+        {
+          "id": 18,
+          "score": -0.01,
+          "height": 82,
+          "frames": 42
+        }
+      ]
+    },
+    {
+      "line": 805,
+      "dialog_line": 852,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "She's rich.",
+      "dur": 1.38,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 21,
+          "score": -0.23,
+          "height": 83,
+          "frames": 34
+        },
+        {
+          "id": 22,
+          "score": -0.46,
+          "height": 68,
+          "frames": 34
+        }
+      ]
+    },
+    {
+      "line": 806,
+      "dialog_line": 853,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "Rich?",
+      "dur": 1.42,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 23,
+          "score": -0.74,
+          "height": 96,
+          "frames": 36
+        },
+        {
+          "id": 24,
+          "score": -1.58,
+          "height": 94,
+          "frames": 36
+        }
+      ]
+    },
+    {
+      "line": 807,
+      "dialog_line": 854,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "Rich, powerful. If you were to rescue her, the rew",
+      "dur": 4.04,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 25,
+          "score": -1.95,
+          "height": 97,
+          "frames": 101
+        },
+        {
+          "id": 26,
+          "score": -0.08,
+          "height": 91,
+          "frames": 101
+        }
+      ]
+    },
+    {
+      "line": 808,
+      "dialog_line": 856,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "Well, more well than you can imagine.",
+      "dur": 2.4,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 27,
+          "score": -1.01,
+          "height": 97,
+          "frames": 33
+        },
+        {
+          "id": 28,
+          "score": -2.26,
+          "height": 96,
+          "frames": 61
+        },
+        {
+          "id": 29,
+          "score": -0.48,
+          "height": 84,
+          "frames": 24
+        }
+      ]
+    },
+    {
+      "line": 809,
+      "dialog_line": 857,
+      "trust": "fixed",
+      "label": "han_solo",
+      "text": "I don't know. I can imagine quite a bit.",
+      "dur": 2.0,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 30,
+          "score": 0.4,
+          "height": 95,
+          "frames": 50
+        },
+        {
+          "id": 31,
+          "score": -0.28,
+          "height": 92,
+          "frames": 50
+        }
+      ]
+    },
+    {
+      "line": 810,
+      "dialog_line": 858,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "You'll get it.",
+      "dur": 1.25,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 32,
+          "score": -1.5,
+          "height": 89,
+          "frames": 31
+        },
+        {
+          "id": 33,
+          "score": -0.56,
+          "height": 86,
+          "frames": 31
+        }
+      ]
+    },
+    {
+      "line": 811,
+      "dialog_line": 860,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "You will.",
+      "dur": 1.5,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 36,
+          "score": -2.18,
+          "height": 84,
+          "frames": 38
+        },
+        {
+          "id": 37,
+          "score": -1.72,
+          "height": 87,
+          "frames": 38
+        }
+      ]
+    },
+    {
+      "line": 812,
+      "dialog_line": 861,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "All right, kid. You better be right about this.",
+      "dur": 2.47,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 38,
+          "score": -0.13,
+          "height": 86,
+          "frames": 62
+        },
+        {
+          "id": 39,
+          "score": -0.88,
+          "height": 88,
+          "frames": 62
+        }
+      ]
+    },
+    {
+      "line": 813,
+      "dialog_line": 863,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "What's your plan?",
+      "dur": 1.25,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 42,
+          "score": -0.96,
+          "height": 114,
+          "frames": 32
+        }
+      ]
+    },
+    {
+      "line": 814,
+      "dialog_line": 864,
+      "trust": "fixed",
+      "label": "luke_skywalker",
+      "text": "3PO, hand me those binders there, will you?",
+      "dur": 2.5,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 43,
+          "score": -0.97,
+          "height": 69,
+          "frames": 32
+        },
+        {
+          "id": 44,
+          "score": -2.43,
+          "height": 88,
+          "frames": 18
+        }
+      ]
+    },
+    {
+      "line": 815,
+      "dialog_line": 865,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "Okay.",
+      "dur": 1.42,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 45,
+          "score": -1.84,
+          "height": 66,
+          "frames": 36
+        },
+        {
+          "id": 46,
+          "score": -2.71,
+          "height": 98,
+          "frames": 24
+        }
+      ]
+    },
+    {
+      "line": 816,
+      "dialog_line": 866,
+      "trust": "fixed",
+      "label": "luke_skywalker",
+      "text": "Now, I'm gonna put these on you.",
+      "dur": 1.96,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 47,
+          "score": -2.06,
+          "height": 44,
+          "frames": 20
+        },
+        {
+          "id": 48,
+          "score": -1.75,
+          "height": 68,
+          "frames": 25
+        },
+        {
+          "id": 49,
+          "score": -1.22,
+          "height": 142,
+          "frames": 49
+        }
+      ]
+    },
+    {
+      "line": 817,
+      "dialog_line": 867,
+      "trust": "window1",
+      "label": "han_solo",
+      "text": "Okay, Han, you put those on.",
+      "dur": 3.21,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 50,
+          "score": -1.35,
+          "height": 46,
+          "frames": 81
+        },
+        {
+          "id": 51,
+          "score": -0.49,
+          "height": 59,
+          "frames": 74
+        },
+        {
+          "id": 52,
+          "score": -1.07,
+          "height": 34,
+          "frames": 62
+        }
+      ]
+    },
+    {
+      "line": 818,
+      "dialog_line": 868,
+      "trust": "window1",
+      "label": "luke_skywalker",
+      "text": "Don't worry, Chewie. I think I know what he has in",
+      "dur": 2.51,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 53,
+          "score": 0.26,
+          "height": 91,
+          "frames": 63
+        }
+      ]
+    },
+    {
+      "line": 819,
+      "dialog_line": 869,
+      "trust": "window1",
+      "label": "c_3po",
+      "text": "Master Luke, sir, pardon me for asking...",
+      "dur": 2.42,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 820,
+      "dialog_line": 870,
+      "trust": "window1",
+      "label": "c_3po",
+      "text": "but what should R2 and I do if we're discovered he",
+      "dur": 3.26,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 821,
+      "dialog_line": 872,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "And hope they don't have blasters.",
+      "dur": 2.72,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 56,
+          "score": 0.03,
+          "height": 83,
+          "frames": 51
+        },
+        {
+          "id": 57,
+          "score": -1.27,
+          "height": 46,
+          "frames": 18
+        }
+      ]
+    },
+    {
+      "line": 822,
+      "dialog_line": 873,
+      "trust": "window1",
+      "label": "c_3po",
+      "text": "That isn't very reassuring.",
+      "dur": 2.04,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 58,
+          "score": -1.13,
+          "height": 53,
+          "frames": 41
+        }
+      ]
+    },
+    {
+      "line": 823,
+      "dialog_line": 874,
+      "trust": "window1",
+      "label": "stormtrooper",
+      "text": "517 to scan control. 517 to scan control.",
+      "dur": 4.63,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 59,
+          "score": -2.88,
+          "height": 31,
+          "frames": 24
+        },
+        {
+          "id": 60,
+          "score": -1.97,
+          "height": 31,
+          "frames": 71
+        }
+      ]
+    },
+    {
+      "line": 824,
+      "dialog_line": 875,
+      "trust": "fixed",
+      "label": "luke_skywalker",
+      "text": "I can't see a thing in this helmet.",
+      "dur": 2.33,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 61,
+          "score": -1.76,
+          "height": 60,
+          "frames": 19
+        }
+      ]
+    },
+    {
+      "line": 959,
+      "dialog_line": 1029,
+      "trust": "fixed",
+      "label": "han_solo",
+      "text": "Chewie, come here.",
+      "dur": 1.16,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 62,
+          "score": -0.81,
+          "height": 42,
+          "frames": 29
+        }
+      ]
+    },
+    {
+      "line": 960,
+      "dialog_line": 1031,
+      "trust": "window2",
+      "label": "princess_leia_organa",
+      "text": "I don't know who you are or where you came from...",
+      "dur": 2.75,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 64,
+          "score": -0.14,
+          "height": 185,
+          "frames": 69
+        }
+      ]
+    },
+    {
+      "line": 961,
+      "dialog_line": 1032,
+      "trust": "window2",
+      "label": "princess_leia_organa",
+      "text": "but from now on, you do as I tell you, okay?",
+      "dur": 2.84,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 65,
+          "score": 0.35,
+          "height": 185,
+          "frames": 28
+        },
+        {
+          "id": 66,
+          "score": -1.92,
+          "height": 201,
+          "frames": 42
+        },
+        {
+          "id": 67,
+          "score": -2.34,
+          "height": 143,
+          "frames": 42
+        }
+      ]
+    },
+    {
+      "line": 962,
+      "dialog_line": 1033,
+      "trust": "window2",
+      "label": "han_solo",
+      "text": "Look, Your Worshipfulness, let's get one thing str",
+      "dur": 2.91,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 68,
+          "score": -1.37,
+          "height": 36,
+          "frames": 16
+        },
+        {
+          "id": 69,
+          "score": -0.34,
+          "height": 60,
+          "frames": 73
+        },
+        {
+          "id": 70,
+          "score": -0.45,
+          "height": 70,
+          "frames": 73
+        }
+      ]
+    },
+    {
+      "line": 963,
+      "dialog_line": 1034,
+      "trust": "window2",
+      "label": "han_solo",
+      "text": "I take orders from just one person... me.",
+      "dur": 2.67,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 71,
+          "score": -0.89,
+          "height": 65,
+          "frames": 44
+        },
+        {
+          "id": 72,
+          "score": -0.79,
+          "height": 48,
+          "frames": 48
+        },
+        {
+          "id": 73,
+          "score": -0.24,
+          "height": 60,
+          "frames": 67
+        }
+      ]
+    },
+    {
+      "line": 964,
+      "dialog_line": 1035,
+      "trust": "fixed",
+      "label": "princess_leia_organa",
+      "text": "It's a wonder you're still alive.",
+      "dur": 1.92,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 74,
+          "score": -0.89,
+          "height": 47,
+          "frames": 13
+        },
+        {
+          "id": 75,
+          "score": -0.54,
+          "height": 57,
+          "frames": 48
+        },
+        {
+          "id": 76,
+          "score": -0.93,
+          "height": 53,
+          "frames": 43
+        }
+      ]
+    },
+    {
+      "line": 965,
+      "dialog_line": 1036,
+      "trust": "fixed",
+      "label": "princess_leia_organa",
+      "text": "Will somebody get this big walking carpet out of m",
+      "dur": 3.21,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 77,
+          "score": -0.47,
+          "height": 76,
+          "frames": 70
+        },
+        {
+          "id": 78,
+          "score": -0.72,
+          "height": 55,
+          "frames": 81
+        },
+        {
+          "id": 79,
+          "score": -1.82,
+          "height": 55,
+          "frames": 23
+        }
+      ]
+    },
+    {
+      "line": 966,
+      "dialog_line": 1037,
+      "trust": "window2",
+      "label": "han_solo",
+      "text": "No reward is worth this.",
+      "dur": 2.3,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 80,
+          "score": -0.4,
+          "height": 98,
+          "frames": 58
+        },
+        {
+          "id": 81,
+          "score": -0.78,
+          "height": 64,
+          "frames": 58
+        }
+      ]
+    },
+    {
+      "line": 967,
+      "dialog_line": 1038,
+      "trust": "window2",
+      "label": "obi_wan_ben_kenobi",
+      "text": "Give me regular reports, please.",
+      "dur": 1.91,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 968,
+      "dialog_line": 1039,
+      "trust": "window2",
+      "label": "stormtrooper",
+      "text": "Right.",
+      "dur": 1.08,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 969,
+      "dialog_line": 1040,
+      "trust": "window2",
+      "label": "narrator",
+      "text": "Do you know what's going on?",
+      "dur": 1.69,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 82,
+          "score": -1.14,
+          "height": 28,
+          "frames": 42
+        }
+      ]
+    },
+    {
+      "line": 970,
+      "dialog_line": 1042,
+      "trust": "fixed",
+      "label": "stormtrooper",
+      "text": "You seen that new VT-16?",
+      "dur": 2.04,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 971,
+      "dialog_line": 1043,
+      "trust": "fixed",
+      "label": "stormtrooper",
+      "text": "Yeah. Some of the other guys were telling me about",
+      "dur": 2.46,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 972,
+      "dialog_line": 1044,
+      "trust": "fixed",
+      "label": "stormtrooper",
+      "text": "They say it's quite a thing to see.",
+      "dur": 1.92,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 973,
+      "dialog_line": 1045,
+      "trust": "fixed",
+      "label": "stormtrooper",
+      "text": "What was that?",
+      "dur": 2.01,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 84,
+          "score": -0.76,
+          "height": 24,
+          "frames": 18
+        }
+      ]
+    },
+    {
+      "line": 974,
+      "dialog_line": 1046,
+      "trust": "fixed",
+      "label": "stormtrooper",
+      "text": "It's nothing. Outgassing. Don't worry about it.",
+      "dur": 3.25,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 85,
+          "score": -1.85,
+          "height": 35,
+          "frames": 52
+        }
+      ]
+    },
+    {
+      "line": 975,
+      "dialog_line": 1048,
+      "trust": "fixed",
+      "label": "luke_skywalker",
+      "text": "C-3PO, do you copy?",
+      "dur": 1.21,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 86,
+          "score": -0.48,
+          "height": 52,
+          "frames": 30
+        }
+      ]
+    },
+    {
+      "line": 976,
+      "dialog_line": 1049,
+      "trust": "fixed",
+      "label": "c_3po",
+      "text": "Yes, sir.",
+      "dur": 1.08,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 977,
+      "dialog_line": 1051,
+      "trust": "fixed",
+      "label": "c_3po",
+      "text": "For the moment.",
+      "dur": 1.02,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 978,
+      "dialog_line": 1052,
+      "trust": "window2",
+      "label": "c_3po",
+      "text": "We're in the main hangar across from the ship.",
+      "dur": 2.38,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 979,
+      "dialog_line": 1053,
+      "trust": "fixed",
+      "label": "luke_skywalker",
+      "text": "We're right above you. Stand by.",
+      "dur": 1.63,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 980,
+      "dialog_line": 1054,
+      "trust": "window2",
+      "label": "princess_leia_organa",
+      "text": "You came in that thing? You're braver than I thoug",
+      "dur": 2.8,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 87,
+          "score": -2.52,
+          "height": 42,
+          "frames": 16
+        },
+        {
+          "id": 88,
+          "score": -1.7,
+          "height": 30,
+          "frames": 39
+        },
+        {
+          "id": 89,
+          "score": -1.0,
+          "height": 50,
+          "frames": 70
+        },
+        {
+          "id": 90,
+          "score": -1.15,
+          "height": 48,
+          "frames": 70
+        },
+        {
+          "id": 91,
+          "score": -0.74,
+          "height": 45,
+          "frames": 49
+        }
+      ]
+    },
+    {
+      "line": 981,
+      "dialog_line": 1055,
+      "trust": "fixed",
+      "label": "han_solo",
+      "text": "Nice. Come on.",
+      "dur": 2.0,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 92,
+          "score": -0.79,
+          "height": 52,
+          "frames": 18
+        },
+        {
+          "id": 93,
+          "score": -0.81,
+          "height": 50,
+          "frames": 26
+        },
+        {
+          "id": 94,
+          "score": -0.83,
+          "height": 42,
+          "frames": 36
+        }
+      ]
+    },
+    {
+      "line": 982,
+      "dialog_line": 1056,
+      "trust": "window2",
+      "label": "stormtrooper",
+      "text": "It's them. Blast them.",
+      "dur": 1.8,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 95,
+          "score": -2.49,
+          "height": 27,
+          "frames": 16
+        },
+        {
+          "id": 96,
+          "score": -1.64,
+          "height": 26,
+          "frames": 14
+        }
+      ]
+    },
+    {
+      "line": 983,
+      "dialog_line": 1057,
+      "trust": "window2",
+      "label": "han_solo",
+      "text": "Get back to the ship!",
+      "dur": 1.79,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 97,
+          "score": -2.53,
+          "height": 28,
+          "frames": 14
+        }
+      ]
+    },
+    {
+      "line": 984,
+      "dialog_line": 1059,
+      "trust": "fixed",
+      "label": "princess_leia_organa",
+      "text": "He certainly has courage.",
+      "dur": 1.11,
+      "scored": true,
+      "tracks": []
+    },
+    {
+      "line": 985,
+      "dialog_line": 1060,
+      "trust": "fixed",
+      "label": "luke_skywalker",
+      "text": "What good will it do us if he gets himself killed?",
+      "dur": 3.71,
+      "scored": true,
+      "tracks": [
+        {
+          "id": 98,
+          "score": -0.45,
+          "height": 82,
+          "frames": 75
+        },
+        {
+          "id": 99,
+          "score": -1.55,
+          "height": 76,
+          "frames": 78
+        }
+      ]
+    },
+    {
+      "line": 986,
+      "dialog_line": 1061,
+      "trust": "fixed",
+      "label": "han_solo",
+      "text": "I think we took a wrong turn.",
+      "dur": 2.0,
+      "scored": true,
+      "tracks": []
+    }
+  ],
+  "probe": {
+    "single_face": 10,
+    "right": 5,
+    "rows": [
+      {
+        "line": 813,
+        "trust": "window1",
+        "face": "luke_skywalker",
+        "label": "stormtrooper",
+        "asd_speaking": false,
+        "face_is_speaker": false,
+        "right": true
+      },
+      {
+        "line": 818,
+        "trust": "window1",
+        "face": "han_solo",
+        "label": "luke_skywalker",
+        "asd_speaking": true,
+        "face_is_speaker": false,
+        "right": false
+      },
+      {
+        "line": 822,
+        "trust": "window1",
+        "face": "c_3po",
+        "label": "c_3po",
+        "asd_speaking": false,
+        "face_is_speaker": true,
+        "right": false
+      },
+      {
+        "line": 824,
+        "trust": "fixed",
+        "face": "imperial_officer",
+        "label": "luke_skywalker",
+        "asd_speaking": false,
+        "face_is_speaker": false,
+        "right": true
+      },
+      {
+        "line": 959,
+        "trust": "fixed",
+        "face": "chewbacca",
+        "label": "han_solo",
+        "asd_speaking": false,
+        "face_is_speaker": false,
+        "right": true
+      },
+      {
+        "line": 960,
+        "trust": "window2",
+        "face": "princess_leia_organa",
+        "label": "princess_leia_organa",
+        "asd_speaking": false,
+        "face_is_speaker": true,
+        "right": false
+      },
+      {
+        "line": 973,
+        "trust": "fixed",
+        "face": "obi_wan_ben_kenobi",
+        "label": "stormtrooper",
+        "asd_speaking": false,
+        "face_is_speaker": false,
+        "right": true
+      },
+      {
+        "line": 974,
+        "trust": "fixed",
+        "face": "obi_wan_ben_kenobi",
+        "label": "stormtrooper",
+        "asd_speaking": false,
+        "face_is_speaker": false,
+        "right": true
+      },
+      {
+        "line": 975,
+        "trust": "fixed",
+        "face": "luke_skywalker",
+        "label": "luke_skywalker",
+        "asd_speaking": false,
+        "face_is_speaker": true,
+        "right": false
+      },
+      {
+        "line": 983,
+        "trust": "window2",
+        "face": "han_solo",
+        "label": "han_solo",
+        "asd_speaking": false,
+        "face_is_speaker": true,
+        "right": false
+      }
+    ]
+  }
+}

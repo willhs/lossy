@@ -2,3 +2,7 @@ when	what	why	evidence	result
 2026-12-20	base v9 on v8 (split dialog), not v7	ASD scores a time span; a split turn has its own span and one speaker; stage 2 now splits new encodes	plan.md assumptions	chosen
 2026-12-20	Light-ASD pretrain_AVA weights, architecture vendored, weights via LOSSY_ASD_MODEL	MIT, 1M params, CPU, AVA is film/TV; vendoring the ~150-line net avoids running a cloned repo	github.com/Junhua-Liao/Light-ASD LICENSE	chosen
 2026-12-20	select fusion rule on window 1 (21 lines), score on the 35; LOO beside it	task: pick rule on a held-out split, not the 35 test labels	plan.md assumptions	chosen
+2026-12-20	probe: ASD wrong on 5/10 single-face labelled lines (50%), under the 60% stop line: continue	task stop rule	evidence_0025/asd_probe.txt, probe_eye_labels.json	continue; but 0 of 4 visible speakers scored > 0
+2026-12-20	checked the scorer before trusting it: audio offset sweep, zero audio, frozen face	scores lean negative even on a big talking face; rule out a crop or sync bug first	workspace evidence/diag_crop_*.png; zero audio -3.4, frozen face -2.8, unrelated audio ~ same as real	pipeline sound; model reads speech-present + mouth-moving, not lip sync
+2026-12-20	face names from per-shot cast lists (one person + one face track), designs never	no hand labels (ADR 0011); masks have no lips to read	speaker_sight.face_seeds	chosen
+2026-12-20	fusion family speak_at x protect_seeds x silent_at, 31 rules, pure pick_sighted	small, explainable; negative evidence (pick seen silent) included because ASD leans silent	sight_check.py	chosen
