@@ -488,3 +488,83 @@ filter and stop designs absorbing lines (a design fits only a voice read as non-
 the fallback); (c) step 4, a stronger model, which section 4 priced at about $1.1 and which is
 not approved. Also seen in passing, not caused by this task: both v4 and v5 casting give Red Two
 (a man) a female voice bank name ("Jessica" in v4, "Laura" in v5).
+
+## Addendum, 19 Dec 2026 (later): local voice embeddings and the design guard (task 0022), gate B fails
+
+**Verdict: no-go for gate B.** The best pre-set run is **right 22 of 35, swaps 9, not_cand 3**
+(gate: >= 28, <= 3). That is one line better than v4 and three better than v5, and it stops the
+droids and Chewbacca taking lines, but it is nowhere near the gate. Spend **$0**: no Gemini, fal or
+RunPod call (the run ledger, cap 0, is empty); the embeddings ran on the Mac's CPU in 45 s.
+
+### What was built (all in code, tested without a model: `tests/test_speaker_voices.py`, 47 tests)
+
+- **Design guard** (`speaker_voices.pick_line`): a design the casting rule calls silent
+  (`voice_casting.silent_designs` on stage 4's text picks: R2-D2, Chewbacca, the Jawa) is never
+  picked from the voice and never carried by "same voice as previous"; a design is never the
+  fallback "first fitting" candidate (it is now the first fitting *person*). A speaking design
+  (C-3PO) is still kept when stage 4 picked it.
+- **`encode.py voices --no-ask`**: re-picks from the saved `voice_traits.json` with no client
+  (the v5 sex/age reads, already paid for, are reused).
+- **`encode.py voice-embed OUT --video FILM`** (`speaker_embed.py`, optional extra `speakers`):
+  one SpeechBrain ECAPA-TDNN (VoxCeleb, Apache-2.0) vector per subtitle line from the film mix,
+  plus one per half of each line of 3 s or more -> `voice_embeddings.npz` (vectors only, no audio).
+- **Pure functions** in `speaker_voices`: `calibrate` (label-free cuts: "same" = 95th percentile of
+  cosines between lines read as opposite sexes; "different" = 10th percentile of the cosines between
+  the two halves of one line), `turn_links` (same/different/unclear vs the line before, replacing
+  Gemini's yes/no when embeddings exist), `neighbour_votes` (for each line, stage 4's picks of
+  every other line at least "same"-close: a film-wide vote). `pick_line` takes the vote first when
+  its winner among the fitting candidates has >= 2 voices and a majority. All weights and cuts were
+  set before the first measurement.
+
+### The probe (before building)
+
+On the 34 reliable lines with a speaker, ECAPA separates voices partly: pair AUC 0.79, nearest
+neighbour 26 of 34. Vocal separation first (demucs) gave AUC 0.80 and 1-NN 24, so it was not used;
+WavLM-base-plus-sv was worse (1-NN 17). Partial separation, so the job went on rather than stopping.
+
+### Run (`sw4_v6`, from `budgie:~/lossy-runs/star_wars_iv_v5`)
+
+Each step re-picked on the copy with `encode.py voices --candidate-pad 2 --no-ask` under
+`run_encode.py --cap 0`, then `speaker_errors.py --pad 2 --old <v2>` (`evidence_0022/`). Rsynced
+to `budgie:~/lossy-runs/star_wars_iv_v6` (no `audio.wav`); `speakers.json` and the npz hash the same
+on both machines, and v5's files on budgie keep their mtimes.
+
+| run (35 reliable lines, pad 2) | right | swap | not_cand | label narrator | R2-D2 / Chewbacca lines film-wide |
+|---|---:|---:|---:|---:|---:|
+| v4 (text only) | 21 | 11 | 2 | 1 | |
+| v5 (Gemini voice pass) | 19 | 12 | 3 | 1 | 44 / 36 |
+| v6 step 1: design guard alone | 21 | 11 | 2 | 1 | 2 / 0 |
+| v6 step 2a: + embedding turn links (votes off) | 17 | 14 | 3 | 1 | 2 / 0 |
+| **v6 step 2b: + neighbour votes (the run, `speakers.json`)** | **22** | **9** | 3 | 1 | 1 / 0 |
+| gate B | >= 28 | <= 3 | | | |
+
+### Why it still fails (`embed_check.py`, `evidence_0022/embed_check.txt`)
+
+- **The embeddings answer "same voice?" well:** the link matches the labels' turn on **27 of 31**
+  lines, where Gemini's yes/no got 19. That part of task 0021's failure is fixed.
+- **But "same voice" is not "who".** A link only says whether the speaker changed. The name still
+  comes from stage 4's text pick, which is wrong for most of the Han/Luke exchange (800-816), so
+  "same voice keeps the previous speaker" carries a wrong name forward and step 2a loses 4 lines.
+  A joint decode of the whole sequence (Viterbi: text pick + vote per line, +/-1 per link) was
+  tried after seeing this, and scored 20 (links) / 21 (links + votes); it was not kept.
+- **The film-wide vote is noisy.** Cosines on the film mix are low (same-speaker halves median 0.38;
+  different-sex pairs 95th percentile 0.16), so the "same" cut admits 14% of different-speaker
+  pairs, and each vote is made of stage 4's picks, which are half wrong on the hard lines.
+- Ablations (diagnostic, chosen after seeing the labels, not used for the gate): sex/age filter
+  with no turn read 22; neighbour votes with no turn read **24**, the best seen, still 4 short.
+- `not_cand` rose from 2 to 3 at line 986: Han is not among its candidates, stage 4 named him
+  anyway (right), and the vote moved the line to a candidate (Luke). The candidate list is unchanged.
+
+### What this means
+
+- **Use v6's `speakers.json` over v4's or v5's** if a render needs one now: it is the best on the
+  labels (22/35) and keeps R2-D2, Chewbacca and the Jawa silent. It does not pass gate B.
+  v6 has **no `voice_map.json`**: v5's (copied in) gave R2-D2 and Chewbacca voices from v5's
+  absorbed lines, and re-casting is a Gemini call ($0.002) this task could not make. Run
+  `voice_casting.py` on v6 before a render; with v6's picks `silent_designs` gives all three `null`.
+- Gate B needs **identity**, not just turn-taking: something that says *which* person a voice
+  cluster is. Options, none run: (a) seed each voice cluster's name from lines where the speaker is
+  certain (alone in shot, a single candidate) instead of all text picks, then propagate along the
+  links; free, and the links are now good enough to carry it; (b) a stronger stage-4 model on the
+  text (section 4 step 4, about $1.1, not approved); (c) cleaner audio for the votes (dialogue stem
+  from a 5.1 source; this file is stereo).

@@ -23,6 +23,11 @@ fidelity = [
     "open-clip-torch>=4.2.2",
     "torch>=2.15.0",
 ]
+speakers = [
+    "torch>=2.15.0",
+    "torchaudio",
+    "speechbrain>=1.1",
+]
 
 [tool.uv]
 override-dependencies = ["tf-keras>=2.16"]

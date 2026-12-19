@@ -1,0 +1,12 @@
+cuts: same >= 0.164, different < 0.141
+cross-sex cosines (different speakers): p50=0.030 p90=0.129 p95=0.164 p99=0.256
+two halves of one line (same speaker):  p10=0.143 p25=0.278 p50=0.380 p75=0.491
+labelled pairs (34 lines): same-speaker mean 0.211, different 0.069, AUC 0.785; share of same-speaker pairs >= same_cut 0.63, of different-speaker pairs 0.14
+turn link matches the labels' turn: embeddings 27/31 (Gemini's yes/no on the same lines: 19)
+right/35 (diagnostic, not used for the gate):
+  text only 21
+  step 1 (design guard, Gemini turn read) 21
+  design guard, no turn read at all 22
+  + embedding links 17
+  + embedding links + neighbour votes (the run) 22
+  neighbour votes, no turn read 24

@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-19
 ---
 
@@ -43,10 +43,10 @@ through the "first fitting candidate" fallback (R2-D2 5 -> 44 lines, Chewbacca 2
 
 ## Success Criteria
 
-- [ ] Design absorption fixed and measured alone
-- [ ] Embedding pass + pick combination, with tests that make no model calls
-- [ ] sw4_v6 run, rsynced, gate B measured
-- [ ] Research 0050 addendum with numbers and go/no-go
+- [x] Design absorption fixed and measured alone
+- [x] Embedding pass + pick combination, with tests that make no model calls
+- [x] sw4_v6 run, rsynced, gate B measured
+- [x] Research 0050 addendum with numbers and go/no-go
 
 ## References
 

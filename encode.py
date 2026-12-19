@@ -2135,7 +2135,20 @@ def main():
     sv.add_argument("--video", required=True, help="Source film (its audio is extracted to OUTPUT_DIR/audio.wav)")
     sv.add_argument("--candidate-pad", type=int, default=0, metavar="N", help="As in stage4")
     sv.add_argument("--workers", type=int, default=4, help="Batches asked at once")
+    sv.add_argument("--no-ask", action="store_true",
+                    help="Re-pick from the saved voice_traits.json only: no model call (task 0022)")
+    sv.add_argument("--no-embeddings", dest="embeddings", action="store_false",
+                    help="Ignore voice_embeddings.npz (use the model's own same-voice read)")
+    sv.add_argument("--no-neighbour-votes", dest="neighbour_votes", action="store_false",
+                    help="With embeddings: turn links only, no film-wide neighbour vote")
     sv.set_defaults(func=speaker_voices.run_voices)
+
+    ve = subparsers.add_parser(
+        "voice-embed", help="Before voices: a local speaker embedding per dialog line (needs --extra speakers)")
+    ve.add_argument("output_dir", help="Encode dir with shots.json")
+    ve.add_argument("--video", required=True, help="Source film (its audio is extracted to OUTPUT_DIR/audio.wav)")
+    import speaker_embed
+    ve.set_defaults(func=speaker_embed.run_voice_embed)
 
     # Cast pass (after stage 3): who is on screen, from the keyframes
     sc = subparsers.add_parser(

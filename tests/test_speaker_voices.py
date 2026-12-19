@@ -12,6 +12,7 @@ import wave
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+import numpy as np
 import pytest
 
 import manifest
@@ -139,7 +140,7 @@ class TestPickLine:
     def test_change_of_voice_moves_off_the_previous_speaker(self):
         # the text model picked Luke twice in a row; the voice says the speaker changed
         p = sv.pick_line("luke", ["luke", "han"], voice(same=False), "luke", TRAITS)
-        assert p == sv.Pick("han", "voice: first fitting candidate")
+        assert p == sv.Pick("han", "voice: first fitting person")
 
     def test_text_pick_stands_when_the_voice_fits(self):
         assert sv.pick_line("han", ["luke", "han"], voice(same=False), "luke", TRAITS).character == "han"
@@ -177,6 +178,116 @@ def test_pick_speakers_skips_lines_with_nothing_and_resets_turns():
                              {2: voice(same=True)}, TRAITS)
     assert set(picks) == {0, 2}
     assert picks[2].character == "han"     # line 1 has nothing, so "same as previous" has no speaker to keep
+
+
+# --- task 0022: designs stop absorbing lines ----------------------------------------------------
+
+R2 = {"name": "r2", "display_name": "R2", "design": True, "shots": [0, 1, 2],
+      "description": "A small domed astromech robot."}
+T2 = {**TRAITS, "r2": sv.traits_of(R2)}
+
+
+class TestDesignsDoNotAbsorbLines:
+    def test_a_design_is_never_the_fallback_for_a_human_voice(self):
+        # v5: the text pick (Leia) did not fit a male voice, so the first fitting candidate, a droid, took it
+        p = sv.pick_line("leia", ["droid", "leia", "han"], voice("male"), None, TRAITS)
+        assert p == sv.Pick("han", "voice: first fitting person")
+
+    def test_only_designs_fit_then_the_text_pick_stands(self):
+        p = sv.pick_line("leia", ["droid", "leia"], voice("male"), None, TRAITS)
+        assert p == sv.Pick("leia", "text: no candidate fits the voice")
+
+    def test_a_speaking_design_is_kept_as_the_text_pick(self):
+        assert sv.pick_line("droid", ["droid", "han"], voice("male"), None, TRAITS).character == "droid"
+
+    def test_a_silent_design_is_never_picked_by_the_voice(self):
+        silent = frozenset({"r2"})
+        assert sv.pick_line("r2", ["r2", "luke"], voice("male"), None, T2, silent).character == "luke"
+        # nor carried by "same voice as previous"
+        assert sv.pick_line("luke", ["r2", "luke"], voice(same=True), "r2", T2, silent).character == "luke"
+
+    def test_film_order_the_droid_does_not_spread(self):
+        text = {0: "r2", 1: "leia", 2: "leia"}
+        cands = {i: ["r2", "leia", "luke"] for i in range(3)}
+        voices = {0: voice("male"), 1: voice("male", same=True), 2: voice("male", same=True)}
+        picks = sv.pick_speakers(3, text, cands, voices, T2, frozenset({"r2"}))
+        assert "r2" not in {p.character for p in picks.values()}
+
+
+# --- task 0022: same speaker from embeddings --------------------------------------------------------
+
+def unit(*xs):
+    v = np.array(xs, dtype=float)
+    return v / np.linalg.norm(v)
+
+
+A, A2, B, C = unit(1, 0, 0), unit(0.95, 0.05, 0), unit(0, 1, 0), unit(0.5, 0.5, 0.7)
+
+
+class TestCalibrate:
+    def test_cuts_from_opposite_sex_reads_and_line_halves(self):
+        vecs = {0: A, 1: B, 2: A2}
+        voices = {0: voice("male"), 1: voice("female"), 2: voice("male")}
+        cuts = sv.calibrate(vecs, voices, half_cosines=[0.9, 0.8, 0.7])
+        assert cuts.same == pytest.approx(max(A @ B, A2 @ B))   # 95th percentile of the two cross cosines
+        assert cuts.diff == pytest.approx(min(0.7, cuts.same))
+
+    def test_no_opposite_sexes_cannot_calibrate(self):
+        with pytest.raises(ValueError):
+            sv.calibrate({0: A}, {0: voice("male")}, [0.9])
+
+
+def test_turn_links_same_different_unclear_and_missing():
+    cuts = sv.Cuts(same=0.9, diff=0.3)
+    vecs = {0: A, 1: A2, 2: B, 3: C, 5: B}
+    links = sv.turn_links(6, vecs, cuts)
+    assert links == {1: True, 2: False, 3: None}    # C is ~0.5-0.6 from B: unclear; 4 has no vector
+
+
+def test_neighbour_votes_count_close_lines_text_picks():
+    cuts = sv.Cuts(same=0.9, diff=0.3)
+    vecs = {0: A, 1: A2, 2: A, 3: B}
+    votes = sv.neighbour_votes(vecs, {0: "han", 1: "han", 2: "luke", 3: "leia"}, cuts)
+    assert votes[2] == {"han": 2}
+    assert votes[0] == {"han": 1, "luke": 1}
+    assert 3 not in votes
+
+
+class TestNeighbourVoteInThePick:
+    def test_a_clear_vote_overrides_the_text_pick(self):
+        p = sv.pick_line("han", ["han", "luke"], voice(), None, TRAITS, votes={"luke": 5, "han": 2})
+        assert p == sv.Pick("luke", "voice: neighbours")
+
+    def test_a_vote_needs_a_majority_and_two_voters(self):
+        tie = {"luke": 3, "han": 3}
+        assert sv.pick_line("han", ["han", "luke"], voice(), None, TRAITS, votes=tie).character == "han"
+        assert sv.pick_line("han", ["han", "luke"], voice(), None, TRAITS, votes={"luke": 1}).character == "han"
+
+    def test_votes_only_reach_fitting_candidates(self):
+        p = sv.pick_line("han", ["han", "leia", "luke"], voice("male"), None, TRAITS, votes={"leia": 9, "luke": 2})
+        assert p.character == "luke"      # Leia does not fit a male voice; Luke has the pool's majority
+
+    def test_links_replace_the_models_same_voice_read(self):
+        text = {0: "luke", 1: "luke", 2: "luke"}
+        cands = {i: ["luke", "han"] for i in range(3)}
+        voices = {i: voice(same=True) for i in range(3)}       # the model's read says one voice throughout
+        picks = sv.pick_speakers(3, text, cands, voices, TRAITS, links={1: False, 2: False})
+        assert [picks[i].character for i in range(3)] == ["luke", "han", "luke"]
+
+
+def test_embeddings_round_trip(tmp_path):
+    path = sv.save_embeddings(str(tmp_path), "m", {3: A, 7: B}, [(A, A2)])
+    assert path.endswith(sv.EMBED_FILE)
+    emb = sv.load_embeddings(str(tmp_path))
+    assert emb.model == "m" and sorted(emb.vecs) == [3, 7]
+    assert emb.half_cosines == [pytest.approx(float(A @ A2))]
+
+
+def test_line_spans_skip_short_lines_and_halve_long_ones():
+    import speaker_embed
+    whole, long = speaker_embed.line_spans([{"start_s": 0, "end_s": 0.3}, {"start_s": 1, "end_s": 2},
+                                           {"start_s": 5, "end_s": 9}])
+    assert sorted(whole) == [1, 2] and long == {2: (5.0, 7.0)}
 
 
 def _wav(seconds: float, rate: int = 16000) -> bytes:
@@ -278,3 +389,26 @@ def test_estimate_counts_audio_by_bytes(run_encode):
     part = types.Part.from_bytes(data=b"\0" * 320_000, mime_type="audio/wav")     # 10 s
     est = run_encode.estimate([types.Content(role="user", parts=[part])])
     assert est == pytest.approx(run_encode.TOKENS_BASE * 0.25e-6 + 321 * 0.50e-6 + 4000 * 1.50e-6)
+
+
+def test_run_voices_no_ask_repicks_from_saved_reads_and_embeddings(tmp_path, monkeypatch):
+    _encode_dir(tmp_path)
+    traits = {"model": "some-other-model", "pad_s": sv.PAD_S, "lines": {
+        str(i): {"sex": "male", "age_band": None, "accent": "", "same_as_previous": True} for i in range(3)}}
+    (tmp_path / sv.TRAITS_FILE).write_text(json.dumps(traits))
+    monkeypatch.setattr("encode_stages._client", lambda: pytest.fail("no model call with --no-ask"))
+    args = argparse.Namespace(output_dir=str(tmp_path), video="unused.mp4", candidate_pad=1, workers=1, no_ask=True)
+    sv.run_voices(argparse.Namespace(**{**vars(args), "embeddings": False}))
+    out = json.loads((tmp_path / "speakers.json").read_text())
+    assert [out["assignments"][k]["character"] for k in "012"] == ["luke"] * 3   # the read says one voice
+    assert out["voices"]["embeddings"] is None
+
+    # embeddings say line 1 is a different voice from 0 and 2 (A, B, A); calibration needs a female read
+    traits["lines"]["1"]["sex"] = "female"
+    (tmp_path / sv.TRAITS_FILE).write_text(json.dumps(traits))
+    (tmp_path / "characters.json").write_text(json.dumps({"characters": [LUKE, HAN, {**LEIA, "shots": [1]}]}))
+    sv.save_embeddings(str(tmp_path), "m", {0: A, 1: B, 2: A2}, [(A, A2)])
+    sv.run_voices(args)
+    out = json.loads((tmp_path / "speakers.json").read_text())
+    assert out["voices"]["embeddings"]["lines"] == 3
+    assert out["assignments"]["1"]["character"] == "leia"

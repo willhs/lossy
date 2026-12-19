@@ -21,9 +21,11 @@ import re
 import shutil
 import sys
 import wave
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
+
+import numpy as np
 
 import manifest
 
@@ -186,41 +188,165 @@ class Pick:
     basis: str
 
 
+MIN_VOTERS = 2     # a neighbour vote decides only with at least this many voices behind its winner
+
+
 def pick_line(text_pick: str | None, cands: list[str], voice: VoiceTraits | None,
-              prev: str | None, traits: Mapping[str, CharacterTraits]) -> Pick:
-    """The rule (plan 0021): same voice keeps the previous speaker; otherwise the text pick if the
-    voice fits it (and it is not the previous speaker on a change of voice), else the first
-    candidate that fits; with nothing that fits, the text pick stands."""
+              prev: str | None, traits: Mapping[str, CharacterTraits],
+              silent: frozenset[str] = frozenset(), votes: Mapping[str, int] | None = None) -> Pick:
+    """The rule (plans 0021, 0022): same voice keeps the previous speaker; else the neighbour vote
+    if it has a clear winner; else the text pick if the voice fits it (and it is not the previous
+    speaker on a change of voice); else the first fitting *person*; with nothing that fits, the
+    text pick stands.
+
+    Design characters (task 0022): one the casting rule calls ``silent`` is never picked by the
+    voice (only a text pick with nothing fitting keeps it), and a design is never the fallback,
+    because a design "fits" any voice and so absorbed human lines (R2-D2 5 -> 44 lines on SW4).
+    ``votes``: how many film-wide neighbours with this voice stage 4 gave to each character."""
     if voice is None:
         return Pick(text_pick, "text: no voice read")
 
     def ok(c: str) -> bool:
-        return c in traits and fits(traits[c], voice)
+        return c in traits and c not in silent and fits(traits[c], voice)
 
     if voice.same_as_previous is True and prev is not None and (prev == "narrator" or (prev in cands and ok(prev))):
         return Pick(prev, "voice: same as previous")
     pool = [c for c in cands if ok(c)]
     if voice.same_as_previous is False and prev in pool:
         pool.remove(prev)
+    if votes:
+        tally = sorted(((votes.get(c, 0), c) for c in pool), key=lambda t: -t[0])
+        total = sum(n for n, _ in tally)
+        if tally and tally[0][0] >= MIN_VOTERS and 2 * tally[0][0] > total:
+            return Pick(tally[0][1], "voice: neighbours")
     if text_pick in pool:
         return Pick(text_pick, "text, voice fits")
-    if pool:
-        return Pick(pool[0], "voice: first fitting candidate")
+    people = [c for c in pool if not traits[c].design]
+    if people:
+        return Pick(people[0], "voice: first fitting person")
     return Pick(text_pick, "text: no candidate fits the voice")
 
 
 def pick_speakers(n_lines: int, text_picks: Mapping[int, str | None], candidates: Mapping[int, list[str]],
-                  voices: Mapping[int, VoiceTraits], traits: Mapping[str, CharacterTraits]) -> dict[int, Pick]:
-    """Every line in film order; each pick may lean on the one before (turn-taking)."""
+                  voices: Mapping[int, VoiceTraits], traits: Mapping[str, CharacterTraits],
+                  silent: frozenset[str] = frozenset(), links: Mapping[int, bool | None] | None = None,
+                  votes: Mapping[int, Mapping[str, int]] | None = None) -> dict[int, Pick]:
+    """Every line in film order; each pick may lean on the one before (turn-taking).
+
+    ``links`` (from voice embeddings, ``turn_links``) replace the model's own "same voice as the
+    previous line?" read wherever they are given: a line with no link is "unclear"."""
     out: dict[int, Pick] = {}
     prev: str | None = None
     for i in range(n_lines):
         if i not in text_picks and i not in voices:
             prev = None
             continue
-        p = pick_line(text_picks.get(i), candidates.get(i, []), voices.get(i), prev, traits)
+        v = voices.get(i)
+        if links is not None:
+            v = replace(v or VoiceTraits("unclear", None, "", None), same_as_previous=links.get(i))
+        p = pick_line(text_picks.get(i), candidates.get(i, []), v, prev, traits, silent,
+                      (votes or {}).get(i))
         out[i] = p
         prev = p.character
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Task 0022: same speaker from voice embeddings (measured distances, not a yes/no read)
+# ---------------------------------------------------------------------------
+
+EMBED_FILE = "voice_embeddings.npz"
+SAME_QUANTILE = 0.95   # same_cut: above 95% of cosines between voices read as opposite sexes
+DIFF_QUANTILE = 0.10   # diff_cut: below 90% of cosines between the two halves of one line
+
+
+@dataclass(frozen=True)
+class Embeddings:
+    model: str
+    vecs: dict[int, np.ndarray]      # line index -> unit vector
+    half_cosines: list[float]        # cosine between the two halves of each long line
+
+
+def load_embeddings(out_dir: str) -> Embeddings:
+    with np.load(os.path.join(out_dir, EMBED_FILE)) as z:
+        vecs = {int(i): v for i, v in zip(z["lines"], z["vecs"])}
+        halves = z["halves"]
+        model = str(z["model"])
+    return Embeddings(model=model, vecs=vecs,
+                      half_cosines=[float(np.dot(a, b)) for a, b in halves] if len(halves) else [])
+
+
+def save_embeddings(out_dir: str, model: str, vecs: Mapping[int, np.ndarray],
+                    halves: Sequence[tuple[np.ndarray, np.ndarray]]) -> str:
+    path = os.path.join(out_dir, EMBED_FILE)
+    lines = sorted(vecs)
+    dim = len(next(iter(vecs.values()))) if vecs else 0
+    tmp = path + ".tmp.npz"
+    np.savez(tmp, model=np.array(model), lines=np.array(lines, dtype=np.int64),
+             vecs=np.array([vecs[i] for i in lines], dtype=np.float32).reshape(len(lines), dim),
+             halves=np.array(halves, dtype=np.float32).reshape(len(halves), 2, dim))
+    os.replace(tmp, path)
+    return path
+
+
+@dataclass(frozen=True)
+class Cuts:
+    same: float     # cosine at or above: same speaker
+    diff: float     # cosine below: a different speaker; between the two: unclear
+
+
+def _quantile(xs: list[float], q: float) -> float:
+    xs = sorted(xs)
+    if not xs:
+        raise ValueError("no cosines to calibrate from")
+    k = min(int(q * len(xs)), len(xs) - 1)
+    return xs[k]
+
+
+def calibrate(vecs: Mapping[int, np.ndarray], voices: Mapping[int, VoiceTraits],
+              half_cosines: Sequence[float]) -> Cuts:
+    """Label-free cuts. Different speakers by construction: two lines whose voices were read as
+    opposite sexes. Same speaker by construction: the two halves of one long line."""
+    male = [vecs[i] for i, v in voices.items() if v.sex == "male" and i in vecs]
+    female = [vecs[i] for i, v in voices.items() if v.sex == "female" and i in vecs]
+    cross = (np.array(male) @ np.array(female).T).ravel().tolist() if male and female else []
+    same = _quantile(cross, SAME_QUANTILE)
+    diff = min(_quantile(list(half_cosines), DIFF_QUANTILE), same)
+    return Cuts(same=same, diff=diff)
+
+
+def _cos(a: np.ndarray, b: np.ndarray) -> float:
+    return float(np.dot(a, b))     # vectors are stored unit-length
+
+
+def turn_links(n_lines: int, vecs: Mapping[int, np.ndarray], cuts: Cuts) -> dict[int, bool | None]:
+    """Same speaker as the line before? True / False / None (unclear, or a line has no vector)."""
+    out: dict[int, bool | None] = {}
+    for i in range(1, n_lines):
+        if i in vecs and i - 1 in vecs:
+            c = _cos(vecs[i], vecs[i - 1])
+            out[i] = True if c >= cuts.same else False if c < cuts.diff else None
+    return out
+
+
+def neighbour_votes(vecs: Mapping[int, np.ndarray], text_picks: Mapping[int, str | None],
+                    cuts: Cuts) -> dict[int, dict[str, int]]:
+    """For each line, the text picks of every other line whose voice is at least ``cuts.same``
+    close: a film-wide vote on whose voice this is."""
+    idx = sorted(vecs)
+    if not idx:
+        return {}
+    close = (np.array([vecs[i] for i in idx]) @ np.array([vecs[i] for i in idx]).T) >= cuts.same
+    np.fill_diagonal(close, False)
+    out: dict[int, dict[str, int]] = {}
+    for r, a in enumerate(idx):
+        tally: dict[str, int] = {}
+        for c in np.flatnonzero(close[r]):
+            name = text_picks.get(idx[c])
+            if name:
+                tally[name] = tally.get(name, 0) + 1
+        if tally:
+            out[a] = tally
     return out
 
 
@@ -296,16 +422,17 @@ def run_voices(args) -> None:
         text_data = json.load(f)
     text_picks = {int(k): v.get("character") for k, v in text_data.get("assignments", {}).items()}
 
-    wav_path = encode.extract_audio(args.video, out_dir)
+    no_ask = getattr(args, "no_ask", False)    # re-pick from the saved reads only: no model call
     traits_path = os.path.join(out_dir, TRAITS_FILE)
     log = {"model": config.ENCODE_MODEL, "pad_s": PAD_S, "lines": {}}
     if os.path.exists(traits_path):
         with open(traits_path) as f:
             prev_log = json.load(f)
-        if prev_log.get("model") == log["model"] and prev_log.get("pad_s") == PAD_S:
+        if no_ask or (prev_log.get("model") == log["model"] and prev_log.get("pad_s") == PAD_S):
             log = prev_log
-    todo = [i for i in range(len(dialog)) if str(i) not in log["lines"]]
-    print(f"Voice traits: {len(dialog) - len(todo)} cached, {len(todo)} to ask, in batches of {BATCH}", flush=True)
+    todo = [] if no_ask else [i for i in range(len(dialog)) if str(i) not in log["lines"]]
+    print(f"Voice traits: {len(log['lines'])} cached, {len(todo)} to ask, in batches of {BATCH}", flush=True)
+    wav_path = encode.extract_audio(args.video, out_dir) if todo else ""
 
     import threading
     lock = threading.Lock()
@@ -335,18 +462,35 @@ def run_voices(args) -> None:
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
         list(pool.map(ask, batches(todo)))
 
+    import voice_casting
+
     voices = {int(k): VoiceTraits(**v) for k, v in log["lines"].items()}
     traits = {c["name"]: traits_of(c) for c in characters}
     cast = encode._build_shot_character_map(characters)
     cands = {i: encode._candidate_characters_for_line(line, shots, cast, args.candidate_pad)
              for i, line in enumerate(dialog)}
-    picks = pick_speakers(len(dialog), text_picks, cands, voices, traits)
+    silent = frozenset(voice_casting.silent_designs(characters, text_picks))
+    links = votes = None
+    embed_info: dict = {}
+    if getattr(args, "embeddings", True) and os.path.exists(os.path.join(out_dir, EMBED_FILE)):
+        emb = load_embeddings(out_dir)
+        cuts = calibrate(emb.vecs, voices, emb.half_cosines)
+        links = turn_links(len(dialog), emb.vecs, cuts)
+        if getattr(args, "neighbour_votes", True):
+            votes = neighbour_votes(emb.vecs, text_picks, cuts)
+        embed_info = {"model": emb.model, "lines": len(emb.vecs), "same_cut": round(cuts.same, 4),
+                      "diff_cut": round(cuts.diff, 4), "votes": votes is not None}
+        print(f"Embeddings: {len(emb.vecs)} lines, same >= {cuts.same:.3f}, different < {cuts.diff:.3f}, "
+              f"links {sum(v is True for v in links.values())} same / {sum(v is False for v in links.values())} "
+              f"different, neighbour votes {'on' if votes is not None else 'off'}")
+    picks = pick_speakers(len(dialog), text_picks, cands, voices, traits, silent, links, votes)
     text_assign = text_data.get("assignments", {})
     data = {
         "format": "v1",
         "model": text_data.get("model"),
         "voices": {"model": log["model"], "pad_s": PAD_S, "candidate_pad": args.candidate_pad,
-                   "lines_read": len(voices)},
+                   "lines_read": len(voices), "silent_designs": sorted(silent),
+                   "embeddings": embed_info or None},
         "assignments": {str(i): {"character": p.character,
                                  "confidence": text_assign.get(str(i), {}).get("confidence", 0.0),
                                  "text_pick": text_picks.get(i), "basis": p.basis}

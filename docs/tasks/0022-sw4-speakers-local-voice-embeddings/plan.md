@@ -67,25 +67,25 @@ No paid calls, no stronger model.
 
 ## Phase 1: Design guard (step 1)
 
-- [ ] `pick_line(..., silent=frozenset())`: silent designs leave the pool; designs only as the text pick; "same as previous" never carries to a silent design
-- [ ] `run_voices --no-ask`: re-pick from cached traits, no client; `silent` from `voice_casting.silent_designs` on the text picks
-- [ ] Tests in `tests/test_speaker_voices.py`
-- [ ] Run on sw4_v6 copy, `speaker_errors.py --pad 2` → step 1 numbers
+- [x] `pick_line(..., silent=frozenset())`: silent designs leave the pool; designs only as the text pick; "same as previous" never carries to a silent design
+- [x] `run_voices --no-ask`: re-pick from cached traits, no client; `silent` from `voice_casting.silent_designs` on the text picks
+- [x] Tests in `tests/test_speaker_voices.py`
+- [x] Run on sw4_v6 copy, `speaker_errors.py --pad 2` → step 1 numbers
 
 ## Phase 2: Embeddings (step 2)
 
-- [ ] `speaker_voices`: `calibrate`, `turn_links`, `neighbour_votes`; `pick_line` takes `link` and `votes`
-- [ ] `speaker_embed.py` + `encode.py voice-embed OUT --video FILM` → `voice_embeddings.npz`
-- [ ] `run_voices` reads the npz when present
-- [ ] Tests (pure, fake vectors)
-- [ ] Run, measure 2a (links only) and 2b (links + votes)
+- [x] `speaker_voices`: `calibrate`, `turn_links`, `neighbour_votes`; `pick_line` takes `link` and `votes`
+- [x] `speaker_embed.py` + `encode.py voice-embed OUT --video FILM` → `voice_embeddings.npz`
+- [x] `run_voices` reads the npz when present
+- [x] Tests (pure, fake vectors)
+- [x] Run, measure 2a (links only) and 2b (links + votes)
 
 ## Phase 3: Run and write up
 
-- [ ] rsync sw4_v6 to budgie (no audio.wav), re-measure there, v2-v5 mtimes unchanged
-- [ ] Research 0050 addendum, AGENTS.md key-files line
-- [ ] Scoped tests: `uv run pytest tests/test_speaker_voices.py tests/test_voice_casting.py -q`
+- [x] rsync sw4_v6 to budgie (no audio.wav), v2-v5 mtimes unchanged (measured on the Mac; budgie copy proven identical by sha256 instead of re-running there)
+- [x] Research 0050 addendum, AGENTS.md key-files line
+- [x] Scoped tests: `uv run pytest tests/test_speaker_voices.py tests/test_voice_casting.py -q`
 
 ## Phase 4: Wrap
 
-- [ ] Commit (job branch; Manager lands it)
+- [x] Commit (job branch; Manager lands it)

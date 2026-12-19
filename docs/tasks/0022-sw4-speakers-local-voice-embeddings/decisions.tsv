@@ -3,3 +3,9 @@ when	what	why	evidence	result
 2026-12-19	no demucs	vocals-only gave AUC 0.80 vs 0.79, 1-NN 24 vs 26	probe2	mix used
 2026-12-19	ECAPA over WavLM-SV	WavLM 1-NN 17/34 mix, 21/34 vocals	probe3	ECAPA
 2026-12-19	design B (links+votes) over global clustering	smaller change to tested rule; each part measurable alone	plan.md design options	chosen
+2026-12-19	design guard: silent designs out of the pool, designs never the fallback	v5: designs fit any voice so became the first-fitting fallback	step 1 run, speaker_errors_step1.json	right 19->21, R2-D2 44->2, Chewbacca 36->0
+2026-12-19	cuts calibrated label-free (cross-sex p95, line-halves p10)	no labels as inputs (ADR 0011)	embed_check.txt	same>=0.164, diff<0.141
+2026-12-19	pre-set run: links + neighbour votes	weights fixed before measuring	speaker_errors_step2a/2b.json	2a 17/35, 2b 22/35 swaps 9: gate B fails
+2026-12-19	Viterbi joint decode tried, removed	links good (27/31) but greedy carried wrong names	embed_check run (not saved)	20/21 of 35: no gain, code removed (subtract)
+2026-12-19	v6 has no voice_map.json	v5 map voiced R2/Chewbacca from absorbed lines; re-cast needs Gemini (cap 0)	evidence voice_map_from_v5_stale.json	removed; addendum says re-run voice_casting before render
+2026-12-19	verdict no-go	22/35 vs >=28	research 0050 addendum	done
