@@ -146,6 +146,42 @@ def build_character_shot_map(characters_data: dict) -> dict:
     return shot_map
 
 
+def _load_scoped_shots(args, verbose: bool = False) -> tuple[list[dict], list[dict]]:
+    """Load shots.json (v2) and apply --start-index / --limit filtering."""
+    output_dir = args.output_dir
+    try:
+        shots, dialog = manifest.load_shots(output_dir)
+    except FileNotFoundError:
+        print(f"Error: {manifest.shots_path(output_dir)} not found. Run encoder first.")
+        sys.exit(1)
+    start_index = getattr(args, "start_index", None)
+    if start_index:
+        shots = [s for s in shots if s["index"] >= start_index]
+        if verbose:
+            print(f"Starting from shot index {start_index}")
+    limit = getattr(args, "limit", None)
+    if limit:
+        shots = shots[:limit]
+        if verbose:
+            print(f"Processing {len(shots)} shots")
+    return shots, dialog
+
+
+def _load_characters(
+    output_dir: str,
+    missing_warning: str | None = "Warning: characters.json not found. Running without prompt enrichment.",
+) -> tuple[dict, dict]:
+    """Load characters.json and its shot map, or ({}, {}) when absent."""
+    characters_path = manifest.characters_path(output_dir)
+    if not os.path.exists(characters_path):
+        if missing_warning:
+            print(missing_warning)
+        return {}, {}
+    with open(characters_path) as f:
+        characters_data = json.load(f)
+    return characters_data, build_character_shot_map(characters_data)
+
+
 def _record_success(progress: dict, completed_set: set, idx: int, results: list) -> None:
     """Record a successful generation in a bare progress dict (kept for callers that
     hold one; the run loops use ``PassProgress.succeed``)."""
@@ -208,21 +244,7 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
     from ``failed``, and a shot appears in ``failed`` at most once.
     """
     output_dir = args.output_dir
-
-    try:
-        prompts, _ = manifest.load_shots(output_dir)
-    except FileNotFoundError:
-        print(f"Error: {manifest.shots_path(output_dir)} not found. Run encoder first.")
-        sys.exit(1)
-
-    # Apply start index and limit
-    if args.start_index:
-        prompts = [p for p in prompts if p["index"] >= args.start_index]
-        print(f"Starting from shot index {args.start_index}")
-
-    if args.limit:
-        prompts = prompts[:args.limit]
-        print(f"Processing {len(prompts)} shots")
+    prompts, _ = _load_scoped_shots(args, verbose=True)
 
     clips_dir = manifest.clips_dir(output_dir, strategy.name)
     os.makedirs(clips_dir, exist_ok=True)
@@ -505,21 +527,7 @@ def run_audio(args, strategy: AudioStrategy) -> DecodeOutcome:
     video decode: 1 when the pass stopped early, 7 when only failed shots are left
     (research 0047 G5)."""
     output_dir = args.output_dir
-
-    try:
-        prompts, _ = manifest.load_shots(output_dir)
-    except FileNotFoundError:
-        print(f"Error: {manifest.shots_path(output_dir)} not found. Run encoder first.")
-        sys.exit(1)
-
-    # Apply start index and limit
-    if args.start_index:
-        prompts = [p for p in prompts if p["index"] >= args.start_index]
-        print(f"Starting from shot index {args.start_index}")
-
-    if args.limit:
-        prompts = prompts[:args.limit]
-        print(f"Processing {len(prompts)} shots")
+    prompts, _ = _load_scoped_shots(args, verbose=True)
 
     audio_dir = manifest.audio_dir(output_dir, strategy.name)
     os.makedirs(audio_dir, exist_ok=True)
@@ -636,20 +644,10 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
     decode's exit-code contract (research 0047 G5).
     """
     output_dir = args.output_dir
-
-    try:
-        shots, dialog = manifest.load_shots(output_dir)
-    except FileNotFoundError:
-        print(f"Error: {manifest.shots_path(output_dir)} not found. Run encoder first.")
-        sys.exit(1)
+    selected_shots, dialog = _load_scoped_shots(args)
 
     line_indices = range(len(dialog))
     if getattr(args, "start_index", None) or getattr(args, "limit", None):
-        selected_shots = shots
-        if args.start_index:
-            selected_shots = [s for s in selected_shots if s["index"] >= args.start_index]
-        if args.limit:
-            selected_shots = selected_shots[:args.limit]
         if not selected_shots:
             print("No shots selected by --start-index/--limit; nothing to do.")
             return DecodeOutcome([], False)
@@ -966,18 +964,8 @@ def main():
 
 def _dry_run_inputs(args) -> tuple[list[dict], dict, str | None]:
     """The shots in scope (--start-index/--limit), characters.json and the style prefix."""
-    try:
-        prompts, _ = manifest.load_shots(args.output_dir)
-    except FileNotFoundError:
-        sys.exit(f"Error: {manifest.shots_path(args.output_dir)} not found. Run encoder first.")
-    if args.start_index:
-        prompts = [p for p in prompts if p["index"] >= args.start_index]
-    if args.limit:
-        prompts = prompts[:args.limit]
-    characters_data = {}
-    if os.path.exists(manifest.characters_path(args.output_dir)):
-        with open(manifest.characters_path(args.output_dir)) as f:
-            characters_data = json.load(f)
+    prompts, _ = _load_scoped_shots(args)
+    characters_data, _ = _load_characters(args.output_dir, missing_warning=None)
     style = getattr(args, "style_prefix", None) or manifest.load_style_prefix(args.output_dir)
     return prompts, characters_data, style
 
@@ -1140,21 +1128,9 @@ def _run_ab(args, strategies: dict):
 
 
 def _create_wan_enriched_strategy(args):
-    output_dir = args.output_dir
-    characters_path = manifest.characters_path(output_dir)
-
-    character_shot_map = {}
-    characters_data = {}
-
-    if os.path.exists(characters_path):
-        with open(characters_path) as f:
-            characters_data = json.load(f)
-        character_shot_map = build_character_shot_map(characters_data)
-    else:
-        print("Warning: characters.json not found. Running without prompt enrichment.")
-
+    characters_data, character_shot_map = _load_characters(args.output_dir)
     return RunPodWanEnrichedStrategy(
-        output_dir=output_dir,
+        output_dir=args.output_dir,
         keep_pod=getattr(args, "keep_pod", False),
         concurrent_audio=getattr(args, "concurrent_audio", False),
         character_shot_map=character_shot_map,
@@ -1190,17 +1166,7 @@ def _load_costume_file(args, characters_data):
 
 def _create_ltx2_strategy(args, strategy_cls=RunPodLtx2Strategy, **extra):
     output_dir = args.output_dir
-    characters_path = manifest.characters_path(output_dir)
-
-    character_shot_map = {}
-    characters_data = {}
-
-    if os.path.exists(characters_path):
-        with open(characters_path) as f:
-            characters_data = json.load(f)
-        character_shot_map = build_character_shot_map(characters_data)
-    else:
-        print("Warning: characters.json not found. Running without prompt enrichment.")
+    characters_data, character_shot_map = _load_characters(output_dir)
 
     style_prefix = getattr(args, "style_prefix", None) or manifest.load_style_prefix(output_dir)
     if style_prefix:
@@ -1224,27 +1190,17 @@ def _create_ltx2_strategy(args, strategy_cls=RunPodLtx2Strategy, **extra):
 
 
 def _create_wan22_strategy(args):
-    output_dir = args.output_dir
-    characters_path = manifest.characters_path(output_dir)
-
-    character_shot_map = {}
-    characters_data = {}
-
     # Character prompt enrichment is on by default when characters.json exists.
     # Set LOSSY_NO_ENRICH=1 to decode from the raw shot descriptions instead.
     enrich = os.environ.get("LOSSY_NO_ENRICH", "").lower() not in ("1", "true", "yes", "on")
-
-    if enrich and os.path.exists(characters_path):
-        with open(characters_path) as f:
-            characters_data = json.load(f)
-        character_shot_map = build_character_shot_map(characters_data)
-    elif not enrich:
-        print("Character enrichment disabled (LOSSY_NO_ENRICH). Using raw descriptions.")
+    if enrich:
+        characters_data, character_shot_map = _load_characters(args.output_dir)
     else:
-        print("Warning: characters.json not found. Running without prompt enrichment.")
+        print("Character enrichment disabled (LOSSY_NO_ENRICH). Using raw descriptions.")
+        characters_data, character_shot_map = {}, {}
 
     return RunPodWan22Strategy(
-        output_dir=output_dir,
+        output_dir=args.output_dir,
         keep_pod=getattr(args, "keep_pod", False),
         concurrent_audio=getattr(args, "concurrent_audio", False),
         character_shot_map=character_shot_map,
@@ -1255,18 +1211,11 @@ def _create_wan22_strategy(args):
 def _create_vace_strategy(args):
     output_dir = args.output_dir
     characters_path = manifest.characters_path(output_dir)
-
-    portraits = {}
-    character_shot_map = {}
-    characters_data = {}
-
-    if os.path.exists(characters_path):
-        with open(characters_path) as f:
-            characters_data = json.load(f)
-        portraits = generate_portraits(characters_path, output_dir)
-        character_shot_map = build_character_shot_map(characters_data)
-    else:
-        print("Warning: characters.json not found. Running VACE without reference images (T2V fallback).")
+    characters_data, character_shot_map = _load_characters(
+        output_dir,
+        "Warning: characters.json not found. Running VACE without reference images (T2V fallback).",
+    )
+    portraits = generate_portraits(characters_path, output_dir) if os.path.exists(characters_path) else {}
 
     return RunPodVaceStrategy(
         output_dir=output_dir,

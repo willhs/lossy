@@ -633,6 +633,27 @@ def _gemini_client(api_key: str):
     )
 
 
+def _require_gemini_client(hint: str | None = None):
+    """Return a Gemini client or exit when GEMINI_API_KEY is unset (non-Vertex)."""
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key and GEMINI_BACKEND != "vertex":
+        print("Error: GEMINI_API_KEY not set")
+        if hint:
+            print(hint)
+        sys.exit(1)
+    return _gemini_client(api_key)
+
+
+def _jpeg_parts(paths: list[str], types) -> list:
+    """Read existing JPEG paths into Gemini image Part objects."""
+    parts = []
+    for path in paths:
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                parts.append(types.Part.from_bytes(data=f.read(), mime_type="image/jpeg"))
+    return parts
+
+
 SYSTEM_PROMPT = """You are a film analysis expert. Given frames from a single shot of a film, describe the shot for use as a video generation prompt.
 
 Return a JSON object with these fields:
@@ -717,14 +738,7 @@ def generate_temporal_segments(
 
     descriptions = []
     for seg_idx, files in enumerate(groups):
-        parts = []
-        for fname in files:
-            fpath = os.path.join(keyframes_dir, fname)
-            if os.path.exists(fpath):
-                with open(fpath, "rb") as f:
-                    data = f.read()
-                parts.append(types.Part.from_bytes(data=data, mime_type="image/jpeg"))
-
+        parts = _jpeg_parts([os.path.join(keyframes_dir, fname) for fname in files], types)
         if not parts:
             return []
 
@@ -885,13 +899,7 @@ def generate_prompts(
 
     dialog = dialog or []
 
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key and GEMINI_BACKEND != "vertex":
-        print("Error: GEMINI_API_KEY environment variable not set.")
-        print("Get one at https://aistudio.google.com/apikey")
-        sys.exit(1)
-
-    client = _gemini_client(api_key)
+    client = _require_gemini_client("Get one at https://aistudio.google.com/apikey")
     keyframes_dir = os.path.join(output_dir, "keyframes")
 
     # Load existing shots for resume support (v2 shots.json, per the manifest contract)
@@ -920,13 +928,7 @@ def generate_prompts(
 
         # Load keyframe images
         frame_files = scene.get("keyframes", [])
-        parts = []
-        for fname in frame_files:
-            fpath = os.path.join(keyframes_dir, fname)
-            if os.path.exists(fpath):
-                with open(fpath, "rb") as f:
-                    data = f.read()
-                parts.append(types.Part.from_bytes(data=data, mime_type="image/jpeg"))
+        parts = _jpeg_parts([os.path.join(keyframes_dir, fname) for fname in frame_files], types)
 
         if not parts:
             print(f"  Shot {idx}: no keyframes found, skipping")
@@ -968,10 +970,13 @@ def generate_prompts(
         user_content = audio_parts + parts + [types.Part.from_text(text="\n".join(context_lines))]
         system_prompt = MUSIC_SYSTEM_PROMPT if is_music_shot else SYSTEM_PROMPT
 
-        try:
-            prompt_entry = _describe_shot(
+        def describe_once():
+            return _describe_shot(
                 client, types, idx, scene, camera, audio_labels, dialogue,
                 frame_files, keyframes_dir, system_prompt, user_content, encode_costs)
+
+        try:
+            prompt_entry = describe_once()
             if prompt_entry is None:
                 print(f"  Shot {idx}: empty response, skipping")
                 continue
@@ -991,9 +996,7 @@ def generate_prompts(
                 print(f"  Rate limited at shot {idx}, waiting 30s...")
                 time.sleep(30)
                 try:
-                    prompt_entry = _describe_shot(
-                        client, types, idx, scene, camera, audio_labels, dialogue,
-                        frame_files, keyframes_dir, system_prompt, user_content, encode_costs)
+                    prompt_entry = describe_once()
                     if prompt_entry is None:
                         errors += 1
                         print(f"  Shot {idx}: empty response on retry, skipping")
@@ -1058,6 +1061,24 @@ def _character_dedupe_key(name):
     return re.sub(r'[^a-z0-9]', '', (name or '').lower())
 
 
+def _merge_character(merged: dict, char: dict) -> None:
+    """Insert or merge a character entry into `merged` by punctuation-insensitive key."""
+    display = char.get("display_name") or char.get("name", "")
+    key = _character_dedupe_key(display) or _character_dedupe_key(char.get("name", ""))
+    if not key:
+        return
+    if key not in merged:
+        entry = dict(char)
+        entry["name"] = _to_name_key(display) or char.get("name", "")
+        entry["shots"] = sorted(set(char.get("shots", [])))
+        merged[key] = entry
+        return
+    existing = merged[key]
+    existing["shots"] = sorted(set(existing["shots"]) | set(char.get("shots", [])))
+    if len(char.get("description", "")) > len(existing.get("description", "")):
+        existing["description"] = char["description"]
+
+
 def _collapse_duplicate_characters(chars_list):
     """Merge registry entries that describe the same character.
 
@@ -1068,20 +1089,7 @@ def _collapse_duplicate_characters(chars_list):
     """
     merged = {}
     for char in chars_list:
-        display = char.get("display_name") or char.get("name", "")
-        key = _character_dedupe_key(display) or _character_dedupe_key(char.get("name", ""))
-        if not key:
-            continue
-        if key not in merged:
-            entry = dict(char)
-            entry["name"] = _to_name_key(display) or char.get("name", "")
-            entry["shots"] = sorted(set(char.get("shots", [])))
-            merged[key] = entry
-            continue
-        existing = merged[key]
-        existing["shots"] = sorted(set(existing["shots"]) | set(char.get("shots", [])))
-        if len(char.get("description", "")) > len(existing.get("description", "")):
-            existing["description"] = char["description"]
+        _merge_character(merged, char)
     return list(merged.values())
 
 
@@ -1205,21 +1213,7 @@ def _run_supervised_stage3(client, cast_entries, subjects_by_shot, prompts):
         for char in batch_data.get("characters", []):
             # Identity comes from display_name, not the model's own id — the id
             # is unstable across batches ("c3po" one batch, "c_3po" the next).
-            display = char.get("display_name") or char.get("name", "")
-            key = _character_dedupe_key(display) or _character_dedupe_key(char.get("name", ""))
-            if not key:
-                continue
-            if key not in all_chars:
-                all_chars[key] = {
-                    **char,
-                    "name": _to_name_key(display) or char.get("name", ""),
-                    "shots": list(char.get("shots", [])),
-                }
-            else:
-                existing = all_chars[key]
-                existing["shots"] = sorted(set(existing["shots"]) | set(char.get("shots", [])))
-                if len(char.get("description", "")) > len(existing.get("description", "")):
-                    existing["description"] = char["description"]
+            _merge_character(all_chars, char)
 
     # Step 3: merge pre-assigned shots into character list
     chars_list = list(all_chars.values())
@@ -1466,12 +1460,7 @@ def run_stage3(args):
         print("No subjects found in shots.json")
         sys.exit(1)
 
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key and GEMINI_BACKEND != "vertex":
-        print("Error: GEMINI_API_KEY not set")
-        sys.exit(1)
-
-    client = _gemini_client(api_key)
+    client = _require_gemini_client()
 
     # --- TMDB supervised path ---
     tmdb_id = getattr(args, 'tmdb_id', None)
@@ -1644,9 +1633,7 @@ def _cast_batch(client, types, characters_data, output_dir, scenes_by_index, bat
     for idx in batch:
         frames = shot_keyframes(output_dir, scenes_by_index, idx, frames_per_shot)
         parts.append(types.Part.from_text(text=f"Shot {idx} ({len(frames)} frames):"))
-        for path in frames:
-            with open(path, "rb") as f:
-                parts.append(types.Part.from_bytes(data=f.read(), mime_type="image/jpeg"))
+        parts.extend(_jpeg_parts(frames, types))
     response = client.models.generate_content(
         model=ENCODE_MODEL,
         contents=[types.Content(role="user", parts=parts)],
@@ -1693,11 +1680,7 @@ def run_cast(args):
         with open(mpath) as f:
             scenes_by_index = {s["index"]: s for s in json.load(f).get("scenes", [])}
 
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key and GEMINI_BACKEND != "vertex":
-        print("Error: GEMINI_API_KEY not set")
-        sys.exit(1)
-    client = _gemini_client(api_key)
+    client = _require_gemini_client()
 
     # A shot with no frames is never decided: "who is visibly on screen" with
     # no images answers "nobody" and would wipe its cast. Fail closed.
@@ -1937,11 +1920,7 @@ def run_stage4(args):
     traits = {c["name"]: speaker_voices.traits_of(c) for c in characters}
     scenes = speaker_voices.load_costume_scenes(output_dir)
 
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key and GEMINI_BACKEND != "vertex":
-        print("Error: GEMINI_API_KEY not set")
-        sys.exit(1)
-    client = _gemini_client(api_key)
+    client = _require_gemini_client()
 
     BATCH_SIZE = 50
     assignments: dict[int, dict] = {}

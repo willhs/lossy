@@ -296,7 +296,7 @@ class FalSeedanceStrategy(GenerationStrategy):
             25.0s -> [12, 12, 2]  (remainder clamped to min 2)
         """
         rounded = max(self.MIN_DURATION, min(self.MAX_DURATION, round(target_s)))
-        if rounded <= self.MAX_DURATION and target_s <= self.MAX_DURATION + 0.5:
+        if target_s <= self.MAX_DURATION + 0.5:
             return [rounded]
 
         # Split into MAX_DURATION chunks plus remainder
@@ -550,7 +550,13 @@ class RunPodWanStrategy(GenerationStrategy):
             return
         self._session.with_setup_retry(self._setup_pod_once)
 
-    def _setup_pod_once(self):
+    def _setup_pod_with(
+        self,
+        prepare_ssh,
+        *,
+        audio: bool = False,
+        no_ssh_warning: str = "  Warning: No SSH access. Waiting for ComfyUI without model setup.",
+    ) -> None:
         if self._setup_done:
             return
         self._session.ensure_pod()
@@ -559,14 +565,17 @@ class RunPodWanStrategy(GenerationStrategy):
             time.sleep(2)
             print("  Waiting for SSH...")
             time.sleep(10)
-            self._session.download_models(self.WAN_MODELS)
+            prepare_ssh()
             self._session.restart_comfyui()
-            if self._concurrent_audio:
+            if audio and self._concurrent_audio:
                 self._setup_audio()
         else:
-            print("  Warning: No SSH access. Waiting for ComfyUI without model setup.")
+            print(no_ssh_warning)
             self._session.wait_for_comfyui()
         self._setup_done = True
+
+    def _setup_pod_once(self):
+        self._setup_pod_with(lambda: self._session.download_models(self.WAN_MODELS), audio=True)
 
     def mark_clean_exit(self):
         """Called by run_decode after successful completion."""
@@ -710,12 +719,32 @@ class RunPodWanStrategy(GenerationStrategy):
         self._audio_thread = threading.Thread(target=_run, daemon=True)
         self._audio_thread.start()
 
-    def finish_audio(self):
-        """Generate audio for the final shot and wait for completion."""
+    def _flush_pending_audio(self) -> None:
         if self._audio_capable and self._pending_audio is not None:
             pa = self._pending_audio
             self._pending_audio = None
-            self._start_audio_thread(pa[0], pa[1], pa[2], pa[3], pa[4])
+            self._start_audio_thread(*pa)
+
+    def _queue_pending_audio(
+        self, shot_index: int, target_duration_s: float, effective_seed: int, clips_dir: str, entry: dict | None,
+    ) -> None:
+        if not (self._audio_capable and entry is not None):
+            return
+        sound = entry.get("description", {}).get("sound")
+        if sound:
+            from strategies_audio import filter_speech_from_sound
+            sound = filter_speech_from_sound(sound)
+        if not sound:
+            return
+        if self._audio_dir is None:
+            self._audio_dir = manifest.audio_dir(
+                os.path.dirname(os.path.dirname(clips_dir)), "runpod-mmaudio-pipelined")
+            os.makedirs(self._audio_dir, exist_ok=True)
+        self._pending_audio = (shot_index, sound, target_duration_s, effective_seed, self._audio_dir)
+
+    def finish_audio(self):
+        """Generate audio for the final shot and wait for completion."""
+        self._flush_pending_audio()
         self._collect_audio_thread()
 
     def get_audio_results(self) -> tuple[dict[int, list[AudioClipResult]], list[int]]:
@@ -1069,10 +1098,7 @@ class RunPodWanStrategy(GenerationStrategy):
         effective_seed = seed if seed is not None else shot_index
 
         # Fire audio for the PREVIOUS shot (queued last iteration)
-        if self._audio_capable and self._pending_audio is not None:
-            pa = self._pending_audio
-            self._pending_audio = None
-            self._start_audio_thread(pa[0], pa[1], pa[2], pa[3], pa[4])
+        self._flush_pending_audio()
 
         frame_counts = self._target_durations(target_duration_s)
         results = []
@@ -1105,17 +1131,7 @@ class RunPodWanStrategy(GenerationStrategy):
                 start_image = self._upload_start_frame(clip_result.path, shot_index, part_idx)
 
         # Queue THIS shot's audio for the NEXT iteration
-        if self._audio_capable and entry is not None:
-            sound = entry.get("description", {}).get("sound")
-            if sound:
-                from strategies_audio import filter_speech_from_sound
-                sound = filter_speech_from_sound(sound)
-            if sound:
-                if self._audio_dir is None:
-                    self._audio_dir = manifest.audio_dir(
-                        os.path.dirname(os.path.dirname(clips_dir)), "runpod-mmaudio-pipelined")
-                    os.makedirs(self._audio_dir, exist_ok=True)
-                self._pending_audio = (shot_index, sound, target_duration_s, effective_seed, self._audio_dir)
+        self._queue_pending_audio(shot_index, target_duration_s, effective_seed, clips_dir, entry)
 
         return results
 
@@ -1429,23 +1445,12 @@ class RunPodLtx2Strategy(CharacterIdentityMixin, RunPodWanStrategy):
             print(f"  Warning: ComfyUI-LTXVideo install may have failed: {(result.stdout or '')[-500:]}")
 
     def _setup_pod_once(self):
-        if self._setup_done:
-            return
-        self._session.ensure_pod()
-        if self._session.ssh_host:
-            self._session.ssh_cmd('pkill -f "main.py" || true', timeout=10)
-            time.sleep(2)
-            print("  Waiting for SSH...")
-            time.sleep(10)
-            self._install_custom_nodes()
-            # The 22B FP8 checkpoint is ~22GB -- well beyond what fits in the
-            # default 600s SSH timeout on a middling connection.
-            self._session.download_models(self.LTX_MODELS, timeout=1800)
-            self._session.restart_comfyui()
-        else:
-            print("  Warning: No SSH access. Waiting for ComfyUI without model setup.")
-            self._session.wait_for_comfyui()
-        self._setup_done = True
+        # The 22B FP8 checkpoint is ~22GB -- well beyond what fits in the
+        # default 600s SSH timeout on a middling connection.
+        self._setup_pod_with(lambda: (
+            self._install_custom_nodes(),
+            self._session.download_models(self.LTX_MODELS, timeout=1800),
+        ))
 
     def _target_frames(self, target_s: float) -> int:
         raw = round(target_s * self.FPS)
@@ -1583,6 +1588,20 @@ def ltx25_frames(target_s: float, fps: int = 25, lo: int = 25, hi: int = 121) ->
     return max(lo, min(hi, n))
 
 
+def _wire_cropped_guides(wf: dict, pos: list, neg: list, crop_id: str, guider_id: str, one_stage: bool) -> None:
+    """Cut appended guide frames out before decode (one-stage) or upsample + refine (two-stage)."""
+    wf[crop_id] = {"class_type": "LTXVCropGuides",
+                   "inputs": {"positive": pos, "negative": neg, "latent": ["16", 0]}}
+    if one_stage:
+        wf["30"]["inputs"]["samples"] = [crop_id, 2]
+        return
+    wf["21"]["inputs"]["samples"] = [crop_id, 2]
+    wf[guider_id] = {"class_type": "LTXVDualCFGGuider",
+                     "inputs": {"model": ["1", 0], "positive": [crop_id, 0], "negative": [crop_id, 1],
+                                "video_cfg": 1.0, "audio_cfg": 1.0}}
+    wf["25"]["inputs"]["guider"] = [guider_id, 0]
+
+
 def add_anchor_guides(wf: dict, image: str, guides: list[tuple[int, float]], one_stage: bool) -> None:
     """Re-anchor an LTX-2.5 clip on its keyframe later in the clip (research 0035), in place.
 
@@ -1602,16 +1621,7 @@ def add_anchor_guides(wf: dict, image: str, guides: list[tuple[int, float]], one
         pos, neg, latent = [nid, 0], [nid, 1], [nid, 2]
     wf["10"]["inputs"]["video_latent"] = latent
     wf["11"]["inputs"].update({"positive": pos, "negative": neg})
-    wf["69"] = {"class_type": "LTXVCropGuides",
-                "inputs": {"positive": pos, "negative": neg, "latent": ["16", 0]}}
-    if one_stage:
-        wf["30"]["inputs"]["samples"] = ["69", 2]
-        return
-    wf["21"]["inputs"]["samples"] = ["69", 2]
-    wf["68"] = {"class_type": "LTXVDualCFGGuider",
-                "inputs": {"model": ["1", 0], "positive": ["69", 0], "negative": ["69", 1],
-                           "video_cfg": 1.0, "audio_cfg": 1.0}}
-    wf["25"]["inputs"]["guider"] = ["68", 0]
+    _wire_cropped_guides(wf, pos, neg, "69", "68", one_stage)
 
 
 def add_ingredients_guide(wf: dict, sheet: str, length: int) -> None:
@@ -1636,16 +1646,7 @@ def add_ingredients_guide(wf: dict, sheet: str, length: int) -> None:
     # Stage 1 samples with the LoRA'd model and the guided conditioning ...
     wf["11"]["inputs"].update({"model": ["50", 0], "positive": ["54", 0], "negative": ["54", 1]})
     # ... then the guide frames are cut out.
-    wf["55"] = {"class_type": "LTXVCropGuides",
-                "inputs": {"positive": ["54", 0], "negative": ["54", 1], "latent": ["16", 0]}}
-    if "21" not in wf:   # one-stage
-        wf["30"]["inputs"]["samples"] = ["55", 2]
-        return
-    wf["21"]["inputs"]["samples"] = ["55", 2]
-    wf["56"] = {"class_type": "LTXVDualCFGGuider",
-                "inputs": {"model": ["1", 0], "positive": ["55", 0], "negative": ["55", 1],
-                           "video_cfg": 1.0, "audio_cfg": 1.0}}
-    wf["25"]["inputs"]["guider"] = ["56", 0]
+    _wire_cropped_guides(wf, ["54", 0], ["54", 1], "55", "56", "21" not in wf)
 
 
 class RunPodLtx25Strategy(RunPodLtx2Strategy):
@@ -1720,21 +1721,10 @@ class RunPodLtx25Strategy(RunPodLtx2Strategy):
         self._session.disk_gb = self.DISK_GB
 
     def _setup_pod_once(self):
-        if self._setup_done:
-            return
-        self._session.ensure_pod()
-        if self._session.ssh_host:
-            self._session.ssh_cmd('pkill -f "main.py" || true', timeout=10)
-            time.sleep(2)
-            print("  Waiting for SSH...")
-            time.sleep(10)
-            self._session.ensure_comfyui_version(self.COMFYUI_MIN_VERSION, self.COMFYUI_TAG)
-            self._session.download_pinned_models(self.PINNED_MODELS, timeout=1800)
-            self._session.restart_comfyui()
-        else:
-            print("  Warning: No SSH access. Waiting for ComfyUI without model setup.")
-            self._session.wait_for_comfyui()
-        self._setup_done = True
+        self._setup_pod_with(lambda: (
+            self._session.ensure_comfyui_version(self.COMFYUI_MIN_VERSION, self.COMFYUI_TAG),
+            self._session.download_pinned_models(self.PINNED_MODELS, timeout=1800),
+        ))
 
     def _target_frames(self, target_s: float) -> int:
         return ltx25_frames(target_s, self.FPS, self.MIN_FRAMES, self.MAX_FRAMES)
@@ -1954,6 +1944,19 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
     DEFAULT_GENERATOR = "pod"     # passed the task 0017 pod check (research 0029)
     POD_SECONDS_PER_IMAGE = 10.0  # measured wall time per keyframe on an A40, incl. polling (task 0017)
 
+    # Defaults for object.__new__ dry-run probes (decode.py) which skip __init__.
+    _mixed_shots = False
+    _end_frame = 0.0
+    _anchor_end = 0.0
+    _anchor_mid = 0.0
+    _ingredients = False
+    _sheet = None
+    _anchor = None
+    _end = None
+    _end_frames: dict[int, str] = {}
+    _generator_kind = DEFAULT_GENERATOR
+    _fal_cap_usd = FAL_CAP_USD
+
     # FLUX.2 klein 4B for --keyframe-generator pod: the official ComfyUI template's files,
     # pinned by revision and sha256 (HF API, 22 Nov 2026). Ungated, Apache-2.0. ~12.5 GB.
     _KLEIN_BFL = ("https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/"
@@ -2029,9 +2032,8 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
 
     def plan(self, entries: list[dict]) -> list[ShotRoute]:
         """Which shots get a keyframe and why the rest do not. Pure: no files, no network."""
-        mixed = getattr(self, "_mixed_shots", False)
         return [plan_route(e["index"], self._character_shot_map.get(e["index"], []),
-                           self._characters_by_name, self._cap_to_most_prominent, mixed)
+                           self._characters_by_name, self._cap_to_most_prominent, self._mixed_shots)
                 for e in entries]
 
     def _editor_prompt(self, entry: dict, route: ShotRoute) -> str:
@@ -2101,7 +2103,7 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
             cache = DiskCache(manifest.keyframes_dir(self._output_dir))
             self._keyframes, failed = make_keyframes(
                 jobs, sheets, generator, cache, (self.WIDTH, self.HEIGHT))
-            if getattr(self, "_end_frame", 0.0) > 0:
+            if self._end_frame > 0:
                 # Drawn while klein is still loaded, each from the shot's first frame.
                 end_jobs = [self._end_job(r, by_shot[r.shot], self._keyframes[r.shot]) for r in todo
                             if r.shot in self._keyframes and self._takes_end_frame(by_shot[r.shot])]
@@ -2158,21 +2160,21 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
             self.fallbacks[shot_index] = Fallback.UPLOAD_FAILED
             print(f"  Shot {shot_index}: keyframe upload failed; generating from text")
         self._anchor = remote
-        end = getattr(self, "_end_frames", {}).get(shot_index)
+        end = self._end_frames.get(shot_index)
         if remote is not None and end is not None:
             self._end = self._upload_image(end)
             if self._end is None:
                 print(f"  Shot {shot_index}: end frame upload failed; first frame only")
             else:
                 print(f"  Shot {shot_index}: end frame pinned at strength {self._end_frame}")
-        if getattr(self, "_ingredients", False):
+        if self._ingredients:
             if remote is None:
                 raise RuntimeError(f"shot {shot_index}: keyframe upload failed")
             self._sheet = self._upload_reference_sheet(shot_index)
         return remote
 
     def _build_clip_workflow(self, prompt: str, seed: int, frames: int, start_image: str | None = None) -> dict:
-        sheet = getattr(self, "_sheet", None)
+        sheet = self._sheet
         if sheet:
             prompt = format_sheet_prompt(sheet[1], prompt)
         wf = super()._build_clip_workflow(prompt, seed, frames, start_image=start_image)
@@ -2181,9 +2183,8 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
             guides.insert(0, ((frames - 1) // 2, self._anchor_mid))
         if self._anchor and guides:
             add_anchor_guides(wf, self._anchor, guides, self.one_stage)
-        end = getattr(self, "_end", None)
-        if end:
-            add_anchor_guides(wf, end, [(-1, self._end_frame)], self.one_stage)
+        if self._end:
+            add_anchor_guides(wf, self._end, [(-1, self._end_frame)], self.one_stage)
         if sheet:
             add_ingredients_guide(wf, sheet[0], frames)
         return wf
@@ -2201,7 +2202,7 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
                 lines.append(f"  shot {r.shot:<5} text      {r.fallback.value}")
         todo = [r for r in routes if r.keyframe]
         names = self._sheet_order(routes)
-        if getattr(self, "_end_frame", 0.0) > 0:
+        if self._end_frame > 0:
             ends = [r.shot for r in todo if self._takes_end_frame(by_shot[r.shot])]
             lines.append(f"End frames to draw: {len(ends)} of {len(todo)} keyframe shots "
                          f"(strength {self._end_frame}; split shots get none).")
@@ -2223,7 +2224,7 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
         if todo:
             lines.append(f"First keyframe prompt (shot {todo[0].shot}): "
                          f"{self._editor_prompt(by_shot[todo[0].shot], todo[0])}")
-        if getattr(self, "_generator_kind", self.DEFAULT_GENERATOR) == "pod":
+        if self._generator_kind == "pod":
             images = len(names) * SHEET_ATTEMPTS + len(todo) + len(ends)
             lines.append(f"Pod klein: <= {images} images ({SHEET_ATTEMPTS} draws per sheet) at about "
                          f"{self.POD_SECONDS_PER_IMAGE:.0f} s each (~{images * self.POD_SECONDS_PER_IMAGE / 60:.0f} "
@@ -2275,23 +2276,11 @@ class RunPodVaceStrategy(CharacterIdentityMixin, RunPodWanStrategy):
         self._init_character_identity(character_shot_map, characters_data)
 
     def _setup_pod_once(self):
-        if self._setup_done:
-            return
-        self._session.ensure_pod()
-        if self._session.ssh_host:
-            self._session.ssh_cmd('pkill -f "main.py" || true', timeout=10)
-            time.sleep(2)
-            print("  Waiting for SSH...")
-            time.sleep(10)
-            self._session.download_models(self.VACE_MODELS)
-            self._upload_portraits()
-            self._session.restart_comfyui()
-            if self._concurrent_audio:
-                self._setup_audio()
-        else:
-            print("  Warning: No SSH access.")
-            self._session.wait_for_comfyui()
-        self._setup_done = True
+        self._setup_pod_with(
+            lambda: (self._session.download_models(self.VACE_MODELS), self._upload_portraits()),
+            audio=True,
+            no_ssh_warning="  Warning: No SSH access.",
+        )
 
     def _upload_portraits(self):
         """Upload character portrait images to the pod's ComfyUI input directory."""
@@ -2424,57 +2413,11 @@ class RunPodVaceStrategy(CharacterIdentityMixin, RunPodWanStrategy):
             return self._build_vace_workflow(prompt, seed, length=frames, reference_image=start_image)
         return super()._build_clip_workflow(prompt, seed, frames)
 
-    def generate(
-        self,
-        prompt: str,
-        clips_dir: str,
-        shot_index: int,
-        target_duration_s: float,
-        seed: int | None = None,
-        entry: dict | None = None,
-    ) -> list[ClipResult]:
-        self._ensure_pod()
-        effective_seed = seed if seed is not None else shot_index
+    def _part_prompt(self, prompt: str, entry: dict | None, part_idx: int, n_parts: int) -> str:
+        return prompt
 
-        # Fire audio for the PREVIOUS shot (same pipelining as parent)
-        if self._audio_capable and self._pending_audio is not None:
-            pa = self._pending_audio
-            self._pending_audio = None
-            self._start_audio_thread(pa[0], pa[1], pa[2], pa[3], pa[4])
-
-        # Look up reference image for this shot
+    def _first_part_start_image(self, shot_index: int) -> str | None:
         char_names = self._character_shot_map.get(shot_index, [])
-        reference_image = None
-        if char_names:
-            primary_char = char_names[0]
-            reference_image = self._uploaded_portraits.get(primary_char)
-
-        frame_counts = self._target_durations(target_duration_s)
-        results = []
-
-        for part_idx, frames in enumerate(frame_counts):
-            clip_name = manifest.clip_filename(
-                shot_index, None if len(frame_counts) == 1 else part_idx + 1, ".mp4")
-
-            clip_result = self._generate_one_clip(
-                prompt, clips_dir, clip_name, frames, effective_seed + part_idx,
-                start_image=reference_image,
-            )
-            if clip_result is None:
-                return []
-            results.append(clip_result)
-
-        # Queue audio (same pipelining as parent)
-        if self._audio_capable and entry is not None:
-            sound = entry.get("description", {}).get("sound")
-            if sound:
-                from strategies_audio import filter_speech_from_sound
-                sound = filter_speech_from_sound(sound)
-            if sound:
-                if self._audio_dir is None:
-                    self._audio_dir = manifest.audio_dir(
-                        os.path.dirname(os.path.dirname(clips_dir)), "runpod-mmaudio-pipelined")
-                    os.makedirs(self._audio_dir, exist_ok=True)
-                self._pending_audio = (shot_index, sound, target_duration_s, effective_seed, self._audio_dir)
-
-        return results
+        if not char_names:
+            return None
+        return self._uploaded_portraits.get(char_names[0])
