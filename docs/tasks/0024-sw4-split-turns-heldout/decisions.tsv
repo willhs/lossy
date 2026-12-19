@@ -1,0 +1,5 @@
+when	what	why	evidence	result
+2026-12-19	split into real dialog lines at stage 2 (+ migration), not turns inside a line	one speaker per line is the shape stage 4, embed, speech and eval already assume; fingerprint guards renumbering	plan.md design options	chosen
+2026-12-19	LOO over the 0023 rule family, ties averaged	27 came from a config pick on the same 35 labels; LOO redoes the pick without the held-out line	plan.md assumptions	chosen
+2026-12-19	parts inherit stage 4's pick for picking, never for seeding	stage 4 never saw a part; with $0 it cannot be re-run, and a whole-line pick on a one-candidate part would seed the wrong voice half the time	plan.md data shape	chosen
+2026-12-19	score a split subtitle by its longest part	the hand labels' own convention (sw4_speaker_fixes.json _note: speaker of most of its words)	sw4_speaker_fixes.json	chosen
