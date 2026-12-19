@@ -108,48 +108,30 @@ def _stitch_audio(output_dir: str, audio_strategy: str, prompts: list[dict],
                 )
             audio_entries.append(adjusted_path)
         else:
-            # Multiple clips (split shot) -- crossfade parts, then adjust
+            # Multiple clips (split shot) -- play the parts back to back, as
+            # the picture does (an audio crossfade shortens the sound but not
+            # the picture), then adjust. Always rebuilt: a cached file of the
+            # right length can still hold short, padded sound.
             adjusted_path = os.path.join(adjusted_dir, manifest.clip_filename(idx, None, ".wav"))
-            newest_source = max(
-                os.path.getmtime(os.path.join(audio_dir, c["path"])) for c in clips
+            inputs = []
+            for c in clips:
+                inputs += ["-i", os.path.join(audio_dir, c["path"])]
+            streams = "".join(
+                f"[{i}:a]aresample=44100,aformat=sample_fmts=fltp:"
+                f"channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}];"
+                for i in range(len(clips))
             )
-            needs_regen = _stale_for_target(adjusted_path, target_duration) or (
-                os.path.exists(adjusted_path)
-                and newest_source > os.path.getmtime(adjusted_path))
-            if needs_regen:
-                clip_paths = [
-                    os.path.join(audio_dir, c["path"]) for c in clips
-                ]
-                crossfade_s = 0.5
-                # Build acrossfade filter chain:
-                # For N clips, chain N-1 acrossfade filters.
-                inputs = []
-                for i, cp in enumerate(clip_paths):
-                    inputs += ["-i", cp]
-                if len(clip_paths) == 2:
-                    af = (f"[0:a][1:a]acrossfade=d={crossfade_s}:c1=tri:c2=tri,"
-                          f"apad=whole_dur={target_duration},atrim=0:{target_duration}")
-                else:
-                    # Chain: first pair -> [tmp1], then [tmp1][2:a] -> [tmp2], etc.
-                    parts = []
-                    for i in range(len(clip_paths) - 1):
-                        left = f"[{i}:a]" if i == 0 else f"[tmp{i}]"
-                        right = f"[{i + 1}:a]"
-                        out = f"[tmp{i + 1}]" if i < len(clip_paths) - 2 else ""
-                        parts.append(
-                            f"{left}{right}acrossfade=d={crossfade_s}:c1=tri:c2=tri{out}"
-                        )
-                    af = (";".join(parts)
-                          + f",apad=whole_dur={target_duration},atrim=0:{target_duration}")
-                _run_ffmpeg(
-                    ["ffmpeg", "-y"] + inputs +
-                    ["-filter_complex", af,
-                     "-ar", "44100", "-ac", "2",
-                     "-t", str(target_duration),
-                     adjusted_path],
-                    f"crossfade audio adjust for shot {idx}",
-                )
-
+            streams += "".join(f"[a{i}]" for i in range(len(clips)))
+            _run_ffmpeg(
+                ["ffmpeg", "-y"] + inputs +
+                ["-filter_complex",
+                 f"{streams}concat=n={len(clips)}:v=0:a=1,"
+                 f"apad=whole_dur={target_duration},atrim=0:{target_duration}",
+                 "-ar", "44100", "-ac", "2",
+                 "-t", str(target_duration),
+                 adjusted_path],
+                f"split-shot audio adjust for shot {idx}",
+            )
             audio_entries.append(adjusted_path)
 
     if not audio_entries:
@@ -784,6 +766,9 @@ def _stitch_range(output_dir: str, strategy_name: str, prompts_full: list[dict],
         [
             "ffmpeg", "-f", "concat", "-safe", "0",
             "-i", concat_file,
+            # Picture only: a retimed clip that was copied still has its own
+            # sound, and the film's sound is _mux_audio's job.
+            "-an",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
             "-pix_fmt", "yuv420p", "-r", str(XFADE_FPS),
             *(["-vf", _scale_filter(scale)] if scale else []),
@@ -1025,6 +1010,7 @@ def _mux_audio(output_dir: str, video_path: str, concat_list: list[str],
                 ["ffmpeg", "-y",
                  "-i", video_path,
                  "-i", audio_to_mux,
+                 "-map", "0:v:0", "-map", "1:a:0",
                  "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                  "-t", f"{video_duration}",
                  muxed_path],
