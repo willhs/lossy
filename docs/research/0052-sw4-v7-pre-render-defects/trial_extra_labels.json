@@ -1,0 +1,5 @@
+{"about": "Task 0026: by-eye labels (4 keyframes per shot) of the cast entries the trial added or removed on shots 269-425 that cast_labels.json does not cover. EVALUATION ONLY (ADR 0011). 'wrong' = not on screen; 'possible' = visible. Left out as can't tell: 276 uncle_owen, 276 c_3po, 403 r2_d2. chief_jawa = jawas visible (the registry's only jawa entry).",
+ "wrong": {"han_solo": [292], "r2_d2": [287, 302, 304, 307, 311, 313, 372, 421], "luke_skywalker": [368], "general_dodonna": [397]},
+ "possible": {"uncle_owen": [269, 270, 277, 278, 279, 280, 282, 283, 284, 285, 286, 288, 370, 373, 375, 382, 384, 386, 388, 390, 392, 394, 398, 400, 402],
+              "luke_skywalker": [288, 292], "c_3po": [277, 351, 408, 416], "aunt_beru": [425], "princess_leia_organa": [327],
+              "chief_jawa": [291, 292, 293, 294, 297, 310, 311, 312, 313, 314]}}

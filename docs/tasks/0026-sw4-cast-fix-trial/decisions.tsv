@@ -3,3 +3,9 @@ when	decision	why	evidence	result
 2026-12-20	Full display-name match in dialogue, not first names	Single tokens collide with ordinary words (0052 name strip: Red, Two)	dialogue scan: Uncle Owen in 302,303,309,616,617	chosen
 2026-12-20	Dialogue names only add missing characters, never grow existing shot lists	A spoken name is not proof the person is on screen	-	chosen
 2026-12-20	Strangers get first-class N ids in the cast answer	The old schema had only registry ids, so every person seen was pushed to the closest one	CAST_SYSTEM_PROMPT before this change	chosen
+2026-12-20	Verified phase 1-2: 159 tests pass in test_encode + test_cast_pass	unit tests with mocked Gemini	pytest output	pass
+2026-12-20	Stage 3 trial run: model found Owen itself; dialogue rule added Gold Five	stage 3 is temperature 0.3	scratch stage3.log, ledger $0.053	kept as is; proved rule at $0 on v3's Owen-less roster instead (adds uncle_owen, gold_leader, gold_five)
+2026-12-20	Before = v7 characters.json (v3 cast pass), not re-run	budget allows one cast run	cast ledger $0.606	chosen
+2026-12-20	Eye-labelled the 57 changed entries outside cast_labels.json	0052 labels only cover v7's entries, so new wrong entries would be invisible	trial_extra_labels.json, contact sheets in evidence/	wrong 45->9, possible kept 25->40 of 54
+2026-12-20	defect_report.py gains --fixed-ok instead of a new script	reuses 0052's own counts; default behaviour unchanged (v7 still 228)	report_v7.json vs report_trial.json	228->195
+2026-12-20	Recommend re-encode from stage 3, with a $0 Jawa-crowd prompt rule first	45->9 wrong on the worst stretch; Chief Jawa lost on 10 shots	research 0052 addendum	recommendation

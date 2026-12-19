@@ -126,8 +126,11 @@ def cast_section(probe, entries, chars, routes) -> dict:
     }
 
 
-def labelled_section(probe, routes, labels) -> dict:
-    """Wrong cast entries from the eye labels, and what each reaches in the render."""
+def labelled_section(probe, routes, labels, fixed_ok=False) -> dict:
+    """Wrong cast entries from the eye labels, and what each reaches in the render.
+
+    A labelled wrong entry the run no longer casts stops the script (the labels belong to
+    another run), unless fixed_ok: then it is counted as fixed (task 0026's trial)."""
     cast = probe._character_shot_map
     per, wrong = {}, set()
     for name, checked in labels["checked"].items():
@@ -136,16 +139,23 @@ def labelled_section(probe, routes, labels) -> dict:
                      "checked": len(checked), "wrong": len(bad)}
         wrong |= {(shot, name) for shot in bad}
     stale = sorted((s, n) for s, n in wrong if n not in cast.get(s, []))
-    if stale:
+    if stale and fixed_ok:
+        wrong -= set(stale)
+    elif stale:
         sys.exit(f"cast_labels.json does not match this run: {len(stale)} labelled entries not cast, e.g. {stale[:3]}")
     in_prompt = {s for s, n in wrong if n in probe._cap_to_most_prominent(cast[s])}
     drawn = {s for s, n in wrong if routes[s].keyframe and n in routes[s].characters}
     owen = labels["stand_ins"]["uncle_owen"]
-    return {"per_character": per, "wrong_entries": len(wrong), "wrong_shots": len({s for s, _ in wrong}),
+    for name in per:
+        per[name]["wrong_still_cast"] = sum(n == name for _, n in wrong)
+    return {"per_character": per, "labelled_wrong_entries_no_longer_cast": len(stale) if fixed_ok else 0,
+            "wrong_entries": len(wrong), "wrong_shots": len({s for s, _ in wrong}),
             "checked_entries": sum(len(c) for c in labels["checked"].values()),
             "shots_with_a_wrong_block_in_the_prompt": len(in_prompt),
             "shots_whose_drawn_first_frame_uses_a_wrong_sheet": len(drawn),
-            "uncle_owen_shots_drawn_as_another_character": len(owen),
+            "uncle_owen_shots_drawn_as_another_character": sum(
+                any((s, n) in wrong for n in cast.get(s, [])) for s in owen),
+            "uncle_owen_shots_cast_as_uncle_owen": sum("uncle_owen" in cast.get(s, []) for s in owen),
             "uncle_owen_stand_in_shots_by_block": dict(Counter(
                 n for s in owen for n in cast.get(s, []) if (s, n) in wrong))}
 
@@ -332,6 +342,8 @@ def main():
     ap.add_argument("--stage3")
     ap.add_argument("--voice-map")
     ap.add_argument("--old-speakers")
+    ap.add_argument("--fixed-ok", action="store_true",
+                    help="count labelled wrong entries the run no longer casts as fixed, instead of stopping")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     labels = load(os.path.join(HERE, "cast_labels.json"))
@@ -340,7 +352,7 @@ def main():
     report = {
         "fingerprint": manifest.encode_fingerprint(a.run_dir),
         "cast_and_routing": cast_section(probe, entries, chars, routes),
-        "cast_errors_by_eye": labelled_section(probe, routes, labels),
+        "cast_errors_by_eye": labelled_section(probe, routes, labels, a.fixed_ok),
         "identity_blocks": identity_section(probe, chars),
         "costumes": costume_section(probe, chars, entries),
         "prompts": prompt_section(prompts, editor, unstripped, style),

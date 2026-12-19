@@ -174,3 +174,107 @@ frame is in git.
 - No render, so no defect's effect on picture quality was measured.
 - The cast fix was not built or tried (paid, and pipeline code is out of scope).
 - Cast entries for Luke and Leia, and later Obi-Wan and Han, were not checked.
+
+## Addendum (task 0026, 20 Dec 2026): cast fix trial on Uncle Owen's stretch
+
+Will approved fix 2 as a trial only. [Task 0026](../../tasks/0026-sw4-cast-fix-trial/task.md).
+Spend **$0.659** of the $1.00 cap (stage 3 $0.053, cast $0.606; run_encode.py ledger, 72 calls).
+Nothing was written to budgie, no film-wide re-encode, no render.
+
+### What changed in the encoder (general, no film-specific rule)
+
+1. **Stage 3 reads the subtitles for names.** After the TMDB-seeded pass, a credited character the
+   roster still lacks whose full credited name is spoken in a shot's dialogue gets a roster entry
+   (shots: where the name is spoken; description: the usual stub prompt plus the lines that name
+   them). Existing entries are never grown by it: a spoken name does not put a person on screen.
+   Full names only ("Uncle Owen", not "Owen"), since single words of names are ordinary words.
+2. **`cast` can say "none of these".** The model lists every person it sees; each gets a registry id
+   only if face, hair, age and build fit, else a stranger id `N1`, `N2`, ... which never becomes a
+   cast entry. The log records the strangers per shot. Prompt version 2; v1 logs are not resumed.
+
+### Result on shots 269-425
+
+"Before" is v7's cast (v3's cast pass). "After" is the trial: a fresh stage 3, then `cast` on the
+window. Labels: 0052's `cast_labels.json`, plus my eye labels of every entry the trial added or
+removed that those labels do not cover ([trial_extra_labels.json](trial_extra_labels.json), 4
+keyframes per shot; 3 entries could not be told and are left out).
+
+| | Before | After |
+|---|---:|---:|
+| Wrong entries, 0052 labels (38) | 38 | **5** |
+| Wrong entries, extra labels (11) | 7 | 4 |
+| Right/possible entries kept, 0052 labels (11) | 11 | 10 |
+| Right/possible entries kept, extra labels (43) | 14 | 30 |
+| Uncle Owen's 36 shots cast as Uncle Owen | 0 | **24** |
+| ...still with a wrong stand-in | 36 | 5 |
+| Cast entries in the window | 283 | 261 |
+
+Scored by [score_cast_trial.py](score_cast_trial.py) -> [trial_score.json](trial_score.json).
+
+- **Of the 5 labelled wrong left, 3 are refusals** (379, 381, 393: Gemini refused the frames, so the
+  shot keeps stage 3's text cast, which names Obi-Wan). Two are real misses (311, 314: Owen in a wide
+  shot with Jawas, still called Obi-Wan).
+- **New wrong entries:** Han on 292, R2-D2 on 313, Luke on 368, Dodonna on 397 (a close-up of Owen,
+  one shot after three close-ups the same batch called Owen).
+- **Lost:** "Chief Jawa" on 10 shots of ordinary Jawas, now strangers. The registry has one Jawa
+  entry describing one Jawa, and the model now refuses to stretch it to a crowd. Jawas are a design
+  (text only), so the prompt still gets them only if the shot text says so. C-3PO lost on 277 and
+  408, Luke on 292, Beru on 395.
+- **Owen not cast on 12 of his 36 shots:** 3 refusals; 3 cast as someone wrong (Obi-Wan on 311 and
+  314, Dodonna on 397); on the other 6 (289, 303, 305, 377, 424, 425) the model saw him but answered
+  "none of these", so the shot has only the others in it, or nobody.
+- The model used the stranger answer on 21 of 148 answered shots.
+
+The defect report on v7 with this window's cast spliced in (`defect_report.py --fixed-ok`, new flag:
+counts a labelled wrong entry the run no longer has as fixed instead of stopping; default unchanged,
+v7 still gives 228): wrong entries 228 -> 195, wrong shots 201 -> 169, shots with a wrong block in
+the prompt 137 -> 110, drawn first frames with a wrong sheet 86 -> 70, Owen's shots drawn as someone
+else 36 -> 5 ([report_trial.json](report_trial.json)). All 33 fixed entries are in this 157-shot
+window; the other 195 are outside it and untouched.
+
+### Two caveats
+
+- **Stage 3 is not deterministic.** In this run the TMDB-seeded model found Uncle Owen by itself
+  (shots 280-288; a good description: weathered, greying brown hair, no beard), so the new dialogue
+  rule added only Gold Five here. Run on v3's own stage-3 roster (no Owen), the rule adds Uncle Owen
+  (302, 303, 309, 616, 617), Gold Leader and Gold Five at $0 (no model call). That guarantee is the
+  point of fix 1: Owen no longer depends on the model's mood. But when the rule is what adds him, his
+  description comes from weak shot text (those shots' subjects mostly describe Luke and C-3PO), so
+  it will be vaguer than this run's. The same run also dropped General Willard from the roster.
+- **One run, both fixes together.** The budget allowed one cast pass, so how much each fix gives is
+  not separated. 3 of the 9 remaining wrong entries are refusals, which neither fix touches.
+
+### Recommendation: re-encode from stage 3 (needs Will's yes, about $8-9)
+
+Yes. On the stretch with the worst defect, wrong entries fell from 45 to 9 (by both label sets) and
+right ones kept rose from 25 to 40, at a cost of the Chief Jawa entries. The v3 pass ran $8.31 for
+stage 3 to voice casting (cast alone $6.92); the new prompt's answers are slightly longer.
+
+On the Mac (keyframes are only there), standard tier, not under `op run` (memory: Vertex ADC):
+
+```bash
+R=docs/research/0050-sw4-automated-name-free-encode/run_encode.py
+ENC=$HOME/lossy-encode/sw4_v10      # new dir: never the v7 run dir
+mkdir -p $ENC && rsync budgie:lossy-runs/star_wars_iv_v7/{shots.json,voice_embeddings.npz,voice_traits.json} $ENC/
+cp output/star_wars_iv_v2/manifest.json $ENC/ && ln -s $PWD/output/star_wars_iv_v2/keyframes $ENC/keyframes
+L=$ENC/ledger.jsonl
+TMDB_API_KEY=$(op read op://proj-lossy/TMDB_API_KEY/credential) \
+uv run python $R --ledger $L --cap 10 encode.py stage3 $ENC --tmdb-id 11
+grep -i "uncle owen" $ENC/characters.json || echo "STOP: no Owen"     # check before paying for cast
+uv run python $R --ledger $L --cap 10 encode.py cast $ENC --workers 6
+uv run python $R --ledger $L --cap 10 encode.py identity $ENC --workers 6
+uv run python $R --ledger $L --cap 10 encode.py stage4 $ENC --candidate-pad 2
+uv run python $R --ledger $L --cap 10 encode.py voices $ENC --video media/star_wars_iv.mp4 --candidate-pad 2 --no-ask --seeded   # v7's rule, $0
+uv run python $R --ledger $L --cap 10 encode.py costumes $ENC --workers 6
+uv run python $R --ledger $L --cap 10 encode.py style $ENC
+uv run python $R --ledger $L --cap 10 voice_casting.py $ENC
+uv run python docs/research/0052-sw4-v7-pre-render-defects/defect_report.py $ENC --fixed-ok --out /tmp/v10_report.json
+```
+
+Then rsync `$ENC` to `budgie:lossy-runs/star_wars_iv_v10` and point the launch at it. The new
+speakers must be re-scored (research 0050's `speaker_errors.py`): Owen now exists to be picked, so
+they will move. Worth a $0 follow-up first: give the cast prompt a rule that a crowd of one design
+(Jawas) is the matching design entry, so Chief Jawa is not lost film-wide.
+
+Run files (cast_pass.json, the trial's characters.json, the contact sheets) are in the job's
+`evidence/` dir, outside git.

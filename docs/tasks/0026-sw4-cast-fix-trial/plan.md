@@ -82,17 +82,17 @@ See task.md Won't Do. No change to the decoder, identity, costumes or stage 4.
 
 ## Phase 3: Trial (paid, capped at $1.00)
 
-- [ ] Build scratch encode dir in the workspace (`scratch/trial`): v7 shots.json, v2 manifest, symlinked keyframes, `tmdb` from op
-- [ ] Run stage 3 under `run_encode.py --cap 1.0` (ledger `scratch/trial/ledger.jsonl`)
-- [ ] Run `encode.py cast scratch/trial --start-index 269 --limit 157 --out scratch/trial_cast --workers 4` under the same ledger
-- [ ] Score with `docs/research/0052-sw4-v7-pre-render-defects/score_cast_trial.py` (before = v3 cast_pass, after = trial)
-- [ ] Re-run `defect_report.py --fixed-ok` on v7 with the trial's window cast spliced in
+- [x] Build scratch encode dir in the workspace (`scratch/trial`): v7 shots.json, v2 manifest, symlinked keyframes, `tmdb` from op
+- [x] Run stage 3 under `run_encode.py --cap 1.0` (ledger `scratch/trial/ledger.jsonl`)
+- [x] Run `encode.py cast scratch/trial --start-index 269 --limit 157 --out scratch/trial_cast --workers 4` under the same ledger
+- [x] Score with `docs/research/0052-sw4-v7-pre-render-defects/score_cast_trial.py` (before = v7 characters.json, i.e. v3's cast pass; after = trial)
+- [x] Re-run `defect_report.py --fixed-ok` on v7 with the trial's window cast spliced in
 
 ## Phase 4: Report
 
-- [ ] Addendum in research 0052 README: before/after table, spend, recommendation and exact re-encode command
-- [ ] AGENTS.md key-files line for `cast`/stage 3 updated
+- [x] Addendum in research 0052 README: before/after table, spend, recommendation and exact re-encode command
+- [x] AGENTS.md key-files line for `cast`/stage 3 updated
 
 ## Phase 5: Wrap
 
-- [ ] Run the AGENTS.md test rung; commit
+- [x] Run the AGENTS.md test rung; commit

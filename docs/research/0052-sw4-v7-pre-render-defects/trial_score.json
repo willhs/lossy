@@ -1,0 +1,445 @@
+{
+ "window": [
+  269,
+  425
+ ],
+ "before": {
+  "labelled_wrong_entries": 38,
+  "labelled_wrong_kept": 38,
+  "labelled_possible_entries": 11,
+  "labelled_possible_kept": 11,
+  "owen_shots": 36,
+  "owen_shots_cast_as_uncle_owen": 0,
+  "owen_shots_with_a_labelled_wrong_stand_in": 36,
+  "uncle_owen_entries_outside_his_labelled_shots": [],
+  "cast_entries": 283,
+  "shots_with_no_cast": 5,
+  "entries_by_character": {
+   "luke_skywalker": 73,
+   "c_3po": 63,
+   "r2_d2": 61,
+   "chief_jawa": 26,
+   "obi_wan_ben_kenobi": 23,
+   "general_dodonna": 14,
+   "princess_leia_organa": 11,
+   "aunt_beru": 11,
+   "han_solo": 1
+  },
+  "unlabelled_entries_by_character": {
+   "luke_skywalker": 73,
+   "c_3po": 63,
+   "r2_d2": 61,
+   "chief_jawa": 26,
+   "princess_leia_organa": 11
+  },
+  "extra_wrong_entries": 11,
+  "extra_wrong_kept": 7,
+  "extra_possible_entries": 43,
+  "extra_possible_kept": 14
+ },
+ "after": {
+  "labelled_wrong_entries": 38,
+  "labelled_wrong_kept": 5,
+  "labelled_possible_entries": 11,
+  "labelled_possible_kept": 10,
+  "owen_shots": 36,
+  "owen_shots_cast_as_uncle_owen": 24,
+  "owen_shots_with_a_labelled_wrong_stand_in": 5,
+  "uncle_owen_entries_outside_his_labelled_shots": [
+   270,
+   276
+  ],
+  "cast_entries": 261,
+  "shots_with_no_cast": 9,
+  "entries_by_character": {
+   "luke_skywalker": 74,
+   "c_3po": 62,
+   "r2_d2": 54,
+   "uncle_owen": 26,
+   "chief_jawa": 16,
+   "princess_leia_organa": 12,
+   "aunt_beru": 10,
+   "obi_wan_ben_kenobi": 5,
+   "han_solo": 1,
+   "general_dodonna": 1
+  },
+  "unlabelled_entries_by_character": {
+   "luke_skywalker": 74,
+   "c_3po": 62,
+   "r2_d2": 54,
+   "uncle_owen": 26,
+   "chief_jawa": 16,
+   "princess_leia_organa": 12,
+   "han_solo": 1,
+   "general_dodonna": 1
+  },
+  "extra_wrong_entries": 11,
+  "extra_wrong_kept": 4,
+  "extra_possible_entries": 43,
+  "extra_possible_kept": 30
+ },
+ "added_entries": [
+  [
+   269,
+   "uncle_owen"
+  ],
+  [
+   270,
+   "uncle_owen"
+  ],
+  [
+   276,
+   "uncle_owen"
+  ],
+  [
+   277,
+   "uncle_owen"
+  ],
+  [
+   278,
+   "uncle_owen"
+  ],
+  [
+   279,
+   "uncle_owen"
+  ],
+  [
+   280,
+   "uncle_owen"
+  ],
+  [
+   282,
+   "uncle_owen"
+  ],
+  [
+   283,
+   "uncle_owen"
+  ],
+  [
+   284,
+   "uncle_owen"
+  ],
+  [
+   285,
+   "uncle_owen"
+  ],
+  [
+   286,
+   "uncle_owen"
+  ],
+  [
+   288,
+   "luke_skywalker"
+  ],
+  [
+   288,
+   "uncle_owen"
+  ],
+  [
+   292,
+   "han_solo"
+  ],
+  [
+   313,
+   "r2_d2"
+  ],
+  [
+   327,
+   "princess_leia_organa"
+  ],
+  [
+   351,
+   "c_3po"
+  ],
+  [
+   368,
+   "luke_skywalker"
+  ],
+  [
+   370,
+   "uncle_owen"
+  ],
+  [
+   373,
+   "uncle_owen"
+  ],
+  [
+   375,
+   "uncle_owen"
+  ],
+  [
+   382,
+   "uncle_owen"
+  ],
+  [
+   384,
+   "uncle_owen"
+  ],
+  [
+   386,
+   "uncle_owen"
+  ],
+  [
+   388,
+   "uncle_owen"
+  ],
+  [
+   390,
+   "uncle_owen"
+  ],
+  [
+   392,
+   "uncle_owen"
+  ],
+  [
+   394,
+   "uncle_owen"
+  ],
+  [
+   397,
+   "general_dodonna"
+  ],
+  [
+   398,
+   "uncle_owen"
+  ],
+  [
+   400,
+   "uncle_owen"
+  ],
+  [
+   402,
+   "uncle_owen"
+  ],
+  [
+   416,
+   "c_3po"
+  ]
+ ],
+ "removed_entries": [
+  [
+   269,
+   "general_dodonna"
+  ],
+  [
+   270,
+   "general_dodonna"
+  ],
+  [
+   276,
+   "c_3po"
+  ],
+  [
+   277,
+   "c_3po"
+  ],
+  [
+   277,
+   "general_dodonna"
+  ],
+  [
+   278,
+   "general_dodonna"
+  ],
+  [
+   279,
+   "general_dodonna"
+  ],
+  [
+   280,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   282,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   283,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   284,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   285,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   286,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   287,
+   "r2_d2"
+  ],
+  [
+   288,
+   "han_solo"
+  ],
+  [
+   288,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   289,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   291,
+   "chief_jawa"
+  ],
+  [
+   292,
+   "chief_jawa"
+  ],
+  [
+   292,
+   "luke_skywalker"
+  ],
+  [
+   293,
+   "chief_jawa"
+  ],
+  [
+   294,
+   "chief_jawa"
+  ],
+  [
+   297,
+   "chief_jawa"
+  ],
+  [
+   302,
+   "r2_d2"
+  ],
+  [
+   303,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   304,
+   "r2_d2"
+  ],
+  [
+   305,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   307,
+   "r2_d2"
+  ],
+  [
+   310,
+   "chief_jawa"
+  ],
+  [
+   311,
+   "chief_jawa"
+  ],
+  [
+   311,
+   "r2_d2"
+  ],
+  [
+   312,
+   "chief_jawa"
+  ],
+  [
+   313,
+   "chief_jawa"
+  ],
+  [
+   314,
+   "chief_jawa"
+  ],
+  [
+   370,
+   "general_dodonna"
+  ],
+  [
+   372,
+   "r2_d2"
+  ],
+  [
+   373,
+   "general_dodonna"
+  ],
+  [
+   375,
+   "general_dodonna"
+  ],
+  [
+   377,
+   "general_dodonna"
+  ],
+  [
+   382,
+   "general_dodonna"
+  ],
+  [
+   384,
+   "general_dodonna"
+  ],
+  [
+   386,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   388,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   390,
+   "general_dodonna"
+  ],
+  [
+   392,
+   "general_dodonna"
+  ],
+  [
+   394,
+   "general_dodonna"
+  ],
+  [
+   395,
+   "aunt_beru"
+  ],
+  [
+   397,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   398,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   400,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   402,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   403,
+   "r2_d2"
+  ],
+  [
+   408,
+   "c_3po"
+  ],
+  [
+   421,
+   "r2_d2"
+  ],
+  [
+   424,
+   "obi_wan_ben_kenobi"
+  ],
+  [
+   425,
+   "obi_wan_ben_kenobi"
+  ]
+ ]
+}
