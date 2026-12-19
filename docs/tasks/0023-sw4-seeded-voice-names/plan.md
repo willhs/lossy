@@ -44,8 +44,8 @@ named voices among its own candidates. Pure functions in `speaker_voices.py`, on
 
 | Option | Verdict |
 |---|---|
-| A. Seed votes through the existing `neighbour_votes` threshold (seeds instead of all text picks) | probe 21-23/35: the `same` cut admits too many other voices |
-| B. k nearest seeds | probe 21-26/35 depending on seeds |
+| A. Seed votes through the existing `neighbour_votes` threshold (seeds instead of all text picks) | probe 17-24/35: the `same` cut admits too many other voices |
+| B. k nearest seeds | probe 15-26/35 depending on seeds |
 | C. Per-name centroid, bias-normalised, argmax over candidates | **chosen**: probe 27/35; one vector per name, easy to test |
 
 ## Assumptions

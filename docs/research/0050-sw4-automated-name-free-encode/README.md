@@ -598,8 +598,8 @@ made no model call (ledger empty); `voice_casting.py` was not run.
 
 Seed rules (candidate pad 0 or 2, with or without the voice-fit filter, with or without stage 4
 agreeing) crossed with propagation (seed votes through v6's `same` cut, k nearest seeds, centroid
-raw / bias / z-scored), on the 35 lines. Votes gave 21-23, k nearest seeds up to 26, the centroid up
-to 27. Seeding beat v6, so the job went on. **The rule run was chosen on that probe, which saw the
+raw / bias / z-scored), on the 35 lines. Votes gave 17-24, k nearest seeds up to 26, the centroid up
+to 27 (`evidence_0023/probe2.txt`, `probe4.txt`). Seeding beat v6, so the job went on. **The rule run was chosen on that probe, which saw the
 labels**, so 27 is an upper estimate of what this rule does on unseen lines; it still misses the gate.
 
 ### Run (`sw4_v7`, a copy of `budgie:~/lossy-runs/star_wars_iv_v6`)
@@ -626,8 +626,8 @@ without stage 4 agreeing (195 seeds) 23/8, so the agreement is what makes a seed
   Leia 9, Vader 6, stormtrooper 4, Aunt Beru 3). Only one seed falls on the 35 reliable lines, so
   the score is almost all propagation. 116 of the 164 seeds agree with the old run's film-wide
   `speakers.json` (an earlier model's output, not truth).
-- **The Han/Luke exchange (800-816) is now right**: each line's voice is nearer its own speaker's
-  seeded voice. This was v4-v6's main failure.
+- **The labelled lines of the Han/Luke exchange (800-816) are now right**: each line's voice is
+  nearer its own speaker's seeded voice. This was v4-v6's main failure.
 - The 4 swaps: 977 holds two speakers in one subtitle ("- Are you safe? - For the
   moment."), which one name per line cannot get right; 976 ("Yes, sir.", 0.5 s) is a near tie;
   983 ("Get back to the ship!", shouted over blaster fire) is nearer Luke's voice; 967 goes to the
@@ -641,7 +641,7 @@ without stage 4 agreeing (195 seeds) 23/8, so the agreement is what makes a seed
 
 - **Use v7's `speakers.json`** if a render needs one now: best on the labels and the droids stay
   silent. Like v6, v7 has no `voice_map.json`; run `voice_casting.py` on it before a render.
-- Gate B is one line and one swap away, and the remaining swaps are mostly lines with two speakers.
+- Gate B is one line and one swap away, and one of the four remaining swaps (977) is a two-speaker line.
   Options, none run: (a) split two-speaker subtitles ("- A - B") into two lines before stage 4 and
   embed each half, which also fixes their speech; (b) the per-shot cast fix for the 3 not_cand
   lines; (c) re-seed after a first pass (the propagated picks with a wide margin become seeds),
