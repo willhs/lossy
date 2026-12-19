@@ -61,6 +61,15 @@ Add **1.51-2.07 h [inferred]** for at most 745 klein images at 7.3-10 s each, an
 2. Divide the two row deltas by new completed shots for warm $/shot and elapsed min/shot. Keep later retries and stalls in these deltas. From the latest row, divide the remaining RunPod allowance (`cap - reserve - total spend so far`) by remaining shots. Compare the observed $/shot with the smaller of that result and $0.023; stop if either rate crosses its line, or if the check cannot be resolved at the checkpoint. This leaves the initial prep in the total exactly once. Record the opening cohort's clip mix when diagnosing a stop.
 3. On a stop, send TERM to the **capped_run supervisor** so it stops the decoder and sweeps the pods. Confirm the owned pods are gone and the journal is clear. Resolve the cause before resuming with the original `BASELINE` adjusted for any top-up, using the same run directory. Leave the projection disabled as in 0048; its automatic projection uses a later checkpoint and a different denominator. [Signal and cleanup](../../../tools/capped_run.py#L476), [0048 resume](../0048-sw4-dress-rehearsal/README.md#the-run-as-it-will-be-launched).
 
+## Verification
+
+From the repository root, check front matter and whitespace in the committed research and launch-page changes against their merge base with `main`.
+
+```sh
+uv run --locked python tools/docs_lint.py
+git diff --check main...HEAD -- docs/research/0054-sw4-money-sheet/research.md docs/research/0048-sw4-dress-rehearsal/README.md
+```
+
 ## What we don't know
 
 The tracked research notes, cost files and ledgers lack a provider invoice reconciliation or a current wallet balance. Open amounts include early failed Seedance and pod time, 0030's Vertex cents and fal stage-4 calls (estimated under $0.50), 0035's speech cents, 0049's trial calls, and 0050's v4 paid rerun (a ~$0.75 estimate with a $2 cap, with no final charge in the note). Provider charges for blocked requests and live GPU availability are also unknown. The ~62-72 h projection has no full-film validation. Further encode fixes, if approved, can add costs before launch. [0009 untracked costs](../0009-cost-breakdown/research.md#untracked-costs), [0030](../0030-sw4-full-run-preflight/research.md), [0035](../0035-sw4-first-pass-face-consistency/research.md), [0049](../0049-film-wide-costume-lines/research.md), [0050](../0050-sw4-automated-name-free-encode/README.md), [0052 fix-first list](../0052-sw4-v7-pre-render-defects/README.md#fix-first--ship-as-is).
