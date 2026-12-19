@@ -1,0 +1,4 @@
+when	what	why	evidence	result
+2026-12-20	base v9 on v8 (split dialog), not v7	ASD scores a time span; a split turn has its own span and one speaker; stage 2 now splits new encodes	plan.md assumptions	chosen
+2026-12-20	Light-ASD pretrain_AVA weights, architecture vendored, weights via LOSSY_ASD_MODEL	MIT, 1M params, CPU, AVA is film/TV; vendoring the ~150-line net avoids running a cloned repo	github.com/Junhua-Liao/Light-ASD LICENSE	chosen
+2026-12-20	select fusion rule on window 1 (21 lines), score on the 35; LOO beside it	task: pick rule on a held-out split, not the 35 test labels	plan.md assumptions	chosen
