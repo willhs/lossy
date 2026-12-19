@@ -29,8 +29,9 @@ Source Film -> [Encode] -> Scene Manifest (JSON) -> [Decode] -> Reconstructed Fi
 | Strategy | Backend | Duration control | Cost |
 |---|---|---|---|
 | `runpod-ltx25` | RunPod LTX-2.5 (self-hosted, distilled int8, two-stage, conv VAE) — character identity + I2V chaining + native audio in the clip | Variable, 25fps | Hourly GPU rate, ~$15/film on a community A6000 (research 0025) |
-| `runpod-ltx25-keyframe` | Opt-in. As `runpod-ltx25`, but each human-character shot starts from a first frame drawn from the character's sheet (research 0029 arm K); other shots decode from text. Not yet checked on Star Wars. `--dry-run` prints the plan | `runpod-ltx25` cost + fal klein, ≤ `--keyframe-fal-cap` (default $1) |
-| `runpod-ltx2` | RunPod LTX-2 (self-hosted, distilled FP8) — character identity + I2V long-shot chaining | Variable, 25fps | Hourly GPU rate, ~$0.006/shot marginal at 1280x704 |
+| `runpod-ltx25-keyframe` | Current continuity path (`keyframes.py`). As `runpod-ltx25`, but each human-character shot starts from a first frame drawn by FLUX.2 klein 4B from the character's sheet (`--keyframe-generator pod\|fal`, default `pod` unloaded before LTX loads; research 0029, 0030); other shots decode from text. `--dry-run` prints the plan | `runpod-ltx25` cost (+ ~10 s/frame on pod, or `--keyframe-fal-cap` on fal) |
+| `runpod-ltx25-ingredients` | Research arm (`--ab-manifest` only, `ingredients.py`): guides shots with LTX-2.5 Ingredients IC-LoRA (`HF_TOKEN` required). Not recommended (research 0035 addendum) | Variable, 25fps | Hourly GPU rate |
+| `runpod-ltx2` | RunPod LTX-2 (self-hosted, distilled FP8) — character identity + I2V long-shot chaining (superseded by `runpod-ltx25`) | Variable, 25fps | Hourly GPU rate, ~$0.006/shot marginal at 1280x704 |
 | `runpod-wan22` | RunPod Wan 2.2 TI2V-5B (self-hosted) — character identity + I2V long-shot chaining | Variable, 24fps | Hourly GPU rate |
 | `runpod-wan` | RunPod Wan 2.1 (self-hosted) | Fixed ~5s | Hourly GPU rate |
 | `runpod-wan-enriched` | As `runpod-wan`, with character descriptions injected into prompts | Fixed ~5s | Hourly GPU rate |
@@ -39,7 +40,7 @@ Source Film -> [Encode] -> Scene Manifest (JSON) -> [Decode] -> Reconstructed Fi
 | `fal-seedance` | fal.ai Seedance 1.0 | 2-12s | ~$0.02/s |
 | `fal-seedance-pro` | fal.ai Seedance Pro | 2-12s | ~$0.05/s |
 
-`runpod-ltx2` is the current recommended strategy (dress-rehearsal go/no-go: `docs/research/0023-ltx2-dress-rehearsal/research.md`) — roughly 2.3x faster than `runpod-wan22` at matched resolution. RunPod strategies share pod lifecycle management (`runpod_pod.py`): automatic cloud/GPU fallback, re-provisioning on boot failure, and a stray-pod sweep on exit.
+`runpod-ltx25` (and `runpod-ltx25-keyframe` for character-heavy films) is the current recommended strategy — see `docs/research/0025-video-model-refresh-nov-2026/research.md`, `docs/research/0026-seinfeld-s01e03-first-end-to-end-run/research.md`, and `docs/research/0029-character-reference-continuity/research.md` (`runpod-ltx2` is superseded). RunPod strategies share pod lifecycle management (`runpod_pod.py`, `pod_journal.py`, `pod_ssh.py`, `runpod_account.py`): automatic cloud/GPU fallback, re-provisioning on boot failure, durable crash-safe ownership journals (ADR 0010), and a stray-pod sweep on exit.
 
 ### Audio Strategies
 
@@ -81,19 +82,26 @@ Options:
 ### Individual stages
 
 ```bash
-# Encode
-python encode.py stage1 media/film.mp4 -o output/film
-python encode.py stage2 output/film
+# Encode (full ADR-0011 automated order)
+uv run python encode.py stage1 media/film.mp4 -o output/film
+uv run python encode.py stage2 output/film
+uv run python encode.py stage3 output/film --tmdb-id 11   # or omit --tmdb-id for unsupervised
+uv run python encode.py cast output/film
+uv run python encode.py identity output/film
+uv run python encode.py stage4 output/film --candidate-pad 2
+uv run python encode.py costumes output/film
+uv run python encode.py style output/film
+uv run python voice_casting.py output/film
 
 # Decode (video)
-python decode.py output/film --strategy fal-seedance
+uv run python decode.py output/film --strategy fal-seedance
 
 # Audio generation (optional)
-python decode.py output/film --audio --audio-strategy elevenlabs
+uv run python decode.py output/film --audio --audio-strategy elevenlabs
 
-# Stitch (muxes audio if --audio-strategy provided)
-python decode.py output/film --strategy fal-seedance --stitch
-python decode.py output/film --strategy fal-seedance --stitch --audio-strategy elevenlabs
+# Stitch (muxes audio if --audio-strategy provided; use native for LTX-2.5 clip audio)
+uv run python decode.py output/film --strategy fal-seedance --stitch
+uv run python decode.py output/film --strategy fal-seedance --stitch --audio-strategy elevenlabs
 ```
 
 ### Compare
@@ -147,15 +155,14 @@ uv run python pipeline.py --help
 
 Prefix commands with `uv run` (or activate the venv it creates: `source .venv/bin/activate`).
 
-Environment variables (in `.env`):
-- `GOOGLE_API_KEY` -- Gemini API key (encode stage 2)
-- `GEMINI_API_KEY` -- Gemini API key (encode stage 3; same value as GOOGLE_API_KEY)
+Environment variables live in 1Password (`proj-lossy`, referenced from `.env.tpl` and run via `op run --env-file .env.tpl -- ...`):
+- `GEMINI_API_KEY` -- Gemini API key (encode stages, `aistudio` default; or set `LOSSY_GEMINI_BACKEND=vertex` + `LOSSY_ENCODE_MODEL=gemini-3.1-flash-lite` to use Vertex AI)
 - `TMDB_API_KEY` -- TMDB API key (encode stage 3 with `--tmdb-id`; free at themoviedb.org/settings/api)
-- `REPLICATE_API_TOKEN` -- Replicate API token (replicate-wan strategy)
-- `FAL_KEY` -- fal.ai API key (fal-seedance strategies, and the keyframe sheets/frames of `runpod-ltx25-keyframe`)
-- `LOSSY_FACE_MODELS` -- directory with OpenCV-zoo `yunet.onnx` and `sface.onnx` (default `models/face`); `runpod-ltx25-keyframe` uses them to keep sheets from looking alike; the face scorers (`faces.py`) use them too
+- `REPLICATE_API_TOKEN` -- Replicate API token (`replicate-wan`, `musicgen`)
+- `FAL_KEY` -- fal.ai API key (`fal-seedance*`, `elevenlabs`, `mmaudio`, and `--keyframe-generator fal`)
+- `LOSSY_FACE_MODELS` -- directory with OpenCV-zoo `yunet.onnx` and `sface.onnx` (default `models/face`); `runpod-ltx25-keyframe`, `faces.py`, and `encode.py sight` use them
 - `LOSSY_FACE_SWAP_ENGINE` -- path to screenquote's `screenquote_web/face_swap_engine.py`, for `tools/face_swap.py` (run with screenquote's venv, which has onnxruntime)
-- `RUNPOD_API_KEY` -- RunPod API key (runpod-wan strategy)
+- `RUNPOD_API_KEY` -- RunPod API key (`runpod-*` strategies)
 - `HF_TOKEN` -- Hugging Face Read token (only `runpod-ltx25-ingredients`, whose adapter is gated; see research 0029)
 
 ## Tests

@@ -11,15 +11,31 @@ related:
   - "research/0045-per-shot-cast-list/research.md"
   - "research/0048-sw4-dress-rehearsal/README.md"
   - "research/0049-film-wide-costume-lines/research.md"
+  - "research/0051-speaker-gate-strategy-memo/README.md"
+  - "tasks/0020-no-manual-tweaks-automated-encode/task.md"
+  - "tasks/0021-stage4-per-line-audio-pass/task.md"
+  - "tasks/0022-sw4-speakers-local-voice-embeddings/task.md"
+  - "tasks/0023-sw4-seeded-voice-names/task.md"
+  - "tasks/0024-sw4-split-turns-heldout/task.md"
+  - "tasks/0025-sw4-visual-active-speaker/task.md"
 ---
 
 # SW4 inputs from automated encode steps only (17 Dec 2026)
 
 Vision alignment: Have an online presence (goal: complete a movie or TV show reconstruction, Star Wars IV)
 
-Steady task `ec53191d`. Spend: **Gemini only, $8.31 upper bound of the $10 cap** ($3.50 at the
+Steady task `ec53191d` ([task 0020](../../tasks/0020-no-manual-tweaks-automated-encode/task.md)). Spend: **Gemini only, $8.31 upper bound of the $10 cap** ($3.50 at the
 token counts Google returned; the other $4.81 is 270 blocked requests booked at an estimate,
 see "Spend"). $0 RunPod, $0 fal, no pod, no full run.
+
+> **Addenda & follow-up:** Six addenda follow below - encode-step defect fixes (`star_wars_iv_v4`)
+> plus five speaker passes: [task 0021](../../tasks/0021-stage4-per-line-audio-pass/task.md)
+> (`sw4_v5`, 19/35), [task 0022](../../tasks/0022-sw4-speakers-local-voice-embeddings/task.md)
+> (`sw4_v6`, 22/35), [task 0023](../../tasks/0023-sw4-seeded-voice-names/task.md) (`sw4_v7`, 27/35),
+> [task 0024](../../tasks/0024-sw4-split-turns-heldout/task.md) (`sw4_v8`, 26/35; v7 LOO 26.0), and
+> [task 0025](../../tasks/0025-sw4-visual-active-speaker/task.md) (`sw4_v9`, 21/35; LOO 25.5).
+> Strategic synthesis: [research 0051](../0051-speaker-gate-strategy-memo/README.md) (retire gate B,
+> freeze SW4 speakers at v7).
 
 The directory is named "name-free" because the task began that way. **Will dropped the
 name-free part mid-run (steer, 17 Dec):** one generic, automated process for any film or show,
@@ -410,7 +426,7 @@ and the Jawa and a voice for the rest; (4) outfit lines per range for the 0035 w
 less, now that scenes are real? Not decided here and still open: the audio pass and the stage-4 model
 change (section 4) each need their own approval and a build that can only be tested with calls.
 
-## Addendum, 19 Dec 2026: steps 2 and 3 built and run (task 0021), gate B fails
+## Addendum, 19 Dec 2026: steps 2 and 3 built and run ([task 0021](../../tasks/0021-stage4-per-line-audio-pass/task.md)), gate B fails
 
 Will approved the audio pass on 19 Dec (about $0.25, hard cap $0.50 in the ledger). Built, run on
 a copy, measured. **Gate B fails: right 19 of 35, swaps 12, not_cand 3.** Steps 2 and 3 together
@@ -489,7 +505,7 @@ the fallback); (c) step 4, a stronger model, which section 4 priced at about $1.
 not approved. Also seen in passing, not caused by this task: both v4 and v5 casting give Red Two
 (a man) a female voice bank name ("Jessica" in v4, "Laura" in v5).
 
-## Addendum, 19 Dec 2026 (later): local voice embeddings and the design guard (task 0022), gate B fails
+## Addendum, 19 Dec 2026 (later): local voice embeddings and the design guard ([task 0022](../../tasks/0022-sw4-speakers-local-voice-embeddings/task.md)), gate B fails
 
 **Verdict: no-go for gate B.** The best pre-set run is **right 22 of 35, swaps 9, not_cand 3**
 (gate: >= 28, <= 3). That is one line better than v4 and three better than v5, and it stops the
@@ -569,7 +585,7 @@ on both machines, and v5's files on budgie keep their mtimes.
   text (section 4 step 4, about $1.1, not approved); (c) cleaner audio for the votes (dialogue stem
   from a 5.1 source; this file is stereo).
 
-## Addendum, 19 Dec 2026 (latest): voice names seeded from certain lines (task 0023), gate B fails by one
+## Addendum, 19 Dec 2026 (latest): voice names seeded from certain lines ([task 0023](../../tasks/0023-sw4-seeded-voice-names/task.md)), gate B fails by one
 
 **Verdict: no-go for gate B, narrowly.** The run scores **right 27 of 35, swaps 4, not_cand 3**
 (gate: >= 28, <= 3). That is the best so far, 5 lines and 5 swaps better than v6, but one line and
@@ -647,7 +663,7 @@ without stage 4 agreeing (195 seeds) 23/8, so the agreement is what makes a seed
   lines; (c) re-seed after a first pass (the propagated picks with a wide margin become seeds),
   free but chosen after seeing these labels, so it would need a fresh labelled window to judge.
 
-## Addendum, 19 Dec 2026 (task 0024): split two-speaker subtitles, held-out check, gate B fails
+## Addendum, 19 Dec 2026 ([task 0024](../../tasks/0024-sw4-split-turns-heldout/task.md)): split two-speaker subtitles, held-out check, gate B fails
 
 **Verdict: no-go for gate B.** No number at or above the gate here is a held-out pass of a rule
 that was fixed beforehand:
@@ -744,7 +760,7 @@ What moved (`evidence_0024/speaker_errors_v8.json`):
   used up); (b) stage 4 on the turns (paid, about $1.1 film-wide) so turns get their own text pick
   and can seed; (c) the per-shot cast fix for the 3 not_cand lines.
 
-## Addendum, 20 Dec 2026 (task 0025): visual active-speaker detection fused with the voice, gate B fails
+## Addendum, 20 Dec 2026 ([task 0025](../../tasks/0025-sw4-visual-active-speaker/task.md)): visual active-speaker detection fused with the voice, gate B fails
 
 **Verdict: no-go for gate B, and no-go for sight as a speaker signal on this source.** Who is seen
 moving their lips never beats the voice alone on the 35 reliable lines, in-sample or held out:

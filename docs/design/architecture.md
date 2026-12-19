@@ -5,7 +5,7 @@ purpose: "Describe the end-to-end system shape and on-disk contract."
 scope: ["design", "architecture"]
 non_goals: []
 tags: ["architecture"]
-related: ["design/adr/"]
+related: ["design/adr/", "design/adr/0010-pod-ownership-journal.md", "design/adr/0011-no-manual-tweaks.md"]
 ---
 
 ## Overview
@@ -13,13 +13,13 @@ related: ["design/adr/"]
 lossy is a Python CLI pipeline with three top-level stages: **encode**, **decode**, and **compare**. Each stage is an independent CLI that reads and writes files in a per-film output directory. No stage imports runtime state from another — the output directory is the contract (ADR-002).
 
 ```
-Source Film → [encode] → output/<film>/{manifest,prompts,characters}.json, keyframes/, characters/
-                            ↓
-                          [decode] → clips/<strategy>/, audio/<strategy>/, speech/
-                            ↓
-                         [stitch] → reconstructed_<strategy>.mp4
-                            ↓
-                       [compare]   → browser-side side-by-side (tools/compare.html)
+Source Film → [encode + voice_casting] → output/<film>/{shots,characters,speakers,voice_map,costumes}.json, keyframes/
+                                           ↓
+                                         [decode] → clips/<strategy>/, audio/<strategy>/, speech/, keyframes/
+                                           ↓
+                                        [stitch] → reconstructed_<strategy>.mp4
+                                           ↓
+                                      [compare]  → browser-side side-by-side (tools/compare.html)
 ```
 
 `pipeline.py` is a thin orchestrator that runs the stages as subprocesses; it does not import encode/decode.
@@ -37,8 +37,12 @@ All stage-to-stage communication lives in one output directory per film. `manife
 | `subtitles.srt` | encode stage 2 | Extracted SRT track from the source (when embedded). |
 | `camera_motion.json` | encode stage 2 | Per-shot motion label from Farneback optical flow. Cached so stage 2 is re-runnable without re-processing the whole video. |
 | `audio_labels.json` | encode stage 2 | Per-shot YAMNet aggregation into 6 buckets (speech, music, effects, ambient, silence, other). |
-| `shots.json` | encode stage 2 | The real "compressed" film — v2 format: `{"format": "v2", "shots": [...], "dialog": [...]}`. `shots` are per-shot descriptions used by decode; `dialog` is a flat global subtitle timeline used by speech TTS. |
-| `characters.json` | encode stage 3 | Character registry produced from `shots[].description.subjects`. Drives portrait generation and VACE reference conditioning downstream. TMDB-seeded when `--tmdb-id` is passed (ADR-006); unsupervised Gemini otherwise. |
+| `shots.json` | encode stage 2 / `style` / `split-dialog` | The real "compressed" film — v2 format: `{"format": "v2", "shots": [...], "dialog": [...]}` (plus optional `style_prefix` from `encode.py style`). `shots` are per-shot descriptions used by decode; `dialog` is a flat global subtitle timeline (split on two-speaker turns via `dialog_turns.py`) used by stage 4 and speech TTS. |
+| `characters.json` | encode stage 3 / `cast` / `identity` | Character registry (`name`, `display_name`, `description`, `shots[]`, `design` flag via `manifest.is_design`). TMDB-seeded when `--tmdb-id` is passed (ADR-006); `cast` re-decides shot lists from keyframes; `identity` writes photographic blocks and `design` flags from keyframes. |
+| `characters.pre_cast.json`, `cast_pass.json`, `identity_pass.json` | `encode.py cast` / `identity` | Pre-cast registry backup and resumable pass logs written during cast and identity refinement. |
+| `speakers.json` | encode stage 4 / `voices` | Per-dialog-line speaker attribution. `encode.py voices` keeps stage 4's text-only picks in `speakers_text.json` and writes `voice_traits.json` (`voice-embed` writes `voice_embeddings.npz`; `sight` writes `visual_tracks.npz`). |
+| `costumes.json` | `encode.py costumes` | Per-scene wardrobe lines (`{"scenes": [{first_shot, last_shot, costumes}]}`) for named non-design characters, read via `decode.py --costume-file`. |
+| `voice_map.json` | `voice_casting.py` | Per-character ElevenLabs voice map (`null` for `silent_designs`: `design` characters credited with fewer lines than 10% of their shots). Used as written (ADR-0011). |
 | `encode_costs.json` | encode stage 2 | Gemini input/output token costs per stage. |
 
 ### Decoder outputs
@@ -52,9 +56,11 @@ All stage-to-stage communication lives in one output directory per film. `manife
 | `audio_progress_<strategy>.json` | decode (audio) | Resume state for audio. |
 | `speech/NNNN-00.mp3` | decode (speech) | Per-dialog-line TTS, one file per entry in `shots.json:dialog`. Indexed by global dialog position, not shot index. |
 | `speech_progress.json` | decode (speech) | Resume state for speech, always `{"format": "v2", ...}`. |
-| `characters/<name>.png` | decode (portraits) | Canonical portrait generated from `characters.json`. Used by the VACE strategy as reference conditioning (SPEC-210, SPEC-220). |
-| `runpod_pod.json` | decode (RunPod strategies) | Active pod lifecycle state managed by `runpod_pod.RunPodSession`. |
-| `reconstructed_<strategy>[+<audio>].mp4` | stitch | Final muxed output. Speed-adjusted clips concatenated with optional SFX and speech tracks. |
+| `characters/<name>.png` | decode (portraits) | Canonical portrait generated from `characters.json`. Used by VACE (`SPEC-210`, `SPEC-220`). |
+| `keyframes/` | decode (`runpod-ltx25-keyframe`) | Head-and-shoulders character sheets and per-shot keyframes generated by `keyframes.py` (FLUX.2 klein 4B, pod or fal) with `faces.FaceIdentity` look-alike checking. |
+| `runpod_pod.json` | decode (RunPod strategies) | Active pod connection state managed by `runpod_pod.RunPodSession`. |
+| `runpod_journal/` | decode (RunPod strategies) | Per-session pod ownership journal (`pod_journal.py`, ADR-0010) tracking `owned`, `abandoned`, `kept` claims and late-create windows across crashes. |
+| `reconstructed_<strategy>[+<audio>].mp4` | stitch | Final muxed output. Speed-adjusted clips concatenated with optional SFX/native audio and speech tracks. |
 | `scene_<name>_<strategy>.mp4` | stitch | Scene-scoped reconstructions when a `scenes.json` file is present. |
 | `costs.json` | pipeline | Aggregated cost report across all stages. |
 | `eval/<strategy>/eval_results.json` | eval | Re-encoded vs original description comparison. |
@@ -63,11 +69,19 @@ All stage-to-stage communication lives in one output directory per film. `manife
 
 ### Encode
 
-**Stage 1 (`encode.py stage1`)** — PySceneDetect AdaptiveDetector (ADR-003) splits the source into shots; FFmpeg extracts 2-8 keyframes per shot at 512px. Writes `shot_index.json` and `keyframes/`.
+Under ADR-0011 (no manual tweaks), every decoder input is produced by an automated encode step run on the source film in order:
 
-**Stage 2 (`encode.py stage2`)** — Enriches each shot with metadata (subtitles, camera motion, audio buckets) and calls Gemini Flash-Lite with the keyframes and metadata to produce a structured description: `shot_type`, `camera_movement`, `subjects`, `action`, `lighting`, `color_palette`, `mood`, `setting`, `sound`. Shots longer than the split threshold (ADR-007) get additional per-segment descriptions stored under `temporal_segments`. Writes `shots.json` (v2), `camera_motion.json`, `audio_labels.json`, `subtitles.srt`.
+`stage1 -> stage2 -> stage3 --tmdb-id -> cast -> identity -> stage4 -> costumes -> style -> voice_casting.py`
 
-**Stage 3 (`encode.py stage3`)** — Builds a character registry from the `subjects` fields. With `--tmdb-id` uses TMDB cast as ground truth for a two-step text-match + supervised Gemini pass (ADR-006); without, falls back to an unsupervised Gemini pass. Writes `characters.json`.
+- **Stage 1 (`encode.py stage1`)** — PySceneDetect AdaptiveDetector (ADR-003) splits the source into shots; FFmpeg extracts 2-8 keyframes per shot at 512px. Writes `shot_index.json` and `keyframes/`.
+- **Stage 2 (`encode.py stage2`)** — Enriches each shot with metadata (subtitles, camera motion, audio buckets) and calls Gemini to produce structured descriptions (`shot_type`, `camera_movement`, `subjects`, `action`, `lighting`, `color_palette`, `mood`, `setting`, `sound`) plus `temporal_segments` for long shots (ADR-007). Splits two-speaker subtitles (`" - "`) into one turn per dialog entry (`dialog_turns.py`; `encode.py split-dialog` migrates existing encodes). Writes `shots.json` (v2), `camera_motion.json`, `audio_labels.json`, `subtitles.srt`.
+- **Stage 3 (`encode.py stage3`)** — Builds `characters.json` from `subjects`. With `--tmdb-id` uses TMDB cast as ground truth for text-match + supervised Gemini (ADR-006); without, falls back to unsupervised Gemini.
+- **Cast (`encode.py cast`)** — Re-decides each shot's cast in `characters.json` from its keyframes with registry entries presented as anonymous ids (`characters.pre_cast.json`, `cast_pass.json`). Refused batches split recursively down to single shots.
+- **Identity (`encode.py identity`, `encode_stages.py`)** — Writes a photographic identity block and frame-majority `design` flag per character from solo keyframes where `cast` and `stage3` agree. Refused requests split via `ask_surviving` and never write a frameless text-only block (`identity_basis: "no_frames"`).
+- **Stage 4 & Speaker Passes (`encode.py stage4`, `voice-embed`, `voices`, `sight`)** — Attributes dialog lines to characters (`speakers.json`), optionally padded by `--candidate-pad N` neighbouring shots and enriched with `speaker_voices.who_is_who` clauses. Optional local/audio passes explored in research 0050: `voice-embed` (`speaker_embed.py`, SpeechBrain ECAPA-TDNN -> `voice_embeddings.npz`), `voices` (`speaker_voices.py`, Gemini audio traits + `--seeded` centroid propagation), and `sight` (`speaker_sight.py`, Light-ASD active-speaker detection -> `visual_tracks.npz`, not recommended). Research 0051 froze SW4 speaker attribution at `voices --seeded` (v7).
+- **Costumes (`encode.py costumes`, `encode_stages.py`)** — Cuts scenes deterministically from `setting` text via TextTiling (`scene_cuts`), then reads one costume sentence per person per outfit from keyframes into `costumes.json`.
+- **Style (`encode.py style`, `encode_stages.py`)** — Generates a film-wide `style_prefix` from 16 sampled keyframes and writes it into `shots.json`.
+- **Voice Casting (`voice_casting.py`)** — Assigns each speaking character an ElevenLabs voice in `voice_map.json`; `silent_designs` sets `null` for `design` characters with fewer lines than 10% of their shots.
 
 ### Decode
 
@@ -85,17 +99,23 @@ Reads `shots.json` via `manifest.load_shots`. Dispatches each shot to a selected
 | `runpod-wan-enriched` | RunPod (self-hosted ComfyUI) | ~5s | Character-name injection from the registry, no reference image. |
 | `runpod-vace` | RunPod (self-hosted ComfyUI) | ~5s | VACE conditioning with character portraits as reference images. Requires encode stage 3 (SPEC-220). |
 | `runpod-ltx2` | RunPod (self-hosted ComfyUI) | Variable | LTX-2 (distilled FP8, joint audio-video architecture used video-only). Character-identity conditioning + I2V chaining of split-shot parts. Previous recommended strategy (LTX-2.3); superseded for new runs by `runpod-ltx25` — see `docs/research/0023-ltx2-dress-rehearsal/research.md`. |
-| `runpod-ltx25` | RunPod (self-hosted ComfyUI) | Variable (8k+1 frames) | LTX-2.5 distilled int8, two-stage + conv VAE. Pod setup upgrades ComfyUI to >= v0.32 and downloads weights pinned by revision and sha256. Current recommended strategy — see `docs/research/0025-video-model-refresh-nov-2026/research.md`. Not yet run end-to-end at full length. |
+| `runpod-ltx25` | RunPod (self-hosted ComfyUI) | Variable (8k+1 frames) | LTX-2.5 distilled int8, two-stage (or `--ltx-one-stage` 640x352) + conv VAE + native audio. Pod setup upgrades ComfyUI to >= v0.32 and downloads weights pinned by revision and sha256. Base LTX-2.5 strategy — validated on Seinfeld S01E03 (`docs/research/0026-seinfeld-s01e03-first-end-to-end-run/research.md`). |
+| `runpod-ltx25-keyframe` | RunPod (self-hosted ComfyUI) | Variable (8k+1 frames) | Current continuity path (`keyframes.py`, `faces.py`): generates character sheets and per-shot first frames via FLUX.2 klein 4B (`--keyframe-generator pod\|fal`, default `pod` unloaded via `/free` before LTX loads), with `FaceIdentity` look-alike checking; design-only and empty shots decode from text. Supports `--costume-file` and `--dry-run`. |
+| `runpod-ltx25-ingredients` | RunPod (self-hosted ComfyUI) | Variable (8k+1 frames) | `--ab-manifest`-only research arm (`ingredients.py`): guides shots with LTX-2.5 Ingredients IC-LoRA (`HF_TOKEN` required). Not recommended (research 0035 addendum). |
 
 Long shots that exceed the strategy's max clip duration are split into multiple parts (`NNNN-01.mp4`, `NNNN-02.mp4`, ...) and mapped to distinct prompt segments via the `temporal_segments` produced in encode stage 2.
 
-**Audio strategies** (`strategies_audio.py`) generate per-shot SFX/ambient tracks from `description.sound`:
+**Audio strategies** (`strategies_audio.py`) generate per-shot SFX/ambient/score tracks from `description.sound`:
 
 | Name | Provider | Max clip | Notes |
 |---|---|---|---|
 | `elevenlabs` | ElevenLabs Sound Effects v2 via fal.ai | 22s | Per-second pricing. |
 | `mmaudio` | MMAudio V2 via fal.ai | 30s | Cheapest hosted. |
-| `runpod-mmaudio` | RunPod (self-hosted ComfyUI) | 30s | Self-hosted MMAudio; can be co-pipelined with a RunPod video strategy via `--concurrent-audio` to share a pod. |
+| `runpod-mmaudio` | RunPod (self-hosted ComfyUI) | 30s | Self-hosted MMAudio; can be co-pipelined with compatible RunPod video strategies via `--concurrent-audio` to share a pod. |
+| `musicgen` | Replicate MusicGen | 30s | Hosted score track (`--music-strategy`). |
+| `runpod-musicgen` | RunPod (self-hosted ComfyUI) | 30s | Self-hosted score track (`--music-strategy`). |
+
+At stitch time, `--audio-strategy native` extracts each LTX-2.5 clip's own generated soundtrack as the ambience layer.
 
 The speech filter (SPEC-100) strips speech/dialogue/voice keywords from the `sound` description before passing to MMAudio variants, since those backends produce garbled dialogue when asked for speech.
 
@@ -112,9 +132,12 @@ FFmpeg-driven concatenation (`stitch.py`):
 5. Mix the global speech track at SRT timestamps using `adelay`, ducking SFX (-8 dB) and boosting speech (+6 dB).
 6. Mux all audio back into the final `reconstructed_<strategy>[+<audio>].mp4`. Optionally produce scene-scoped videos from `scenes.json`.
 
-### Compare
+### Compare & Post-Processing Tools
 
-Browser-based side-by-side viewer served by `tools/serve.py` (static file server for `tools/compare.html`). Not part of the CLI pipeline.
+- **Compare (`tools/serve.py`, `tools/compare.html`)** — Browser-based side-by-side viewer; not part of the CLI pipeline.
+- **Unattended Supervision (`tools/capped_run.py`)** — Balance-measured spend cap, journal-scoped pod sweep, progress-aware retry budget (`--retries` checks both `progress` and `keyframes/`), and pass-through of `decode.py` exit `7` (`EXIT_ONLY_EXHAUSTED_SHOTS`).
+- **Face Swap Post-Pass (`tools/face_swap.py`)** — HyperSwap on stitched windows for shots naming 1-3 people (`faces.load_swap_engine`, shot cuts detected from video, `MIN_MARGIN = 0.05` guard).
+- **Evaluation & Helpers** — `tools/fidelity.py` (SigLIP2 SO400M N=10 shot/scene/film retrieval, `--extra fidelity`), `tools/seam_ratio.py`, `tools/rd_curve.py`, `tools/pgs_to_srt.py` (BluRay PGS subtitle OCR).
 
 ## Eval
 
@@ -126,8 +149,9 @@ Browser-based side-by-side viewer served by `tools/serve.py` (static file server
 - **Stateless stages (ADR-002).** Stages communicate by files in the output directory. No shared database, no long-running server, no in-memory state that survives a CLI invocation.
 - **Single source of truth for the on-disk contract.** `manifest.py` owns filename conventions and the `shots.json` v2 schema; other modules import it rather than reinventing the check. It also owns `encode_fingerprint`/`check_encode_fingerprint`, which hash the shot boundaries and stamp progress files so a resumed video/audio/speech run detects and refuses to reuse output from a since-changed encode (with an mtime fallback for progress files that predate stamping).
 - **One home for a pass's resume state.** `pass_progress.py` owns reading, recording and atomically saving a pass's progress file and the consecutive-failure stop, so the video, audio and speech loops share one save-after-every-unit policy rather than three hand-built copies.
-- **RunPod pod lifecycle is centralized.** `runpod_pod.RunPodSession` provisions across a configurable cloud x GPU fallback matrix (community exhausted before secure), re-provisions on a fresh pod up to `POD_SETUP_ATTEMPTS` times when a pod dies before the ComfyUI server is ready, and sweeps its own stray pods on exit. Every RunPod strategy shares this rather than handling pod failure itself.
-- **Single configuration surface.** `config.py` owns `.env` loading, Gemini model-id constants (`ENCODE_MODEL`, `EVAL_MODEL`), and the video-strategy registry (name → class + capability flags like `supports_concurrent_audio`); `encode.py`/`decode.py`/`eval.py`/`pipeline.py` import from it rather than reimplementing. `load_env()` is called once per CLI's `main()`, never from library functions, so tests exercising those functions directly stay isolated from the real `.env`.
+- **No manual tweaks (ADR-0011).** Every decoder, stitcher, and post-pass input is produced by the automated encode pipeline run on the source film plus film-independent choices (models, voice bank, prompts, flags). Hand-made data may only serve as evaluation labels.
+- **RunPod pod lifecycle & ownership journal (ADR-0010).** `runpod_pod.RunPodSession` provisions across a configurable cloud x GPU fallback matrix (community exhausted before secure), re-provisions up to `POD_SETUP_ATTEMPTS` times on boot failure, verifies SSH via `pod_ssh.py` (`IdentitiesOnly=yes`, `IdentityAgent=none`), routes account state checks through `runpod_account.py`, and records pod claims/windows in `<output>/runpod_journal/` (`pod_journal.py`) so crashed runs never leak or double-rent.
+- **Single configuration surface.** `config.py` owns `.env` loading, Gemini model-id constants (`ENCODE_MODEL`, `EVAL_MODEL`, `GEMINI_BACKEND`), and the video/audio strategy registries (name → class + capability flags like `supports_concurrent_audio`); `encode.py`/`decode.py`/`eval.py`/`pipeline.py` import from it rather than reimplementing. `load_env()` is called once per CLI's `main()`, never from library functions, so tests exercising those functions directly stay isolated from the real `.env`.
 - **Strategy pattern for backends.** New video or audio backends plug in as subclasses of `GenerationStrategy` / `AudioStrategy` in `strategies_video.py` / `strategies_audio.py`.
 - **uv-managed dependencies.** `pyproject.toml` + `uv.lock` are the single install source (`uv sync`). New dependencies require discussion (see `AGENTS.md`).
 
@@ -136,10 +160,11 @@ Browser-based side-by-side viewer served by `tools/serve.py` (static file server
 - **Language:** Python 3.11 (flat scripts, no package layout)
 - **Video processing:** FFmpeg via subprocess
 - **Shot detection:** PySceneDetect 0.6.7 AdaptiveDetector (ADR-003)
-- **Vision model:** Two Gemini models, pinned as constants in `config.py` — `ENCODE_MODEL` (`gemini-2.5-flash-lite`, stable, used at encode time) and `EVAL_MODEL` (`gemini-3.1-flash-lite-preview`, latest preview, used only by the offline eval harness)
+- **Vision model:** Two Gemini models, pinned as constants in `config.py` — `ENCODE_MODEL` (default `gemini-2.5-flash-lite`, overridable via `LOSSY_ENCODE_MODEL`, e.g. `gemini-3.1-flash-lite` with `LOSSY_GEMINI_BACKEND=vertex` when AI Studio is rate-limited) and `EVAL_MODEL` (`gemini-3.1-flash-lite-preview`, offline eval harness).
 - **Audio classification:** YAMNet via TensorFlow Hub (ADR-005)
-- **Character enrichment:** TMDB API + Gemini (ADR-006)
-- **Video generation:** 8 swappable strategies (hosted + self-hosted ComfyUI)
-- **Audio generation:** 3 swappable strategies
+- **Character enrichment:** TMDB API + Gemini (ADR-006) + keyframe `cast` / `identity` passes
+- **Face & Speaker extras:** YuNet + SFace (`faces.py`, `LOSSY_FACE_MODELS`); optional `--extra speakers` for SpeechBrain ECAPA-TDNN (`speaker_embed.py`) + Light-ASD (`speaker_sight.py`); optional `--extra fidelity` for SigLIP2 (`tools/fidelity.py`)
+- **Video generation:** 11 swappable strategies (10 general + 1 `--ab-manifest`-only; hosted + self-hosted ComfyUI)
+- **Audio generation:** 3 SFX/ambient strategies + 2 MusicGen strategies (+ `--audio-strategy native` at stitch)
 - **Speech generation:** ElevenLabs TTS
 - **Orchestration:** `pipeline.py` (subprocess chainer)

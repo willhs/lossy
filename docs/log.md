@@ -74,3 +74,15 @@ Folded research 0025, `runpod-ltx25` and the SECURE-rate fix into `design/archit
 
 ## [2026-12-13] research | 0049 film-wide costume lines
 `research/0049-film-wide-costume-lines/` makes the SW4 full run's costume file: one line per person per scene, read from the film's keyframes (Gemini $0.30), covering 1,095 of 2,070 shots. `--costume-file` now reads a list of scenes and is on in 0048's launch command. No render. budgie's checkout must be pulled before the launch.
+
+## [2026-12-13] code | Unified pass progress (`pass_progress.py`)
+`pass_progress.py` (`99863c6`, PR #1) consolidates resume state, `encode_fingerprint` checking, per-unit atomic saves, and the consecutive-failure stop (`FailureStop`) across video, audio, and speech passes in `decode.py`.
+
+## [2026-12-17] decision | No manual tweaks (ADR 0011) and automated encode steps (`0050`)
+`design/adr/0011-no-manual-tweaks.md` (`7ccf3dd`, `bff27b6`) requires every decoder, stitcher, and post-pass input to come from automated encode steps run on the source plus film-independent choices (`stage1 -> stage2 -> stage3 --tmdb-id -> cast -> identity -> stage4 -> costumes -> style -> voice_casting.py`). Added `encode_stages.py` (`identity`, `costumes`, `style`), replaced hand-set `keep_name` with frame-derived `design` (`manifest.is_design`), made `voice_casting.py` an encode step, and rebuilt SW4 inputs into `star_wars_iv_v3` (`research/0050-sw4-automated-name-free-encode/README.md`, task `0020`).
+
+## [2026-12-19] research | 0050 addenda: encode-step fixes and speaker runs v5-v8 (tasks 0021-0024)
+Fixed four defects found in 0050 (`1dffb7a`: `ask_surviving` split-on-refusal so `identity` never writes a frameless block, TextTiling `scene_cuts` in `costumes`, `silent_designs` 10% threshold in `voice_casting.py`, `stage4 --candidate-pad N`), then ran four speaker-attribution passes against 0050's 35 reliable lines (gate B >= 28, swaps <= 3): `speaker_voices.py` `who_is_who` + Gemini audio reads (`sw4_v5`, 19/35, task `0021`), design guard + local SpeechBrain ECAPA embeddings in `speaker_embed.py` (`sw4_v6`, 22/35, task `0022`), seeded voice centroids (`sw4_v7`, 27/35 in-sample, task `0023`), and two-speaker subtitle splitting in `dialog_turns.py` + LOO held-out check (`sw4_v8`, 26/35; v7 LOO 26.0, task `0024`). None passed gate B.
+
+## [2026-12-20] research | 0051 speaker gate memo and 0050 task 0025 Light-ASD addendum
+`research/0051-speaker-gate-strategy-memo/README.md` (`e36c7d3`) shows 35 lines cannot judge gate B, notes speaker swaps rank below face/costume/cast/shot errors, and recommends freezing SW4 speakers at v7 (`voice_casting.py` next), retiring gate B, and measuring film-wide accuracy on screenplay-aligned evaluation labels. `speaker_sight.py` (`encode.py sight`, Light-ASD + SFace, task `0025`) fused with seeded voices (`sw4_v9`, 21/35, LOO 25.5) also failed gate B and is off by default / not recommended.
