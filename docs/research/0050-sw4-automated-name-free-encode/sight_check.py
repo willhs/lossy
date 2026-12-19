@@ -61,7 +61,10 @@ def main() -> None:
     seeds = {i: p.character for i, p in base.items() if p.basis == sv.SEED and p.character}
     emb = sv.load_embeddings(a.encode)
     cents = sv.voice_centroids(emb.vecs, seeds)
-    orders = ss.voice_orders(emb.vecs, cands, cents)
+    text = {int(k): v.get("character") for k, v in
+            json.load(open(os.path.join(a.encode, sv.TEXT_PICKS_FILE)))["assignments"].items()}
+    silent = frozenset(voice_casting.silent_designs(chars, text))   # as run_voices
+    orders = ss.voice_orders(emb.vecs, cands, cents, silent)
     tracks, done = ss.load_tracks(a.encode)
     sight, info = ss.line_sights(tracks, chars, cands)
 

@@ -1,0 +1,59 @@
+{
+ "pad": 2,
+ "by_trust": {
+  "fixed": {
+   "swap": 7,
+   "right": 13,
+   "not_cand": 3
+  },
+  "window2": {
+   "right": 8,
+   "swap": 3,
+   "label_narrator": 1
+  },
+  "window1": {
+   "label_narrator": 3,
+   "swap": 11,
+   "right": 7
+  }
+ },
+ "reliable": {
+  "lines": 35,
+  "right": 21,
+  "causes": {
+   "swap": 10,
+   "not_cand": 3,
+   "label_narrator": 1
+  },
+  "speaker_is_candidate": "31/34",
+  "mean_candidates": 5.5
+ }
+}
+ 797 window1 label_narrator label=narrator             pick=han_solo             cand=han_solo,chewbacca,stormtrooper,c_3po,r2_d2,luke_skywalker | What are you talking about?
+ 798 window1 label_narrator label=narrator             pick=luke_skywalker       cand=stormtrooper,c_3po,han_solo,chewbacca,r2_d2,luke_skywalker | She's the one in the message. We gotta help her.
+ 799 window1 label_narrator label=narrator             pick=han_solo             cand=stormtrooper,c_3po,han_solo,chewbacca,r2_d2,luke_skywalker | Don't get any funny ideas. The old man wants us to wait here.
+ 800 fixed   swap           label=luke_skywalker       pick=c_3po                cand=stormtrooper,c_3po,han_solo,chewbacca,r2_d2,luke_skywalker | He didn't know she was here. Find a way into that detention block.
+ 801 window1 swap           label=stormtrooper         pick=c_3po                cand=stormtrooper,c_3po,han_solo,chewbacca,r2_d2,luke_skywalker | They're gonna execute her.
+ 804 window1 swap           label=stormtrooper         pick=luke_skywalker       cand=luke_skywalker,c_3po,han_solo,stormtrooper,r2_d2,chewbacca | But they're gonna kill her.
+ 805 window1 swap           label=stormtrooper         pick=luke_skywalker       cand=luke_skywalker,c_3po,han_solo,chewbacca,stormtrooper,r2_d2 | She's rich.
+ 807 window1 swap           label=stormtrooper         pick=luke_skywalker       cand=luke_skywalker,c_3po,han_solo,chewbacca,r2_d2,stormtrooper | Rich, powerful. If you were to rescue her, the reward would be...
+ 808 window1 swap           label=stormtrooper         pick=luke_skywalker       cand=luke_skywalker,c_3po,han_solo,chewbacca,r2_d2,stormtrooper | Well, more well than you can imagine.
+ 811 window1 swap           label=stormtrooper         pick=c_3po                cand=luke_skywalker,c_3po,han_solo,chewbacca,r2_d2,stormtrooper | You will.
+ 812 window1 swap           label=stormtrooper         pick=han_solo             cand=luke_skywalker,c_3po,han_solo,chewbacca,r2_d2,stormtrooper | All right, kid. You better be right about this.
+ 813 window1 swap           label=stormtrooper         pick=han_solo             cand=luke_skywalker,c_3po,han_solo,chewbacca,r2_d2,stormtrooper | What's your plan?
+ 814 fixed   swap           label=luke_skywalker       pick=c_3po                cand=luke_skywalker,c_3po,han_solo,chewbacca,r2_d2,stormtrooper | 3PO, hand me those binders there, will you?
+ 816 fixed   swap           label=luke_skywalker       pick=c_3po                cand=luke_skywalker,c_3po,han_solo,chewbacca,r2_d2,stormtrooper | Now, I'm gonna put these on you.
+ 817 window1 swap           label=han_solo             pick=luke_skywalker       cand=c_3po,r2_d2,stormtrooper,han_solo,chewbacca,luke_skywalker | Okay, Han, you put those on.
+ 818 window1 swap           label=luke_skywalker       pick=han_solo             cand=c_3po,r2_d2,stormtrooper,han_solo,chewbacca,luke_skywalker | Don't worry, Chewie. I think I know what he has in mind.
+ 821 window1 swap           label=stormtrooper         pick=han_solo             cand=stormtrooper,han_solo,chewbacca,c_3po,r2_d2 | And hope they don't have blasters.
+ 824 fixed   not_cand       label=luke_skywalker       pick=obi_wan_ben_kenobi   cand=stormtrooper,chewbacca,darth_vader,obi_wan_ben_kenobi | I can't see a thing in this helmet.
+ 964 fixed   swap           label=princess_leia_organa pick=stormtrooper         cand=luke_skywalker,princess_leia_organa,han_solo,chewbacca,stormtrooper,obi_wan_ben_kenobi | It's a wonder you're still alive.
+ 967 window2 swap           label=obi_wan_ben_kenobi   pick=stormtrooper         cand=stormtrooper,obi_wan_ben_kenobi | Give me regular reports, please.
+ 969 window2 label_narrator label=narrator             pick=stormtrooper         cand=stormtrooper,obi_wan_ben_kenobi | Do you know what's going on?
+ 975 fixed   not_cand       label=luke_skywalker       pick=obi_wan_ben_kenobi   cand=princess_leia_organa,han_solo,chewbacca,general_dodonna,obi_wan_ben_kenobi,stormtrooper,c_3po,r2_d2 | C-3PO, do you copy?
+ 976 fixed   swap           label=c_3po                pick=obi_wan_ben_kenobi   cand=stormtrooper,obi_wan_ben_kenobi,princess_leia_organa,han_solo,chewbacca,general_dodonna,c_3po,r2_d2 | Yes, sir.
+ 977 fixed   swap           label=c_3po                pick=stormtrooper         cand=stormtrooper,obi_wan_ben_kenobi,princess_leia_organa,han_solo,chewbacca,general_dodonna,c_3po,r2_d2 | For the moment.
+ 980 window2 swap           label=princess_leia_organa pick=stormtrooper         cand=luke_skywalker,princess_leia_organa,han_solo,chewbacca,stormtrooper | You came in that thing? You're braver than I thought.
+ 981 fixed   swap           label=han_solo             pick=stormtrooper         cand=luke_skywalker,princess_leia_organa,han_solo,chewbacca,stormtrooper | Nice. Come on.
+ 983 window2 swap           label=han_solo             pick=luke_skywalker       cand=luke_skywalker,princess_leia_organa,stormtrooper,han_solo,chewbacca | Get back to the ship!
+ 986 fixed   not_cand       label=han_solo             pick=luke_skywalker       cand=luke_skywalker,princess_leia_organa,stormtrooper | I think we took a wrong turn.

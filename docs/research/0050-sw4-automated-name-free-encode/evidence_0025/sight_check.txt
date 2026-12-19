@@ -1,0 +1,37 @@
+tracks 2162, face seeds 547, named 1639, faces {'aunt_beru': 2, 'general_dodonna': 20, 'general_willard': 6, 'grand_moff_tarkin': 47, 'han_solo': 88, 'luke_skywalker': 127, 'obi_wan_ben_kenobi': 79, 'princess_leia_organa': 52, 'red_four': 7, 'red_six': 7, 'red_three': 11, 'red_two': 101}, lines seen 1002 of 1413 (sight done on 1413)
+rule                                      win1 r/s  35 r/s/nc  changed
+speak off, seeds kept                         4/14     26/5/3        0
+speak off, seeds kept, silent<-0.5            7/11    21/10/3      220
+speak off, seeds kept, silent<-1.0            5/13     24/7/3      107
+speak off, seeds kept, silent<-1.5            5/13     25/6/3       53
+speak off, seeds too, silent<-0.5             7/11    21/10/3      235
+speak off, seeds too, silent<-1.0             5/13     24/7/3      115
+speak off, seeds too, silent<-1.5             5/13     25/6/3       56
+speak>-0.5, seeds kept                        4/14     26/5/3      119
+speak>-0.5, seeds kept, silent<-0.5           7/11    21/10/3      320
+speak>-0.5, seeds kept, silent<-1.0           5/13     24/7/3      218
+speak>-0.5, seeds kept, silent<-1.5           5/13     25/6/3      169
+speak>-0.5, seeds too                         4/14     26/5/3      120
+speak>-0.5, seeds too, silent<-0.5            7/11    21/10/3      336
+speak>-0.5, seeds too, silent<-1.0            5/13     24/7/3      227
+speak>-0.5, seeds too, silent<-1.5            5/13     25/6/3      173
+speak>0.0, seeds kept                         4/14     26/5/3       55
+speak>0.0, seeds kept, silent<-0.5            7/11    21/10/3      268
+speak>0.0, seeds kept, silent<-1.0            5/13     24/7/3      158
+speak>0.0, seeds kept, silent<-1.5            5/13     25/6/3      106
+speak>0.0, seeds too                          4/14     26/5/3       56
+speak>0.0, seeds too, silent<-0.5             7/11    21/10/3      284
+speak>0.0, seeds too, silent<-1.0             5/13     24/7/3      167
+speak>0.0, seeds too, silent<-1.5             5/13     25/6/3      110
+speak>0.5, seeds kept                         4/14     26/5/3       26
+speak>0.5, seeds kept, silent<-0.5            7/11    21/10/3      245
+speak>0.5, seeds kept, silent<-1.0            5/13     24/7/3      132
+speak>0.5, seeds kept, silent<-1.5            5/13     25/6/3       78
+speak>0.5, seeds too                          4/14     26/5/3       26
+speak>0.5, seeds too, silent<-0.5             7/11    21/10/3      260
+speak>0.5, seeds too, silent<-1.0             5/13     24/7/3      140
+speak>0.5, seeds too, silent<-1.5             5/13     25/6/3       81
+
+chosen on window 1: speak off, seeds kept, silent<-0.5: window 1 7/11, the 35 21 right / 10 swaps / 3 not_cand, 220 lines changed film-wide
+LOO over the 35: 25.5 right / 5.5 swaps; best in-sample: speak off, seeds kept 26/5
+base (no sight): the 35 26/5/3

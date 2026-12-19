@@ -1,0 +1,71 @@
+ 797 window1 label=narrator             v8=han_solo             sight han_solo:-0.47
+ 798 window1 label=narrator             v8=luke_skywalker       sight luke_skywalker:+0.12 han_solo:-1.17
+ 799 window1 label=narrator             v8=han_solo             sight han_solo:+0.50 luke_skywalker:-1.72
+ 800 fixed   label=luke_skywalker       v8=luke_skywalker       sight luke_skywalker:-0.66 han_solo:-0.79
+ 801 window1 label=stormtrooper         v8=luke_skywalker       sight han_solo:-0.85 luke_skywalker:-0.89
+ 802 fixed   label=luke_skywalker       v8=luke_skywalker       sight luke_skywalker:-0.28 han_solo:-1.30
+ 803 fixed   label=han_solo             v8=han_solo             sight han_solo:+0.02 luke_skywalker:-1.89
+ 804 window1 label=stormtrooper         v8=luke_skywalker       sight luke_skywalker:-0.01 han_solo:-1.16
+ 805 window1 label=stormtrooper         v8=luke_skywalker       sight luke_skywalker:-0.23
+ 806 window1 label=stormtrooper         v8=han_solo             sight han_solo:-0.74 luke_skywalker:-1.58
+ 807 window1 label=stormtrooper         v8=luke_skywalker       sight luke_skywalker:-0.08 han_solo:-1.95
+ 808 window1 label=stormtrooper         v8=han_solo             sight luke_skywalker:-0.48 han_solo:-2.26
+ 809 fixed   label=han_solo             v8=han_solo             sight han_solo:+0.40 luke_skywalker:-0.28
+ 810 window1 label=stormtrooper         v8=luke_skywalker       sight luke_skywalker:-0.56 han_solo:-1.50
+ 811 window1 label=stormtrooper         v8=c_3po                sight luke_skywalker:-1.72 han_solo:-2.18
+ 812 window1 label=stormtrooper         v8=han_solo             sight han_solo:-0.13 luke_skywalker:-0.88
+ 813 window1 label=stormtrooper         v8=han_solo             sight luke_skywalker:-0.96
+ 814 fixed   label=luke_skywalker       v8=luke_skywalker       sight han_solo:-0.97 luke_skywalker:-2.43
+ 815 window1 label=stormtrooper         v8=luke_skywalker       sight han_solo:-1.84 luke_skywalker:-2.71
+ 816 fixed   label=luke_skywalker       v8=luke_skywalker       sight luke_skywalker:-1.22 han_solo:-1.75
+ 817 window1 label=han_solo             v8=luke_skywalker       sight luke_skywalker:-0.49 han_solo:-1.35
+ 818 window1 label=luke_skywalker       v8=han_solo             sight han_solo:+0.26
+ 819 window1 label=c_3po                v8=c_3po                sight -
+ 820 window1 label=c_3po                v8=c_3po                sight -
+ 821 window1 label=stormtrooper         v8=han_solo             sight han_solo:+0.03
+ 822 window1 label=c_3po                v8=c_3po                sight han_solo:-1.13
+ 823 window1 label=stormtrooper         v8=stormtrooper         sight -
+ 824 fixed   label=luke_skywalker       v8=obi_wan_ben_kenobi   sight -
+ 959 fixed   label=han_solo             v8=luke_skywalker       sight luke_skywalker:-0.81
+ 960 window2 label=princess_leia_organa v8=princess_leia_organa sight princess_leia_organa:-0.14
+ 961 window2 label=princess_leia_organa v8=princess_leia_organa sight princess_leia_organa:+0.35 han_solo:-1.92 luke_skywalker:-2.34
+ 962 window2 label=han_solo             v8=han_solo             sight han_solo:-0.34 princess_leia_organa:-0.45 luke_skywalker:-1.37
+ 963 window2 label=han_solo             v8=han_solo             sight han_solo:-0.24 luke_skywalker:-0.79 princess_leia_organa:-0.89
+ 964 fixed   label=princess_leia_organa v8=princess_leia_organa sight han_solo:-0.54 luke_skywalker:-0.89 princess_leia_organa:-0.93
+ 965 fixed   label=princess_leia_organa v8=princess_leia_organa sight princess_leia_organa:-0.47 han_solo:-0.72 luke_skywalker:-1.82
+ 966 window2 label=han_solo             v8=han_solo             sight han_solo:-0.40 luke_skywalker:-0.78
+ 967 window2 label=obi_wan_ben_kenobi   v8=stormtrooper         sight -
+ 968 window2 label=stormtrooper         v8=stormtrooper         sight -
+ 969 window2 label=narrator             v8=stormtrooper         sight -
+ 970 fixed   label=stormtrooper         v8=stormtrooper         sight -
+ 971 fixed   label=stormtrooper         v8=stormtrooper         sight -
+ 972 fixed   label=stormtrooper         v8=stormtrooper         sight -
+ 973 fixed   label=stormtrooper         v8=stormtrooper         sight obi_wan_ben_kenobi:-0.76
+ 974 fixed   label=stormtrooper         v8=stormtrooper         sight obi_wan_ben_kenobi:-1.85
+ 975 fixed   label=luke_skywalker       v8=obi_wan_ben_kenobi   sight han_solo:-0.48
+ 976 fixed   label=c_3po                v8=obi_wan_ben_kenobi   sight -
+ 977 fixed   label=c_3po                v8=stormtrooper         sight -
+ 978 window2 label=c_3po                v8=c_3po                sight -
+ 979 fixed   label=luke_skywalker       v8=luke_skywalker       sight -
+ 980 window2 label=princess_leia_organa v8=princess_leia_organa sight princess_leia_organa:-0.74 han_solo:-1.00 luke_skywalker:-1.15
+ 981 fixed   label=han_solo             v8=han_solo             sight han_solo:-0.79 luke_skywalker:-0.81 princess_leia_organa:-0.83
+ 982 window2 label=stormtrooper         v8=stormtrooper         sight -
+ 983 window2 label=han_solo             v8=luke_skywalker       sight han_solo:-2.53
+ 984 fixed   label=princess_leia_organa v8=princess_leia_organa sight -
+ 985 fixed   label=luke_skywalker       v8=luke_skywalker       sight luke_skywalker:-0.45 princess_leia_organa:-1.55
+ 986 fixed   label=han_solo             v8=luke_skywalker       sight -
+
+reliable spoken lines (34): {'seen': 21, 'speaker_seen': 17, 'speaker_top': 15, 'speaker_pos': 3}
+eye 797: face han_solo             named han_solo
+eye 813: face luke_skywalker       named luke_skywalker
+eye 818: face han_solo             named han_solo
+eye 822: face c_3po                named han_solo
+eye 824: face imperial_officer     named None
+eye 959: face chewbacca            named luke_skywalker
+eye 960: face princess_leia_organa named princess_leia_organa
+eye 969: face stormtrooper         named None
+eye 973: face obi_wan_ben_kenobi   named obi_wan_ben_kenobi
+eye 974: face obi_wan_ben_kenobi   named obi_wan_ben_kenobi
+eye 975: face luke_skywalker       named han_solo
+eye 983: face han_solo             named han_solo
+face naming on the probe's single-face tracks: 7/12 named right

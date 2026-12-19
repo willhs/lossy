@@ -105,28 +105,28 @@ named by face.
   designs never), naming threshold, fusion cases (override, seed protected, silent move, design
   ignored, non-candidate ignored) with literal expected names
 - [x] `voices --sight` applies `pick_sighted` after `distinct_turns`, records `sight` info in speakers.json
-- [ ] Run: `uv run --extra speakers pytest tests/test_speaker_sight.py tests/test_speaker_voices.py -q` — pass
+- [x] Run: `uv run --extra speakers pytest tests/test_speaker_sight.py tests/test_speaker_voices.py -q` — pass
 
 ## Phase 3: Run sw4_v9 and score
 
-- [ ] `sw4_v9` = copy of v8 inputs; `encode.py sight` film-wide (local, $0)
-- [ ] `sight_check.py`: rule family on window 1 (choose), score on the 35; LOO over the 35;
+- [x] `sw4_v9` = copy of v8 inputs; `encode.py sight` film-wide (local, $0)
+- [x] `sight_check.py`: rule family on window 1 (choose), score on the 35; LOO over the 35;
   write evidence_0025/
-- [ ] `voices --no-ask --seeded --sight` with the chosen rule; `speaker_errors.py --pad 2` vs v2
-- [ ] rsync to `budgie:~/lossy-runs/star_wars_iv_v9`; re-measure there; v2-v8 mtimes unchanged
+- [x] `voices --no-ask --seeded --sight` with the chosen rule; `speaker_errors.py --pad 2` vs v2
+- [x] rsync to `budgie:~/lossy-runs/star_wars_iv_v9`; re-measure there; v2-v8 mtimes unchanged
 
 ## Phase 4: Write-up
 
-- [ ] Research 0050 addendum (in-sample and held-out vs v7/v8, go/no-go), AGENTS.md key-file line
-- [ ] decisions.tsv rows for each choice
+- [x] Research 0050 addendum (in-sample and held-out vs v7/v8, go/no-go), AGENTS.md key-file line
+- [x] decisions.tsv rows for each choice
 
 ## Phase 5: Wrap (commit & finalize)
 
-- [ ] Run: `uv run --extra speakers pytest tests/test_speaker_sight.py tests/test_speaker_voices.py -q` — pass
-- [ ] Commit (job branch, no merge)
+- [x] Run: `uv run --extra speakers pytest tests/test_speaker_sight.py tests/test_speaker_voices.py -q` — pass
+- [x] Commit (job branch, no merge)
 
 ## Final Checklist
 
-- [ ] All phases complete or stopped at the Phase 1 gate with a write-up
-- [ ] Research 0050 updated
-- [ ] All work committed
+- [x] All phases complete or stopped at the Phase 1 gate with a write-up
+- [x] Research 0050 updated
+- [x] All work committed

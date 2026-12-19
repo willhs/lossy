@@ -61,9 +61,9 @@ against the line's audio, on CPU, at $0.
 
 ## Success Criteria
 
-- [ ] Probe result recorded (single-face lines where ASD's verdict matches the label)
-- [ ] Fusion tests in `tests/` with no model calls
-- [ ] `sw4_v9` on budgie; in-sample and held-out numbers vs v7/v8 in research 0050 with go/no-go
+- [x] Probe result recorded (single-face lines where ASD's verdict matches the label)
+- [x] Fusion tests in `tests/` with no model calls
+- [x] `sw4_v9` on budgie; in-sample and held-out numbers vs v7/v8 in research 0050 with go/no-go
 
 ## Assumptions
 

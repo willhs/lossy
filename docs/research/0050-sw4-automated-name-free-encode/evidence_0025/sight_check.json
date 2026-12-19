@@ -1,0 +1,486 @@
+{
+  "info": {
+    "tracks": 2162,
+    "face_seeds": 547,
+    "named_tracks": 1639,
+    "faces": {
+      "aunt_beru": 2,
+      "general_dodonna": 20,
+      "general_willard": 6,
+      "grand_moff_tarkin": 47,
+      "han_solo": 88,
+      "luke_skywalker": 127,
+      "obi_wan_ben_kenobi": 79,
+      "princess_leia_organa": 52,
+      "red_four": 7,
+      "red_six": 7,
+      "red_three": 11,
+      "red_two": 101
+    },
+    "lines_seen": 1002
+  },
+  "chosen": "speak off, seeds kept, silent<-0.5",
+  "chosen_rule": [
+    null,
+    true,
+    0.5
+  ],
+  "chosen_win1": [
+    7,
+    11,
+    0
+  ],
+  "chosen_35": [
+    21,
+    10,
+    3
+  ],
+  "loo_35": [
+    25.47,
+    5.53
+  ],
+  "best_in_sample": [
+    "speak off, seeds kept",
+    [
+      26,
+      5,
+      3
+    ]
+  ],
+  "rules": [
+    {
+      "rule": "speak off, seeds kept",
+      "win1": [
+        4,
+        14,
+        0
+      ],
+      "reliable": [
+        26,
+        5,
+        3
+      ],
+      "changed": 0
+    },
+    {
+      "rule": "speak off, seeds kept, silent<-0.5",
+      "win1": [
+        7,
+        11,
+        0
+      ],
+      "reliable": [
+        21,
+        10,
+        3
+      ],
+      "changed": 220
+    },
+    {
+      "rule": "speak off, seeds kept, silent<-1.0",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        24,
+        7,
+        3
+      ],
+      "changed": 107
+    },
+    {
+      "rule": "speak off, seeds kept, silent<-1.5",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        25,
+        6,
+        3
+      ],
+      "changed": 53
+    },
+    {
+      "rule": "speak off, seeds too, silent<-0.5",
+      "win1": [
+        7,
+        11,
+        0
+      ],
+      "reliable": [
+        21,
+        10,
+        3
+      ],
+      "changed": 235
+    },
+    {
+      "rule": "speak off, seeds too, silent<-1.0",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        24,
+        7,
+        3
+      ],
+      "changed": 115
+    },
+    {
+      "rule": "speak off, seeds too, silent<-1.5",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        25,
+        6,
+        3
+      ],
+      "changed": 56
+    },
+    {
+      "rule": "speak>-0.5, seeds kept",
+      "win1": [
+        4,
+        14,
+        0
+      ],
+      "reliable": [
+        26,
+        5,
+        3
+      ],
+      "changed": 119
+    },
+    {
+      "rule": "speak>-0.5, seeds kept, silent<-0.5",
+      "win1": [
+        7,
+        11,
+        0
+      ],
+      "reliable": [
+        21,
+        10,
+        3
+      ],
+      "changed": 320
+    },
+    {
+      "rule": "speak>-0.5, seeds kept, silent<-1.0",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        24,
+        7,
+        3
+      ],
+      "changed": 218
+    },
+    {
+      "rule": "speak>-0.5, seeds kept, silent<-1.5",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        25,
+        6,
+        3
+      ],
+      "changed": 169
+    },
+    {
+      "rule": "speak>-0.5, seeds too",
+      "win1": [
+        4,
+        14,
+        0
+      ],
+      "reliable": [
+        26,
+        5,
+        3
+      ],
+      "changed": 120
+    },
+    {
+      "rule": "speak>-0.5, seeds too, silent<-0.5",
+      "win1": [
+        7,
+        11,
+        0
+      ],
+      "reliable": [
+        21,
+        10,
+        3
+      ],
+      "changed": 336
+    },
+    {
+      "rule": "speak>-0.5, seeds too, silent<-1.0",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        24,
+        7,
+        3
+      ],
+      "changed": 227
+    },
+    {
+      "rule": "speak>-0.5, seeds too, silent<-1.5",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        25,
+        6,
+        3
+      ],
+      "changed": 173
+    },
+    {
+      "rule": "speak>0.0, seeds kept",
+      "win1": [
+        4,
+        14,
+        0
+      ],
+      "reliable": [
+        26,
+        5,
+        3
+      ],
+      "changed": 55
+    },
+    {
+      "rule": "speak>0.0, seeds kept, silent<-0.5",
+      "win1": [
+        7,
+        11,
+        0
+      ],
+      "reliable": [
+        21,
+        10,
+        3
+      ],
+      "changed": 268
+    },
+    {
+      "rule": "speak>0.0, seeds kept, silent<-1.0",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        24,
+        7,
+        3
+      ],
+      "changed": 158
+    },
+    {
+      "rule": "speak>0.0, seeds kept, silent<-1.5",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        25,
+        6,
+        3
+      ],
+      "changed": 106
+    },
+    {
+      "rule": "speak>0.0, seeds too",
+      "win1": [
+        4,
+        14,
+        0
+      ],
+      "reliable": [
+        26,
+        5,
+        3
+      ],
+      "changed": 56
+    },
+    {
+      "rule": "speak>0.0, seeds too, silent<-0.5",
+      "win1": [
+        7,
+        11,
+        0
+      ],
+      "reliable": [
+        21,
+        10,
+        3
+      ],
+      "changed": 284
+    },
+    {
+      "rule": "speak>0.0, seeds too, silent<-1.0",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        24,
+        7,
+        3
+      ],
+      "changed": 167
+    },
+    {
+      "rule": "speak>0.0, seeds too, silent<-1.5",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        25,
+        6,
+        3
+      ],
+      "changed": 110
+    },
+    {
+      "rule": "speak>0.5, seeds kept",
+      "win1": [
+        4,
+        14,
+        0
+      ],
+      "reliable": [
+        26,
+        5,
+        3
+      ],
+      "changed": 26
+    },
+    {
+      "rule": "speak>0.5, seeds kept, silent<-0.5",
+      "win1": [
+        7,
+        11,
+        0
+      ],
+      "reliable": [
+        21,
+        10,
+        3
+      ],
+      "changed": 245
+    },
+    {
+      "rule": "speak>0.5, seeds kept, silent<-1.0",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        24,
+        7,
+        3
+      ],
+      "changed": 132
+    },
+    {
+      "rule": "speak>0.5, seeds kept, silent<-1.5",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        25,
+        6,
+        3
+      ],
+      "changed": 78
+    },
+    {
+      "rule": "speak>0.5, seeds too",
+      "win1": [
+        4,
+        14,
+        0
+      ],
+      "reliable": [
+        26,
+        5,
+        3
+      ],
+      "changed": 26
+    },
+    {
+      "rule": "speak>0.5, seeds too, silent<-0.5",
+      "win1": [
+        7,
+        11,
+        0
+      ],
+      "reliable": [
+        21,
+        10,
+        3
+      ],
+      "changed": 260
+    },
+    {
+      "rule": "speak>0.5, seeds too, silent<-1.0",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        24,
+        7,
+        3
+      ],
+      "changed": 140
+    },
+    {
+      "rule": "speak>0.5, seeds too, silent<-1.5",
+      "win1": [
+        5,
+        13,
+        0
+      ],
+      "reliable": [
+        25,
+        6,
+        3
+      ],
+      "changed": 81
+    }
+  ]
+}

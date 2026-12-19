@@ -246,20 +246,25 @@ def fuse(picks: Mapping[int, "Pick"], sight: Mapping[int, Mapping[str, float]],
 
 
 def voice_orders(vecs: Mapping[int, np.ndarray], candidates: Mapping[int, list[str]],
-                 cents: Mapping) -> dict[int, list[str]]:
-    """Each line's candidates, nearest seeded voice first (``speaker_voices.seeded_scores``), then
-    the ones with no voice in candidate order."""
+                 cents: Mapping, silent: frozenset[str] = frozenset()) -> dict[int, list[str]]:
+    """Each line's candidates a pick may move to, nearest seeded voice first
+    (``speaker_voices.seeded_scores``), then the ones with no voice in candidate order. Silent
+    designs (droids, creatures: ``voice_casting.silent_designs``) are left out, as everywhere in
+    ``speaker_voices``: a pick never moves onto a character that never speaks."""
     from speaker_voices import seeded_scores
 
     out = {}
     for i, cands in candidates.items():
-        ranked = [c for _, c in seeded_scores(vecs[i], cands, cents)] if i in vecs else []
-        out[i] = ranked + [c for c in cands if c not in ranked]
+        ok = [c for c in cands if c not in silent]
+        ranked = [c for _, c in seeded_scores(vecs[i], ok, cents)] if i in vecs else []
+        out[i] = ranked + [c for c in ok if c not in ranked]
     return out
 
 
-# the rule `voices --sight` applies: chosen on window 1 only (task 0025, sight_check.py)
-DEFAULT_RULE = FusionRule(speak_at=0.0, protect_seeds=True, silent_at=None)
+# the rule `voices --sight` applies: the best on window 1 (task 0025, sight_check.py), chosen
+# without the 35 reliable labels. On those 35 it scores 21 right / 10 swaps against 26 / 5 without
+# sight (research 0050, task 0025 addendum): --sight is off by default and not recommended.
+DEFAULT_RULE = FusionRule(speak_at=None, protect_seeds=True, silent_at=0.5)
 
 
 # --------------------------------------------------------------------------- Light-ASD (torch)

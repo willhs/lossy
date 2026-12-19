@@ -141,3 +141,8 @@ def test_voice_orders_put_nearest_seeded_voice_first():
     cents = {"luke": VoiceCentroid(LUKE_F, 0.0, 3), "han": VoiceCentroid(HAN_F, 0.0, 3)}
     out = ss.voice_orders({0: unit(0.2, 1, 0)}, {0: ["luke", "c_3po", "han"], 1: ["luke", "han"]}, cents)
     assert out == {0: ["han", "luke", "c_3po"], 1: ["luke", "han"]}
+
+
+def test_voice_orders_never_offer_a_silent_design():
+    out = ss.voice_orders({}, {0: ["chewbacca", "luke", "r2_d2", "han"]}, {}, frozenset({"chewbacca", "r2_d2"}))
+    assert out == {0: ["luke", "han"]}

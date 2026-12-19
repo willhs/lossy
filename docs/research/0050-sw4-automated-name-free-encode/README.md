@@ -743,3 +743,99 @@ What moved (`evidence_0024/speaker_errors_v8.json`):
   judge it on a **fresh labelled window** (labels need Will or a paid labeller; the 35 lines are
   used up); (b) stage 4 on the turns (paid, about $1.1 film-wide) so turns get their own text pick
   and can seed; (c) the per-shot cast fix for the 3 not_cand lines.
+
+## Addendum, 20 Dec 2026 (task 0025): visual active-speaker detection fused with the voice, gate B fails
+
+**Verdict: no-go for gate B, and no-go for sight as a speaker signal on this source.** Who is seen
+moving their lips never beats the voice alone on the 35 reliable lines, in-sample or held out:
+
+| run (35 reliable lines, pad 2) | kind | right | swaps | not_cand |
+|---|---|---:|---:|---:|
+| v7 (seeded voices) | in-sample (rule chosen on these labels) | 27 | 4 | 3 |
+| v7, rule chosen leave-one-out (task 0024) | held-out | 26.0 | 5.0 | |
+| v8 (v7's rule + split subtitles) | pre-set | 26 | 5 | 3 |
+| **v9 = v8 + sight, rule chosen on window 1 (the run, `speakers.json`)** | **held-out (chosen off the 35)** | **21** | **10** | 3 |
+| v9 family, rule chosen leave-one-out over the 35 | held-out | 25.5 | 5.5 | |
+| v9 family, best rule on the 35 ("speak off, silent off" = v8) | in-sample | 26 | 5 | 3 |
+| gate B | | >= 28 | <= 3 | |
+
+Spend **$0**: Light-ASD and the face models ran locally (Mac CPU, about 80 min film-wide);
+`voices --no-ask --seeded --sight` ran under `run_encode.py --cap 0` (no ledger entry). No Gemini,
+fal, RunPod or `voice_casting.py`.
+
+### What was built
+
+- `encode.py sight OUT --video FILM` (`speaker_sight.py`): every dialog line's frames at 25 fps,
+  YuNet faces linked frame to frame (IoU >= 0.3, gaps <= 3 frames, cut at shot changes), each track
+  of >= 10 frames and faces >= 24 px scored by **Light-ASD** (Liao et al., CVPR 2023, MIT, AVA
+  weights; the network is rewritten in the module so its weights load with `weights_only`, the
+  weights stay outside git at `LOSSY_ASD_MODEL`) against the line's audio, and embedded with SFace.
+  -> `visual_tracks.npz`. SW4: 2,162 tracks on 1,413 lines.
+- Face names with no labels: a track alone in a shot whose per-shot cast holds exactly one person
+  (designs never count) seeds that name (547 seeds, 12 named faces); other tracks take the nearest
+  seeded face among the line's candidates if it clears SFace's same-person line 0.363 (1,639 of
+  2,162 named; 1,002 lines with a named face).
+- Fusion in code (`FusionRule`, `pick_sighted`, `fuse`; tests in `tests/test_speaker_sight.py`,
+  no model): a named candidate seen speaking above `speak_at` replaces the pick; a pick seen
+  silent below `-silent_at` moves to the next candidate by voice not also seen silent; seeds can be
+  protected. A pick never moves to a silent design (task 0022's rule).
+- `voices --seeded --sight` applies `speaker_sight.DEFAULT_RULE` after distinct turns. Off by
+  default; given this result, not recommended.
+
+### The probe (before building the fusion; `asd_probe.py`, `evidence_0025/asd_probe.txt`)
+
+On the labelled lines, 12 of 56 scored turns show exactly one face. Named by eye from crops
+(evaluation labels only, `evidence_0025/probe_eye_labels.json`; the crops are film frames and stay
+out of git), ASD's verdict (mean score > 0) matched "this face is the speaker" on **5 of 10**
+(narrator lines left out): 50% wrong, under the task's 60% stop line, so the run went on. But every
+right answer was "silent, and not the speaker"; **none of the 4 visible speakers scored above 0**
+(C-3PO's mask, Leia at 185 px, Luke, Han shouting at 28 px).
+
+The scorer was checked before trusting it (one track, line 857): silent audio drops the score from
++0.5 to -3.4 and a frozen face to -2.8, so both branches work; but the line's audio shifted by up to
+30 s scores the same as the real one. On this source Light-ASD reads "speech is present and a mouth
+moves", not lip sync.
+
+### Rule choice and run (`sight_check.py`, `evidence_0025/sight_check.txt`)
+
+Family: `speak_at` {off, -0.5, 0, 0.5} x seeds {kept, too} x `silent_at` {off, 0.5, 1.0, 1.5}, 31
+rules. **Chosen on window 1** (21 lines outside the 35; most right, then fewest swaps, then fewest
+lines changed): "speak off, seeds kept, silent < -0.5", 7/11 on window 1 (v8: 4/14). On the 35 it
+scores 21 / 10. That is the `sw4_v9` run: 220 lines changed film-wide, R2-D2 / Chewbacca lines 1 / 0
+(as v8). Rsynced to `budgie:~/lossy-runs/star_wars_iv_v9` (no `audio.wav`); `speakers.json` and
+`visual_tracks.npz` hash the same on both machines, `speaker_errors.py` and `sight_check.py` run
+there give the same numbers, and v2-v8's `speakers.json` keep their mtimes
+(`evidence_0025/speaker_errors_v9.json`).
+
+Every "seen speaking" rule leaves the 35 at 26/5: the few lines where a seen face scores above 0
+already had the right voice pick. Every "seen silent" rule loses lines.
+
+### Why it fails (`sight_lines.py`, `evidence_0025/sight_lines.txt`)
+
+- **Absolute scores lean silent.** Of the 34 spoken reliable lines, a named face is seen on 21 and
+  the speaker's own face on 17, but only **3** of those score above 0. At 640x272 a face is 25-100
+  px tall; AVA's faces are larger and sharper.
+- **The relative order is right, but it is not where the errors are.** The speaker is the
+  top-scoring named face on 15 of the 21 seen lines, yet v8 already gets those lines right. v8's
+  remaining errors are lines sight cannot see: C-3PO (976, 977: a mask), a comlink voice (967),
+  off-screen or not-candidate speakers (824, 975, 986), and two whose one visible face is named
+  wrong (959: Chewbacca named Luke; 975: Luke named Han). 983 (Han shouting) is seen but scores
+  -2.53.
+- **"Seen silent" drains picks onto masks.** A visible lead who scores below zero (as most do) is
+  moved to the next voice, and the characters who can never be seen silent are the masked ones:
+  800, 814, 816 go to C-3PO and 964, 980, 981 to "stormtrooper". Window 1 rewards exactly this,
+  because 10 of its labels are "stormtrooper" for lines the two leads speak in stormtrooper armour
+  (the doubt research 0050 already noted), so the held-out split chose the most harmful rule.
+- **Face names from cast lists are rough**: 7 of 12 single-face probe tracks named right (the
+  others: a mask, an extra and a Wookiee given a lead's name, or one lead given the other's).
+
+### What this means
+
+- Keep **v7's `speakers.json`** for a render (best pre-set score; needs `voice_casting.py`). v9 is
+  worse and should not be used.
+- Gate B stays failed. Sight could only help on lines whose speaker is an unmasked, on-screen
+  person, and on SW4's labelled lines the voice already gets those right. The rest are masks,
+  comlinks and off-screen voices, which no lip reader sees.
+- Not tried: TalkSet-finetuned weights, TalkNet, upscaling faces before ASD, or a relative rule
+  ("the seen face that scores highest"). Choosing among them would need a fresh labelled window;
+  the 35 are used up and window 1's labels mislead. The upside is capped by the error mix above.
