@@ -1,0 +1,35 @@
+encode ../runs/sw4_v8: split dialog, 1413 lines, 256 rules
+v7's rule (seedpad2/speaking/fit/agree/mean/nopickfit/fb-v6): in-sample (right, swaps) (26, 5); window 1 (4, 14)
+  check: this script's v7 rule vs the run's speakers.json: 1413/1413 lines agree
+
+0023's family (fallback v6): 128 rules
+  in-sample best: right 29, swaps 2 (2 rules tie), e.g. seedpad0/speaking/fit/agree/knn5/nopickfit/fb-v6
+  window 1 of the in-sample best (mean over ties): right 4.5/21, swaps 13.5
+  LOO held-out over the 35: right 28.5, swaps 2.5  (v7's rule among the chosen in 0/35 folds)
+    chosen in 35/35 folds: seedpad0/speaking/fit/agree/knn5/nopickfit/fb-v6 (all 35: (29, 2))
+    chosen in 35/35 folds: seedpad0/speaking/nofit/agree/knn5/nopickfit/fb-v6 (all 35: (29, 2))
+    chosen in 1/35 folds: seedpad0/speaking/fit/agree/knn5/pickfit/fb-v6 (all 35: (28, 3))
+    chosen in 1/35 folds: seedpad0/speaking/nofit/agree/knn5/pickfit/fb-v6 (all 35: (28, 3))
+
+wider family (+ text fallback): 256 rules
+  in-sample best: right 30, swaps 2 (2 rules tie), e.g. seedpad0/speaking/fit/agree/knn5/nopickfit/fb-text
+  window 1 of the in-sample best (mean over ties): right 4.5/21, swaps 13.5
+  LOO held-out over the 35: right 28.3, swaps 3.2  (v7's rule among the chosen in 0/35 folds)
+    chosen in 35/35 folds: seedpad0/speaking/fit/agree/knn5/nopickfit/fb-text (all 35: (30, 2))
+    chosen in 35/35 folds: seedpad0/speaking/nofit/agree/knn5/nopickfit/fb-text (all 35: (30, 2))
+    chosen in 2/35 folds: seedpad2/people/fit/agree/knn5/nopickfit/fb-text (all 35: (29, 3))
+    chosen in 1/35 folds: seedpad0/speaking/fit/agree/knn5/pickfit/fb-text (all 35: (29, 3))
+
+all rules, in-sample (right, swaps) on the 35, best first:
+  (30, 2)  seedpad0/speaking/fit/agree/knn5/nopickfit/fb-text
+  (30, 2)  seedpad0/speaking/nofit/agree/knn5/nopickfit/fb-text
+  (29, 2)  seedpad0/speaking/fit/agree/knn5/nopickfit/fb-v6
+  (29, 2)  seedpad0/speaking/nofit/agree/knn5/nopickfit/fb-v6
+  (29, 3)  seedpad0/speaking/fit/agree/knn5/pickfit/fb-text
+  (29, 3)  seedpad0/speaking/nofit/agree/knn5/pickfit/fb-text
+  (29, 3)  seedpad2/people/fit/agree/knn5/nopickfit/fb-text
+  (28, 3)  seedpad0/speaking/fit/agree/knn5/pickfit/fb-v6
+  (28, 3)  seedpad0/speaking/nofit/agree/knn5/pickfit/fb-v6
+  (28, 4)  seedpad0/people/fit/agree/knn5/nopickfit/fb-text
+  (28, 4)  seedpad0/people/nofit/agree/knn5/nopickfit/fb-text
+  (28, 4)  seedpad2/speaking/fit/agree/raw/nopickfit/fb-text

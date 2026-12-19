@@ -60,6 +60,21 @@ def classify(true, pick, cand: list[str], registry: set[str], mute: set[str]) ->
     return "swap" if pick in cand else "other"
 
 
+def _weight(text: str) -> tuple[int, int]:
+    return len(text.split()), sum(ch.isalpha() for ch in text)
+
+
+def scored_line(dialog: list[dict]) -> dict[int, int]:
+    """Labelled subtitle index -> the dialog line its label is scored on. Unsplit: itself. Split
+    (task 0024): the turn with the most words, ties by letters, the labels' own convention (a
+    two-speaker subtitle "gets the speaker of most of its words", sw4_speaker_fixes.json)."""
+    best: dict[int, int] = {}
+    for j, s in enumerate(manifest.subtitle_of(dialog)):
+        if s not in best or _weight(dialog[j]["text"]) > _weight(dialog[best[s]]["text"]):
+            best[s] = j
+    return best
+
+
 def trust(i: int, fixed: set[int]) -> str:
     return "fixed" if i in fixed else "window2" if 959 <= i <= 986 else "window1"
 
@@ -74,12 +89,14 @@ def causes(old: str, encode: str, pad: int = 0) -> dict:
     cast = _build_shot_character_map(chars)
     label = manifest.load_speakers(old)
     fixed = {int(k) for k in json.load(open(FIXES))["fixes"]}
+    rep = scored_line(dialog)
     rows = []
     for a, b in SPEAKER_WINDOWS:
         for i in range(a, b + 1):
-            cand = _candidate_characters_for_line(dialog[i], shots, cast, pad)
-            true, pick = label.get(i), new.get(i)
-            rows.append({"line": i, "text": dialog[i]["text"].strip()[:70], "label": true, "pick": pick,
+            j = rep[i]      # a split encode (task 0024): the subtitle's longest turn
+            cand = _candidate_characters_for_line(dialog[j], shots, cast, pad)
+            true, pick = label.get(i), new.get(j)
+            rows.append({"line": i, "dialog_line": j, "text": dialog[j]["text"].strip()[:70], "label": true, "pick": pick,
                          "candidates": cand, "trust": trust(i, fixed),
                          "cause": classify(true, pick, cand, registry, mute)})
     by_trust = {t: dict(Counter(r["cause"] for r in rows if r["trust"] == t))
