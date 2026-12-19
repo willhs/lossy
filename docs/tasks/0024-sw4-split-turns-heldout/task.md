@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-19
 steady_task: 02498409-a994-42ce-9ab8-564c34fc1056
 ---
@@ -40,6 +40,6 @@ line cannot be right for both halves (nor can one speech voice).
 
 ## Acceptance
 
-- [ ] Tests for the split and the migration remap (`tests/`)
-- [ ] Held-out (LOO) number for v7 and v8 in research 0050
-- [ ] `sw4_v8` on budgie, numbers in research 0050 with a go/no-go stating held-out vs in-sample
+- [x] Tests for the split and the migration remap (`tests/`)
+- [x] Held-out (LOO) number for v7 and v8 in research 0050
+- [x] `sw4_v8` on budgie, numbers in research 0050 with a go/no-go stating held-out vs in-sample

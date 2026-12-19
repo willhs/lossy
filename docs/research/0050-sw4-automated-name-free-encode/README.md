@@ -646,3 +646,100 @@ without stage 4 agreeing (195 seeds) 23/8, so the agreement is what makes a seed
   embed each half, which also fixes their speech; (b) the per-shot cast fix for the 3 not_cand
   lines; (c) re-seed after a first pass (the propagated picks with a wide margin become seeds),
   free but chosen after seeing these labels, so it would need a fresh labelled window to judge.
+
+## Addendum, 19 Dec 2026 (task 0024): split two-speaker subtitles, held-out check, gate B fails
+
+**Verdict: no-go for gate B.** No number at or above the gate here is a held-out pass of a rule
+that was fixed beforehand:
+
+| what (35 reliable lines, pad 2) | kind | right | swaps |
+|---|---|---:|---:|
+| v7's rule on v7 (task 0023's run) | in-sample: rule chosen on these labels | 27 | 4 |
+| choosing a rule from 0023's family, v7 dialog | **held-out (LOO)** | **26.0** | **5.0** |
+| v8 = v7's rule + split subtitles + distinct turns (the run, `speakers.json`) | pre-set (base rule chosen on these labels) | 26 | 5 |
+| v8 without distinct turns (ablation) | pre-set | 26 | 5 |
+| choosing a rule from 0023's family, v8 split dialog | **held-out (LOO)** | **28.5** | **2.5** |
+| best rule of the family on v8 (5 nearest seeds, seed pad 0) | in-sample | 29 | 2 |
+| gate B | | >= 28 | <= 3 |
+
+Spend **$0**: `voices --no-ask --seeded` under `run_encode.py --cap 0` (no ledger entry), the
+embeddings ran locally (93 s, Mac CPU); no Gemini, no `voice_casting.py`.
+
+### 1. The honest number for v7 (`heldout_check.py`, `evidence_0024/heldout_v7.txt`)
+
+Task 0023 picked its rule by trying a family of rules on the same 35 lines. `heldout_check.py`
+rebuilds that family (seed pad {0, 2} x seed pool {speaking, people} x voice fit for seeds x stage 4
+agreement x scoring {raw, cosine - mean bias, z, 5 nearest seeds} x voice fit in the pick; 128 rules,
+256 with stage 4's text pick as the fallback) and, for each line, chooses the rule best on the other
+34 (most right, then fewest swaps; ties averaged), then scores the held-out line. It reproduces v7's
+`speakers.json` exactly (1,298 of 1,298 lines) for v7's rule.
+
+- **Held-out: 26.0 right, 5.0 swaps** (27 / 4 in-sample). The wider family (text fallback too) is
+  worse held-out: 25.5 / 5.9. So 27 was about one line optimistic.
+- In every fold the choice is not v7's rule but 5 nearest seeds with seed pad 0 (28/3 in-sample);
+  its gain does not survive holding lines out.
+- Caveat: the family is a reconstruction. 0023's own 5-NN variant scored at most 26; this one
+  (vote among the 5 nearest seed lines whose name is a candidate) scores up to 28.
+
+### 2. Splitting two-speaker subtitles (`dialog_turns.py`, `encode.py split-dialog`)
+
+- `split_turns` (stage 2 calls it on every new encode): a subtitle that starts with a dash and has
+  another " - " turn becomes one dialog line per turn, each lasting its share of the letters, marked
+  `"part": [k, n]`; `manifest.subtitle_of` maps lines back to subtitles. SW4: **115 of 1,298
+  subtitles split, 1,298 -> 1,413 lines**.
+- `encode.py split-dialog OUT` does it to an existing encode: stage 4's picks are copied to each
+  turn marked `inherited` (stage 4 never saw the turn and re-running it is paid), the voice reads
+  are dropped for turns (the read heard both voices), and the stale embeddings / voices-made
+  `speakers.json` are removed. `voices --seeded` never seeds from an inherited pick.
+- Distinct turns (`speaker_voices.distinct_turns`, fixed before measuring): two turns of one
+  subtitle that the voice gave the same name are split, the less certain turn taking its runner-up.
+  It moved 25 turns film-wide; on the labelled lines it changed only two window-1 picks (801, 808,
+  labelled "stormtrooper", wrong either way), so the ablation without it is also 26 / 5.
+- The embeddings re-made for v8 match v7's bit for bit on unsplit lines (cosine 1.0, 1,183 lines).
+- **The split separates voices** (`turns_check.py`, `evidence_0024/turns_check.txt`): the two turns
+  of a split subtitle have median cosine 0.07 (91 of 109 below the "different" cut), the two halves of
+  a one-speaker line 0.40. Turns are short (median 1.3 s; 6 of 230 under 0.5 s get no vector).
+
+### 3. Run (`sw4_v8`, a copy of `budgie:~/lossy-runs/star_wars_iv_v7`)
+
+`split-dialog` -> `voice-embed --video media/star_wars_iv.mp4` -> `voices --candidate-pad 2
+--no-ask --seeded`, then `speaker_errors.py --pad 2 --old <v2>` (split-aware: a split subtitle is
+scored on its longest turn by words, then letters, the labels' own convention, "the speaker of most
+of its words"). Rsynced to `budgie:~/lossy-runs/star_wars_iv_v8` (no `audio.wav`); `speakers.json`,
+`shots.json` and the npz hash the same on both machines, `speaker_errors.py` and `heldout_check.py`
+run there give the same numbers, and v2-v7's `speakers.json` keep their mtimes.
+
+| run (35 reliable lines, pad 2) | right | swap | not_cand | label narrator | R2-D2 / Chewbacca lines film-wide |
+|---|---:|---:|---:|---:|---:|
+| v6 | 22 | 9 | 3 | 1 | 1 / 0 |
+| v7 | 27 | 4 | 3 | 1 | 1 / 0 |
+| **v8 (split + distinct turns, the run)** | **26** | **5** | 3 | 1 | 1 / 0 |
+
+What moved (`evidence_0024/speaker_errors_v8.json`):
+
+- **977 is still wrong**: its turn "For the moment." (C-3PO) is nearer the stormtrooper voice. One
+  second of C-3PO over a comlink does not land near his seeded voice.
+- **959 got worse**: "Chewie, come here." (Han, 1.2 s) now goes to Luke; v7 had the whole line right.
+- Film-wide: 154 seeds (164 in v7: seeds that fell on split subtitles are gone, as designed), and
+  the label-free cuts collapsed to one (same = different = 0.16) because the two-speaker halves no
+  longer drag the "same speaker" halves down, so v6's turn links have no "unclear" band.
+
+### What this means
+
+- **Splitting is right for the data and wrong for this score.** One speaker per dialog line is
+  what speech needs (a two-voice subtitle can now get two voices), and the turns do carry two
+  voices. But the nearest-seeded-voice rule cannot name a 1 s turn reliably, so the pre-set run
+  loses a line.
+- **The one figure at the gate is a held-out estimate, not a pass**: choosing among the family on
+  the split dialog gives 28.5 / 2.5 held-out, but (a) it chooses a rule that is not the one built
+  (5 nearest seeds, seed pad 0), (b) the family itself was assembled after these labels were
+  seen, (c) the 35 lines come from two scenes, so held-out lines are not independent of the rest,
+  and (d) on window 1 (21 lines, doubtful labels, never used to choose) it gets 4.5, no better
+  than v7's rule (4-5). Half a line over the gate on that footing is not evidence of a pass.
+- Keep **v7's `speakers.json`** for any render now (best pre-set score; needs `voice_casting.py`).
+  The split is in stage 2 for new encodes; it changes line indices, so a split encode is a new
+  encode (the fingerprint changes and speech resumes from scratch).
+- Next, none run: (a) build "5 nearest seeds, seed pad 0" on split dialog as a pre-set rule and
+  judge it on a **fresh labelled window** (labels need Will or a paid labeller; the 35 lines are
+  used up); (b) stage 4 on the turns (paid, about $1.1 film-wide) so turns get their own text pick
+  and can seed; (c) the per-shot cast fix for the 3 not_cand lines.

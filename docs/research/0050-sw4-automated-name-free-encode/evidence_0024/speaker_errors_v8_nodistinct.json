@@ -1,0 +1,958 @@
+{
+  "pad": 2,
+  "by_trust": {
+    "fixed": {
+      "right": 17,
+      "not_cand": 3,
+      "swap": 3
+    },
+    "window2": {
+      "right": 9,
+      "swap": 2,
+      "label_narrator": 1
+    },
+    "window1": {
+      "label_narrator": 3,
+      "swap": 14,
+      "right": 4
+    }
+  },
+  "reliable": {
+    "lines": 35,
+    "right": 26,
+    "causes": {
+      "not_cand": 3,
+      "swap": 5,
+      "label_narrator": 1
+    },
+    "speaker_is_candidate": "31/34",
+    "mean_candidates": 5.5
+  },
+  "lines": [
+    {
+      "line": 797,
+      "dialog_line": 841,
+      "text": "What are you talking about?",
+      "label": "narrator",
+      "pick": "han_solo",
+      "candidates": [
+        "han_solo",
+        "chewbacca",
+        "stormtrooper",
+        "c_3po",
+        "r2_d2",
+        "luke_skywalker"
+      ],
+      "trust": "window1",
+      "cause": "label_narrator"
+    },
+    {
+      "line": 798,
+      "dialog_line": 843,
+      "text": "She's the one in the message. We gotta help her.",
+      "label": "narrator",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "stormtrooper",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "luke_skywalker"
+      ],
+      "trust": "window1",
+      "cause": "label_narrator"
+    },
+    {
+      "line": 799,
+      "dialog_line": 844,
+      "text": "Don't get any funny ideas. The old man wants us to wait here.",
+      "label": "narrator",
+      "pick": "han_solo",
+      "candidates": [
+        "stormtrooper",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "luke_skywalker"
+      ],
+      "trust": "window1",
+      "cause": "label_narrator"
+    },
+    {
+      "line": 800,
+      "dialog_line": 845,
+      "text": "He didn't know she was here. Find a way into that detention block.",
+      "label": "luke_skywalker",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "stormtrooper",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "luke_skywalker"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 801,
+      "dialog_line": 847,
+      "text": "They're gonna execute her.",
+      "label": "stormtrooper",
+      "pick": "han_solo",
+      "candidates": [
+        "stormtrooper",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "luke_skywalker"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 802,
+      "dialog_line": 848,
+      "text": "You said you didn't want to just wait to be captured. Now you want to ",
+      "label": "luke_skywalker",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "c_3po",
+        "r2_d2",
+        "stormtrooper",
+        "han_solo",
+        "chewbacca",
+        "luke_skywalker"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 803,
+      "dialog_line": 849,
+      "text": "Marching into the detention area is not what I had in mind.",
+      "label": "han_solo",
+      "pick": "han_solo",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "stormtrooper",
+        "r2_d2",
+        "chewbacca"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 804,
+      "dialog_line": 850,
+      "text": "But they're gonna kill her.",
+      "label": "stormtrooper",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "stormtrooper",
+        "r2_d2",
+        "chewbacca"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 805,
+      "dialog_line": 852,
+      "text": "She's rich.",
+      "label": "stormtrooper",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "stormtrooper",
+        "r2_d2"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 806,
+      "dialog_line": 853,
+      "text": "Rich?",
+      "label": "stormtrooper",
+      "pick": "han_solo",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 807,
+      "dialog_line": 854,
+      "text": "Rich, powerful. If you were to rescue her, the reward would be...",
+      "label": "stormtrooper",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 808,
+      "dialog_line": 856,
+      "text": "Well, more well than you can imagine.",
+      "label": "stormtrooper",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 809,
+      "dialog_line": 857,
+      "text": "I don't know. I can imagine quite a bit.",
+      "label": "han_solo",
+      "pick": "han_solo",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 810,
+      "dialog_line": 858,
+      "text": "You'll get it.",
+      "label": "stormtrooper",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 811,
+      "dialog_line": 860,
+      "text": "You will.",
+      "label": "stormtrooper",
+      "pick": "c_3po",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 812,
+      "dialog_line": 861,
+      "text": "All right, kid. You better be right about this.",
+      "label": "stormtrooper",
+      "pick": "han_solo",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 813,
+      "dialog_line": 863,
+      "text": "What's your plan?",
+      "label": "stormtrooper",
+      "pick": "han_solo",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 814,
+      "dialog_line": 864,
+      "text": "3PO, hand me those binders there, will you?",
+      "label": "luke_skywalker",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 815,
+      "dialog_line": 865,
+      "text": "Okay.",
+      "label": "stormtrooper",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 816,
+      "dialog_line": 866,
+      "text": "Now, I'm gonna put these on you.",
+      "label": "luke_skywalker",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "c_3po",
+        "han_solo",
+        "chewbacca",
+        "r2_d2",
+        "stormtrooper"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 817,
+      "dialog_line": 867,
+      "text": "Okay, Han, you put those on.",
+      "label": "han_solo",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "c_3po",
+        "r2_d2",
+        "stormtrooper",
+        "han_solo",
+        "chewbacca",
+        "luke_skywalker"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 818,
+      "dialog_line": 868,
+      "text": "Don't worry, Chewie. I think I know what he has in mind.",
+      "label": "luke_skywalker",
+      "pick": "han_solo",
+      "candidates": [
+        "c_3po",
+        "r2_d2",
+        "stormtrooper",
+        "han_solo",
+        "chewbacca",
+        "luke_skywalker"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 819,
+      "dialog_line": 869,
+      "text": "Master Luke, sir, pardon me for asking...",
+      "label": "c_3po",
+      "pick": "c_3po",
+      "candidates": [
+        "c_3po",
+        "r2_d2",
+        "chewbacca",
+        "stormtrooper",
+        "han_solo"
+      ],
+      "trust": "window1",
+      "cause": "right"
+    },
+    {
+      "line": 820,
+      "dialog_line": 870,
+      "text": "but what should R2 and I do if we're discovered here?",
+      "label": "c_3po",
+      "pick": "c_3po",
+      "candidates": [
+        "c_3po",
+        "r2_d2",
+        "chewbacca",
+        "stormtrooper",
+        "han_solo"
+      ],
+      "trust": "window1",
+      "cause": "right"
+    },
+    {
+      "line": 821,
+      "dialog_line": 872,
+      "text": "And hope they don't have blasters.",
+      "label": "stormtrooper",
+      "pick": "han_solo",
+      "candidates": [
+        "stormtrooper",
+        "han_solo",
+        "chewbacca",
+        "c_3po",
+        "r2_d2"
+      ],
+      "trust": "window1",
+      "cause": "swap"
+    },
+    {
+      "line": 822,
+      "dialog_line": 873,
+      "text": "That isn't very reassuring.",
+      "label": "c_3po",
+      "pick": "c_3po",
+      "candidates": [
+        "c_3po",
+        "r2_d2",
+        "stormtrooper",
+        "chewbacca",
+        "han_solo"
+      ],
+      "trust": "window1",
+      "cause": "right"
+    },
+    {
+      "line": 823,
+      "dialog_line": 874,
+      "text": "517 to scan control. 517 to scan control.",
+      "label": "stormtrooper",
+      "pick": "stormtrooper",
+      "candidates": [
+        "stormtrooper",
+        "chewbacca",
+        "darth_vader"
+      ],
+      "trust": "window1",
+      "cause": "right"
+    },
+    {
+      "line": 824,
+      "dialog_line": 875,
+      "text": "I can't see a thing in this helmet.",
+      "label": "luke_skywalker",
+      "pick": "obi_wan_ben_kenobi",
+      "candidates": [
+        "stormtrooper",
+        "chewbacca",
+        "darth_vader",
+        "obi_wan_ben_kenobi"
+      ],
+      "trust": "fixed",
+      "cause": "not_cand"
+    },
+    {
+      "line": 959,
+      "dialog_line": 1029,
+      "text": "Chewie, come here.",
+      "label": "han_solo",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "chewbacca",
+        "princess_leia_organa",
+        "luke_skywalker",
+        "han_solo"
+      ],
+      "trust": "fixed",
+      "cause": "swap"
+    },
+    {
+      "line": 960,
+      "dialog_line": 1031,
+      "text": "I don't know who you are or where you came from...",
+      "label": "princess_leia_organa",
+      "pick": "princess_leia_organa",
+      "candidates": [
+        "princess_leia_organa",
+        "chewbacca",
+        "luke_skywalker",
+        "han_solo"
+      ],
+      "trust": "window2",
+      "cause": "right"
+    },
+    {
+      "line": 961,
+      "dialog_line": 1032,
+      "text": "but from now on, you do as I tell you, okay?",
+      "label": "princess_leia_organa",
+      "pick": "princess_leia_organa",
+      "candidates": [
+        "princess_leia_organa",
+        "luke_skywalker",
+        "han_solo",
+        "chewbacca",
+        "stormtrooper"
+      ],
+      "trust": "window2",
+      "cause": "right"
+    },
+    {
+      "line": 962,
+      "dialog_line": 1033,
+      "text": "Look, Your Worshipfulness, let's get one thing straight.",
+      "label": "han_solo",
+      "pick": "han_solo",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "stormtrooper",
+        "obi_wan_ben_kenobi"
+      ],
+      "trust": "window2",
+      "cause": "right"
+    },
+    {
+      "line": 963,
+      "dialog_line": 1034,
+      "text": "I take orders from just one person... me.",
+      "label": "han_solo",
+      "pick": "han_solo",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "stormtrooper",
+        "obi_wan_ben_kenobi"
+      ],
+      "trust": "window2",
+      "cause": "right"
+    },
+    {
+      "line": 964,
+      "dialog_line": 1035,
+      "text": "It's a wonder you're still alive.",
+      "label": "princess_leia_organa",
+      "pick": "princess_leia_organa",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "stormtrooper",
+        "obi_wan_ben_kenobi"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 965,
+      "dialog_line": 1036,
+      "text": "Will somebody get this big walking carpet out of my way?",
+      "label": "princess_leia_organa",
+      "pick": "princess_leia_organa",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "stormtrooper",
+        "obi_wan_ben_kenobi"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 966,
+      "dialog_line": 1037,
+      "text": "No reward is worth this.",
+      "label": "han_solo",
+      "pick": "han_solo",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "stormtrooper",
+        "obi_wan_ben_kenobi"
+      ],
+      "trust": "window2",
+      "cause": "right"
+    },
+    {
+      "line": 967,
+      "dialog_line": 1038,
+      "text": "Give me regular reports, please.",
+      "label": "obi_wan_ben_kenobi",
+      "pick": "stormtrooper",
+      "candidates": [
+        "stormtrooper",
+        "obi_wan_ben_kenobi"
+      ],
+      "trust": "window2",
+      "cause": "swap"
+    },
+    {
+      "line": 968,
+      "dialog_line": 1039,
+      "text": "Right.",
+      "label": "stormtrooper",
+      "pick": "stormtrooper",
+      "candidates": [
+        "stormtrooper",
+        "obi_wan_ben_kenobi"
+      ],
+      "trust": "window2",
+      "cause": "right"
+    },
+    {
+      "line": 969,
+      "dialog_line": 1040,
+      "text": "Do you know what's going on?",
+      "label": "narrator",
+      "pick": "stormtrooper",
+      "candidates": [
+        "stormtrooper",
+        "obi_wan_ben_kenobi"
+      ],
+      "trust": "window2",
+      "cause": "label_narrator"
+    },
+    {
+      "line": 970,
+      "dialog_line": 1042,
+      "text": "You seen that new VT-16?",
+      "label": "stormtrooper",
+      "pick": "stormtrooper",
+      "candidates": [
+        "obi_wan_ben_kenobi",
+        "stormtrooper",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "general_dodonna"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 971,
+      "dialog_line": 1043,
+      "text": "Yeah. Some of the other guys were telling me about it.",
+      "label": "stormtrooper",
+      "pick": "stormtrooper",
+      "candidates": [
+        "obi_wan_ben_kenobi",
+        "stormtrooper",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "general_dodonna"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 972,
+      "dialog_line": 1044,
+      "text": "They say it's quite a thing to see.",
+      "label": "stormtrooper",
+      "pick": "stormtrooper",
+      "candidates": [
+        "obi_wan_ben_kenobi",
+        "stormtrooper",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "general_dodonna"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 973,
+      "dialog_line": 1045,
+      "text": "What was that?",
+      "label": "stormtrooper",
+      "pick": "stormtrooper",
+      "candidates": [
+        "obi_wan_ben_kenobi",
+        "stormtrooper",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "general_dodonna"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 974,
+      "dialog_line": 1046,
+      "text": "It's nothing. Outgassing. Don't worry about it.",
+      "label": "stormtrooper",
+      "pick": "stormtrooper",
+      "candidates": [
+        "obi_wan_ben_kenobi",
+        "stormtrooper",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "general_dodonna"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 975,
+      "dialog_line": 1048,
+      "text": "C-3PO, do you copy?",
+      "label": "luke_skywalker",
+      "pick": "obi_wan_ben_kenobi",
+      "candidates": [
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "general_dodonna",
+        "obi_wan_ben_kenobi",
+        "stormtrooper",
+        "c_3po",
+        "r2_d2"
+      ],
+      "trust": "fixed",
+      "cause": "not_cand"
+    },
+    {
+      "line": 976,
+      "dialog_line": 1049,
+      "text": "Yes, sir.",
+      "label": "c_3po",
+      "pick": "obi_wan_ben_kenobi",
+      "candidates": [
+        "stormtrooper",
+        "obi_wan_ben_kenobi",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "general_dodonna",
+        "c_3po",
+        "r2_d2"
+      ],
+      "trust": "fixed",
+      "cause": "swap"
+    },
+    {
+      "line": 977,
+      "dialog_line": 1051,
+      "text": "For the moment.",
+      "label": "c_3po",
+      "pick": "stormtrooper",
+      "candidates": [
+        "stormtrooper",
+        "obi_wan_ben_kenobi",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "general_dodonna",
+        "c_3po",
+        "r2_d2"
+      ],
+      "trust": "fixed",
+      "cause": "swap"
+    },
+    {
+      "line": 978,
+      "dialog_line": 1052,
+      "text": "We're in the main hangar across from the ship.",
+      "label": "c_3po",
+      "pick": "c_3po",
+      "candidates": [
+        "c_3po",
+        "r2_d2",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "general_dodonna",
+        "stormtrooper"
+      ],
+      "trust": "window2",
+      "cause": "right"
+    },
+    {
+      "line": 979,
+      "dialog_line": 1053,
+      "text": "We're right above you. Stand by.",
+      "label": "luke_skywalker",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "stormtrooper",
+        "c_3po",
+        "r2_d2",
+        "luke_skywalker",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 980,
+      "dialog_line": 1054,
+      "text": "You came in that thing? You're braver than I thought.",
+      "label": "princess_leia_organa",
+      "pick": "princess_leia_organa",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "stormtrooper"
+      ],
+      "trust": "window2",
+      "cause": "right"
+    },
+    {
+      "line": 981,
+      "dialog_line": 1055,
+      "text": "Nice. Come on.",
+      "label": "han_solo",
+      "pick": "han_solo",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "stormtrooper"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 982,
+      "dialog_line": 1056,
+      "text": "It's them. Blast them.",
+      "label": "stormtrooper",
+      "pick": "stormtrooper",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "han_solo",
+        "chewbacca",
+        "stormtrooper"
+      ],
+      "trust": "window2",
+      "cause": "right"
+    },
+    {
+      "line": 983,
+      "dialog_line": 1057,
+      "text": "Get back to the ship!",
+      "label": "han_solo",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "stormtrooper",
+        "han_solo",
+        "chewbacca"
+      ],
+      "trust": "window2",
+      "cause": "swap"
+    },
+    {
+      "line": 984,
+      "dialog_line": 1059,
+      "text": "He certainly has courage.",
+      "label": "princess_leia_organa",
+      "pick": "princess_leia_organa",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "stormtrooper",
+        "han_solo",
+        "chewbacca"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 985,
+      "dialog_line": 1060,
+      "text": "What good will it do us if he gets himself killed? Come on.",
+      "label": "luke_skywalker",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "stormtrooper",
+        "han_solo",
+        "chewbacca"
+      ],
+      "trust": "fixed",
+      "cause": "right"
+    },
+    {
+      "line": 986,
+      "dialog_line": 1061,
+      "text": "I think we took a wrong turn.",
+      "label": "han_solo",
+      "pick": "luke_skywalker",
+      "candidates": [
+        "luke_skywalker",
+        "princess_leia_organa",
+        "stormtrooper"
+      ],
+      "trust": "fixed",
+      "cause": "not_cand"
+    }
+  ]
+}

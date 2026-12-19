@@ -3,3 +3,10 @@ when	what	why	evidence	result
 2026-12-19	LOO over the 0023 rule family, ties averaged	27 came from a config pick on the same 35 labels; LOO redoes the pick without the held-out line	plan.md assumptions	chosen
 2026-12-19	parts inherit stage 4's pick for picking, never for seeding	stage 4 never saw a part; with $0 it cannot be re-run, and a whole-line pick on a one-candidate part would seed the wrong voice half the time	plan.md data shape	chosen
 2026-12-19	score a split subtitle by its longest part	the hand labels' own convention (sw4_speaker_fixes.json _note: speaker of most of its words)	sw4_speaker_fixes.json	chosen
+2026-12-19	part timing by letter share, no audio alignment	pre-set, simplest; checked after: turns median cosine 0.07 vs one-speaker halves 0.40, so the cut lands between voices	evidence_0024/turns_check.txt	kept
+2026-12-19	distinct_turns fixed before measuring	subtitle convention: a dash is a new speaker	speaker_errors_v8.json vs speaker_errors_v8_nodistinct.json	no labelled reliable line moved; 26/5 both
+2026-12-19	verified heldout_check reproduces the run	the grid must contain v7's rule exactly to be a fair LOO	evidence_0024/heldout_v7.txt (1298/1298), heldout_v8.txt (1413/1413)	exact
+2026-12-19	v7 held-out	LOO over the family	evidence_0024/heldout_v7.txt	26.0 / 5.0 (in-sample 27/4)
+2026-12-19	v8 run (pre-set)	split + v7 rule + distinct turns	evidence_0024/speaker_errors_v8.json	26/5/3: worse by one (959), 977 still wrong
+2026-12-19	v8 LOO 28.5/2.5 not called a pass	chooses an unbuilt rule (5-NN, seed pad 0); family built after labels seen; 35 lines from two scenes; window 1 no better	evidence_0024/heldout_v8.txt	gate B no-go; follow-up needs a fresh labelled window
+2026-12-19	rsync v8 to budgie, re-measured there from a git archive in /tmp (removed after)	task: budgie run dir; never write to budgie's checkout	workspace evidence/budgie_v8.txt, budgie_before.txt	same numbers, hashes match, v2-v7 mtimes unchanged

@@ -79,19 +79,19 @@ Held-out method:
 
 ## Phase 1: split + tests
 
-- [ ] `split_turns` in `encode.py`, applied in `run_stage2`; `manifest.subtitle_of`
-- [ ] `encode.py split-dialog OUT`: split `shots.json` dialog, remap `speakers_text.json`
+- [x] `split_turns` in `encode.py`, applied in `run_stage2`; `manifest.subtitle_of`
+- [x] `encode.py split-dialog OUT`: split `shots.json` dialog, remap `speakers_text.json`
       (parts inherit, `inherited: true`) and `voice_traits.json` (parts get no read), drop the stale
       `voice_embeddings.npz` / `speakers.json`; refuses a dir already split
-- [ ] `seed_lines` skips inherited picks (run_voices), `distinct_turns`, tests
+- [x] `seed_lines` skips inherited picks (run_voices), `distinct_turns`, tests
 
 ## Phase 2: held-out check + v8 run
 
-- [ ] `heldout_check.py` (research 0050): grid, in-sample, LOO, window 1, on v7
-- [ ] `speaker_errors.py` maps labels through `subtitle_of`
-- [ ] `sw4_v8` = copy of v7 -> split-dialog -> voice-embed (local) -> voices --no-ask --seeded --candidate-pad 2
-- [ ] `speaker_errors.py --pad 2`, heldout_check on v8; rsync to budgie v8, re-measure; v7 mtimes unchanged
+- [x] `heldout_check.py` (research 0050): grid, in-sample, LOO, window 1, on v7
+- [x] `speaker_errors.py` maps labels through `subtitle_of`
+- [x] `sw4_v8` = copy of v7 -> split-dialog -> voice-embed (local) -> voices --no-ask --seeded --candidate-pad 2
+- [x] `speaker_errors.py --pad 2`, heldout_check on v8; rsync to budgie v8, re-measure; v7 mtimes unchanged
 
 ## Phase 3: write-up
 
-- [ ] Research 0050 addendum, go/no-go (held-out vs in-sample); AGENTS.md line; task status
+- [x] Research 0050 addendum, go/no-go (held-out vs in-sample); AGENTS.md line; task status
