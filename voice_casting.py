@@ -4,7 +4,8 @@ voice_casting.py: propose a per-character ElevenLabs voice map from characters.j
 
 Since ADR 0011 (no manual tweaks) this is an encode step: its voice_map.json
 is what the decoder reads, unedited. The prompt asks for picks from each
-character's description (age, sex, build). --sample renders a short clip per
+character's description (age, sex, build), and each character is offered only
+the voices of its sex (`speaker_sex`). --sample renders a short clip per
 voice so the casting can be heard; a re-cast means changing this step
 (prompt, voice bank), not editing the file.
 
@@ -19,35 +20,41 @@ import os
 import sys
 
 import manifest
+import speaker_voices
 from config import ENCODE_MODEL, load_env
 
-# A small, known-good set of fal.ai ElevenLabs Turbo v2.5 premade voice names.
-# This is the "data-driven, trivially editable" voice bank the task asks for —
-# add/remove/rename entries freely; nothing else in the pipeline hardcodes
-# voice names except this list and the "Roger" CLI default.
-CURATED_VOICE_BANK = {
-    "Roger": "adult male, warm, measured — current default/narrator voice",
-    "Adam": "adult male, deep, authoritative",
-    "Charlie": "young adult male, casual, energetic",
-    "George": "middle-aged male, calm, gravelly",
-    "Callum": "adult male, intense, gritty",
-    "Sarah": "adult female, soft, professional",
-    "Alice": "adult female, crisp, confident, British accent",
-    "Matilda": "young adult female, warm, friendly",
-    "Laura": "adult female, upbeat, expressive",
-    "Charlotte": "adult female, sultry, low",
-    # Widened Nov 2026 (SW4 recast, research 0030): more ElevenLabs premade
-    # voices, so no two leads share a voice. Premade only, no cloning.
-    "Liam": "young adult male, American, articulate",
-    "Will": "young adult male, American, friendly, relaxed",
-    "Chris": "adult male, American, casual, natural",
-    "Eric": "middle-aged male, American, smooth, steady",
-    "Brian": "middle-aged male, American, deep, resonant",
-    "Daniel": "middle-aged male, British, precise, formal",
-    "Bill": "older male, American, weathered, plain-spoken",
-    "Lily": "adult female, British, warm",
-    "Jessica": "young adult female, American, expressive",
+# A small, known-good set of fal.ai ElevenLabs Turbo v2.5 premade voice names,
+# held by sex so a speaker is only ever offered voices of their own (a single
+# mixed bank, plus "different characters get different voices", once cast a man
+# as a woman when the male voices ran out: research 0052).
+# Add/remove/rename entries freely; nothing else in the pipeline hardcodes voice
+# names except these and the "Roger" CLI default. Premade only, no cloning.
+VOICE_BANK = {
+    "male": {
+        "Roger": "adult male, warm, measured — current default/narrator voice",
+        "Adam": "adult male, deep, authoritative",
+        "Charlie": "young adult male, casual, energetic",
+        "George": "middle-aged male, calm, gravelly",
+        "Callum": "adult male, intense, gritty",
+        "Liam": "young adult male, American, articulate",
+        "Will": "young adult male, American, friendly, relaxed",
+        "Chris": "adult male, American, casual, natural",
+        "Eric": "middle-aged male, American, smooth, steady",
+        "Brian": "middle-aged male, American, deep, resonant",
+        "Daniel": "middle-aged male, British, precise, formal",
+        "Bill": "older male, American, weathered, plain-spoken",
+    },
+    "female": {
+        "Sarah": "adult female, soft, professional",
+        "Alice": "adult female, crisp, confident, British accent",
+        "Matilda": "young adult female, warm, friendly",
+        "Laura": "adult female, upbeat, expressive",
+        "Charlotte": "adult female, sultry, low",
+        "Lily": "adult female, British, warm",
+        "Jessica": "young adult female, American, expressive",
+    },
 }
+CURATED_VOICE_BANK = {name: tone for bank in VOICE_BANK.values() for name, tone in bank.items()}
 
 # A character mapped to null in voice_map.json does not speak a human language
 # (a droid that beeps, a Wookiee, Jawas). Subtitled lines attributed to one are
@@ -99,10 +106,65 @@ def silent_designs(characters: list[dict], speakers: dict[int, str | None]) -> d
     return out
 
 
-def propose_casting(client, characters: list[dict]) -> dict:
+def speaker_sex(character: dict, speakers: dict[int, str | None], heard: dict[int, str]) -> str | None:
+    """``"male"``, ``"female"`` or ``None`` (unknown) for one character.
+
+    The character's description says it for a person. A design character's description
+    does not (a mask, a robot), so there it is the sex most of its attributed lines were
+    heard as in the film's audio (``voice_traits.json``, from ``encode.py voices``).
+    """
+    described = speaker_voices.traits_of(character).sex
+    if described:
+        return described
+    reads = [heard[i] for i, name in speakers.items()
+             if name == character["name"] and heard.get(i) in VOICE_BANK]
+    return next((sex for sex in VOICE_BANK if reads.count(sex) * 2 > len(reads)), None)
+
+
+def _heard_sexes(output_dir: str) -> dict[int, str]:
+    """``{dialog line: sex heard}`` from the voice reads, empty if `voices` never ran."""
+    path = os.path.join(output_dir, speaker_voices.TRAITS_FILE)
+    if not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        return {int(i): v.get("sex") for i, v in json.load(f).get("lines", {}).items()}
+
+
+def cast_by_sex(client, characters: list[dict], sexes: dict[str, str | None]) -> tuple[dict, dict]:
+    """``(casting, narrator)``: one proposal per sex, each offered only that sex's voices.
+
+    Characters of unknown sex, and the narrator, choose from the whole bank. A character
+    the model gives no voice from its bank (none, or one it was not offered) takes the
+    bank's least-used voice, so a known sex never falls through to the fallback voice.
+    """
+    casting: dict[str, dict] = {}
+    narrator: dict = {}
+    for sex in (None, *VOICE_BANK):
+        group = [c for c in characters if sexes.get(c["name"]) == sex]
+        if not group:
+            continue
+        bank = VOICE_BANK[sex] if sex else CURATED_VOICE_BANK
+        proposal = propose_casting(client, group, bank)
+        narrator = narrator or proposal.get("narrator", {})
+        picks = proposal.get("casting", {})
+        unpicked = []
+        for c in group:
+            entry = picks.get(c["name"])
+            if entry and entry.get("voice") in bank:
+                casting[c["name"]] = entry
+            else:
+                unpicked.append(c["name"])
+        for name in unpicked:
+            used = [e["voice"] for e in casting.values()]
+            casting[name] = {"voice": min(bank, key=used.count),
+                             "reasoning": "no valid pick from the model: least-used voice in the bank"}
+    return casting, narrator
+
+
+def propose_casting(client, characters: list[dict], bank: dict[str, str] = CURATED_VOICE_BANK) -> dict:
     from google.genai import types
 
-    bank_text = "\n".join(f"- {name}: {desc}" for name, desc in CURATED_VOICE_BANK.items())
+    bank_text = "\n".join(f"- {name}: {desc}" for name, desc in bank.items())
     registry_text = "\n".join(
         f"- {c['name']}: {c['description']}" for c in characters
     )
@@ -158,18 +220,21 @@ def main():
     from config import gemini_client
     client = gemini_client()
 
-    silent = silent_designs(characters, manifest.load_speakers(output_dir))
+    speakers = manifest.load_speakers(output_dir)
+    silent = silent_designs(characters, speakers)
     cast_for = [c for c in characters if c["name"] not in silent]
-    print(f"Proposing casting for {len(cast_for)} characters against a "
+    heard = _heard_sexes(output_dir)
+    sexes = {c["name"]: speaker_sex(c, speakers, heard) for c in cast_for}
+    by_sex = ", ".join(f"{list(sexes.values()).count(s)} {s or 'unknown'}" for s in (*VOICE_BANK, None))
+    print(f"Proposing casting for {len(cast_for)} characters ({by_sex}) against a "
           f"{len(CURATED_VOICE_BANK)}-voice bank ({len(silent)} design characters get no voice)...")
-    proposal = propose_casting(client, cast_for)
-    casting = proposal.get("casting", {})
-    narrator = proposal.get("narrator", {"voice": "Roger", "reasoning": "default"})
+    casting, narrator = cast_by_sex(client, cast_for, sexes)
 
-    voice_map = {name: entry["voice"] for name, entry in casting.items()
-                 if entry.get("voice") in CURATED_VOICE_BANK}
+    voice_map = {name: entry["voice"] for name, entry in casting.items()}
     voice_map.update({name: None for name in silent})
-    voice_map["narrator"] = narrator["voice"] if narrator.get("voice") in CURATED_VOICE_BANK else "Roger"
+    if narrator.get("voice") not in CURATED_VOICE_BANK:
+        narrator = {"voice": "Roger", "reasoning": "default"}
+    voice_map["narrator"] = narrator["voice"]
 
     voice_map_file = manifest.voice_map_path(output_dir)
     with open(voice_map_file, "w") as f:

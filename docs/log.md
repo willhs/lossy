@@ -89,3 +89,6 @@ Fixed four defects found in 0050 (`1dffb7a`: `ask_surviving` split-on-refusal so
 
 ## [2026-12-20] prune | one current SW4 launch page (research 0048)
 `research/0048-sw4-dress-rehearsal/README.md`, "The run as it will be launched", is now the only live launch command: one block (check, speech, `capped_run`, stitch, face swap) for `star_wars_iv_v7` at native 1280x704. The face-swap runbook points at it and no longer copies from v2; `check_ready.py` FAILs on a missing or empty `voice_map.json` and gains `--before-speech`. The rest of 0048 is a dated record.
+
+## [2026-12-20] update | SW4 v7 speech inputs: split dialog, voices by sex, voice map (task `a769c595`)
+`voice_casting.py` now offers each character only voices of its sex (`VOICE_BANK`, `speaker_sex`). `budgie:~/lossy-runs/star_wars_iv_v7` was split (`encode.py split-dialog`, 1,298 -> 1,413 lines, fingerprint `fa5351e7cfe9`), re-voiced at $0 (identical to `sw4_v8`) and cast (`voice_map.json`, $0.002); the pre-split dir is `star_wars_iv_v7_presplit_20261220`. `check_ready.py` pins the new fingerprint.

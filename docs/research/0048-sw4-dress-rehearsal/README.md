@@ -61,9 +61,15 @@ check below was re-run on `c6b5d96`. Run task `0725e309` still has an open subta
 sections of this note, research 0030 and the notes on task `0725e309` are a dated record. The run
 reads `budgie:~/lossy-runs/star_wars_iv_v7`: research
 [0050](../0050-sw4-automated-name-free-encode/README.md)'s automated encode (ADR 0011, no manual
-tweaks) with speakers frozen at v7 ([0051](../0051-speaker-gate-strategy-memo/README.md)). It
+tweaks) with speakers frozen at v7's rule ([0051](../0051-speaker-gate-strategy-memo/README.md)). It
 renders at **native 1280x704**, with the style line from `shots.json` and the film-wide costume
 file ([0049](../0049-film-wide-costume-lines/research.md)).
+
+Since 20 Dec the v7 dir holds **split dialog and a voice map** (task `a769c595`): 115 two-speaker
+subtitles are one line per turn (1,413 lines, fingerprint `fa5351e7cfe9`), speakers re-picked by
+v7's rule at $0 (byte-identical to `star_wars_iv_v8`), and `voice_map.json` cast with voices
+filtered by sex (17 speakers: 15 male, 2 female; $0.002). The pre-split run is kept at
+`~/lossy-runs/star_wars_iv_v7_presplit_20261220`.
 
 **Do not start without Will's GO.** Task `0725e309` is on hold, and job `08db840b` stays
 unscheduled until Will moves it.
@@ -71,8 +77,8 @@ unscheduled until Will moves it.
 Before the block:
 
 - [ ] Will's GO.
-- [ ] `voice_map.json` is in the v7 run dir (task `7d9c888b`: `voice_casting.py` on a machine with
-      Gemini, then copy the file in). Without it step 1 FAILs: the whole film would be one voice.
+- [x] `voice_map.json` is in the v7 run dir (20 Dec). Without it step 1 FAILs: the whole film would
+      be one voice.
 - [ ] No `speech/` in the run dir from before that voice map (old clips are not re-voiced; delete
       `speech/` and `speech_progress.json` if there is one). There is none today.
 - [ ] RunPod balance of $62 or more for a $60 cap, auto-reload off. fal balance of $3 or more.
@@ -164,8 +170,8 @@ in the RunPod console that no pod is left, then see `uv run python -m pod_journa
 film is `~/lossy-post/sw4-v7/result/sw4-swapped.mp4`. Publishing is Will's.
 
 **Expected.** Dry run on a copy of v7, 20 Dec: 2,070 shots as 2,687 clips (126.3 min), 703
-keyframe shots, at most 745 klein images, costume lines on 1,127 shots, 1,298 lines to speak
-(~$2.69). **RunPod about $40 and 60-65 h of pod time [inferred, never measured on SW4]**: 0030's
+keyframe shots, at most 745 klein images, costume lines on 1,127 shots, 1,413 lines to speak
+(~$2.66). **RunPod about $40 and 60-65 h of pod time [inferred, never measured on SW4]**: 0030's
 one-stage clip time times 1.7 (0025's two-stage ratio) on a secure A40. On a dearer fallback GPU
 the run can reach the cap first; it then stops with exit 3 and resumes.
 
@@ -179,6 +185,11 @@ stub `op` so nothing paid could start):
 | `--before-speech`, copy with a placeholder voice map | 0 FAIL, 3 WARN, 15 PASS | none; WARNs are speech not yet made and two keys unset outside `op run` |
 
 budgie's own checkout was still at `1dffb7a`, 22 commits behind main; part A pulls it.
+
+**Re-run 20 Dec, after the split and the voice map** (the real v7, `--before-speech`): **0 FAIL,
+3 WARN, 15 PASS** with git checks on a scratch clone of `origin/main`; on budgie's own checkout the
+one FAIL is that it is behind main (28 commits), which part A's pull fixes. A copy without
+`voice_map.json` FAILs "every attributed speaker has a voice".
 
 ## Stage by stage
 

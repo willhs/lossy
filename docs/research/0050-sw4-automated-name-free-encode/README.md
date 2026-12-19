@@ -755,6 +755,8 @@ What moved (`evidence_0024/speaker_errors_v8.json`):
 - Keep **v7's `speakers.json`** for any render now (best pre-set score; needs `voice_casting.py`).
   The split is in stage 2 for new encodes; it changes line indices, so a split encode is a new
   encode (the fingerprint changes and speech resumes from scratch).
+  *Superseded 20 Dec: Will approved splitting v7 itself before any speech or render, so the v7 run
+  dir now equals v8 (26/35) plus `voice_map.json` (task `a769c595`).*
 - Next, none run: (a) build "5 nearest seeds, seed pad 0" on split dialog as a pre-set rule and
   judge it on a **fresh labelled window** (labels need Will or a paid labeller; the 35 lines are
   used up); (b) stage 4 on the turns (paid, about $1.1 film-wide) so turns get their own text pick

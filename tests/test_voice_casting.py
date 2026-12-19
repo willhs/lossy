@@ -76,8 +76,8 @@ class TestMainWritesVoiceMap:
 
         voice_map = manifest.load_voice_map(str(tmp_path))
         assert voice_map["luke"] == "Charlie"
-        # "leia" entry is dropped since its proposed voice isn't in the curated bank
-        assert "leia" not in voice_map
+        # "leia"'s proposed voice isn't in the bank: she gets a female one, not the fallback
+        assert voice_map["leia"] == "Sarah"
         assert voice_map["narrator"] == "Roger"
         assert (tmp_path / "voice_casting.md").exists()
 
@@ -133,3 +133,64 @@ class TestSilentDesigns:
         prompt = client.models.generate_content.call_args.kwargs["contents"][0].parts[0].text
         assert "droid" not in prompt and "luke" in prompt
         assert "no voice" in (tmp_path / "voice_casting.md").read_text()
+
+
+class TestVoiceBankFilteredBySex:
+    """A speaker is only ever voiced by their own sex, whatever the model answers (research 0052)."""
+
+    def _run(self, tmp_path, monkeypatch, characters, assignments, heard, picks):
+        (tmp_path / "characters.json").write_text(json.dumps({"characters": characters}))
+        (tmp_path / "speakers.json").write_text(json.dumps({"format": "v1", "assignments": {
+            str(i): {"character": name, "confidence": 1.0} for i, name in assignments.items()}}))
+        (tmp_path / "voice_traits.json").write_text(json.dumps(
+            {"lines": {str(i): {"sex": sex} for i, sex in heard.items()}}))
+        offered = {}
+
+        def generate_content(*, model, contents, config):
+            bank, registry = contents[0].parts[0].text.split("Character registry:")
+            for c in characters:
+                if f"- {c['name']}:" in registry:
+                    offered[c["name"]] = bank
+            return MagicMock(text=json.dumps({
+                "casting": {n: {"voice": v, "reasoning": "r"} for n, v in picks.items()},
+                "narrator": {"voice": "Roger", "reasoning": "default"}}))
+
+        client = MagicMock()
+        client.models.generate_content.side_effect = generate_content
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+        monkeypatch.setattr("google.genai.Client", lambda **kw: client)
+        monkeypatch.setattr("sys.argv", ["voice_casting.py", str(tmp_path)])
+        main()
+        return manifest.load_voice_map(str(tmp_path)), offered
+
+    def test_a_man_is_not_cast_as_a_woman(self, tmp_path, monkeypatch):
+        chars = [{"name": "red_two", "description": "A real man, 20s."},
+                 {"name": "beru", "description": "A real woman, 50 years old."}]
+        voice_map, offered = self._run(
+            tmp_path, monkeypatch, chars, {0: "red_two", 1: "beru"}, {},
+            {"red_two": "Jessica", "beru": "Lily"})
+        assert voice_map == {"red_two": "Roger", "beru": "Lily", "narrator": "Roger"}
+        assert "Jessica" not in offered["red_two"] and "Will" in offered["red_two"]
+        assert "Will:" not in offered["beru"] and "Jessica" in offered["beru"]
+
+    def test_the_heard_voice_decides_when_the_description_does_not(self, tmp_path, monkeypatch):
+        chars = [{"name": "mask", "description": "A tall figure in black armour.", "design": True, "shots": [0]}]
+        voice_map, offered = self._run(
+            tmp_path, monkeypatch, chars, {0: "mask", 1: "mask", 2: "mask"},
+            {0: "male", 1: "male", 2: "female"}, {"mask": "Alice"})
+        assert voice_map["mask"] == "Roger"
+        assert "Alice" not in offered["mask"]
+
+    def test_no_sex_from_either_source_leaves_the_whole_bank(self, tmp_path, monkeypatch):
+        chars = [{"name": "mask", "description": "A tall figure in black armour.", "design": True, "shots": [0]}]
+        voice_map, _ = self._run(
+            tmp_path, monkeypatch, chars, {0: "mask", 1: "mask"}, {0: "male", 1: "female"},
+            {"mask": "Alice"})
+        assert voice_map["mask"] == "Alice"
+
+    def test_the_description_wins_over_misattributed_voices(self, tmp_path, monkeypatch):
+        chars = [{"name": "leia", "description": "A real woman, 20s."}]
+        voice_map, _ = self._run(
+            tmp_path, monkeypatch, chars, {0: "leia", 1: "leia"}, {0: "male", 1: "male"},
+            {"leia": "Alice"})
+        assert voice_map["leia"] == "Alice"

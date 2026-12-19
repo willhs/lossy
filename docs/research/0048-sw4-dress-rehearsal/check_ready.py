@@ -33,7 +33,7 @@ import pod_ssh  # noqa: E402
 # ADR 0011: the decoder reads only what the encode wrote. These files are hand-made and must
 # not be in a run dir (speech_overrides: hand rewordings; scenes.json: hand-picked stitch cuts).
 HAND_MADE = ("speech_overrides.json", "scenes.json")
-FINGERPRINT = "8855b97c449f"
+FINGERPRINT = "fa5351e7cfe9"   # v7 with split dialog (20 Dec); unsplit it was 8855b97c449f
 SHOTS, CLIPS = 2070, 2687
 MIN_FREE_GB = 30
 

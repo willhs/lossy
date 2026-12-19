@@ -30,6 +30,13 @@ on 36 shots another character stands in for him, mostly Obi-Wan (white hair and 
 
 **Fix first** (each is baked into the clips or the launch, so finding it later means paying again):
 
+*Update 20 Dec (task `a769c595`): fixes 3 and 5 are done on v7. Dialog is split (115 subtitles,
+1,298 -> 1,413 lines, identical to v8), `voice_casting.py` offers each speaker only voices of their
+sex, and v7 has a `voice_map.json` ($0.002). 102 of the 115 split subtitles got two different
+speakers. 50 of the 1,183 unsplit lines also changed speaker (fewer seed lines), and on the 35
+labelled lines the split run scores 26 against 27 before (0050, task 0024). The rest of this note
+describes v7 before the change.*
+
 | # | Fix | Why | Cost to fix |
 |---|---|---|---|
 | 1 | Point the launch command at `star_wars_iv_v7` | 0048's command still says `RUN=.../star_wars_iv_v3` | $0 |
