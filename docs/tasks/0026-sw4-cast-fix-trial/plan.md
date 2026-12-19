@@ -69,16 +69,16 @@ See task.md Won't Do. No change to the decoder, identity, costumes or stage 4.
 
 ## Phase 1: Stage 3 dialogue-named roster entries
 
-- [ ] Add `_dialogue_named_cast(cast_entries, prompts)` -> `{name_key: (entry, [shots], [lines])}` in `encode.py`
-- [ ] Call it in `_run_supervised_stage3` after step 3; add stubs for missing characters; stub description prompt includes the spoken lines
-- [ ] Tests in `tests/test_encode.py`: missing credited character named in dialogue gets an entry; present one unchanged; a name only in one shot is filtered; first-name-only does not match
-- [ ] Run: `uv run python -m pytest tests/test_encode.py -q` — pass
+- [x] Add `_dialogue_named_cast(cast_entries, prompts)` -> `{name_key: (entry, [shots], [lines])}` in `encode.py`
+- [x] Call it in `_run_supervised_stage3` after step 3; add stubs for missing characters; stub description prompt includes the spoken lines
+- [x] Tests in `tests/test_encode.py`: missing credited character named in dialogue gets an entry; present one unchanged; a name only in one shot is filtered; first-name-only does not match
+- [x] Run: `uv run python -m pytest tests/test_encode.py -q` — pass
 
 ## Phase 2: Cast 'none of these'
 
-- [ ] Rewrite `CAST_SYSTEM_PROMPT` with N ids; add `CAST_PROMPT_VERSION`; log stranger count per batch; resume only same version
-- [ ] Tests in `tests/test_cast_pass.py`: N ids never become cast; prompt offers 'none of these'; old-version log not resumed
-- [ ] Run: `uv run python -m pytest tests/test_cast_pass.py -q` — pass
+- [x] Rewrite `CAST_SYSTEM_PROMPT` with N ids; add `CAST_PROMPT_VERSION`; log stranger count per batch; resume only same version
+- [x] Tests in `tests/test_cast_pass.py`: N ids never become cast; prompt offers 'none of these'; old-version log not resumed
+- [x] Run: `uv run python -m pytest tests/test_cast_pass.py -q` — pass
 
 ## Phase 3: Trial (paid, capped at $1.00)
 

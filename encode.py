@@ -1149,6 +1149,67 @@ def _text_match_cast(cast_entries, subjects_by_shot):
     return pre_assignments, unmatched
 
 
+def _dialogue_lines(entry: dict) -> list[str]:
+    return [((l.get("text") or "") if isinstance(l, dict) else str(l)).strip() for l in entry.get("dialogue") or []]
+
+
+def _dialogue_named_cast(cast_entries, prompts) -> dict:
+    """Credited characters whose full credited name is spoken in a shot's dialogue.
+
+    -> {name_key: {"entry": cast entry, "shots": [shot indices], "lines": [spoken lines]}}
+
+    Stage 3 otherwise only reads shot text, which never names a character the describer
+    did not recognise (SW4: Uncle Owen is credited and named in six subtitle lines, but
+    no shot text says "Owen", so he had no roster entry and Obi-Wan stood in for him;
+    research 0052). Whole display names only: single words of a name are often
+    ordinary words ("Red", "Two").
+    """
+    out = {}
+    for entry in cast_entries:
+        pat = re.compile(r'\b' + re.escape(entry['display_name']) + r'\b', re.IGNORECASE)
+        for e in prompts:
+            spoken = [t for t in _dialogue_lines(e) if pat.search(t)]
+            if not spoken:
+                continue
+            hit = out.setdefault(entry["name_key"], {"entry": entry, "shots": [], "lines": []})
+            hit["shots"].append(e["index"])
+            hit["lines"].extend(t for t in spoken if t not in hit["lines"])
+    return out
+
+
+def _add_dialogue_named(chars_list, cast_entries, prompts) -> list[str]:
+    """Add a stub roster entry for each credited character missing from chars_list whose
+    name is spoken in the dialogue. Existing entries are left alone: a name spoken in a
+    shot does not put that person on screen. Returns the added names; each stub carries
+    the spoken lines in `named_in_dialogue` for its description prompt."""
+    present = {_character_dedupe_key(c.get("display_name") or c["name"]) for c in chars_list}
+    present |= {_character_dedupe_key(c["name"]) for c in chars_list}
+    added = []
+    for key, hit in _dialogue_named_cast(cast_entries, prompts).items():
+        dkey = _character_dedupe_key(hit["entry"]["display_name"])
+        if dkey in present:
+            continue
+        present.add(dkey)
+        chars_list.append({"name": key, "display_name": hit["entry"]["display_name"], "description": "",
+                           "shots": sorted(set(hit["shots"])), "named_in_dialogue": hit["lines"]})
+        added.append(key)
+    return added
+
+
+def _stub_description_prompt(stub: dict, subjects_map: dict) -> str | None:
+    shot_subjects = [f"Shot {s}: {subjects_map[s]}" for s in stub["shots"] if subjects_map.get(s)]
+    if not shot_subjects:
+        return None
+    spoken = stub.get("named_in_dialogue") or []
+    said = ("\nTheir name is spoken in these lines (someone may be talking to them or about them):\n"
+            + "\n".join(f"- {t}" for t in spoken[:10]) + "\n") if spoken else ""
+    return (
+        f"Character: {stub['display_name']}\n"
+        f"Appears in these shots:\n" + "\n".join(shot_subjects[:20]) + "\n" + said + "\n"
+        f"Write {IDENTITY_DESCRIPTION_SPEC}"
+    )
+
+
 def _make_supervised_system_prompt(cast_entries):
     """Build a Gemini system prompt that includes the TMDB cast list."""
     cast_lines = "\n".join(
@@ -1244,6 +1305,11 @@ def _run_supervised_stage3(client, cast_entries, subjects_by_shot, prompts):
                     "shots": [shot_idx],
                 })
 
+    # Step 3b: credited characters still missing whose name is spoken in the subtitles.
+    added = _add_dialogue_named(chars_list, cast_entries, prompts)
+    if added:
+        print(f"  Named only in dialogue, added: {', '.join(added)}")
+
     # Step 4: collapse any remaining same-character duplicates, then filter to
     # characters appearing in >= 2 shots.
     #
@@ -1262,18 +1328,9 @@ def _run_supervised_stage3(client, cast_entries, subjects_by_shot, prompts):
             for e in prompts
         }
         for stub in stubs:
-            shot_subjects = [
-                f"Shot {s}: {subjects_map[s]}"
-                for s in stub["shots"]
-                if subjects_map.get(s)
-            ]
-            if not shot_subjects:
+            desc_prompt = _stub_description_prompt(stub, subjects_map)
+            if desc_prompt is None:
                 continue
-            desc_prompt = (
-                f"Character: {stub['display_name']}\n"
-                f"Appears in these shots:\n" + "\n".join(shot_subjects[:20]) + "\n\n"
-                f"Write {IDENTITY_DESCRIPTION_SPEC}"
-            )
             resp = client.models.generate_content(
                 model=ENCODE_MODEL,
                 contents=[types.Content(role="user", parts=[types.Part.from_text(text=desc_prompt)])],
@@ -1537,21 +1594,36 @@ def run_stage3(args):
 # 0021's rule holds: registry entries reach the model as anonymous ids (P1,
 # P2, ...) with their appearance description only, never a name, so who is
 # who comes from what is visible, not from the model knowing the film.
+#
+# Research 0052: with only registry ids to answer in, the model pushed strangers
+# onto generic minor entries (Dodonna 58 of 71 entries wrong). Task 0026 gives it
+# a first-class answer for "a person who is none of these" (N1, N2, ...), which
+# never becomes a cast entry.
 
 CAST_SYSTEM_PROMPT = """You are checking who is visibly on screen in consecutive shots of one stretch of a film.
 
-You get a registry of people, creatures and droids, each with an id (P1, P2, ...) and a description of how they look, then the shots in order, each as a few frames sampled through the shot.
+You get a registry of some of the people, creatures and droids in the film, each with an id (P1, P2, ...) and a description of how they look, then the shots in order, each as a few frames sampled through the shot.
 
-First list the distinct registry entries you can see anywhere in these shots, each with the costume they wear in this stretch. Then, for every shot, list the ids of the registry entries visibly on screen in at least one of its frames.
+The registry is NOT everyone in the film. Most stretches also hold people who are in none of its entries: extras, crowds, crew, officers, family, minor characters. "None of these" is a normal answer.
+
+First list every distinct person, creature or droid you can see anywhere in these shots. For each, say how they look and what they wear in this stretch, then decide:
+- "id": a registry id (P1, P2, ...) only if that entry's description fits this person specifically: sex, age, hair, face and build all fit. Being the same sex and roughly the same age is NOT enough. Say in "fits" what matches.
+- otherwise "id": a new id N1, N2, ... meaning "a person who is none of these". Use it whenever you are unsure.
+Then, for every shot, list the ids (P or N) of the people visibly on screen in at least one of its frames.
 
 Rules:
 - Only what is visible in that shot's frames. Never add someone because the story or a nearby shot suggests they are around.
-- Keep one id per person across the stretch. Match by face, hair, build and costume; within one stretch a person keeps the same costume, so someone seen from behind or small in frame can be identified by the costume you already matched to them in another shot.
-- If two registry entries could fit a person, pick the one whose description fits best (age, hair colour, sex, build). Do not put both.
-- A person who matches no registry entry, or is too small or blurred to tell, gets no id.
+- Keep one id per person across the stretch. Within one stretch a person keeps the same costume, so someone seen from behind or small in frame can be identified by the costume you already matched to them in another shot.
+- Two different people never share a P id. If two registry entries could fit a person, pick the one whose description fits best, or N if neither fits well.
+- Someone too small or blurred to tell gets no id.
 - Several armoured soldiers of the same design are one id.
 
-Return JSON: {"people": [{"id": "P3", "costume": "..."}], "shots": [{"shot": <shot number>, "ids": ["P3", ...]}]} with one entry in "shots" for every shot given, in order. Output ONLY valid JSON."""
+Return JSON: {"people": [{"id": "P3", "looks": "...", "costume": "...", "fits": "..."}, {"id": "N1", "looks": "...", "costume": "..."}], "shots": [{"shot": <shot number>, "ids": ["P3", "N1", ...]}]} with one entry in "shots" for every shot given, in order. Output ONLY valid JSON."""
+
+# Bumped when the prompt or answer schema changes: a cast log from another version is not resumed.
+CAST_PROMPT_VERSION = 2
+# An answer id for "a person who is none of these": never maps to a registry entry.
+STRANGER_ID = re.compile(r"^N\d+$")
 
 CAST_FRAMES_PER_SHOT = 4
 CAST_BATCH = 40
@@ -1609,6 +1681,30 @@ def parse_cast_response(text: str, ids: dict[str, str], shot_indices: list[int])
                 names.append(name)
         cast[idx] = names
     return cast
+
+
+def cast_strangers(text: str) -> dict[int, list[str]]:
+    """{shot: ["N1", ...]}: the "none of these" people the model saw, from one reply or
+    several concatenated (a refused batch is asked in halves). For the log only."""
+    out: dict[int, list[str]] = {}
+    dec, pos = json.JSONDecoder(), 0
+    while pos < len(text):
+        while pos < len(text) and text[pos].isspace():
+            pos += 1
+        if pos >= len(text):
+            break
+        try:
+            data, pos = dec.raw_decode(text, pos)
+        except json.JSONDecodeError:
+            break
+        for entry in (data.get("shots", []) if isinstance(data, dict) else []):
+            ns = [str(i).strip() for i in entry.get("ids", []) or [] if STRANGER_ID.match(str(i).strip())]
+            if ns:
+                try:
+                    out[int(entry.get("shot"))] = ns
+                except (TypeError, ValueError):
+                    continue
+    return out
 
 
 def apply_cast(characters_data: dict, cast: dict[int, list[str]]) -> dict:
@@ -1731,14 +1827,17 @@ def run_cast(args):
 
 def _log_cast_batch(log, log_path, cast, batch, got, text, in_tok, out_tok):
     cast.update(got)
+    strangers = {k: v for k, v in cast_strangers(text).items() if k in set(batch)}
     log["batches"].append({"shots": [batch[0], batch[-1]], "asked": batch, "raw": text,
-                           "unanswered": [i for i in batch if i not in got]})
+                           "unanswered": [i for i in batch if i not in got],
+                           "strangers": {str(k): v for k, v in sorted(strangers.items())}})
     log["input_tokens"] += in_tok
     log["output_tokens"] += out_tok
     log["cast"] = {str(k): v for k, v in sorted(cast.items())}
     # Saved after every batch: a later failure must not throw away paid answers.
     manifest.write_json_atomic(log_path, log)
-    print(f"  Shots {batch[0]}-{batch[-1]}: {len(got)}/{len(batch)} answered "
+    print(f"  Shots {batch[0]}-{batch[-1]}: {len(got)}/{len(batch)} answered, "
+          f"{len(strangers)} with someone in none of the registry "
           f"({in_tok} in / {out_tok} out tokens)", flush=True)
 
 
@@ -1792,17 +1891,18 @@ def _cast_batch_retrying(client, types, characters_data, output_dir, scenes_by_i
 def _resume_cast_log(log_path: str, frames_per_shot: int) -> dict:
     """The unfinished cast_pass.json at log_path to resume, else a fresh log.
 
-    A finished log or one from another model or frame count
+    A finished log or one from another model, prompt version or frame count
     starts over: its answers are not comparable to this run's.
     """
-    fresh = {"model": ENCODE_MODEL, "frames_per_shot": frames_per_shot, "batches": [],
+    fresh = {"model": ENCODE_MODEL, "prompt": CAST_PROMPT_VERSION, "frames_per_shot": frames_per_shot, "batches": [],
              "input_tokens": 0, "output_tokens": 0, "cast": {}, "complete": False}
     if not os.path.exists(log_path):
         return fresh
     with open(log_path) as f:
         prev = json.load(f)
     # Only a log this code marked unfinished resumes; older logs have no "complete" key.
-    if prev.get("complete") is not False or prev.get("model") != ENCODE_MODEL or prev.get("frames_per_shot") != frames_per_shot:
+    if (prev.get("complete") is not False or prev.get("model") != ENCODE_MODEL
+            or prev.get("prompt") != CAST_PROMPT_VERSION or prev.get("frames_per_shot") != frames_per_shot):
         return fresh
     prev.setdefault("cast", {})
     return prev

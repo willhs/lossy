@@ -160,3 +160,55 @@ def test_run_cast_retries_a_bad_reply_and_keeps_going(tmp_path, monkeypatch):
 
     shot_map = build_character_shot_map(json.loads((out / "characters.json").read_text()))
     assert shot_map[11] == ["luke_skywalker"]
+
+
+def test_prompt_offers_none_of_these():
+    prompt = encode.CAST_SYSTEM_PROMPT
+    assert "none of these" in prompt and "N1" in prompt
+
+
+def test_none_of_these_people_never_become_cast(tmp_path, monkeypatch):
+    """Research 0052: strangers were forced onto the closest registry entry. A stranger
+    answered as N1 is nobody in the registry; the shot keeps only its P ids, and the
+    log records who was seen but matched nobody."""
+    src, out = _two_shot_encode(tmp_path), tmp_path / "out"
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    client = MagicMock()
+    client.models.generate_content.side_effect = [
+        _reply([{"shot": 10, "ids": ["N1", "P1"]}]), _reply([{"shot": 11, "ids": ["N1"]}])]
+    monkeypatch.setattr(encode, "_gemini_client", lambda key: client)
+
+    run_cast(_cast_args(src, out))
+
+    shot_map = build_character_shot_map(json.loads((out / "characters.json").read_text()))
+    assert shot_map[10] == ["luke_skywalker"]
+    assert not shot_map.get(11)                      # someone was there, but none of these
+    log = json.loads((out / "cast_pass.json").read_text())
+    assert log["cast"] == {"10": ["luke_skywalker"], "11": []}
+    assert [b["strangers"] for b in log["batches"]] == [{"10": ["N1"]}, {"11": ["N1"]}]
+
+
+def test_strangers_read_from_a_split_batch_reply():
+    halves = "\n".join([json.dumps({"shots": [{"shot": 1, "ids": ["N2", "P1"]}]}),
+                        json.dumps({"shots": [{"shot": 2, "ids": ["P3"]}, {"shot": 3, "ids": ["N1"]}]})])
+    assert encode.cast_strangers(halves) == {1: ["N2"], 3: ["N1"]}
+
+
+def test_a_log_from_the_old_prompt_is_not_resumed(tmp_path, monkeypatch):
+    src, out = _two_shot_encode(tmp_path), tmp_path / "out"
+    out.mkdir()
+    (out / "cast_pass.json").write_text(json.dumps({
+        "model": encode.ENCODE_MODEL, "frames_per_shot": 4, "complete": False, "batches": [
+            {"asked": [10], "raw": "", "unanswered": []}],
+        "input_tokens": 0, "output_tokens": 0, "cast": {"10": ["han_solo"]}}))   # no "prompt": v1
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    client = MagicMock()
+    client.models.generate_content.side_effect = [
+        _reply([{"shot": 10, "ids": ["P1"]}]), _reply([{"shot": 11, "ids": []}])]
+    monkeypatch.setattr(encode, "_gemini_client", lambda key: client)
+
+    run_cast(_cast_args(src, out))
+
+    assert client.models.generate_content.call_count == 2          # shot 10 asked again
+    log = json.loads((out / "cast_pass.json").read_text())
+    assert log["prompt"] == encode.CAST_PROMPT_VERSION and log["cast"]["10"] == ["luke_skywalker"]

@@ -1053,6 +1053,59 @@ class TestRunSupervisedStage3:
         assert result == {"characters": []}
 
 
+class TestDialogueNamedRoster:
+    """A credited character no shot text names, but whose name is spoken in the
+    subtitles, gets a roster entry (research 0052: SW4's Uncle Owen)."""
+
+    CAST = [
+        {"display_name": "Luke Skywalker", "actor": "a", "name_key": "luke_skywalker"},
+        {"display_name": "Uncle Owen", "actor": "b", "name_key": "uncle_owen"},
+        {"display_name": "Red Two", "actor": "c", "name_key": "red_two"},
+    ]
+
+    def _prompts(self):
+        def shot(i, subjects, *lines):
+            return {"index": i, "description": {"subjects": subjects},
+                    "dialogue": [{"text": t, "start_s": 0.0, "end_s": 1.0} for t in lines]}
+        return [
+            shot(0, "Luke Skywalker in a white tunic", "Uncle Owen, what about that one?"),
+            shot(1, "Luke Skywalker by a speeder", "Luke, come here."),
+            shot(2, "an older man with grey hair", "- Uncle Owen. - Yeah?"),
+            shot(3, "an older man in a robe", "Owen, he can't stay here forever."),  # first name only
+            shot(4, "two pilots", "Red Two standing by."),                           # one shot only
+        ]
+
+    def _run(self, desc="An older man, 50s, grey hair."):
+        client = MagicMock()
+        client.models.generate_content.return_value = MagicMock(text=desc)
+        prompts = self._prompts()
+        subjects = [f"Shot {p['index']}: {p['description']['subjects']}" for p in prompts]
+        return client, _run_supervised_stage3(client, self.CAST, subjects, prompts)
+
+    def test_missing_credited_character_named_in_dialogue_gets_an_entry(self):
+        client, result = self._run()
+        chars = {c["name"]: c for c in result["characters"]}
+        owen = chars["uncle_owen"]
+        # shots where the full name is spoken; the first name alone does not count
+        assert owen["shots"] == [0, 2]
+        assert owen["description"] == "An older man, 50s, grey hair."
+        # its description prompt carries the lines that name it
+        prompts = [c.kwargs["contents"][0].parts[0].text for c in client.models.generate_content.call_args_list]
+        owen_prompt = next(p for p in prompts if p.startswith("Character: Uncle Owen"))
+        assert "- Uncle Owen. - Yeah?" in owen_prompt
+
+    def test_a_character_already_in_the_roster_is_not_grown_by_dialogue(self):
+        _, result = self._run()
+        chars = {c["name"]: c for c in result["characters"]}
+        # Luke is text-matched on 0 and 1; "Luke" spoken on 1 and the name on 0 change nothing
+        assert chars["luke_skywalker"]["shots"] == [0, 1]
+        assert "named_in_dialogue" not in chars["luke_skywalker"]
+
+    def test_named_in_one_shot_only_is_dropped_like_any_character(self):
+        _, result = self._run()
+        assert "red_two" not in {c["name"] for c in result["characters"]}
+
+
 # ---------------------------------------------------------------------------
 # run_stage3 with --tmdb-id
 # ---------------------------------------------------------------------------
