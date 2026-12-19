@@ -1,0 +1,4 @@
+step	what	why	evidence	result
+1	build sw4_v5 from budgie star_wars_iv_v4 not the sibling workspace encode dir	workspace rules forbid reading other jobs workspaces; stage4/voice_casting read only the json budgie holds	ssh budgie ls lossy-runs/star_wars_iv_v4	sw4_v5 under workspace encode/
+2	one module speaker_voices.py for traits, clause, voice read, pick	keeps stage4 prompt and audio pass on one shape (CharacterTraits/VoiceTraits)	plan.md Data shapes	planned
+3	book audio tokens at $0.50/M	Vertex flash-lite audio input price; text price would under-book	web search Vertex pricing 19 Dec	planned
