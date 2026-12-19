@@ -63,7 +63,7 @@ Add **1.51-2.07 h [inferred]** for at most 745 klein images at 7.3-10 s each, an
 
 ## Verification
 
-From the repository root, check front matter and whitespace in the committed research and launch-page changes against their merge base with `main`.
+Run these checks from the repository root after committing the changes. The range from the merge base with `main` includes the new research note and the launch-page edits. `git diff --check` exits zero when the added lines pass its whitespace checks.
 
 ```sh
 uv run --locked python tools/docs_lint.py
