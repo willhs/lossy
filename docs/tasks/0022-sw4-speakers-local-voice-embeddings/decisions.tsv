@@ -1,0 +1,5 @@
+when	what	why	evidence	result
+2026-12-19	probe: ECAPA on film mix	task says stop if embeddings cannot separate	scratch probe2 on 34 reliable lines	AUC 0.79, 1-NN 26/34: partial separation, proceed
+2026-12-19	no demucs	vocals-only gave AUC 0.80 vs 0.79, 1-NN 24 vs 26	probe2	mix used
+2026-12-19	ECAPA over WavLM-SV	WavLM 1-NN 17/34 mix, 21/34 vocals	probe3	ECAPA
+2026-12-19	design B (links+votes) over global clustering	smaller change to tested rule; each part measurable alone	plan.md design options	chosen
