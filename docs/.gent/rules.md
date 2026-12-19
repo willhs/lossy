@@ -11,12 +11,12 @@ related: ["index.md", "../AGENTS.md"]
 ## Purpose
 This document outlines what agents can and cannot do when contributing to docs/.
 
-**Agents can edit freely**: `docs/work/tasks/`, `docs/research/experiments/`, `docs/work/notes/`
+**Agents can edit freely**: `docs/tasks/`, `docs/work/tasks/`, `docs/research/experiments/`
 
 **Agents need approval**: `docs/philosophy/`, `docs/design/`, `docs/design/adr/`, `docs/ops/`, `docs/meta/`
 
 **Always use templates** when creating new documents: `adr.md`, `task.md`, `plan.md`, `experiment.md`, `vision.md`
 
-**Validate front matter** against `docs/meta/front-matter-schema.json` before committing.
+**Validate front matter** against `docs/front-matter-schema.json` before committing (or run `uv run python tools/docs_lint.py`).
 
 See `docs/index.md` for the full documentation guide.

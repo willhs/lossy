@@ -1,3 +1,9 @@
+---
+id: blog-assets
+type: reference
+purpose: "Describe the curated blog asset bundle and export workflow."
+---
+
 # Blog asset bundle
 
 Curated showcase clips for the lossy-codec blog post, produced by the

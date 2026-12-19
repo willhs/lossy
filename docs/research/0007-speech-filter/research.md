@@ -2,7 +2,7 @@
 id: "0007"
 type: research
 purpose: Evaluate whether filtering speech cues from MMAudio prompts improves audio quality
-scope: audio generation
+scope: ["audio generation"]
 tags: [mmaudio, audio, speech-filter, eval]
 ---
 

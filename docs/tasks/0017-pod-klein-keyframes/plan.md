@@ -1,3 +1,9 @@
+---
+id: plan-0017
+type: spec
+purpose: "Implementation plan for self-hosted FLUX.2 klein keyframes on the RunPod LTX pod."
+---
+
 # Plan 0017: self-hosted klein keyframes
 
 ## Current state

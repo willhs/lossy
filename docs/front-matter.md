@@ -19,6 +19,8 @@ Use the JSON Schema in `front-matter-schema.json` to validate doc headers before
 - **note**: Captures context, research, or running notes that do not fit a formal specification.
 - **runbook**: Documents operational procedures, recovery steps, and other on-call guidance.
 - **reference**: Summarises stable facts, definitions, or canonical lists that are consulted frequently.
+- **research**: Investigates a technical question, option space, or benchmark and records findings.
+- **experiment**: Records a controlled trial, A/B test, or evaluation run with its measurements and outcome.
 
 ## Examples
 ```yaml

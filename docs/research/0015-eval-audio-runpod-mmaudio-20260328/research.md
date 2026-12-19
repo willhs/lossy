@@ -1,3 +1,10 @@
+---
+id: "0015"
+type: research
+purpose: "Evaluate RunPod MMAudio clip quality and relevance on star_wars_iv_v2."
+created: 2026-03-28
+---
+
 # Audio Clip Eval: star_wars_iv_v2 / runpod-mmaudio
 
 **Date**: 2026-03-28 13:37

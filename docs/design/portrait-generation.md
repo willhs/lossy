@@ -1,4 +1,5 @@
 ---
+id: portrait-generation
 type: spec
 spec_id: SPEC-210
 status: Active

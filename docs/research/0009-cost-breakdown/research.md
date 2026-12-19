@@ -2,7 +2,7 @@
 id: "0009"
 type: research
 purpose: Compile per-stage and per-title cost breakdown across all pipeline runs
-scope: pipeline, costs
+scope: ["pipeline", "costs"]
 tags: [costs, pipeline, runpod, gemini, audio, video]
 ---
 

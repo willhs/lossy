@@ -1,3 +1,10 @@
+---
+id: "0014"
+type: research
+purpose: "Evaluate MMAudio clip quality and relevance on star_wars_iv_v2."
+created: 2026-03-27
+---
+
 # Audio Clip Eval: star_wars_iv_v2 / mmaudio
 
 **Date**: 2026-03-27 21:46

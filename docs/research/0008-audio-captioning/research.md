@@ -2,7 +2,7 @@
 id: "0008"
 type: research
 purpose: Evaluate whether CLAPCap or Whisper Audio Captioning can replace the YAMNet + Gemini pipeline for generating sound descriptions
-scope: audio encoding
+scope: ["audio encoding"]
 tags: [audio, captioning, clapcap, whisper, yamnet, encoder, eval]
 ---
 

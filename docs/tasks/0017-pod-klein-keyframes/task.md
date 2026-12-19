@@ -1,4 +1,7 @@
 ---
+id: task-0017
+type: spec
+purpose: "Implement self-hosted FLUX.2 klein 4B keyframe generation on the RunPod LTX pod."
 status: done
 steady_task: 4cd29e30-5bea-400c-b68e-df111d1683dc
 created: 2026-11-22

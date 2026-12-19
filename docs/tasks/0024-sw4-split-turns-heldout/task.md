@@ -1,4 +1,7 @@
 ---
+id: task-0024
+type: spec
+purpose: "Split two-speaker subtitles into per-turn dialog lines and run held-out evaluation of the v7 speaker rule."
 status: done
 created: 2026-12-19
 steady_task: 02498409-a994-42ce-9ab8-564c34fc1056

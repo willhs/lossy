@@ -2,7 +2,7 @@
 id: "0006"
 type: research
 purpose: Investigate MMAudio quality degradation on long clips
-scope: audio generation
+scope: ["audio generation"]
 tags: [mmaudio, audio, quality, duration]
 ---
 

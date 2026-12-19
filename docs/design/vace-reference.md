@@ -1,4 +1,5 @@
 ---
+id: vace-reference
 type: spec
 spec_id: SPEC-220
 status: Active

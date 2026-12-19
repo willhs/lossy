@@ -1,4 +1,5 @@
 ---
+id: character-registry
 type: spec
 spec_id: SPEC-200
 status: Active

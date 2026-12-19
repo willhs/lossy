@@ -1,4 +1,5 @@
 ---
+id: temporal-prompt-variation
 type: spec
 spec_id: SPEC-300
 status: Active

@@ -1,4 +1,7 @@
 ---
+id: task-0019
+type: spec
+purpose: "Fix the per-shot cast list at encode time using keyframes, measured on the 0035 window."
 status: done
 steady_task: 1aa7876f-4794-4435-aef8-b30439f1b59d
 created: 2026-12-06

@@ -1,4 +1,7 @@
 ---
+id: task-0021
+type: spec
+purpose: "Add stage 4 who-is-who candidate descriptions and per-line audio pass for SW4 speakers."
 status: done
 created: 2026-12-19
 ---

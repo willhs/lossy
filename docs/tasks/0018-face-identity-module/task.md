@@ -1,4 +1,7 @@
 ---
+id: task-0018
+type: spec
+purpose: "Consolidate face detection, embedding, and sheet matching into a single faces.py module."
 status: done
 steady_task: 30299286-18d6-484a-bf1f-40f9c88c40aa
 created: 2026-11-28

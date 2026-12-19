@@ -1,4 +1,7 @@
 ---
+id: task-0023
+type: spec
+purpose: "Seed voice names from certain lines and propagate by embedding for SW4 speaker attribution."
 status: done
 created: 2026-12-19
 steady_task: 6f733716-83ae-4e07-8d2b-206e1ee61d4f

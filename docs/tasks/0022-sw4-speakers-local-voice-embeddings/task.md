@@ -1,4 +1,7 @@
 ---
+id: task-0022
+type: spec
+purpose: "Use local voice embeddings for SW4 speaker attribution and prevent silent designs from absorbing lines."
 status: done
 created: 2026-12-19
 ---

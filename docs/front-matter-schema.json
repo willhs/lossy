@@ -20,11 +20,14 @@
         "decision",
         "note",
         "runbook",
-        "reference"
+        "reference",
+        "research",
+        "experiment"
       ]
     },
     "purpose": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "scope": {
       "type": "array",
@@ -45,6 +48,30 @@
       }
     },
     "related": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "spec_id": {
+      "type": "string",
+      "pattern": "^SPEC-[0-9]+$"
+    },
+    "status": {
+      "type": "string"
+    },
+    "created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "steady_task": {
+      "type": "string"
+    },
+    "sources": {
       "type": "array",
       "items": {
         "type": "string"

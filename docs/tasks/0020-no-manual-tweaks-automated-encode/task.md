@@ -1,4 +1,7 @@
 ---
+id: task-0020
+type: spec
+purpose: "Rebuild the SW4 run inputs using an automated encode pipeline with no manual tweaks (ADR 0011)."
 status: done
 steady_task: ec53191d-f142-4bb1-b89d-6ed4a73f91b5
 created: 2026-12-17
