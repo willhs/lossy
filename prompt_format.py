@@ -390,6 +390,19 @@ def slugify_title(title: str) -> str:
     return slug.strip("-")
 
 
+def ordinary_words(texts) -> set[str]:
+    """The words the encode also writes in lower case, so are not only names.
+
+    "Red", "Two" and "General" are parts of credited names (Red Two, General
+    Dodonna) and ordinary English; the film's own descriptions say "red" and
+    "two" all the time and never "luke". Such a word is stripped only as part of
+    a whole name. No word list, so it holds for any film.
+    """
+    import re
+
+    return {w for text in texts for w in re.findall(r"\b[a-z]+\b", text)}
+
+
 def strip_character_names(text: str, names) -> str:
     """Remove character names from a composed prompt, keeping it readable.
 
@@ -399,7 +412,8 @@ def strip_character_names(text: str, names) -> str:
       "the golden droid C-3PO is visible"       -> bare, after a noun
 
     The description around the name is what carries the identity, so deleting
-    the name leaves the shot fully specified.
+    the name leaves the shot fully specified. A possessive goes with its name
+    ("Red Two's X-wing" -> "X-wing"), never leaving a bare "'s".
     """
     import re
 
@@ -417,19 +431,23 @@ def strip_character_names(text: str, names) -> str:
     if not re.search(rf"\b(?:{alt})\b", text):
         return text
 
+    # "Luke's", and "Jawas'" for a name ending in s.
+    possessive = r"(?:['’]s\b|(?<=s)['’](?!\w))"
+    owned = rf"(?:{alt})\b{possessive}?"
     # A parenthetical that is only a name is a gloss -- drop it whole.
-    text = re.sub(rf"\s*\(\s*(?:{alt})\s*\)", "", text)
+    text = re.sub(rf"\s*\(\s*{owned}\s*\)", "", text)
     # Comma appositive: drop the name and both its commas, so "a droid,
     # C-3PO, stands" reads "a droid stands" rather than "a droid, stands".
     # This also collapses list items cleanly.
     text = re.sub(rf",\s*(?:{alt})\s*,", " ", text)
     # A name governed by a preposition would otherwise strand it, leaving
-    # "similar in appearance to but silver".
-    text = re.sub(rf"\b(?:to|like|as|of|beside|behind|near)\s+(?:{alt})\b", "", text)
+    # "similar in appearance to but silver". Not before a possessive: in "close
+    # to Luke's face" the preposition governs the face.
+    text = re.sub(rf"\b(?:to|like|as|of|beside|behind|near)\s+(?:{alt})\b(?!{possessive})", "", text)
     # The identity block's "<name>: <description>" label.
     text = re.sub(rf"\b(?:{alt})\s*:\s*", "", text)
     # Anything left over.
-    text = re.sub(rf"\b(?:{alt})\b", "", text)
+    text = re.sub(rf"\b{owned}", "", text)
 
     # Tidy the seams the deletions leave behind.
     text = re.sub(r"\s{2,}", " ", text)
@@ -437,6 +455,8 @@ def strip_character_names(text: str, names) -> str:
     text = re.sub(r"([,;:])\1+", r"\1", text)
     text = re.sub(r"\(\s*\)", "", text)
     text = re.sub(r"^\s*[:,;]\s*", "", text)
+    # A name removed from the start leaves a space that would block the capital.
+    text = text.lstrip()
     # Canonical descriptions are written "C-3PO is a tall golden droid", so
     # removing the name strands the copula. Drop it at any sentence start and
     # recapitalise, turning "is a tall golden droid" into "A tall golden droid".

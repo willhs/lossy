@@ -127,6 +127,12 @@ as a name, so "Red" (Red Two), "Two" and "Three" are removed from ordinary sente
 possessive is left behind as a bare `'s`. Fix in `strip_character_names` /
 `_all_character_names`.
 
+Fixed (fix 4): a part of a display name that the encode also writes in lower case ("red", "two",
+"general") is stripped only inside the whole name, and a possessive goes with its name. Same v7
+inputs, same script: shots left with an orphan `'s` 60 -> 0, shots losing "Red", "Two" or "Three"
+93 -> 0 (153 -> 0 with either); shots changed by the strip 171 -> 81. No person name is left in
+any video clip prompt. No render. `report.json` keeps the before numbers.
+
 ### Speech
 
 `check_ready.py` would not stop a run with no voice map: that check is a WARN, not a FAIL.

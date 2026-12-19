@@ -2544,6 +2544,42 @@ class TestDesignNamesSurviveTheStrip:
         assert "Stormtrooper" not in s._all_character_names()
 
 
+class TestOnlyWholeNamesAreStripped:
+    """Research 0052 fix 4: a word of a display name is not a name by itself
+    when the film also writes it in lower case."""
+
+    def _strip(self, tmp_path, text):
+        from decode import _load_characters
+        import manifest
+        from strategies_video import CharacterIdentityMixin
+
+        manifest.save_shots(str(tmp_path), [{"index": 1, "description": {
+            "subjects": ["A red light and two droids.", "A general and his leader."]}}],
+            [{"start_s": 0, "end_s": 1, "text": "Three of them."}])
+        (tmp_path / "characters.json").write_text(json.dumps({"characters": [
+            {"name": n.lower().replace(" ", "_"), "display_name": n, "description": "A man.", "shots": []}
+            for n in ("Red Two", "Red Leader", "Luke Skywalker")]}))
+        data, shot_map = _load_characters(str(tmp_path))
+        s = CharacterIdentityMixin.__new__(CharacterIdentityMixin)
+        s._init_character_identity(shot_map, data)
+        return s._prepend_identity({}, text)
+
+    @pytest.mark.parametrize("text, expected", [
+        ("Red Two's X-wing dives.", "X-wing dives."),
+        ("Red Two’s X-wing dives.", "X-wing dives."),
+        ("A pilot watches Red Two's X-wing.", "A pilot watches X-wing."),
+        ("two droids wait.", "two droids wait."),
+        ("Two droids wait.", "Two droids wait."),
+        ("Two droids pass Luke.", "Two droids pass."),
+        ("Red light fills the hall, a red light.", "Red light fills the hall, a red light."),
+        ("Three ships follow Red Leader.", "Three ships follow."),
+        ("Close to Luke's face.", "Close to face."),
+        ("Skywalker's hand and Luke's saber.", "Hand and saber."),
+    ])
+    def test_strip(self, tmp_path, text, expected):
+        assert self._strip(tmp_path, text) == expected
+
+
 class TestIdentityBlockCapsToTwoMostProminent:
     """Concatenating >=3 identity blocks blends them across figures --
     the dress rehearsal rendered Luke with C-3PO's gold droid body and a

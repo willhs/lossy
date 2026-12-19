@@ -40,6 +40,7 @@ from pass_progress import MAX_CONSECUTIVE_FAILURES, FailureStop, PassProgress  #
 from prompt_format import (  # noqa: E402,F401 -- re-export for backwards compat
     CAMERA_TERMS,
     format_prompt,
+    ordinary_words,
     vary_prompt_for_part,
     _format_prompt_wan,
     _format_prompt_seedance,
@@ -179,6 +180,13 @@ def _load_characters(
         return {}, {}
     with open(characters_path) as f:
         characters_data = json.load(f)
+    # What the name strip may not remove on its own; see prompt_format.ordinary_words.
+    if os.path.exists(manifest.shots_path(output_dir)):
+        shots, dialog = manifest.load_shots(output_dir)
+        characters_data["ordinary_words"] = ordinary_words(
+            [line["text"] for line in dialog]
+            # A description value is a string, or a list of them (`subjects`).
+            + [str(v) for s in shots for v in s.get("description", {}).values()])
     return characters_data, build_character_shot_map(characters_data)
 
 

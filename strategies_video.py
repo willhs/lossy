@@ -21,7 +21,7 @@ from keyframes import (KLEIN_TEXT_ENCODER, KLEIN_UNET, KLEIN_VAE, SHEET_ATTEMPTS
                        make_keyframes, make_sheets, plan_route)
 from runpod_pod import PinnedModel, check_gated_access
 from prompt_format import (_format_prompt_wan, _format_prompt_seedance, format_prompt,
-                           strip_character_names, vary_prompt_for_part)
+                           ordinary_words, strip_character_names, vary_prompt_for_part)
 
 
 class GenerationStrategy:
@@ -110,6 +110,9 @@ class CharacterIdentityMixin(GenerationStrategy):
             c["name"]: c for c in (characters_data or {}).get("characters", [])
         }
         self.style_prefix = (style_prefix or "").strip()
+        # From the shot descriptions (decode._load_characters) and the blocks.
+        self._ordinary_words = set((characters_data or {}).get("ordinary_words", ())) | ordinary_words(
+            c.get("description", "") for c in self._characters_by_name.values())
 
     def format_prompt(self, entry: dict) -> str:
         """Prepend the locked verbatim character identity blocks, then base."""
@@ -215,7 +218,9 @@ class CharacterIdentityMixin(GenerationStrategy):
                 names.add(display)
                 # Credited names are routinely shortened in descriptions --
                 # "Luke Skywalker" written as "Luke", "Han Solo" as "Han".
-                names.update(part for part in display.split() if len(part) > 2)
+                # But not a part that is an ordinary word ("Red" of Red Two).
+                names.update(part for part in display.split()
+                             if len(part) > 2 and part.lower() not in self._ordinary_words)
         return names
 
 
