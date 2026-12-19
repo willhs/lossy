@@ -17,6 +17,7 @@ Prints one PASS/FAIL/WARN line per check and exits 1 if any check FAILs.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -112,6 +113,20 @@ def speech_status(dialog: list[dict], progress: dict, before_speech: bool) -> tu
                 f"progress fingerprint {progress.get('encode_fingerprint')}")
 
 
+def plan_covers_film(plan: list[str]) -> bool:
+    """Whether the dry run's totals cover the whole film, on a first launch or a resume.
+
+    The dry run counts only the clips still to render, so CLIPS is expected only while no shot
+    is done; a resume must still have every shot in scope.
+    """
+    for line in plan:
+        m = re.search(r"(\d+) shots in scope, (\d+) already done, \d+ to generate as (\d+) clips", line)
+        if m:
+            shots, done, clips = map(int, m.groups())
+            return shots == SHOTS and (done > 0 or clips == CLIPS)
+    return False
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir")
@@ -201,7 +216,7 @@ def main() -> int:
     plan = [ln.strip() for ln in dry.stdout.splitlines()
             if "keyframe shots" in ln or "to generate as" in ln or "Pod klein" in ln
             or "Costume lines:" in ln]
-    check("keyframe dry-run (native 1280x704)", dry.returncode == 0 and any(f"as {CLIPS} clips" in ln for ln in plan)
+    check("keyframe dry-run (native 1280x704)", dry.returncode == 0 and plan_covers_film(plan)
           and any("Costume lines:" in ln for ln in plan) and not any("640x352" in ln for ln in plan),
           f"rc {dry.returncode}; " + " | ".join(ln.split(". First,")[0] for ln in plan) if plan
           else dry.stderr[-300:])

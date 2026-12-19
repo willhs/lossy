@@ -44,3 +44,13 @@ def test_refused_lines_warn_but_do_not_block_the_launch():
 
 def test_every_line_spoken_passes():
     assert cr.speech_status(DIALOG, {"completed": [0, 1, 2], "rejected": [1]}, before_speech=False)[0] is True
+
+
+@pytest.mark.parametrize("totals, ok", [
+    ("2070 shots in scope, 0 already done, 2070 to generate as 2687 clips (126.3 min of video).", True),
+    ("2070 shots in scope, 100 already done, 1970 to generate as 2552 clips (120.4 min of video).", True),
+    ("2070 shots in scope, 0 already done, 2070 to generate as 2552 clips (120.4 min of video).", False),
+    ("100 shots in scope, 50 already done, 50 to generate as 60 clips (3.0 min of video).", False),
+])
+def test_the_plan_must_cover_the_film_on_a_first_launch_and_a_resume(totals, ok):
+    assert cr.plan_covers_film(["703 keyframe shots", totals]) is ok
