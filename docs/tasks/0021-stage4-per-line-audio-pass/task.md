@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-19
 ---
 
@@ -48,10 +48,10 @@ ledger). No other paid calls: no stronger model (plan step 4), no RunPod, no fal
 
 ## Success Criteria
 
-- [ ] Step 2 built with tests
-- [ ] Step 3 built with tests for the no-call parts
-- [ ] sw4_v5 run under a $0.50 ledger cap, rsynced to budgie star_wars_iv_v5
-- [ ] Gate B measured with `speaker_errors.py --pad 2`; research 0050 addendum with spend and results
+- [x] Step 2 built with tests
+- [x] Step 3 built with tests for the no-call parts
+- [x] sw4_v5 run under a $0.50 ledger cap, rsynced to budgie star_wars_iv_v5
+- [x] Gate B measured with `speaker_errors.py --pad 2`; research 0050 addendum with spend and results
 
 ## Assumptions
 

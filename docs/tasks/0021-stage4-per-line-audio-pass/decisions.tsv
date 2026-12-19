@@ -2,3 +2,10 @@ step	what	why	evidence	result
 1	build sw4_v5 from budgie star_wars_iv_v4 not the sibling workspace encode dir	workspace rules forbid reading other jobs workspaces; stage4/voice_casting read only the json budgie holds	ssh budgie ls lossy-runs/star_wars_iv_v4	sw4_v5 under workspace encode/
 2	one module speaker_voices.py for traits, clause, voice read, pick	keeps stage4 prompt and audio pass on one shape (CharacterTraits/VoiceTraits)	plan.md Data shapes	planned
 3	book audio tokens at $0.50/M	Vertex flash-lite audio input price; text price would under-book	web search Vertex pricing 19 Dec	planned
+4	hair-is regex keeps comma chunks of <= 4 words	first version swallowed 'visible beneath a military cap'; a chunk-length rule is generic English, not label-fitted	traits printed for all 20 v4 characters before any call	all 20 read sensibly
+5	verified premise: v4 = right 21/35, swap 11, not_cand 2	task notes were unverified	evidence_0021/speaker_errors_v4.json	confirmed
+6	checked audio/subtitle alignment before paying	a wrong source or offset would make every voice read noise	RMS inside lines vs shifted windows	peak at 0 s
+7	step 2 measured alone before step 3	plan: each step measured before the next	speaker_errors_step2.json	21/35 swap 11: no gain
+8	ran step 3 anyway after step 2 showed no gain	the task approved and asked for step 3; step 2's null result is exactly the case audio was meant for	voices log 1297/1298 read	19/35 swap 12 not_cand 3: gate B fails
+9	no re-tuning of the pick rule after seeing the labels	ADR 0011 and the task: report pass/fail as measured; ablation reported as diagnostic only	voice_read_check.txt	sex+age-only would be 22/35, reported, not adopted
+10	v5 speakers.json kept as measured output, flagged not for render	honest record of the run; v4 is better and voices R2/Chewie correctly null	voice_map.json v5 gives r2_d2/chewbacca voices	documented in addendum and AGENTS.md

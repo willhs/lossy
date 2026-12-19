@@ -1,0 +1,4 @@
+encode.py stage4 usd 0.1176 calls 26 in 214277 audio 0 out 42697
+encode.py voices usd 0.1991 calls 65 in 203298 audio 162636 out 71726
+voice_casting.py /Users/will/workspaces/lossy-build-and-run-the-per-line-audio-c8dc51/encode/sw4_v5 usd 0.0020 calls 1 in 2313 audio 0 out 946
+total 0.3187

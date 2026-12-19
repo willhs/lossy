@@ -409,3 +409,82 @@ failure to hide; (2) `speaker_errors.py` gate A; (3) `voice_map.json` has `null`
 and the Jawa and a voice for the rest; (4) outfit lines per range for the 0035 window: do they vary
 less, now that scenes are real? Not decided here and still open: the audio pass and the stage-4 model
 change (section 4) each need their own approval and a build that can only be tested with calls.
+
+## Addendum, 19 Dec 2026: steps 2 and 3 built and run (task 0021), gate B fails
+
+Will approved the audio pass on 19 Dec (about $0.25, hard cap $0.50 in the ledger). Built, run on
+a copy, measured. **Gate B fails: right 19 of 35, swaps 12, not_cand 3.** Steps 2 and 3 together
+are worse than v4 (21 of 35). Spend **$0.3187** of the $0.50 cap (ledger: `evidence_0021/ledger_v5.jsonl`).
+
+### What was built
+
+- **Step 2, who is who** (`speaker_voices.traits_of`, `who_is_who`, `costume_at`; used by
+  `encode.candidate_clauses` in stage 4). Each candidate is shown as `name (Display name: man, early 20s;
+  slim build; short, light-blonde hair; wears a white t-shirt)`, read from the description by
+  generic regexes (sex, age, build, hair) and the costume line of the scene the line starts in.
+  Design characters get their description's first sentence. No model call.
+- **Step 3, voice per line** (`encode.py voices OUT --video FILM --candidate-pad 2`). Gemini hears
+  each subtitle line's audio (line +/- 1 s, 20 lines a call, the previous line's clip as context) and
+  returns only sex, age band, accent and "same voice as the previous line?" (`voice_traits.json`,
+  resumable). The pick is made in code (`pick_line`): same voice keeps the previous speaker; else
+  the text pick if the voice fits it (sex equal, age within one band; designs fit any voice);
+  else the first candidate that fits; else the text pick. Stage 4's text output is kept as
+  `speakers_text.json`. Audio comes from `encode.extract_audio` on the main checkout's
+  `media/star_wars_iv.mp4` into the run's encode dir (not in git); its loudness inside subtitle
+  lines peaks at offset 0 against +/-1.5 to 6 s shifts (`evidence_0021/audio_alignment.txt`).
+- `run_encode.py` books audio input tokens at $0.50 per M (Vertex flash-lite audio price, which
+  search returned on 19 Dec) from the reply's per-modality usage.
+- Tests: `tests/test_speaker_voices.py` (31, no calls).
+
+### Run
+
+`sw4_v5` was built from `budgie:~/lossy-runs/star_wars_iv_v4` (the decoder files stage 4 and casting
+read). The v4 encode dir sits in another job's workspace, which this job may not open. Then:
+`stage4 --candidate-pad 2`, `voices --candidate-pad 2 --workers 4`, `voice_casting.py`, all under one
+ledger with `--cap 0.5`. Rsynced to `budgie:~/lossy-runs/star_wars_iv_v5` (with
+`speakers_text.json` and `voice_traits.json`). `speaker_errors.py --pad 2` against v2, run on budgie,
+gives the same numbers. v2, v3 and v4 are untouched (mtimes unchanged).
+
+| run (35 reliable lines, pad 2) | right | swap | not_cand | label narrator | spend |
+|---|---:|---:|---:|---:|---:|
+| v4 (60-char slice) | 21 | 11 | 2 | 1 | (v4 run) |
+| v5 step 2 only (`speakers_text.json`) | 21 | 11 | 2 | 1 | $0.1176 |
+| v5 steps 2 + 3 (`speakers.json`) | **19** | **12** | 3 | 1 | +$0.1991 |
+| gate B | >= 28 | <= 3 | | | |
+| voice casting | | | | | +$0.0020 |
+
+Tokens: stage 4 214k in / 43k out (26 calls); voices 203k in, of which 163k audio, 72k out (65
+calls, 1,297 of 1,298 lines read).
+
+### Why it failed (`voice_read_check.py`, `evidence_0021/voice_read_check.txt`)
+
+- **The "who is who" clause changed which lines are wrong, not how many.** The model now gives
+  Han most of the 800-816 exchange instead of Luke, and Leia lines in 964/965 go to Han.
+- **The sex read is good:** it matches the labelled speaker on 22 of 24 lines where both are known.
+  It fixed 964 and 965 (Leia, which the text model gave to Han).
+- **The turn-taking read is not:** "same voice as the previous line?" matches the labels on 19 of 32
+  lines. It says "same" on 16 of 35 lines where the labels change speaker on all but 9. Han and Luke,
+  two American men a few years apart, are "same voice" across the whole 800-816 exchange. So
+  "same voice keeps the previous speaker" locks in the text model's error, and copies a wrong pick
+  forward (959: Chewbacca).
+- **Designs fit any voice, and that is a hole.** The fallback "first candidate that fits" reaches droids
+  and creatures. Film-wide, R2-D2 goes from 5 lines to 44 and Chewbacca from 2 to 36. So
+  `silent_designs` no longer silences them: v5's `voice_map.json` gives both a voice, and only the
+  Jawa stays `null`. "narrator" goes from 18 lines to 0, because the code can keep a narrator only by
+  turn-taking.
+- Diagnostic, not used for the gate: the same reads with turn-taking ignored (sex and age as a
+  filter on the text pick only) give 22 of 35. That is still far from 28.
+
+### What this means
+
+Gate B failed as measured. **v5's `speakers.json` should not feed a render.** It is worse than v4's on
+the labels, and it voices R2-D2 and Chewbacca. Use v4's `speakers.json` (or v5's `speakers_text.json`,
+the same score) until something passes. The text model cannot tell Han from Luke, and
+flash-lite's ear cannot either, at least as asked here (yes/no per pair, with 1 s of the neighbours
+in each clip). Options, none run or approved: (a) a voice embedding (speaker verification model,
+local, $0) that clusters each line's voice film-wide, so "same speaker" comes from a measured
+distance and not a yes/no; this is the direct fix for the failing read; (b) keep only the sex
+filter and stop designs absorbing lines (a design fits only a voice read as non-human, or is never
+the fallback); (c) step 4, a stronger model, which section 4 priced at about $1.1 and which is
+not approved. Also seen in passing, not caused by this task: both v4 and v5 casting give Red Two
+(a man) a female voice bank name ("Jessica" in v4, "Laura" in v5).

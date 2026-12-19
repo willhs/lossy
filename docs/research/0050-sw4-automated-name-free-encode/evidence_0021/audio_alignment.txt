@@ -1,0 +1,1 @@
+audio/subtitle alignment: median RMS inside subtitle lines at offsets -6,-3,-1.5,0,1.5,3,6 s = 1224,1240,1229,1289,1200,1209,1221 (peak at 0)

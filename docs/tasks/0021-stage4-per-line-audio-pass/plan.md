@@ -89,31 +89,31 @@ Step 4 (stronger model); RunPod/fal; any per-film or per-label constant.
 
 ## Phase 1: Step 2, who is who
 
-- [ ] `speaker_voices.py`: `CharacterTraits`, `traits_of`, `costume_at`, `who_is_who`
-- [ ] `encode.run_stage4` uses `who_is_who` with the scene costume of the line's first shot
-- [ ] Tests `tests/test_speaker_voices.py` (traits parse, clause, costume lookup); stage 4 prompt test
-- [ ] Run: `uv run python -m pytest tests/test_speaker_voices.py tests/test_encode.py -q` - pass
+- [x] `speaker_voices.py`: `CharacterTraits`, `traits_of`, `costume_at`, `who_is_who`
+- [x] `encode.run_stage4` uses `who_is_who` with the scene costume of the line's first shot
+- [x] Tests `tests/test_speaker_voices.py` (traits parse, clause, costume lookup); stage 4 prompt test
+- [x] Run: `uv run python -m pytest tests/test_speaker_voices.py tests/test_encode.py -q` - pass
 
 ## Phase 2: Step 3, audio voice traits + pick in code
 
-- [ ] `VoiceTraits`, `parse_voice_reply`, `clip_wav`, `batches`, `fits`, `pick_speakers`
-- [ ] `run_voices(args)` + `encode.py voices OUTPUT --video V --candidate-pad N --workers W`
-- [ ] `run_encode.py`: audio-modality price and estimate
-- [ ] Tests for parse, clip, batches, fits, pick (turn-taking), run_voices with a fake client
-- [ ] Run: `uv run python -m pytest tests/test_speaker_voices.py tests/test_encode.py tests/test_speaker_errors.py -q` - pass
+- [x] `VoiceTraits`, `parse_voice_reply`, `clip_wav`, `batches`, `fits`, `pick_speakers`
+- [x] `run_voices(args)` + `encode.py voices OUTPUT --video V --candidate-pad N --workers W`
+- [x] `run_encode.py`: audio-modality price and estimate
+- [x] Tests for parse, clip, batches, fits, pick (turn-taking), run_voices with a fake client
+- [x] Run: `uv run python -m pytest tests/test_speaker_voices.py tests/test_encode.py tests/test_speaker_errors.py -q` - pass
 
 ## Phase 3: Paid run (cap $0.50)
 
-- [ ] sw4_v5 from budgie v4, fresh ledger; extract audio
-- [ ] `stage4 --candidate-pad 2` -> measure (step 2 alone)
-- [ ] `voices --candidate-pad 2` -> measure (steps 2+3)
-- [ ] `voice_casting.py`; rsync to `budgie:~/lossy-runs/star_wars_iv_v5`; `speaker_errors.py --pad 2` there
+- [x] sw4_v5 from budgie v4, fresh ledger; extract audio
+- [x] `stage4 --candidate-pad 2` -> measure (step 2 alone)
+- [x] `voices --candidate-pad 2` -> measure (steps 2+3)
+- [x] `voice_casting.py`; rsync to `budgie:~/lossy-runs/star_wars_iv_v5`; `speaker_errors.py --pad 2` there
 
 ## Phase 4: Wrap
 
-- [ ] Research 0050 addendum: right/35, swaps, not_cand, gate B, spend
-- [ ] AGENTS.md key-files line for `speaker_voices.py` / `encode.py voices`
-- [ ] Commit
+- [x] Research 0050 addendum: right/35, swaps, not_cand, gate B, spend
+- [x] AGENTS.md key-files line for `speaker_voices.py` / `encode.py voices`
+- [x] Commit
 
 ## References
 

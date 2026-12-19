@@ -1,0 +1,4 @@
+sex read matches the label's sex: 22/24
+same-voice read matches the labels' turn (both lines labelled): 19/32
+label says same speaker as previous line: 9/35; voice read said same: 16/35
+right/35: text only 21, full rule 19, sex+age filter without turn-taking 22
