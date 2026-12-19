@@ -36,9 +36,8 @@ def _ff(*args: str) -> None:
     manifest._run_ffmpeg(["ffmpeg", "-nostdin", "-y", "-v", "error", *args], "rehearsal source")
 
 
-# At most two clips per shot: stitch.py's split-shot audio ends 0.5 s early per join, so a
-# three-clip shot has a real second of silence and could not be part of a clean film
-# (research 0053). SW4 itself has longer shots.
+# At most two clips per shot. Set when stitch.py's split-shot audio ended early per join
+# (research 0053, fixed in c8bf6ad); the full-length figures were measured with it.
 MAX_SHOT_S = 9.5
 
 
@@ -184,27 +183,25 @@ def verify(clean: dict, planted: dict, defects: dict[str, int], line_at: tuple[i
     return problems
 
 
-# The first shot gets a 73-frame (2.92 s) clip. stitch.py copies a clip within 1/24 s of its shot,
-# sound and all, and a copied *first* clip makes its final mux keep the clips' audio instead of the
-# mix (research 0053). 2.8 s is trimmed, which strips the sound; 2.92 s is copied.
-FIRST_SHOT_TRIMMED_S, FIRST_SHOT_COPIED_S = 2.8, 2.92
+# The first shot's 73-frame (2.92 s) clip is longer than this, so the stitch trims it (research
+# 0053, bug 1: a copied first clip once cost the film its audio mix).
+FIRST_SHOT_S = 2.8
 
 
 def rehearse(root: str, n_shots: int = 2070, total_s: float = 7484.02, n_lines: int = 1298,
-             size: str = "1280x704", seed: int = 4, leak: bool = False) -> dict:
+             size: str = "1280x704", seed: int = 4) -> dict:
     rng = random.Random(seed)
     os.makedirs(root, exist_ok=True)
-    shots = make_shots(n_shots, total_s, FIRST_SHOT_COPIED_S if leak else FIRST_SHOT_TRIMMED_S, rng)
+    shots = make_shots(n_shots, total_s, FIRST_SHOT_S, rng)
     defects = pick_defects(shots)
     dialog = make_dialog(n_lines, total_s, shots[defects["silent"]], rng)
     silent_line = 2 * len(dialog) // 5
     line_shot = next(s["index"] for s in shots if s["end_s"] > dialog[silent_line]["start_s"])
     sources = Sources(root, size)
 
-    runs = {name: os.path.join(root, name) for name in (("leak",) if leak else ("clean", "planted"))}
-    for name, run in runs.items():
-        planted = name == "planted"
-        build(run, shots, dialog, sources, defects if planted else {}, silent_line if planted else None)
+    runs = {name: os.path.join(root, name) for name in ("clean", "planted")}
+    build(runs["clean"], shots, dialog, sources, {}, None)
+    build(runs["planted"], shots, dialog, sources, defects, silent_line)
     with ThreadPoolExecutor(2) as pool:
         stitch_s = dict(zip(runs, pool.map(stitch, runs.values())))
 
@@ -212,15 +209,11 @@ def rehearse(root: str, n_shots: int = 2070, total_s: float = 7484.02, n_lines: 
     for name, run in runs.items():  # one at a time, so the report's wall time is its own
         reports[name] = qc_report.qc(run, STRATEGY, manifest.reconstructed_path(run, STRATEGY, "native"),
                                      os.path.join(run, "qc"))
-    if leak:
-        caught = any(f["kind"] == "audio_gaps" for f in reports["leak"]["findings"])
-        problems = [] if caught else ["no audio_gaps finding: has stitch.py stopped leaking clip audio?"]
-    else:
-        problems = verify(reports["clean"], reports["planted"], defects, (silent_line, line_shot))
-    return {"shots": n_shots, "film_s": total_s, "lines": len(dialog), "defects": {} if leak else defects,
-            "silent_line": None if leak else [silent_line, line_shot], "stitch_s": stitch_s,
+    return {"shots": n_shots, "film_s": total_s, "lines": len(dialog), "defects": defects,
+            "silent_line": [silent_line, line_shot], "stitch_s": stitch_s,
             "qc_s": {name: r["seconds"] for name, r in reports.items()},
-            "findings": {name: r["findings"] for name, r in reports.items()}, "problems": problems}
+            "findings": {name: r["findings"] for name, r in reports.items()},
+            "problems": verify(reports["clean"], reports["planted"], defects, (silent_line, line_shot))}
 
 
 def main() -> int:
@@ -229,12 +222,9 @@ def main() -> int:
     ap.add_argument("--shots", type=int, default=2070)
     ap.add_argument("--seconds", type=float, default=7484.02)
     ap.add_argument("--lines", type=int, default=1298)
-    ap.add_argument("--leak", action="store_true",
-                    help="only the clean film, with a first clip the stitch copies untrimmed: today's "
-                         "stitch.py then drops its audio mix, and the report must say so")
     a = ap.parse_args()
     root = os.path.abspath(a.work_dir)
-    result = rehearse(root, a.shots, a.seconds, a.lines, leak=a.leak)
+    result = rehearse(root, a.shots, a.seconds, a.lines)
     with open(os.path.join(root, "result.json"), "w") as f:
         json.dump(result, f, indent=2)
     print(json.dumps({k: v for k, v in result.items() if k != "findings"}, indent=2))

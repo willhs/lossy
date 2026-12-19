@@ -117,17 +117,11 @@ cd ~/projects/lossy
 RUN=$HOME/lossy-runs/star_wars_iv_v7
 grep 'FINAL rc=' $RUN/capped_run.log | tail -1 | grep 'FINAL rc=0[ ;]'
 
-# 3. Stitch (local ffmpeg, $0): native audio + speech, clips already 1280x704. Allow over 3 h
-#    (research 0053), past a Bash background task's 2 h: detach it like step 2.
+# Stitch (local ffmpeg, $0): native audio + speech, clips already 1280x704. Allow over 3 h
+# (research 0053), past a Bash background task's 2 h: detach it like A's render.
 uv run python decode.py $RUN --strategy runpod-ltx25-keyframe --stitch --audio-strategy native
 
-# 3b. Put the mix in the film. Until task 0ab61b64 lands, step 3 keeps the clips' own audio and
-#     drops the speech (research 0053). Harmless if the mix is already there.
-FILM=$RUN/$(basename $RUN)_reconstructed_runpod-ltx25-keyframe+native.mp4
-ffmpeg -i "$FILM" -i $RUN/combined_audio_native.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac \
-  -b:a 192k $RUN/remux.mp4 && mv $RUN/remux.mp4 "$FILM"
-
-# 4. QC report (ffmpeg only, $0, ~6 min): read $RUN/qc/report.md and the contact sheets before uploading
+# QC report (ffmpeg only, $0, ~6 min): read $RUN/qc/report.md and the contact sheets before uploading
 uv run python docs/research/0053-sw4-stitched-film-qc/qc_report.py $RUN
 )
 

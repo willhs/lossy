@@ -201,12 +201,10 @@ def check_film(film: str, film_s: float) -> FilmChecks:
 def explain_silence(findings: list[Finding], order: list[int], stitched: dict[int, int]) -> None:
     """Mark silences the stitch itself makes (stitch.py pads each shot's audio to length).
 
-    * The next shot with a clip is slowed to cover a missing one, and a short clip is slowed
-      to fill its own shot. Only the picture is slowed.
-    * A split shot's parts have their audio crossfaded but not their picture, so the sound
-      ends 0.5 s early per join.
+    The next shot with a clip is slowed to cover a missing one, and a short clip is slowed
+    to fill its own shot. Only the picture is slowed.
     """
-    causes: dict[int, str] = {i: f"{n - 1} audio crossfades in split shot {i}" for i, n in stitched.items() if n > 2}
+    causes: dict[int, str] = {}
     for f in findings:
         if f.kind == "short_clip":
             causes[f.shots[0]] = f"short clip in shot {f.shots[0]}"
@@ -331,7 +329,7 @@ def qc(run: str, strategy: str, film: str, out: str) -> dict:
     elif film_s - checks.sound_s > 1.0:
         findings.append(Finding(
             "audio_gaps", every_shot, f"the audio track holds {checks.sound_s:.0f} s of sound for a {film_s:.0f} s "
-            "film. If the clips have sound, the stitch kept theirs instead of its mix (research 0053)"))
+            "film. A player plays silence in the gaps"))
     explain_silence(findings, every_shot, stitched)
     findings.sort(key=lambda f: (f.shots[0], f.kind))
     lap("film detectors")
