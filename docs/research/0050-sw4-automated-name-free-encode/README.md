@@ -816,26 +816,27 @@ already had the right voice pick. Every "seen silent" rule loses lines.
   the speaker's own face on 17, but only **3** of those score above 0. At 640x272 a face is 25-100
   px tall; AVA's faces are larger and sharper.
 - **The relative order is right, but it is not where the errors are.** The speaker is the
-  top-scoring named face on 15 of the 21 seen lines, yet v8 already gets those lines right. v8's
-  remaining errors are lines sight cannot see: C-3PO (976, 977: a mask), a comlink voice (967),
-  off-screen or not-candidate speakers (824, 975, 986), and two whose one visible face is named
-  wrong (959: Chewbacca named Luke; 975: Luke named Han). 983 (Han shouting) is seen but scores
-  -2.53.
+  top-scoring named face on 15 of the 21 seen lines, and v8 already gets 14 of those right. The
+  exception is 983 (Han shouting): Han is the only named face but scores -2.53, so only a relative
+  rule could use it. v8's other errors are lines sight cannot help with: C-3PO (976, 977: a mask),
+  a comlink voice (967), off-screen or not-candidate speakers (824, 986), and two whose one visible
+  face is named wrong (959: Chewbacca named Luke; 975: Luke named Han).
 - **"Seen silent" drains picks onto masks.** A visible lead who scores below zero (as most do) is
   moved to the next voice, and the characters who can never be seen silent are the masked ones:
   800, 814, 816 go to C-3PO and 964, 980, 981 to "stormtrooper". Window 1 rewards exactly this,
   because 10 of its labels are "stormtrooper" for lines the two leads speak in stormtrooper armour
   (the doubt research 0050 already noted), so the held-out split chose the most harmful rule.
-- **Face names from cast lists are rough**: 7 of 12 single-face probe tracks named right (the
-  others: a mask, an extra and a Wookiee given a lead's name, or one lead given the other's).
+- **Face names from cast lists are rough**: of 12 single-face probe tracks, 7 are named right, 2
+  left unnamed (an officer and a stormtrooper) and 3 misnamed (a mask and a Wookiee given a lead's
+  name, and one lead given the other's).
 
 ### What this means
 
 - Keep **v7's `speakers.json`** for a render (best pre-set score; needs `voice_casting.py`). v9 is
   worse and should not be used.
 - Gate B stays failed. Sight could only help on lines whose speaker is an unmasked, on-screen
-  person, and on SW4's labelled lines the voice already gets those right. The rest are masks,
-  comlinks and off-screen voices, which no lip reader sees.
+  person, and on SW4's labelled lines the voice already gets those right bar one (983). Most of
+  the rest are masks, comlinks and off-screen voices, which no lip reader sees.
 - Not tried: TalkSet-finetuned weights, TalkNet, upscaling faces before ASD, or a relative rule
   ("the seen face that scores highest"). Choosing among them would need a fresh labelled window;
   the 35 are used up and window 1's labels mislead. The upside is capped by the error mix above.
