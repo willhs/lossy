@@ -3,7 +3,9 @@
 import importlib.util
 import os
 
-_path = os.path.join(os.path.dirname(__file__), "..", "docs/research/0050-sw4-automated-name-free-encode/speaker_errors.py")
+_path = os.path.join(
+    os.path.dirname(__file__), "..", "docs/research/0050-sw4-automated-name-free-encode/speaker_errors.py"
+)
 _spec = importlib.util.spec_from_file_location("speaker_errors_0050", _path)
 speaker_errors = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(speaker_errors)

@@ -7,7 +7,6 @@ drives tools/capped_run.py patches its RunPod balance calls.
 import json
 import os
 import signal
-import subprocess
 import sys
 from unittest.mock import MagicMock
 

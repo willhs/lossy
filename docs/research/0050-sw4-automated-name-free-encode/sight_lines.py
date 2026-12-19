@@ -1,6 +1,7 @@
 """Task 0025 diagnostic: what sight says on each labelled line, and face naming vs the probe's eye labels.
 
-    uv run python docs/research/0050-sw4-automated-name-free-encode/sight_lines.py BASE_DIR ENCODE_DIR OLD_RUN_DIR EYE_JSON
+    uv run python docs/research/0050-sw4-automated-name-free-encode/sight_lines.py \\
+        BASE_DIR ENCODE_DIR OLD_RUN_DIR EYE_JSON
 """
 import json
 import os
@@ -19,7 +20,7 @@ base, enc, old, eye_path = sys.argv[1:5]
 shots, dialog = manifest.load_shots(enc)
 chars = json.load(open(manifest.characters_path(enc)))["characters"]
 cast = _build_shot_character_map(chars)
-cands = {i: _candidate_characters_for_line(l, shots, cast, 2) for i, l in enumerate(dialog)}
+cands = {i: _candidate_characters_for_line(line, shots, cast, 2) for i, line in enumerate(dialog)}
 tracks, _ = ss.load_tracks(enc)
 designs = frozenset(c["name"] for c in chars if manifest.is_design(c))
 seeds = ss.face_seeds(tracks, cast, designs)

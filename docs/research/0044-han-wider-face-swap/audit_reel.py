@@ -15,7 +15,6 @@ import argparse
 import json
 import os
 import subprocess
-import sys
 
 import cv2
 import numpy as np
@@ -72,9 +71,13 @@ def reel(base, after, report, out, cap_s):
     os.makedirs(tmp, exist_ok=True)
     parts = []
     title = os.path.join(tmp, "title.mp4")
+    title_vf = (
+        "drawtext=text='Han  (12 shots, wider swap)':fontcolor=white:"
+        "fontsize=44:x=(w-tw)/2:y=(h-th)/2"
+    )
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=black:s=1280x352:r={fps}:d=1.5",
                     "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", "1.5",
-                    "-vf", "drawtext=text='Han  (12 shots, wider swap)':fontcolor=white:fontsize=44:x=(w-tw)/2:y=(h-th)/2",
+                    "-vf", title_vf,
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", title], check=True)
     parts.append(title)
     for shot in HAN_SHOTS:
@@ -82,8 +85,11 @@ def reel(base, after, report, out, cap_s):
         n = min(b - a, round(cap_s * fps))
         ss, dur = a / fps, n / fps
         part = os.path.join(tmp, f"{shot}.mp4")
-        label = lambda side, text: (f"drawtext=text='{shot}  {text}':fontcolor=white:fontsize=22:box=1:"
-                                    f"boxcolor=black@0.55:boxborderw=5:x=6:y=6")
+        def label(side, text):
+            return (
+                f"drawtext=text='{shot}  {text}':fontcolor=white:fontsize=22:"
+                "box=1:boxcolor=black@0.55:boxborderw=5:x=6:y=6"
+            )
         fc = (f"[0:v]trim=start={ss}:duration={dur},setpts=PTS-STARTPTS,scale=640:352,{label('l', 'base')}[l];"
               f"[1:v]trim=start={ss}:duration={dur},setpts=PTS-STARTPTS,scale=640:352,{label('r', 'wider swap')}[r];"
               f"[l][r]hstack[v];[1:a]atrim=start={ss}:duration={dur},asetpts=PTS-STARTPTS,aresample=48000[a]")

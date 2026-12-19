@@ -22,9 +22,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, REPO)
 
-import faces
-import manifest
-import pod_ssh
+import faces  # noqa: E402
+import manifest  # noqa: E402
+import pod_ssh  # noqa: E402
 
 # ADR 0011: the decoder reads only what the encode wrote. These files are hand-made and must
 # not be in a run dir (speech_overrides: hand rewordings; scenes.json: hand-picked stitch cuts).
@@ -180,7 +180,9 @@ def main() -> int:
     # 6. machine state
     free_gb = shutil.disk_usage(run).free / 1e9
     check("disk free", free_gb >= MIN_FREE_GB, f"{free_gb:.0f} GB free (need ~{MIN_FREE_GB})")
-    busy = subprocess.run(["pgrep", "-af", "tools/capped_run.py"], capture_output=True, text=True, check=False).stdout.strip()
+    busy = subprocess.run(
+        ["pgrep", "-af", "tools/capped_run.py"], capture_output=True, text=True, check=False
+    ).stdout.strip()
     check("no other capped_run (balance is account-wide)", not busy, busy or "none")
     journal = os.path.join(run, "runpod_journal")
     check("no pod journal claims left", not os.path.isdir(journal) or not os.listdir(journal),

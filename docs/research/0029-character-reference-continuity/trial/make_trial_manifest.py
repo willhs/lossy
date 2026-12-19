@@ -46,7 +46,10 @@ SINGLES_PER_CHAR = 3
 PAIRS = 4
 MIN_S, MAX_S = 1.0, 3.0
 # A subjects line naming more than one person is not a clean single-character shot.
-CROWD = re.compile(r"\b(two|three|four|several|group|people|men|women|couple|crowd|others?)\b|\band (a|an|another)\b", re.I)
+CROWD = re.compile(
+    r"\b(two|three|four|several|group|people|men|women|couple|crowd|others?)\b|\band (a|an|another)\b",
+    re.I,
+)
 
 # Cost model fitted in research 0026: ~46 s fixed + ~16 s per video-second per clip,
 # A6000 at the SECURE rate, plus one ~20 min pod boot.

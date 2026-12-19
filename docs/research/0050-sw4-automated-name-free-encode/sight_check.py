@@ -117,7 +117,8 @@ def main() -> None:
     print(f"base (no sight): the 35 {'%d/%d/%d' % tot(res[base_rule][1])}")
     if a.json:
         manifest.write_json_atomic(a.json, {
-            "info": info, "chosen": chosen.label, "chosen_rule": [chosen.speak_at, chosen.protect_seeds, chosen.silent_at],
+            "info": info, "chosen": chosen.label,
+            "chosen_rule": [chosen.speak_at, chosen.protect_seeds, chosen.silent_at],
             "chosen_win1": cw, "chosen_35": ct, "loo_35": [round(right, 2), round(swaps, 2)],
             "best_in_sample": [insample.label, ib],
             "rules": [{"rule": r.label, "win1": tot(res[r][0]), "reliable": tot(res[r][1]), "changed": res[r][2]}

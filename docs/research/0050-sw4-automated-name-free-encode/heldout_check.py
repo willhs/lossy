@@ -211,16 +211,23 @@ print(f"v7's rule ({name(V7)}): in-sample (right, swaps) {v7r}; window 1 {tot(V7
 if os.path.exists(manifest.speakers_path(E)):
     run = manifest.load_speakers(E)
     p = picks_for(V7)
-    print(f"  check: this script's v7 rule vs the run's speakers.json: {sum(p[i] == run.get(i) for i in p)}/{len(p)} lines agree")
+    ok = sum(p[i] == run.get(i) for i in p)
+    print(f"  check: this script's v7 rule vs the run's speakers.json: {ok}/{len(p)} lines agree")
 for label, fam in (("0023's family (fallback v6)", OLD_FAMILY), ("wider family (+ text fallback)", GRID)):
     best = max((tot(c, rel)[0], -tot(c, rel)[1]) for c in fam)
     tops = [c for c in fam if (tot(c, rel)[0], -tot(c, rel)[1]) == best]
     r, s, n7, chosen = loo(fam)
     print(f"\n{label}: {len(fam)} rules")
     print(f"  in-sample best: right {best[0]}, swaps {-best[1]} ({len(tops)} rules tie), e.g. {name(tops[0])}")
-    print(f"  window 1 of the in-sample best (mean over ties): right "
-          f"{np.mean([tot(c, win1, 1)[0] for c in tops]):.1f}/21, swaps {np.mean([tot(c, win1, 1)[1] for c in tops]):.1f}")
-    print(f"  LOO held-out over the 35: right {r:.1f}, swaps {s:.1f}  (v7's rule among the chosen in {n7}/35 folds)")
+    print(
+        f"  window 1 of the in-sample best (mean over ties): right "
+        f"{np.mean([tot(c, win1, 1)[0] for c in tops]):.1f}/21, "
+        f"swaps {np.mean([tot(c, win1, 1)[1] for c in tops]):.1f}"
+    )
+    print(
+        f"  LOO held-out over the 35: right {r:.1f}, swaps {s:.1f}  "
+        f"(v7's rule among the chosen in {n7}/35 folds)"
+    )
     for c, n in sorted(chosen.items(), key=lambda t: -t[1])[:4]:
         print(f"    chosen in {n}/35 folds: {name(c)} (all 35: {tot(c, rel)})")
 print("\nall rules, in-sample (right, swaps) on the 35, best first:")

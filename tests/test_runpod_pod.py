@@ -1252,7 +1252,8 @@ class TestBoundedOverlapAndConfirmedExit:
 
         assert s.cleanup_confirmed is False
         assert "NOT confirmed" in capsys.readouterr().out
-        assert fleet.terminate_calls <= runpod_pod.EXIT_SWEEP_ATTEMPTS * runpod_pod.TERMINATE_ATTEMPTS + runpod_pod.TERMINATE_ATTEMPTS
+        max_calls = runpod_pod.EXIT_SWEEP_ATTEMPTS * runpod_pod.TERMINATE_ATTEMPTS + runpod_pod.TERMINATE_ATTEMPTS
+        assert fleet.terminate_calls <= max_calls
         # The durable claim is what lets the next run finish the job.
         assert len(self._journal_files(tmp_path)) == 2   # .json + .lock kept
         fleet.fail_terminate.clear()

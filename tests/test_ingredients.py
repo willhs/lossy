@@ -11,7 +11,6 @@ import shutil
 import subprocess
 import sys
 from types import SimpleNamespace
-from unittest.mock import MagicMock
 
 import cv2
 import numpy as np
@@ -294,7 +293,9 @@ class TestGatedDownload:
 
 
 def _trial_script():
-    spec = importlib.util.spec_from_file_location("make_ingredients_arm", os.path.join(TRIAL, "make_ingredients_arm.py"))
+    spec = importlib.util.spec_from_file_location(
+        "make_ingredients_arm", os.path.join(TRIAL, "make_ingredients_arm.py")
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -316,7 +317,8 @@ class TestTrialArm:
         monkeypatch.chdir(REPO)
         m = _trial_script().build(run_dir)
         t = [j for j in json.load(open(os.path.join(run_dir, "trial_manifest.json")))["jobs"] if j["arm"] == "T"]
-        assert [(j["shot"], j["seed"], j["frames"]) for j in m["jobs"]] == [(j["shot"], j["seed"], j["frames"]) for j in t]
+        expected = [(j["shot"], j["seed"], j["frames"]) for j in t]
+        assert [(j["shot"], j["seed"], j["frames"]) for j in m["jobs"]] == expected
         assert all(j["arm"] == "I" for j in m["jobs"])
         for ij, tj in zip(m["jobs"], t):
             assert ij["prompt"].startswith("### Reference Sheet Description **Top Row")
@@ -364,7 +366,10 @@ class TestRunnerSelection:
         def refuse(*a, **k):
             raise GatedModelError(f"nope. Accept the gate at {GATE}")
         monkeypatch.setattr(decode, "check_gated_access", refuse)
-        self._argv(monkeypatch, tmp_path, "--strategy", "runpod-ltx25-ingredients", "--ab-manifest", str(mf), "--dry-run")
+        self._argv(
+            monkeypatch, tmp_path, "--strategy", "runpod-ltx25-ingredients",
+            "--ab-manifest", str(mf), "--dry-run",
+        )
         decode.main()
         out = capsys.readouterr().out
         assert "Dry run OK" in out and "Gate check FAILED" in out and GATE in out
@@ -389,7 +394,9 @@ class TestRunnerSelection:
             decode.main()
 
     def test_ab_manifest_still_rejects_non_ltx_strategies(self, tmp_path, monkeypatch):
-        (tmp_path / "m.json").write_text(json.dumps({"jobs": [{"shot": 1, "arm": "T", "seed": 1, "frames": 25, "prompt": "p"}]}))
+        (tmp_path / "m.json").write_text(
+            json.dumps({"jobs": [{"shot": 1, "arm": "T", "seed": 1, "frames": 25, "prompt": "p"}]})
+        )
         self._argv(monkeypatch, tmp_path, "--strategy", "fal-seedance", "--ab-manifest", str(tmp_path / "m.json"))
         with pytest.raises(SystemExit, match="LTX strategies only"):
             decode.main()

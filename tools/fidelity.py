@@ -149,7 +149,7 @@ def main():
         d = cap.get(cv2.CAP_PROP_FRAME_COUNT) / cap.get(cv2.CAP_PROP_FPS)
         other += [frame(cap, rng.uniform(0.05, 0.95) * d) for _ in range(max(1, 400 // len(args.others)))]
     E = embed(rec + src + ceil + other)
-    R, S, C, O = E[:n], E[n:2 * n], E[2 * n:3 * n], E[3 * n:]
+    R, S, C, other_e = E[:n], E[n:2 * n], E[2 * n:3 * n], E[3 * n:]
 
     levels = {"shot": [], "scene": [], "film": []}
     for i in range(n):
@@ -157,8 +157,8 @@ def main():
         rest = [j for j in range(n) if j != i]
         levels["shot"].append([S[near]])
         levels["scene"].append([S[rng.sample(rest, N - 1)] for _ in range(DRAWS)])
-        levels["film"].append([O[rng.sample(range(len(O)), N - 1)] for _ in range(DRAWS)])
-    res = {"model": MODEL, "shots": n, "map": [a, b], "chance": 1 / N, "other_frames": len(O), "levels": {}}
+        levels["film"].append([other_e[rng.sample(range(len(other_e)), N - 1)] for _ in range(DRAWS)])
+    res = {"model": MODEL, "shots": n, "map": [a, b], "chance": 1 / N, "other_frames": len(other_e), "levels": {}}
     for lv, sets in levels.items():
         got = [top1(R[i], S[i], sets[i]) for i in range(n)]
         cei = [top1(C[i], S[i], sets[i]) for i in range(n)]
@@ -171,11 +171,21 @@ def main():
                         "ceiling_top1": round(float(np.mean((csim > np.diag(csim)[:, None]).sum(1) == 0)), 3)}
     res["cosine"] = {"recon_vs_source": round(float(np.diag(sim).mean()), 3),
                      "ceiling": round(float(np.diag(csim).mean()), 3),
-                     "recon_vs_other_films": round(float((R @ O.T).mean()), 3)}
+                     "recon_vs_other_films": round(float((R @ other_e.T).mean()), 3)}
     margin = [float(R[i] @ S[i] - (R[i] @ levels["shot"][i][0].T).max()) for i in range(n)]
     order = np.argsort(margin)
-    pick = lambda ix: [{"shot": int(i), "src_s": round(shots[i][0], 2), "rec_s": round(a * shots[i][0] + b, 2),
-                        "rank_of_all": int(rank[i]), "margin": round(margin[i], 3)} for i in ix]
+
+    def pick(ix):
+        return [
+            {
+                "shot": int(i),
+                "src_s": round(shots[i][0], 2),
+                "rec_s": round(a * shots[i][0] + b, 2),
+                "rank_of_all": int(rank[i]),
+                "margin": round(margin[i], 3),
+            }
+            for i in ix
+        ]
     res["best"], res["worst"] = pick(order[::-1][:10]), pick(order[:10])
     write_json(os.path.join(args.out, "results.json"), {**res, "per_shot": pick(range(n))})
 

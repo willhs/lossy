@@ -37,7 +37,7 @@ import face_swap as fs  # noqa: E402
 
 HAN = "han_solo"
 SHOTS = [1288, 1302, 1304, 1306, 1308, 1313, 1314, 1320]
-GAP = 3        # frames a face may go unfound and still be the same track (the tool's CUT_SEARCH is 5, cuts land within 3)
+GAP = 3        # frames a face may go unfound and still be the same track (CUT_SEARCH=5, cuts land within 3)
 MIN_RUN = 8    # detections a track needs; shorter ones are a glimpse, not a face to follow
 SAME_FACE = 0.5   # box IoU on one frame that makes two tracks one detection
 
@@ -226,12 +226,22 @@ def main():
                 for k, f in enumerate(t.frames):
                     out[t.start + k] = engine.swap_aligned(out[t.start + k], f.landmarks, ids[HAN])[0]
                 entry["swapped"] += len(t.frames)
-                entry["han"].append({"arm": "F" if t in fill else arm.split("+")[0], "from": t.start, "to": t.end, "detected": t.detected,
-                                     "median_sim": round(float(np.median(sims)), 3), "max_sim": round(max(sims), 3),
-                                     "boxes": [[round(float(v), 1) for v in f.box] for f in t.frames]})
+                entry["han"].append({
+                    "arm": "F" if t in fill else arm.split("+")[0],
+                    "from": t.start,
+                    "to": t.end,
+                    "detected": t.detected,
+                    "median_sim": round(float(np.median(sims)), 3),
+                    "max_sim": round(max(sims), 3),
+                    "boxes": [[round(float(v), 1) for v in f.box] for f in t.frames],
+                })
         elif cast.get(HAN):
             entry["han_would_be"] = [{"from": t.start, "to": t.end} for t in cast[HAN]]
-        entry["other_claims"] = {nm: [{"from": t.start, "to": t.end} for t in ts] for nm, ts in cast.items() if nm != HAN}
+        entry["other_claims"] = {
+            nm: [{"from": t.start, "to": t.end} for t in ts]
+            for nm, ts in cast.items()
+            if nm != HAN
+        }
         report[shot] = entry
         for f in out:
             enc.stdin.write(f.tobytes())

@@ -95,7 +95,9 @@ def speakers_eval(encode: str, old: str) -> dict:
         "old_stage4_right_on_fixed_lines": sum(old_stage4.get(i) == v for i, v in fixes.items()),
         "window_lines": len(window),
         "new_agrees_with_old_hand_fixed_file_in_windows": sum(new.get(i) == old_final.get(i) for i in window),
-        "old_stage4_agrees_with_old_hand_fixed_file_in_windows": sum(old_stage4.get(i) == old_final.get(i) for i in window),
+        "old_stage4_agrees_with_old_hand_fixed_file_in_windows": sum(
+            old_stage4.get(i) == old_final.get(i) for i in window
+        ),
         "lines": len(new),
         "new_by_speaker": count(new.values()),
         "old_by_speaker": count(old_final.values()),

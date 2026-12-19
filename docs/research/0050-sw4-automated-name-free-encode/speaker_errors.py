@@ -96,9 +96,11 @@ def causes(old: str, encode: str, pad: int = 0) -> dict:
             j = rep[i]      # a split encode (task 0024): the subtitle's longest turn
             cand = _candidate_characters_for_line(dialog[j], shots, cast, pad)
             true, pick = label.get(i), new.get(j)
-            rows.append({"line": i, "dialog_line": j, "text": dialog[j]["text"].strip()[:70], "label": true, "pick": pick,
-                         "candidates": cand, "trust": trust(i, fixed),
-                         "cause": classify(true, pick, cand, registry, mute)})
+            rows.append({
+                "line": i, "dialog_line": j, "text": dialog[j]["text"].strip()[:70],
+                "label": true, "pick": pick, "candidates": cand, "trust": trust(i, fixed),
+                "cause": classify(true, pick, cand, registry, mute),
+            })
     by_trust = {t: dict(Counter(r["cause"] for r in rows if r["trust"] == t))
                 for t in ("fixed", "window2", "window1")}
     reliable = [r for r in rows if r["trust"] != "window1"]

@@ -178,10 +178,12 @@ def main(out_dir, styles_path, mtimes_path, out_csv):
     print("\ncontrolled cuts (first parts, non-club settings)")
     cut("Kramer block", [r for r in apt if r["kramer_block"]])
     cut("no Kramer block", nk)
-    cut("no Kramer, 1 identity block", [r for r in nk if r["identity_blocks"] != "none" and "+" not in r["identity_blocks"]])
+    single = [r for r in nk if r["identity_blocks"] != "none" and "+" not in r["identity_blocks"]]
+    cut("no Kramer, 1 identity block", single)
     cut("no Kramer, 2 identity blocks", [r for r in nk if "+" in r["identity_blocks"]])
     cut("Jerry block only", [r for r in nk if r["identity_blocks"] == "seinfeld"])
-    cut("Kramer in shot, block dropped by 2-cap", [r for r in first if "kramer" in r["chars"] and not r["kramer_block"]])
+    dropped = [r for r in first if "kramer" in r["chars"] and not r["kramer_block"]]
+    cut("Kramer in shot, block dropped by 2-cap", dropped)
 
     # Same-style runs in shot order vs. a shuffle baseline (is there temporal stickiness?)
     seq = [r["cartoon"] for r in first]
@@ -192,11 +194,11 @@ def main(out_dir, styles_path, mtimes_path, out_csv):
 
     print("\nwords most associated with cartoon (log-odds, first parts, n>=8):")
     lo = word_log_odds(first)
-    for w, n, a, rt, l in lo[:30]:
-        print(f"  {w:16s} n={n:3d} cartoon={a:3d} rate={rt:.2f} lo={l:+.2f}")
+    for w, n, a, rt, log_odds in lo[:30]:
+        print(f"  {w:16s} n={n:3d} cartoon={a:3d} rate={rt:.2f} lo={log_odds:+.2f}")
     print("\nwords most associated with photoreal:")
-    for w, n, a, rt, l in lo[-20:]:
-        print(f"  {w:16s} n={n:3d} cartoon={a:3d} rate={rt:.2f} lo={l:+.2f}")
+    for w, n, a, rt, log_odds in lo[-20:]:
+        print(f"  {w:16s} n={n:3d} cartoon={a:3d} rate={rt:.2f} lo={log_odds:+.2f}")
 
 
 if __name__ == "__main__":

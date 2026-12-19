@@ -5,7 +5,8 @@ every model, and there are no Vertex credentials in the job. Stage 4 only needs 
 out, so this swaps the Gemini client for a stand-in that calls fal (`fal-ai/any-llm`, FAL_KEY).
 `run_stage4` itself, its prompt, and the registry gate on names are unchanged.
 
-    op run --env-file .env.tpl -- uv run python docs/research/0030-sw4-full-run-preflight/stage4_via_fal.py RUN_DIR [MODEL]
+    op run --env-file .env.tpl -- \\
+        uv run python docs/research/0030-sw4-full-run-preflight/stage4_via_fal.py RUN_DIR [MODEL]
 
 MODEL defaults to google/gemini-2.5-flash. It is recorded in speakers.json as "model".
 """

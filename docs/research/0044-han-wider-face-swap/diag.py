@@ -38,7 +38,8 @@ def main():
             for f in engine.detect(frame):
                 h = f.box[3] - f.box[1]
                 emb = engine.embed(frame, f)
-                row.append((tuple(round(float(v)) for v in f.box), h, {n: round(float(emb @ i), 3) for n, i in ids.items()}))
+                sims = {n: round(float(emb @ i), 3) for n, i in ids.items()}
+                row.append((tuple(round(float(v)) for v in f.box), h, sims))
             seen.append(row)
         print(f"== shot {shot} names {names} frames {b - a} ({a}-{b})")
         counts = [sum(1 for r in row if r[1] >= fs.MIN_FACE_H) for row in seen]

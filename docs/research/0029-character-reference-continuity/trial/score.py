@@ -382,7 +382,7 @@ def main(run: str, models: str, judge: bool) -> None:
         print(json.dumps(results["judge"]))
 
 
-def source_reference(run: str, faces: Faces, shots: list, chars: list) -> dict:
+def source_reference(run: str, faces: fid.FaceIdentity, shots: list, chars: list) -> dict:
     """The same metric on the real episode's frames (local only, never sent to a judge).
 
     Real footage of one actor is the ceiling this metric can show for "same person";

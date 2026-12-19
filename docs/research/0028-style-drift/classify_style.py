@@ -23,7 +23,8 @@ Pick exactly one style:
 - 2d_animation: hand-drawn or flat 2D cartoon
 - other: anything else (painting, black frame, abstract, text card)
 Also give confidence 0-1 and a reason of at most 12 words.
-If the frame looks like a recognisable real TV show or film other than a sitcom set, name it in lookalike, else empty."""
+If the frame looks like a recognisable real TV show or film other than a sitcom set,
+name it in lookalike, else empty."""
 
 SCHEMA = {
     "type": "object",

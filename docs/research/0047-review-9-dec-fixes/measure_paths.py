@@ -61,7 +61,8 @@ def main() -> None:
             none.append(i)
         elif not (scenes.get(i) or {}).get("keyframes"):
             via_fallback.append(i)
-    print(f"keyframes (limit {a.frames}): manifest entries {len(scenes)}; frames-per-shot histogram {dict(sorted(counts.items()))}")
+    hist = dict(sorted(counts.items()))
+    print(f"keyframes (limit {a.frames}): manifest entries {len(scenes)}; frames-per-shot histogram {hist}")
     print(f"  shots with no frames (F2 keeps their cast): {len(none)} {none[:10]}")
     print(f"  shots read via the on-disk fallback: {len(via_fallback)} {via_fallback[:10]}")
 

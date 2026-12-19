@@ -178,7 +178,10 @@ def test_build_jobs_shape_and_span():
     sc = scene(4)
     sc[1]["duration_s"] = sc[1]["end_s"] = 9.0   # a long shot renders only its first clip
     sc[1]["end_s"] = sc[1]["start_s"] + 9.0
-    variants = {b.label: {s["index"]: s for s in rd.build_variant(sc, b, {})} for b in (rd.BY_LABEL["w0"], rd.BY_LABEL["full"])}
+    variants = {
+        b.label: {s["index"]: s for s in rd.build_variant(sc, b, {})}
+        for b in (rd.BY_LABEL["w0"], rd.BY_LABEL["full"])
+    }
     step = rd.Step("t", ((rd.Arm(rd.BY_LABEL["w0"], 2), (101,)), (rd.Arm(rd.BY_LABEL["full"], 1, True), (100, 101))))
     jobs = rd.build_jobs(step, variants, lambda e, ident: f"{e['description']['subjects'][:6]}|{ident}")
     assert [(j["arm"], j["shot"]) for j in jobs] == [("w0_s2", 101), ("full_s1_id", 100), ("full_s1_id", 101)]

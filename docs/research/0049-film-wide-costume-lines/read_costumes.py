@@ -23,11 +23,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
 
-import manifest
-from config import gemini_client, load_env
-from costume_scenes import all_names, film_cast, load_film_scenes, people_of
-from prompt_format import strip_character_names
-from sheets import keyframe_files, spread
+import manifest  # noqa: E402
+from config import gemini_client, load_env  # noqa: E402
+from costume_scenes import all_names, film_cast, load_film_scenes, people_of  # noqa: E402
+from prompt_format import strip_character_names  # noqa: E402
+from sheets import keyframe_files, spread  # noqa: E402
 
 MODEL = "gemini-3.1-flash-lite"
 # Flex PayGo, $ per token (half of $0.25 / $1.50 per M), as research 0045's run_film_cast.py.
@@ -38,20 +38,28 @@ TOKENS_PER_IMAGE, TOKENS_TEXT, TOKENS_OUT = 1100, 6000, 1500
 MAX_FRAMES, MAX_SHOTS_PER_PERSON = 30, 8
 MIN_SPLIT = 3   # a blocked request of this many frames or fewer is given up on
 
-SYSTEM = """You are the costume supervisor writing continuity notes for one scene of a film.
-
-You get a list of people, each with an id (P1, P2, ...) and a description of their face and build, then frames from shots of the scene. Each frame's label gives the shot number, the ids believed to be in that shot (this list can be wrong) and a short text about the shot (the text can be wrong about colours).
-
-For each id, say what that person is WEARING on screen in this scene.
-
-Rules:
-- Only what you can see in these frames. Refer to people by id only.
-- "wears" is one plain sentence starting "He wears" or "She wears": garments from top to bottom with their colours, as far down as the frames show. Include a belt, vest, hood, cloak, armour or headgear that is visibly worn. Never mention what you cannot see. No face, hair, pose, action or location.
-- Judge colour as the garment's own colour, not the tint of the light: compare it with the best-lit frame. Tell apart white, cream, tan and grey.
-- If a person's clothes change during the scene, give one entry per outfit, with the first and last shot number of each.
-- A person you cannot find in any frame gets "visible": false.
-
-Return JSON: {"people": [{"id": "P1", "visible": true, "outfits": [{"first_shot": 1, "last_shot": 2, "wears": "He wears ..."}]}]} with one entry for every id given. Output ONLY valid JSON."""
+SYSTEM = (
+    "You are the costume supervisor writing continuity notes for one scene of a film.\n\n"
+    "You get a list of people, each with an id (P1, P2, ...) and a description of their face and "
+    "build, then frames from shots of the scene. Each frame's label gives the shot number, the "
+    "ids believed to be in that shot (this list can be wrong) and a short text about the shot "
+    "(the text can be wrong about colours).\n\n"
+    "For each id, say what that person is WEARING on screen in this scene.\n\n"
+    "Rules:\n"
+    "- Only what you can see in these frames. Refer to people by id only.\n"
+    '- "wears" is one plain sentence starting "He wears" or "She wears": garments from top to '
+    "bottom with their colours, as far down as the frames show. Include a belt, vest, hood, "
+    "cloak, armour or headgear that is visibly worn. Never mention what you cannot see. No face, "
+    "hair, pose, action or location.\n"
+    "- Judge colour as the garment's own colour, not the tint of the light: compare it with the "
+    "best-lit frame. Tell apart white, cream, tan and grey.\n"
+    "- If a person's clothes change during the scene, give one entry per outfit, with the first "
+    "and last shot number of each.\n"
+    '- A person you cannot find in any frame gets "visible": false.\n\n'
+    'Return JSON: {"people": [{"id": "P1", "visible": true, "outfits": [{"first_shot": 1, '
+    '"last_shot": 2, "wears": "He wears ..."}]}]} with one entry for every id given. Output ONLY '
+    "valid JSON."
+)
 
 
 class Ledger:

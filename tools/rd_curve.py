@@ -341,14 +341,19 @@ def load_rewrites(run_dir: str, label: str) -> dict:
         return json.load(f)
 
 
-REWRITE_SYSTEM = """You shorten a film-shot description to a strict word budget for a video generator.
-
-You get a JSON object describing one shot (fields: shot_type, camera_movement, subjects, action, lighting, color_palette, mood, setting). Return a JSON object using ONLY those field names, with at most {budget} words in total across all fields (every word of every value counts). Leave out fields you drop.
-
-Rules:
-- Keep what a viewer would need to recognise the shot first: who or what is in frame, the composition (shot type), the main action, the place. Drop mood, palette and lighting before those.
-- Add nothing the original does not say. Do not name anyone the original does not name.
-- Output ONLY the JSON object, no markdown."""
+REWRITE_SYSTEM = (
+    "You shorten a film-shot description to a strict word budget for a video generator.\n\n"
+    "You get a JSON object describing one shot (fields: shot_type, camera_movement, subjects, "
+    "action, lighting, color_palette, mood, setting). Return a JSON object using ONLY those field "
+    "names, with at most {budget} words in total across all fields (every word of every value counts). "
+    "Leave out fields you drop.\n\n"
+    "Rules:\n"
+    "- Keep what a viewer would need to recognise the shot first: who or what is in frame, "
+    "the composition (shot type), the main action, the place. Drop mood, palette and lighting "
+    "before those.\n"
+    "- Add nothing the original does not say. Do not name anyone the original does not name.\n"
+    "- Output ONLY the JSON object, no markdown."
+)
 
 
 def gemini_rewriter():
@@ -472,12 +477,15 @@ def cmd_plan(args) -> None:
         path = os.path.join(run, "manifests", f"{step}.json")
         with open(path) as f:
             cost = json.load(f)["cost"]
-        print(f"\n[{step}] {cost['clips']} clips, ~{cost['gpu_minutes']} GPU-min, projected "
-              f"${cost['projected_usd']} (model ${cost['model_usd']}, measured-rate ${cost['flat_usd']}), cap ${cost['cap_usd']:g}")
+        print(
+            f"\n[{step}] {cost['clips']} clips, ~{cost['gpu_minutes']} GPU-min, projected "
+            f"${cost['projected_usd']} (model ${cost['model_usd']}, measured-rate ${cost['flat_usd']}), "
+            f"cap ${cost['cap_usd']:g}"
+        )
         print(f"  dry run: {decode_command(run, path, cost['cap_usd'], dry_run=True)}")
         print(f"  run:     {decode_command(run, path, cost['cap_usd'])}")
     if scene_shots:
-        print(f"\nAV1 baselines (local ffmpeg, free; run before `build` so bitrate.json lists them):")
+        print("\nAV1 baselines (local ffmpeg, free; run before `build` so bitrate.json lists them):")
         os.makedirs(os.path.join(run, "av1"), exist_ok=True)
         for kbps in AV1_KBPS:
             for cmd in av1_command(args.source, scene_shots, kbps, os.path.join(run, "av1")):

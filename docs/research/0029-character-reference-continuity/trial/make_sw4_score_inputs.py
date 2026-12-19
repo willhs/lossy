@@ -60,7 +60,10 @@ def main() -> None:
     ap.add_argument("score_dir")
     ap.add_argument("--start-index", type=int, default=None)
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--source-keyframes", help="the encode's keyframes/ dir (NNNN-PP.jpg), for the real-footage ceiling")
+    ap.add_argument(
+        "--source-keyframes",
+        help="the encode's keyframes/ dir (NNNN-PP.jpg), for the real-footage ceiling",
+    )
     ap.add_argument("--style-prefix", default=None)
     args = ap.parse_args()
 

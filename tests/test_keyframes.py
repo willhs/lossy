@@ -20,9 +20,10 @@ import faces
 import keyframes
 import manifest
 from clip_types import ClipResult
-from keyframes import (DiskCache, FalKleinGenerator, PodKleinGenerator, klein_graph, Fallback, KeyframeBudgetExceeded, KeyframeError,
-                       KeyframeJob, KeyframeSetupError, SHEET_ATTEMPTS, ShotRoute,
-                       keyframe_prompt, make_keyframes, make_sheets, plan_route, sheet_prompt, sheet_seed)
+from keyframes import (DiskCache, FalKleinGenerator, PodKleinGenerator, klein_graph, Fallback,
+                       KeyframeBudgetExceeded, KeyframeError, KeyframeJob, KeyframeSetupError,
+                       SHEET_ATTEMPTS, ShotRoute, keyframe_prompt, make_keyframes, make_sheets,
+                       plan_route, sheet_prompt, sheet_seed)
 from strategies_video import (RunPodLtx25KeyframeStrategy, RunPodLtx25Strategy, RunPodWanStrategy,
                               _PodComfyRunner)
 
@@ -765,7 +766,7 @@ class TestPodKleinGenerator:
         assert g.make_sheet("S", 1, (1024, 1024)) == b"PNG1"
         assert g.make_keyframe("K", [b"s1"], 9, (1280, 704)) == b"PNG2"
         assert r.ready_calls == 1 and g.used_pod
-        rows = [json.loads(l) for l in open(tmp_path / "kf" / "timing.jsonl")]
+        rows = [json.loads(line) for line in open(tmp_path / "kf" / "timing.jsonl")]
         assert [x["kind"] for x in rows] == ["sheet", "keyframe"] and all(x["seconds"] >= 0 for x in rows)
 
     def test_a_sheet_is_uploaded_once_and_reused_by_name(self):

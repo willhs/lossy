@@ -37,11 +37,14 @@ def rows(old: str, encode: str) -> list[dict]:
         for i in range(a, b + 1):
             j = rep[i]
             ts = [(k, t) for k, t in enumerate(tracks) if t.line == j]
-            out.append({"line": i, "dialog_line": j, "trust": trust(i, fixed), "label": label.get(i),
-                        "text": dialog[j]["text"].strip()[:50], "dur": round(dialog[j]["end_s"] - dialog[j]["start_s"], 2),
-                        "scored": j in done,
-                        "tracks": [{"id": k, "score": round(t.score, 2), "height": round(t.height), "frames": t.frames}
-                                   for k, t in ts]})
+            out.append({
+                "line": i, "dialog_line": j, "trust": trust(i, fixed), "label": label.get(i),
+                "text": dialog[j]["text"].strip()[:50],
+                "dur": round(dialog[j]["end_s"] - dialog[j]["start_s"], 2),
+                "scored": j in done,
+                "tracks": [{"id": k, "score": round(t.score, 2), "height": round(t.height), "frames": t.frames}
+                           for k, t in ts],
+            })
     return out
 
 

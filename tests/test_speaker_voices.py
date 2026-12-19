@@ -77,7 +77,8 @@ class TestWhoIsWho:
         assert sv.who_is_who(TRAITS["leia"], "wears a white dress").endswith("; wears a white dress")
 
     def test_design_is_its_first_sentence(self):
-        assert sv.who_is_who(TRAITS["droid"]) == "Droid: A mechanical robot with a polished, golden-hued metallic exterior"
+        expected = "Droid: A mechanical robot with a polished, golden-hued metallic exterior"
+        assert sv.who_is_who(TRAITS["droid"]) == expected
 
 
 class TestCostumeAt:

@@ -10,7 +10,6 @@ import sys
 from collections import Counter
 from dataclasses import replace
 
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..")))
@@ -73,7 +72,8 @@ text_fb = {i: sv.Pick(text.get(i), "text") for i in v6}
 print(f"  seeded, text fallback instead of v6 {score(seeded(fallback=text_fb))}")
 pools = {i: [c for c in cands[i] if c in T and c not in silent and (i not in V or sv.fits(T[c], V[i]))] for i in cands}
 loose = sv.seed_lines(emb.vecs, {i: p[0] for i, p in pools.items() if len(p) == 1}, cands, V, T, silent)
-print(f"  seeds without stage 4 agreeing ({len(loose)} seeds) {score(seeded(sv.voice_centroids(emb.vecs, loose), loose))}")
+cents_loose = sv.voice_centroids(emb.vecs, loose)
+print(f"  seeds without stage 4 agreeing ({len(loose)} seeds) {score(seeded(cents_loose, loose))}")
 
 p7 = seeded()
 basis = Counter(sv.pick_seeded(i, emb.vecs.get(i), text.get(i), cands[i], seeds, cents, v6[i]).basis for i in v6)

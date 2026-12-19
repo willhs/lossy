@@ -46,7 +46,7 @@ markers = [
 
 [tool.spec-check.check-coverage]
 specs_dir = "docs/design"
-tests_dir = "."
+tests_dir = "tests"
 min_coverage = 90.0
 use_gitignore = true
 
@@ -59,7 +59,9 @@ line-length = 120
 # rather than everywhere.
 [tool.ruff.per-file-ignores]
 "encode.py" = ["E501"]
+"encode_stages.py" = ["E501"]
 "eval.py" = ["E501"]
+"speaker_voices.py" = ["E501"]
 "voice_casting.py" = ["E501"]
 "strategies_video.py" = ["E501"]
 "tests/test_decode.py" = ["E501"]

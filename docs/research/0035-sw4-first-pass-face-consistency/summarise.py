@@ -46,7 +46,10 @@ def summarise(path):
 def main():
     rows = [(os.path.basename(p.rstrip("/")), summarise(p)) for p in sys.argv[1:]]
     base = rows[0][1]
-    print(f"{'arm':<12} {'K-mid':>6} {'dK':>6} {'drift k->l':>10} {'d':>6} {'drift k->m':>10} {'M':>6} {'dM':>6} {'pooled':>7} {'dP':>6}")
+    print(
+        f"{'arm':<12} {'K-mid':>6} {'dK':>6} {'drift k->l':>10} {'d':>6} "
+        f"{'drift k->m':>10} {'M':>6} {'dM':>6} {'pooled':>7} {'dP':>6}"
+    )
     for name, r in rows:
         print(f"{name:<12} {r['K_mid']:6.3f} {r['K_mid'] - base['K_mid']:+6.3f} {r['drift_last']:10.3f} "
               f"{r['drift_last'] - base['drift_last']:+6.3f} {r['drift_mid']:10.3f} {r['M']:6.3f} "

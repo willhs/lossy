@@ -110,8 +110,12 @@ def save_tracks(out_dir: str, tracks: Sequence[FaceTrack], model: str, lines_don
 def load_tracks(out_dir: str) -> tuple[list[FaceTrack], set[int]]:
     """(tracks, lines processed). A processed line with no track had no scorable face."""
     z = np.load(os.path.join(out_dir, SIGHT_FILE))
-    tracks = [FaceTrack(int(l), int(s), int(f), float(h), float(sc), e)
-              for l, s, f, h, sc, e in zip(z["line"], z["shot"], z["frames"], z["height"], z["score"], z["emb"])]
+    tracks = [
+        FaceTrack(int(line_id), int(s), int(f), float(h), float(sc), e)
+        for line_id, s, f, h, sc, e in zip(
+            z["line"], z["shot"], z["frames"], z["height"], z["score"], z["emb"]
+        )
+    ]
     return tracks, {int(i) for i in z["lines_done"]}
 
 

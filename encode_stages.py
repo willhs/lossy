@@ -255,7 +255,8 @@ def run_identity(args) -> None:
         picked = identity_shots(char["name"], cast, shots_by_index, IDENTITY_SHOTS, text_cast)
         frames = [(i, p) for i in picked
                   for p in shot_keyframes(src, scenes, i, IDENTITY_FRAMES_PER_SHOT)]
-        earlier = f"Earlier text-only description (may be wrong): {strip_character_names(char.get('description', ''), names) or '(none)'}"
+        stripped = strip_character_names(char.get("description", ""), names) or "(none)"
+        earlier = f"Earlier text-only description (may be wrong): {stripped}"
         # 1. Kind by majority of frames, counted here: asked as one free choice, the model
         # followed the single bare face among armoured frames (SW4's armoured soldiers).
         votes_answer, frames = asked(lambda f: [earlier, *frame_parts(f)], KIND_SYSTEM, frames)
@@ -266,8 +267,10 @@ def run_identity(args) -> None:
         keep = ([f for f, v in zip(frames, votes) if v == design]
                 if votes and len(votes) == len(frames) else frames)
         # 2. The block, from the frames that agree with the majority.
-        told = ([] if design is None else
-                [f"This character is a {'design (face covered, machine or creature)' if design else 'person (bare human face)'}."])
+        kind_hint = (
+            "design (face covered, machine or creature)" if design else "person (bare human face)"
+        )
+        told = [] if design is None else [f"This character is a {kind_hint}."]
         answer, used = asked(lambda f: [earlier, *told, *frame_parts(f)], system, keep or frames)
         if not answer:
             return NO_FRAMES
@@ -425,7 +428,8 @@ def load_costume_log(path: str) -> dict:
 
 
 def find_scenes(shots: list[dict]) -> list[tuple[int, int]]:
-    """The film's scenes: cuts where the setting text changes, none shorter than MIN_SCENE_SHOTS or longer than MAX_SCENE_SHOTS."""
+    """The film's scenes: cuts where the setting text changes,
+    none shorter than MIN_SCENE_SHOTS or longer than MAX_SCENE_SHOTS."""
     return scene_ranges(scene_cuts(shots), [s["index"] for s in shots], MAX_SCENE_SHOTS, MIN_SCENE_SHOTS)
 
 

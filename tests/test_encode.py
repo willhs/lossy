@@ -1539,7 +1539,10 @@ class TestCandidateCharactersForLine:
         assert _candidate_characters_for_line(line, SHOTS, shot_map, pad=1) == ["luke", "leia"]
         # an empty shot's neighbours are the only candidates; the ends of the film are clamped
         shot_map = {0: ["luke"], 2: ["leia"]}
-        assert _candidate_characters_for_line({"start_s": 6.0, "end_s": 7.0}, SHOTS, shot_map, pad=5) == ["luke", "leia"]
+        assert (
+            _candidate_characters_for_line({"start_s": 6.0, "end_s": 7.0}, SHOTS, shot_map, pad=5)
+            == ["luke", "leia"]
+        )
         assert _candidate_characters_for_line({"start_s": 100.0, "end_s": 101.0}, SHOTS, shot_map, pad=2) == []
 
 

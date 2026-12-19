@@ -87,12 +87,20 @@ def labels_section(rows):
     print(f"== 1. The 35 lines ({n} loaded) ==")
     for k in (22, 26, 27, 28, 31):
         w, cp = wilson(k, n), clopper_pearson(k, n)
-        print(f"  {k}/{n} = {k / n:.1%}  Wilson 95% {w[0]:.1%}-{w[1]:.1%}  exact (Clopper-Pearson) {cp[0]:.1%}-{cp[1]:.1%}")
+        print(
+            f"  {k}/{n} = {k / n:.1%}  Wilson 95% {w[0]:.1%}-{w[1]:.1%}  "
+            f"exact (Clopper-Pearson) {cp[0]:.1%}-{cp[1]:.1%}"
+        )
     print("  chance of scoring >= 28 of 35 (the 'right' half of gate B), by true accuracy, lines independent:")
     print("   " + "  ".join(f"p={p:.2f}: {tail_ge(28, 35, p):.0%}" for p in (0.65, 0.70, 0.74, 0.77, 0.80, 0.85, 0.90)))
     print(f"  26/35 vs 28/35 as two separate samples, Fisher two-sided p = {fisher_two_sided(28, 7, 26, 9):.2f}")
-    print("  same 35 lines, paired (exact McNemar, two-sided): "
-          + ", ".join(f"+{b}/-{c}: p={mcnemar_exact(b, c):.2f}" for b, c in ((2, 0), (3, 1), (4, 0), (5, 0), (6, 0), (7, 1))))
+    print(
+        "  same 35 lines, paired (exact McNemar, two-sided): "
+        + ", ".join(
+            f"+{b}/-{c}: p={mcnemar_exact(b, c):.2f}"
+            for b, c in ((2, 0), (3, 1), (4, 0), (5, 0), (6, 0), (7, 1))
+        )
+    )
     print("  paired changes between runs (lines gained / lost, exact McNemar p):")
     vs = list(RUNS)
     for a, b in list(zip(vs, vs[1:])) + [("v4", "v7"), ("v4", "v8"), ("v6", "v7")]:
@@ -104,8 +112,13 @@ def labels_section(rows):
         print(f"   to tell {p0:.1%} from {p1:.0%}: {n_for_power(p0, p1):.0f}")
     for half in (0.05, 0.075, 0.10):
         print(f"   95% CI half-width {half:.1%} at 80%: {1.96**2 * 0.8 * 0.2 / half**2:.0f} lines")
-    print("  design effect if lines in one scene share their fate (2 scenes, ~17.5 lines each): "
-          + ", ".join(f"ICC {r}: x{1 + 16.5 * r:.2f} -> effective n {n / (1 + 16.5 * r):.0f}" for r in (0.02, 0.05, 0.10)))
+    print(
+        "  design effect if lines in one scene share their fate (2 scenes, ~17.5 lines each): "
+        + ", ".join(
+            f"ICC {r}: x{1 + 16.5 * r:.2f} -> effective n {n / (1 + 16.5 * r):.0f}"
+            for r in (0.02, 0.05, 0.10)
+        )
+    )
     by_scene = Counter()
     for i, r in rows.items():
         s = "lines 797-824" if i < 900 else "lines 959-986"
@@ -113,13 +126,27 @@ def labels_section(rows):
         for v in ("v4", "v7", "v8"):
             by_scene[s, v] += r[v]["cause"] == "right"
     for s in ("lines 797-824", "lines 959-986"):
-        print(f"   {s}: n={by_scene[s, 'n']}  right v4 {by_scene[s, 'v4']}, v7 {by_scene[s, 'v7']}, v8 {by_scene[s, 'v8']}")
+        print(
+            f"   {s}: n={by_scene[s, 'n']}  right v4 {by_scene[s, 'v4']}, "
+            f"v7 {by_scene[s, 'v7']}, v8 {by_scene[s, 'v8']}"
+        )
     fixed = sum(1 for r in rows.values() if r["trust"] == "fixed")
     print(f"  labels that are hand FIXES (lines the old stage 4 got wrong, so hard by selection): {fixed}/{n}")
     print("  label mix:", dict(Counter(r["label"] for r in rows.values()).most_common()))
-    print("  never right in any of v4-v8:", sorted(i for i, r in rows.items() if all(r[v]["cause"] != "right" for v in RUNS)))
-    print("  v7 errors:", [(i, r["label"], r["v7"]["pick"], r["v7"]["cause"]) for i, r in sorted(rows.items()) if r["v7"]["cause"] != "right"])
-    print("  v8 errors:", [(i, r["label"], r["v8"]["pick"], r["v8"]["cause"]) for i, r in sorted(rows.items()) if r["v8"]["cause"] != "right"])
+    never_right = sorted(i for i, r in rows.items() if all(r[v]["cause"] != "right" for v in RUNS))
+    print("  never right in any of v4-v8:", never_right)
+    v7_errs = [
+        (i, r["label"], r["v7"]["pick"], r["v7"]["cause"])
+        for i, r in sorted(rows.items())
+        if r["v7"]["cause"] != "right"
+    ]
+    print("  v7 errors:", v7_errs)
+    v8_errs = [
+        (i, r["label"], r["v8"]["pick"], r["v8"]["cause"])
+        for i, r in sorted(rows.items())
+        if r["v8"]["cause"] != "right"
+    ]
+    print("  v8 errors:", v8_errs)
     cand = {v: sum(1 for r in rows.values() if r[v]["label"] in r[v]["candidates"]) for v in ("v7", "v8")}
     print(f"  ceiling with these candidate lists (label is a candidate): {cand}")
 
@@ -151,7 +178,10 @@ def film_section(rows, runs):
     lab_basis = Counter(sp["v7"][str(i)].get("basis", "?") for i in rows)
     print("  v7 basis on the 35:", dict(lab_basis.most_common()))
     seeds = basis["seed: certain line"]
-    print(f"  certain (seed) lines: film {seeds}/{n} = {seeds / n:.1%}; on the 35: {lab_basis['seed: certain line']}/35")
+    print(
+        f"  certain (seed) lines: film {seeds}/{n} = {seeds / n:.1%}; "
+        f"on the 35: {lab_basis['seed: certain line']}/35"
+    )
     # agreement of the text pick (v4) and the voice pick (v7) as a stratum: accuracy on the labels per stratum
     strata = Counter()
     for i, r in rows.items():
@@ -163,7 +193,10 @@ def film_section(rows, runs):
     for k, share in (("agree", film_agree), ("differ", 1 - film_agree)):
         acc = strata[k, "right"] / strata[k, "n"]
         est += acc * share
-        print(f"  v4 and v7 {k}: {strata[k, 'n']} of the 35 labelled lines, v7 right on {strata[k, 'right']} ({acc:.0%}); film share {share:.1%}")
+        print(
+            f"  v4 and v7 {k}: {strata[k, 'n']} of the 35 labelled lines, "
+            f"v7 right on {strata[k, 'right']} ({acc:.0%}); film share {share:.1%}"
+        )
     print(f"  post-stratified film-wide estimate for v7 (rough; strata of 35 lines): {est:.0%}")
     # how bad is a wrong line: does the wrong name carry a voice of the other sex, or the same voice?
     print("  what v7's wrong lines sound like (v4's voice_map):")
@@ -174,7 +207,10 @@ def film_section(rows, runs):
             secs_right += dur[i]
             continue
         t, p = r["label"], r["v7"]["pick"]
-        print(f"   {i} {dur[i]:.1f}s  {t} ({vmap.get(t)}, {sex_of(t, chars, vmap)}) -> {p} ({vmap.get(p)}, {sex_of(p, chars, vmap)})")
+        print(
+            f"   {i} {dur[i]:.1f}s  {t} ({vmap.get(t)}, {sex_of(t, chars, vmap)}) "
+            f"-> {p} ({vmap.get(p)}, {sex_of(p, chars, vmap)})"
+        )
     print(f"  v7 by time on the 35: {secs_right:.1f} of {secs_all:.1f} s right = {secs_right / secs_all:.1%}")
     cross = sum(1 for i in range(n) if pick["v4"][i] != pick["v7"][i]
                 and "?" not in (sex_of(pick["v4"][i], chars, vmap), sex_of(pick["v7"][i], chars, vmap))
@@ -186,8 +222,12 @@ def film_section(rows, runs):
     print(f"  lines under 1 s: {short}/{n}; median line {sorted(dur)[n // 2]:.1f} s")
     raw = json.dumps({k: v["character"] for k, v in sp["v7"].items()}, separators=(",", ":")).encode()
     full = open(os.path.join(runs, "v7", "speakers.json"), "rb").read()
-    print(f"  speakers.json size: as written {len(full)} B raw, {len(lzma.compress(full, preset=9 | lzma.PRESET_EXTREME))} B xz; "
-          f"names only {len(raw)} B raw, {len(lzma.compress(raw, preset=9 | lzma.PRESET_EXTREME))} B xz")
+    print(
+        f"  speakers.json size: as written {len(full)} B raw, "
+        f"{len(lzma.compress(full, preset=9 | lzma.PRESET_EXTREME))} B xz; "
+        f"names only {len(raw)} B raw, "
+        f"{len(lzma.compress(raw, preset=9 | lzma.PRESET_EXTREME))} B xz"
+    )
 
 
 if __name__ == "__main__":

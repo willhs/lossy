@@ -621,7 +621,8 @@ def run_voices(args) -> None:
             sight, sight_info = speaker_sight.line_sights(tracks, characters, cands)
             rule = speaker_sight.DEFAULT_RULE
             before = picks
-            picks = speaker_sight.fuse(picks, sight, cands, speaker_sight.voice_orders(emb.vecs, cands, cents, silent), rule)
+            orders = speaker_sight.voice_orders(emb.vecs, cands, cents, silent)
+            picks = speaker_sight.fuse(picks, sight, cands, orders, rule)
             sight_info.update({"rule": rule.label, "lines_done": len(lines_done),
                                "changed": sum(picks[i].character != before[i].character for i in picks)})
             embed_info["sight"] = sight_info

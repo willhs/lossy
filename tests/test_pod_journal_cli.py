@@ -2,7 +2,6 @@
 import os
 import sys
 
-import pytest
 
 import pod_journal
 

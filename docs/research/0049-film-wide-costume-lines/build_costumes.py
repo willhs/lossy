@@ -18,9 +18,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
 
-from costume_scenes import all_names, film_cast, load_film_scenes, people_of
-from keyframes import load_costumes
-from prompt_format import strip_character_names
+from costume_scenes import all_names, film_cast, load_film_scenes, people_of  # noqa: E402
+from keyframes import load_costumes  # noqa: E402
+from prompt_format import strip_character_names  # noqa: E402
 
 
 def build(scenes: list[dict], wardrobe: dict, characters: list[dict]) -> tuple[list[dict], dict]:
