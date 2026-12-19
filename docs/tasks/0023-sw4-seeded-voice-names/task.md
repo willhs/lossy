@@ -1,5 +1,5 @@
 ---
-status: in-progress
+status: done
 created: 2026-12-19
 steady_task: 6f733716-83ae-4e07-8d2b-206e1ee61d4f
 ---
@@ -36,5 +36,5 @@ but not "who": the name still came from stage 4's text picks, half wrong on the 
 
 ## Acceptance
 
-- [ ] Tests for seeding, voices, conflicts, the pick (`tests/test_speaker_voices.py`)
-- [ ] `sw4_v7` on budgie, numbers in research 0050 with a go/no-go
+- [x] Tests for seeding, voices, conflicts, the pick (`tests/test_speaker_voices.py`)
+- [x] `sw4_v7` on budgie, numbers in research 0050 with a go/no-go

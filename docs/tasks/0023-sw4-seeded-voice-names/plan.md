@@ -58,15 +58,15 @@ named voices among its own candidates. Pure functions in `speaker_voices.py`, on
 
 ## Phase 1: pure functions + tests
 
-- [ ] `seed_lines`, `voice_centroids`, `pick_seeded` in `speaker_voices.py`
-- [ ] Tests: seed rule (one-name pool, text must agree, silent/misfit excluded), centroid bias, conflicts
+- [x] `seed_lines`, `voice_centroids`, `pick_seeded` in `speaker_voices.py`
+- [x] Tests: seed rule (one-name pool, text must agree, silent/misfit excluded), centroid bias, conflicts
 
 ## Phase 2: wire and run
 
-- [ ] `run_voices` applies seeding with `--seeded`; `speakers.json` records seeds count, basis
-- [ ] Run on `sw4_v7` (`--no-ask --seeded --candidate-pad 2`), `speaker_errors.py --pad 2`
-- [ ] rsync to `budgie:~/lossy-runs/star_wars_iv_v7`, re-measure there; v2-v6 mtimes unchanged
+- [x] `run_voices` applies seeding with `--seeded`; `speakers.json` records seeds count, basis
+- [x] Run on `sw4_v7` (`--no-ask --seeded --candidate-pad 2`), `speaker_errors.py --pad 2`
+- [x] rsync to `budgie:~/lossy-runs/star_wars_iv_v7`, re-measure there; v2-v6 mtimes unchanged
 
 ## Phase 3: write-up
 
-- [ ] Research 0050 addendum, go/no-go; AGENTS.md line; task status
+- [x] Research 0050 addendum, go/no-go; AGENTS.md line; task status

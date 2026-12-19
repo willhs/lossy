@@ -568,3 +568,81 @@ on both machines, and v5's files on budgie keep their mtimes.
   links; free, and the links are now good enough to carry it; (b) a stronger stage-4 model on the
   text (section 4 step 4, about $1.1, not approved); (c) cleaner audio for the votes (dialogue stem
   from a 5.1 source; this file is stereo).
+
+## Addendum, 19 Dec 2026 (latest): voice names seeded from certain lines (task 0023), gate B fails by one
+
+**Verdict: no-go for gate B, narrowly.** The run scores **right 27 of 35, swaps 4, not_cand 3**
+(gate: >= 28, <= 3). That is the best so far, 5 lines and 5 swaps better than v6, but one line and
+one swap short. Spend **$0**: `encode.py voices --no-ask --seeded` under `run_encode.py --cap 0`
+made no model call (ledger empty); `voice_casting.py` was not run.
+
+### What was built (`speaker_voices.py`, tested without a model in `tests/test_speaker_voices.py`)
+
+- `seed_lines`: a line is *certain* when it has a voice vector, exactly one candidate is left once
+  silent designs and names whose sex/age do not fit the line's (saved) voice read are dropped, and
+  stage 4's text pick is that same name. Two independent sources must agree; a disagreement is no
+  seed.
+- `voice_centroids`: each name with >= 2 seeds gets one voice, the unit mean of its seed vectors,
+  and a `bias`, its mean cosine to every line of the film. A role that is many people
+  ("stormtrooper") averages to a voice close to everyone; the score is `cosine - bias`, so it cannot
+  win by being average (score normalisation, as in speaker verification).
+- `pick_seeded`: a seed keeps its name; any other line goes to the candidate whose seeded voice
+  scores highest. Conflicts: a line whose text pick has no voice (or is not a candidate, e.g.
+  narrator) keeps the v6 pick instead of being forced onto a name that merely has seeds; with fewer
+  than two scored candidates, likewise. Silent designs never get a voice. The sex/age filter is used
+  for seeds only, not for the propagated pick.
+- `encode.py voices --seeded` (needs `voice_embeddings.npz`); `speakers.json` records the seed count
+  and the voices (`voices.embeddings.seeded`).
+
+### The probe (before building)
+
+Seed rules (candidate pad 0 or 2, with or without the voice-fit filter, with or without stage 4
+agreeing) crossed with propagation (seed votes through v6's `same` cut, k nearest seeds, centroid
+raw / bias / z-scored), on the 35 lines. Votes gave 21-23, k nearest seeds up to 26, the centroid up
+to 27. Seeding beat v6, so the job went on. **The rule run was chosen on that probe, which saw the
+labels**, so 27 is an upper estimate of what this rule does on unseen lines; it still misses the gate.
+
+### Run (`sw4_v7`, a copy of `budgie:~/lossy-runs/star_wars_iv_v6`)
+
+Rsynced to `budgie:~/lossy-runs/star_wars_iv_v7`; `speakers.json` hashes the same on both machines
+and `speaker_errors.py --pad 2` run on budgie gives the same numbers. v6's files keep their mtimes;
+v2-v5 were not opened for writing.
+
+| run (35 reliable lines, pad 2) | right | swap | not_cand | label narrator | R2-D2 / Chewbacca lines film-wide |
+|---|---:|---:|---:|---:|---:|
+| v4 (text only) | 21 | 11 | 2 | 1 | |
+| v5 (Gemini voice pass) | 19 | 12 | 3 | 1 | 44 / 36 |
+| v6 (embedding links + neighbour votes) | 22 | 9 | 3 | 1 | 1 / 0 |
+| **v7 (seeded voices, the run, `speakers.json`)** | **27** | **4** | 3 | 1 | 1 / 0 |
+| gate B | >= 28 | <= 3 | | | |
+
+Ablations (`seed_check.py`, `evidence_0023/seed_check.txt`; diagnostic, not used for the gate):
+no bias 26/5; stage 4's text pick as the fallback instead of v6's 28/4 (still 4 swaps); seeds
+without stage 4 agreeing (195 seeds) 23/8, so the agreement is what makes a seed trustworthy.
+
+### What is left (`evidence_0023/speaker_errors_v7.json`)
+
+- **164 seeds film-wide, 9 named voices** (C-3PO 44, Obi-Wan 28, Luke 26, Red Two 24, Han 18,
+  Leia 9, Vader 6, stormtrooper 4, Aunt Beru 3). Only one seed falls on the 35 reliable lines, so
+  the score is almost all propagation. 116 of the 164 seeds agree with the old run's film-wide
+  `speakers.json` (an earlier model's output, not truth).
+- **The Han/Luke exchange (800-816) is now right**: each line's voice is nearer its own speaker's
+  seeded voice. This was v4-v6's main failure.
+- The 4 swaps: 977 holds two speakers in one subtitle ("- Are you safe? - For the
+  moment."), which one name per line cannot get right; 976 ("Yes, sir.", 0.5 s) is a near tie;
+  983 ("Get back to the ship!", shouted over blaster fire) is nearer Luke's voice; 967 goes to the
+  stormtrooper voice. The 3 not_cand lines (824, 975, 986) are the per-shot cast lists' miss, not
+  the pick's: no pick rule can reach them. The best possible with these candidates is 31.
+- Names with no seeds (Tarkin, Dodonna, Willard, Red Leader) cannot be scored, so they keep only
+  the lines whose text pick names them: Tarkin 55 (v6) -> 41 lines. R2-D2, Chewbacca and the Jawa
+  stay silent (1 / 0 / 0).
+
+### What this means
+
+- **Use v7's `speakers.json`** if a render needs one now: best on the labels and the droids stay
+  silent. Like v6, v7 has no `voice_map.json`; run `voice_casting.py` on it before a render.
+- Gate B is one line and one swap away, and the remaining swaps are mostly lines with two speakers.
+  Options, none run: (a) split two-speaker subtitles ("- A - B") into two lines before stage 4 and
+  embed each half, which also fixes their speech; (b) the per-shot cast fix for the 3 not_cand
+  lines; (c) re-seed after a first pass (the propagated picks with a wide margin become seeds),
+  free but chosen after seeing these labels, so it would need a fresh labelled window to judge.

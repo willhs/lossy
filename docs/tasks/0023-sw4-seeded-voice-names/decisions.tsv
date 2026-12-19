@@ -2,3 +2,8 @@ when	what	why	evidence	result
 2026-12-19	probe before building: seed rules x propagation	task says stop if seeding cannot beat v6	scratch probe/probe2/probe4 (workspace evidence)	best 27/35 swaps 4 (v6 22/9): beats v6, so build
 2026-12-19	centroid + mean-bias over seed votes and kNN	probe: votes 21-23, kNN up to 26, centroid up to 27; bias fixes role names (stormtrooper close to all)	probe4	chosen, selection seen labels: upper estimate
 2026-12-19	voice-fit filter for seeds only, not the pick	probe: fit in the pick cost 1-2 lines on every seed rule (980: Leia read male)	probe4	chosen
+2026-12-19	pre-set run: seeds pad2+fit+text agree, centroid with mean bias, v6 fallback	plan.md data shape, fixed before the run	evidence_0023/speaker_errors_v7.json	27/35 swaps 4 not_cand 3: gate B fails by one
+2026-12-19	conflict rule: text pick without a voice keeps the v6 pick	a name with no seeds cannot be scored; forcing it onto a seeded name would silence unseeded people	tests TestPickSeeded	Tarkin 55->41 lines film-wide, reported
+2026-12-19	ablations reported, not used to pass	selection on the same 35 lines	evidence_0023/seed_check.txt	no bias 26/5, text fallback 28/4, no agreement 23/8
+2026-12-19	rsync to budgie v7, re-measured there	task: budgie run dir	workspace evidence/speaker_errors_v7_budgie.txt	same 27/4/3, hashes match, v6 mtimes unchanged
+2026-12-19	verdict no-go (narrow)	27 < 28, 4 > 3	research 0050 addendum	done

@@ -1,0 +1,33 @@
+seeds: 164 lines; voices (seeds per name): c_3po 44, obi_wan_ben_kenobi 28, luke_skywalker 26, red_two 24, han_solo 18, princess_leia_organa 9, darth_vader 6, stormtrooper 4, aunt_beru 3
+seeds that the old run's whole-film speakers.json also names (agreement, not truth): 116/164; seeds on the 35 reliable lines: 1 (1 right)
+bias per voice: aunt_beru 0.034, c_3po 0.144, darth_vader 0.115, han_solo 0.109, luke_skywalker 0.117, obi_wan_ben_kenobi 0.099, princess_leia_organa 0.072, red_two 0.139, stormtrooper 0.110
+
+(right, swaps) of 35 (gate B: >= 28, <= 3). The run is the first seeded row; the rest are ablations
+  text only            (21, 11)
+  v6 (links + votes)   (22, 9)
+  v7 seeded (the run)  (27, 4)
+  seeded, no bias      (26, 5)
+  seeded, text fallback instead of v6 (28, 4)
+  seeds without stage 4 agreeing (195 seeds) (23, 8)
+
+film-wide basis: {'seed: certain line': 164, 'voice: nearest seeded voice': 851, 'text: no candidate fits the voice': 14, 'voice: neighbours': 115, 'voice: same as previous': 131, 'text, voice fits': 15, 'voice: first fitting person': 8}
+film-wide lines per name (text / v6 / v7):
+  han_solo                    236  207  212
+  c_3po                       169  232  211
+  luke_skywalker              254  217  194
+  obi_wan_ben_kenobi          144  171  191
+  stormtrooper                 48  112  105
+  darth_vader                  88   98   93
+  princess_leia_organa         70   56   91
+  red_two                      73   77   88
+  grand_moff_tarkin            71   55   41
+  general_dodonna              48   25   22
+  general_willard              25   15   14
+  aunt_beru                     9    4   11
+  red_three                    11   12   10
+  red_four                      9   10    8
+  red_six                       6    3    3
+  red_leader                   11    3    3
+  silent chewbacca: v7 0
+  silent chief_jawa: v7 0
+  silent r2_d2: v7 1

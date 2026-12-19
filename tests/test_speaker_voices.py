@@ -412,3 +412,95 @@ def test_run_voices_no_ask_repicks_from_saved_reads_and_embeddings(tmp_path, mon
     out = json.loads((tmp_path / "speakers.json").read_text())
     assert out["voices"]["embeddings"]["lines"] == 3
     assert out["assignments"]["1"]["character"] == "leia"
+
+
+# --- task 0023: seed names from certain lines, nearest seeded voice ------------------------------
+
+class TestSeedLines:
+    def test_one_fitting_candidate_that_stage4_also_picked_is_a_seed(self):
+        vecs = {0: A, 1: A2, 2: B, 3: B}
+        cands = {0: ["luke"], 1: ["luke", "leia"], 2: ["han"], 3: ["luke", "han"]}
+        text = {0: "luke", 1: "luke", 2: "luke", 3: "han"}
+        voices = {0: voice("male"), 1: voice("male"), 2: voice("male"), 3: voice("male")}
+        seeds = sv.seed_lines(vecs, text, cands, voices, TRAITS)
+        # 1: Leia drops out on a male voice, so Luke is alone; 2: text disagrees; 3: two men left
+        assert seeds == {0: "luke", 1: "luke"}
+
+    def test_silent_designs_and_lines_without_a_vector_are_not_seeds(self):
+        cands = {0: ["droid", "luke"], 1: ["luke"]}
+        text = {0: "luke", 1: "luke"}
+        seeds = sv.seed_lines({0: A}, text, cands, {}, TRAITS, silent=frozenset({"droid"}))
+        assert seeds == {0: "luke"}      # line 1 has no vector
+        assert sv.seed_lines({0: A}, text, cands, {}, TRAITS) == {}   # a speaking design stays in the pool
+
+
+class TestVoiceCentroids:
+    def test_unit_mean_bias_and_min_seeds(self):
+        vecs = {0: A, 1: A2, 2: B, 3: C}
+        cents = sv.voice_centroids(vecs, {0: "luke", 1: "luke", 2: "han"})
+        assert set(cents) == {"luke"}                       # han has one seed
+        c = cents["luke"]
+        assert np.linalg.norm(c.vec) == pytest.approx(1.0)
+        assert c.seeds == 2
+        assert c.bias == pytest.approx(np.mean([v @ c.vec for v in vecs.values()]))
+
+    def test_no_seeds_no_voices(self):
+        assert sv.voice_centroids({0: A}, {}) == {}
+
+
+class TestPickSeeded:
+    FALLBACK = sv.Pick("han", "text, voice fits")
+
+    def cents(self, luke_bias=0.0, han_bias=0.0):
+        return {"luke": sv.VoiceCentroid(A, luke_bias, 3), "han": sv.VoiceCentroid(B, han_bias, 3)}
+
+    def test_seed_keeps_its_name(self):
+        p = sv.pick_seeded(0, B, "han", ["luke", "han"], {0: "luke"}, self.cents(), self.FALLBACK)
+        assert p == sv.Pick("luke", "seed: certain line")
+
+    def test_nearest_seeded_voice_overrides_the_text_pick(self):
+        p = sv.pick_seeded(5, A2, "han", ["luke", "han"], {}, self.cents(), self.FALLBACK)
+        assert p == sv.Pick("luke", "voice: nearest seeded voice")
+
+    def test_bias_stops_an_average_voice_winning(self):
+        # v is a little nearer luke; with luke's voice close to everyone (a role of many people), han wins
+        v = unit(0.6, 0.55, 0)
+        assert sv.pick_seeded(5, v, "han", ["luke", "han"], {}, self.cents(), self.FALLBACK).character == "luke"
+        assert sv.pick_seeded(5, v, "han", ["luke", "han"], {}, self.cents(luke_bias=0.2),
+                              self.FALLBACK).character == "han"
+
+    def test_conflicts_keep_the_fallback(self):
+        cents = self.cents()
+        # text pick has no voice: cannot be compared, not forced onto a seeded name
+        assert sv.pick_seeded(5, A, "ben", ["ben", "luke", "han"], {}, cents, self.FALLBACK) == self.FALLBACK
+        # text pick is not a candidate (narrator)
+        assert sv.pick_seeded(5, A, "narrator", ["luke", "han"], {}, cents, self.FALLBACK) == self.FALLBACK
+        # only one scored candidate, or no vector
+        assert sv.pick_seeded(5, A, "han", ["han", "ben"], {}, cents, self.FALLBACK) == self.FALLBACK
+        assert sv.pick_seeded(5, None, "han", ["luke", "han"], {}, cents, self.FALLBACK) == self.FALLBACK
+
+
+def test_run_voices_seeded_names_lines_from_certain_lines(tmp_path, monkeypatch):
+    shots = [{"index": k, "start_s": 5.0 * k, "end_s": 5.0 * (k + 1), "duration_s": 5.0} for k in range(6)]
+    dialog = [{"text": f"l{k}", "start_s": 5.0 * k + 1, "end_s": 5.0 * k + 2} for k in range(6)]
+    manifest.save_shots(str(tmp_path), shots, dialog)
+    # shots 0,1: Luke alone; 2,3: Han alone; 4,5: both. Leia in 5 gives calibration a female voice.
+    luke, han = {**LUKE, "shots": [0, 1, 4, 5]}, {**HAN, "shots": [2, 3, 4, 5]}
+    (tmp_path / "characters.json").write_text(json.dumps({"characters": [luke, han, {**LEIA, "shots": [5]}]}))
+    text = {0: "luke", 1: "luke", 2: "han", 3: "han", 4: "han", 5: "leia"}
+    (tmp_path / "speakers.json").write_text(json.dumps({"format": "v1", "model": "m", "assignments": {
+        str(k): {"character": n, "confidence": 0.5} for k, n in text.items()}}))
+    traits = {"model": "m", "pad_s": sv.PAD_S, "lines": {
+        str(k): {"sex": "female" if k == 5 else "male", "age_band": None, "accent": "", "same_as_previous": None}
+        for k in range(6)}}
+    (tmp_path / sv.TRAITS_FILE).write_text(json.dumps(traits))
+    sv.save_embeddings(str(tmp_path), "m", {0: A, 1: A2, 2: B, 3: B, 4: unit(0.9, 0.1, 0.1), 5: C}, [(A, A2)])
+    monkeypatch.setattr("encode_stages._client", lambda: pytest.fail("no model call with --no-ask"))
+    args = argparse.Namespace(output_dir=str(tmp_path), video="unused.mp4", candidate_pad=0, workers=1,
+                              no_ask=True, seeded=True)
+    sv.run_voices(args)
+    out = json.loads((tmp_path / "speakers.json").read_text())
+    a = out["assignments"]
+    assert a["4"]["character"] == "luke" and a["4"]["basis"] == "voice: nearest seeded voice"
+    assert a["0"]["basis"] == "seed: certain line"
+    assert out["voices"]["embeddings"]["seeded"]["voices"] == {"han": 2, "luke": 2}

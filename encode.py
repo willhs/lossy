@@ -2141,6 +2141,9 @@ def main():
                     help="Ignore voice_embeddings.npz (use the model's own same-voice read)")
     sv.add_argument("--no-neighbour-votes", dest="neighbour_votes", action="store_false",
                     help="With embeddings: turn links only, no film-wide neighbour vote")
+    sv.add_argument("--seeded", action="store_true",
+                    help="With embeddings: name voices from certain lines (one fitting candidate, stage 4 agrees) "
+                         "and give other lines the nearest named voice among their candidates (task 0023)")
     sv.set_defaults(func=speaker_voices.run_voices)
 
     ve = subparsers.add_parser(

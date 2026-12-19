@@ -350,6 +350,74 @@ def neighbour_votes(vecs: Mapping[int, np.ndarray], text_picks: Mapping[int, str
     return out
 
 
+# ---------------------------------------------------------------------------
+# Task 0023: name voices from certain lines, then name every line by the nearest named voice
+# ---------------------------------------------------------------------------
+
+MIN_SEEDS = 2      # a name gets a voice only from at least this many certain lines
+
+
+def seed_lines(vecs: Mapping[int, np.ndarray], text_picks: Mapping[int, str | None],
+               candidates: Mapping[int, list[str]], voices: Mapping[int, VoiceTraits],
+               traits: Mapping[str, CharacterTraits], silent: frozenset[str] = frozenset()) -> dict[int, str]:
+    """Lines whose speaker is near certain: with a vector, exactly one candidate left once silent
+    designs and names whose sex/age does not fit the line's voice read are dropped, and stage 4's
+    text pick is that same name. Two independent sources agreeing; a disagreement is no seed."""
+    seeds: dict[int, str] = {}
+    for i in vecs:
+        v = voices.get(i)
+        pool = [c for c in candidates.get(i, []) if c in traits and c not in silent
+                and (v is None or fits(traits[c], v))]
+        if len(pool) == 1 and text_picks.get(i) == pool[0]:
+            seeds[i] = pool[0]
+    return seeds
+
+
+@dataclass(frozen=True)
+class VoiceCentroid:
+    vec: np.ndarray     # unit mean of the name's seed vectors
+    bias: float         # its mean cosine to every line in the film: how "average" this voice is
+    seeds: int
+
+
+def voice_centroids(vecs: Mapping[int, np.ndarray], seeds: Mapping[int, str],
+                    min_seeds: int = MIN_SEEDS) -> dict[str, VoiceCentroid]:
+    """One voice per seeded name. ``bias`` is subtracted when scoring: a role name that is many
+    people ("stormtrooper") averages to a vector close to everyone and would win by being average."""
+    by: dict[str, list[np.ndarray]] = {}
+    for i, name in seeds.items():
+        if i in vecs:
+            by.setdefault(name, []).append(vecs[i])
+    if not by:
+        return {}
+    film = np.array([vecs[i] for i in sorted(vecs)])
+    out: dict[str, VoiceCentroid] = {}
+    for name, vs in by.items():
+        if len(vs) < min_seeds:
+            continue
+        c = np.mean(vs, axis=0)
+        c = c / np.linalg.norm(c)
+        out[name] = VoiceCentroid(vec=c, bias=float((film @ c).mean()), seeds=len(vs))
+    return out
+
+
+def pick_seeded(i: int, vec: np.ndarray | None, text_pick: str | None, cands: list[str],
+                seeds: Mapping[int, str], cents: Mapping[str, VoiceCentroid], fallback: Pick) -> Pick:
+    """A seed keeps its name. Otherwise the candidate whose seeded voice is nearest (cosine minus
+    bias), but only when stage 4's own pick can be scored too: a name with no voice cannot be
+    compared, so a line whose text pick has none (or is not a candidate, e.g. narrator) keeps
+    ``fallback`` rather than being forced onto a name that merely has seeds."""
+    if i in seeds:
+        return Pick(seeds[i], "seed: certain line")
+    if vec is None or text_pick not in cands or text_pick not in cents:
+        return fallback
+    scored = [c for c in cands if c in cents]
+    if len(scored) < 2:
+        return fallback
+    best = max(scored, key=lambda c: float(vec @ cents[c].vec) - cents[c].bias)
+    return Pick(best, "voice: nearest seeded voice")
+
+
 def clip_wav(wav: wave.Wave_read, start_s: float, end_s: float, pad_s: float = PAD_S) -> bytes:
     """The line +/- pad, as WAV bytes in the source's own format."""
     rate, total = wav.getframerate(), wav.getnframes()
@@ -471,6 +539,7 @@ def run_voices(args) -> None:
              for i, line in enumerate(dialog)}
     silent = frozenset(voice_casting.silent_designs(characters, text_picks))
     links = votes = None
+    emb: Embeddings | None = None
     embed_info: dict = {}
     if getattr(args, "embeddings", True) and os.path.exists(os.path.join(out_dir, EMBED_FILE)):
         emb = load_embeddings(out_dir)
@@ -484,6 +553,16 @@ def run_voices(args) -> None:
               f"links {sum(v is True for v in links.values())} same / {sum(v is False for v in links.values())} "
               f"different, neighbour votes {'on' if votes is not None else 'off'}")
     picks = pick_speakers(len(dialog), text_picks, cands, voices, traits, silent, links, votes)
+    if getattr(args, "seeded", False):
+        if emb is None:
+            sys.exit(f"Error: --seeded needs {EMBED_FILE} (run `encode.py voice-embed` first).")
+        seeds = seed_lines(emb.vecs, text_picks, cands, voices, traits, silent)
+        cents = voice_centroids(emb.vecs, seeds)
+        picks = {i: pick_seeded(i, emb.vecs.get(i), text_picks.get(i), cands.get(i, []), seeds, cents, p)
+                 for i, p in picks.items()}
+        embed_info["seeded"] = {"seeds": len(seeds), "min_seeds": MIN_SEEDS,
+                                "voices": {n: c.seeds for n, c in sorted(cents.items())}}
+        print(f"Seeded: {len(seeds)} certain lines, {len(cents)} named voices")
     text_assign = text_data.get("assignments", {})
     data = {
         "format": "v1",
