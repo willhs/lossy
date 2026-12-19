@@ -22,6 +22,7 @@ import cv2
 import numpy as np
 from scenedetect import open_video, SceneManager, AdaptiveDetector, ContentDetector
 
+import dialog_turns
 import manifest
 from config import ENCODE_MODEL, GEMINI_BACKEND, gemini_client, load_env
 from manifest import _run_ffmpeg
@@ -2059,7 +2060,8 @@ def run_stage2(args):
 
     # Step 1: Extract subtitles
     srt_path = extract_subtitles(video_path, output_dir)
-    subtitles = parse_srt(srt_path) if srt_path else []
+    # one dialog line per speaker: "- A - B" subtitles are split into turns (task 0024)
+    subtitles = dialog_turns.split_turns(parse_srt(srt_path)) if srt_path else []
     dialogue_map = align_subtitles_to_shots(subtitles, scenes)
     print(f"  {len(dialogue_map)} shots have dialogue ({len(subtitles)} total lines)")
 
@@ -2144,6 +2146,8 @@ def main():
     sv.add_argument("--seeded", action="store_true",
                     help="With embeddings: name voices from certain lines (one fitting candidate, stage 4 agrees) "
                          "and give other lines the nearest named voice among their candidates (task 0023)")
+    sv.add_argument("--no-distinct-turns", dest="distinct_turns", action="store_false",
+                    help="With --seeded: let two turns of one split subtitle keep the same name (task 0024)")
     sv.set_defaults(func=speaker_voices.run_voices)
 
     ve = subparsers.add_parser(
@@ -2152,6 +2156,11 @@ def main():
     ve.add_argument("--video", required=True, help="Source film (its audio is extracted to OUTPUT_DIR/audio.wav)")
     import speaker_embed
     ve.set_defaults(func=speaker_embed.run_voice_embed)
+
+    sd = subparsers.add_parser(
+        "split-dialog", help="Split an existing encode's two-speaker subtitles into one line per turn (task 0024)")
+    sd.add_argument("output_dir", help="Encode dir with shots.json")
+    sd.set_defaults(func=dialog_turns.run_split_dialog)
 
     # Cast pass (after stage 3): who is on screen, from the keyframes
     sc = subparsers.add_parser(

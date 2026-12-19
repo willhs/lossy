@@ -415,7 +415,49 @@ def pick_seeded(i: int, vec: np.ndarray | None, text_pick: str | None, cands: li
     if len(scored) < 2:
         return fallback
     best = max(scored, key=lambda c: float(vec @ cents[c].vec) - cents[c].bias)
-    return Pick(best, "voice: nearest seeded voice")
+    return Pick(best, VOICE_NEAREST)
+
+
+VOICE_NEAREST = "voice: nearest seeded voice"
+OTHER_TURN = "voice: runner-up, other turn of the subtitle"
+
+
+def seeded_scores(vec: np.ndarray, cands: list[str], cents: Mapping[str, VoiceCentroid]) -> list[tuple[float, str]]:
+    """(cosine minus bias, name) for each candidate with a seeded voice, best first."""
+    return sorted(((float(vec @ cents[c].vec) - cents[c].bias, c) for c in cands if c in cents), reverse=True)
+
+
+def distinct_turns(picks: Mapping[int, Pick], dialog: list[dict], vecs: Mapping[int, np.ndarray],
+                   candidates: Mapping[int, list[str]], cents: Mapping[str, VoiceCentroid]) -> dict[int, Pick]:
+    """Task 0024: the turns of one split subtitle ("- A - B") are different speakers, by the
+    subtitle convention. When two turns hold the same name and at least one was named by the
+    voice, the voice-named turn with the smaller margin (best minus runner-up) takes its best
+    candidate not held by another turn. Seeds and text/v6 picks are never moved."""
+    out = dict(picks)
+    groups: dict[int, list[int]] = {}
+    for j, s in enumerate(manifest.subtitle_of(dialog)):
+        if "part" in dialog[j] and j in out:
+            groups.setdefault(s, []).append(j)
+    for group in groups.values():
+        for _ in range(len(group)):
+            names = [out[j].character for j in group]
+            dup = next((n for n in names if n is not None and names.count(n) > 1), None)
+            if dup is None:
+                break
+            movable = []
+            for j in group:
+                if out[j].character != dup or out[j].basis != VOICE_NEAREST or j not in vecs:
+                    continue
+                held = {out[k].character for k in group if k != j}
+                sc = seeded_scores(vecs[j], candidates.get(j, []), cents)
+                alt = next(((s, c) for s, c in sc if c not in held), None)
+                if alt is not None:
+                    movable.append((sc[0][0] - alt[0], j, alt[1]))
+            if not movable:
+                break
+            _, j, name = min(movable)
+            out[j] = Pick(name, OTHER_TURN)
+    return out
 
 
 def clip_wav(wav: wave.Wave_read, start_s: float, end_s: float, pad_s: float = PAD_S) -> bytes:
@@ -556,11 +598,18 @@ def run_voices(args) -> None:
     if getattr(args, "seeded", False):
         if emb is None:
             sys.exit(f"Error: --seeded needs {EMBED_FILE} (run `encode.py voice-embed` first).")
-        seeds = seed_lines(emb.vecs, text_picks, cands, voices, traits, silent)
+        # a pick a split turn inherited from its whole subtitle (task 0024) never seeds a voice
+        own = {i: p for i, p in text_picks.items()
+               if not text_data.get("assignments", {}).get(str(i), {}).get("inherited")}
+        seeds = seed_lines(emb.vecs, own, cands, voices, traits, silent)
         cents = voice_centroids(emb.vecs, seeds)
         picks = {i: pick_seeded(i, emb.vecs.get(i), text_picks.get(i), cands.get(i, []), seeds, cents, p)
                  for i, p in picks.items()}
+        if getattr(args, "distinct_turns", True):
+            picks = distinct_turns(picks, dialog, emb.vecs, cands, cents)
         embed_info["seeded"] = {"seeds": len(seeds), "min_seeds": MIN_SEEDS,
+                                "inherited_text_picks": len(text_picks) - len(own),
+                                "distinct_turns": getattr(args, "distinct_turns", True),
                                 "voices": {n: c.seeds for n, c in sorted(cents.items())}}
         print(f"Seeded: {len(seeds)} certain lines, {len(cents)} named voices")
     text_assign = text_data.get("assignments", {})

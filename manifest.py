@@ -231,7 +231,7 @@ def existing_clip_parts(clips_dir_path: str, shot_idx: int,
 #                  "camera_motion_detected": ..., "audio_detected": ...,
 #                  "temporal_segments"?: [...] },
 #                ... ],
-#     "dialog":  [ { "text", "start_s", "end_s" }, ... ],
+#     "dialog":  [ { "text", "start_s", "end_s", "part"?: [k, n] }, ... ],
 #     "style_prefix"?: "Live-action ... footage ..."   (encode.py style, optional)
 #   }
 #
@@ -268,6 +268,22 @@ def load_shots(output_dir: str) -> tuple[list[dict], list[dict]]:
     # the stitch's boundary-locked timeline put those shots in the wrong place
     # in the film (research 0030).
     return sorted(raw["shots"], key=lambda s: s["index"]), raw.get("dialog", [])
+
+
+def subtitle_of(dialog: list[dict]) -> list[int]:
+    """The source subtitle's index for each dialog line.
+
+    A subtitle holding two speakers is split into one dialog line per turn
+    (``dialog_turns.split_turns``); each turn carries ``"part": [k, n]`` and
+    the turns of one subtitle share its index. Unsplit dialog maps to itself.
+    """
+    out, s = [], -1
+    for d in dialog:
+        part = d.get("part")
+        if part is None or part[0] == 0:
+            s += 1
+        out.append(s)
+    return out
 
 
 def load_style_prefix(output_dir: str) -> str:
