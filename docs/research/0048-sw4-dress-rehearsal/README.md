@@ -81,9 +81,11 @@ Before the block:
       be one voice.
 - [ ] No `speech/` in the run dir from before that voice map (old clips are not re-voiced; delete
       `speech/` and `speech_progress.json` if there is one). There is none today.
-- [ ] RunPod balance of $62 or more for a $60 cap, auto-reload off. fal balance of $3 or more.
+- [ ] Budget approval. The [SW4 money sheet](../0054-sw4-money-sheet/research.md) finds the existing
+      total ceiling too low. With fresh approval at its recommended $50 RunPod cap, target a
+      $52 RunPod balance and $3 on fal, with auto-reload off.
 - [ ] No other paid job on the RunPod account until the run ends.
-- [ ] Set `CAP` to the smaller of 60 and (RunPod balance - 2), for example `CAP=60`.
+- [ ] Set `CAP` to the smaller of the approved RunPod cap and (RunPod balance - 2).
 
 Run it in `bash` on both machines (budgie's zsh chokes on pasted `#` comments), **one part at a
 time**: B after A's run has ended, C after B. Each part is a subshell that stops at its first
@@ -93,7 +95,7 @@ failure, so a part pasted too early does nothing.
 # ---- A. budgie: check, speech, check, launch the video --------------------------------------
 (
 set -eu
-: "${CAP:?set CAP to the smaller of 60 and (RunPod balance - 2)}"
+: "${CAP:?set CAP to the smaller of the approved RunPod cap and (RunPod balance - 2)}"
 cd ~/projects/lossy                                   # never a job worktree
 git pull --ff-only
 RUN=$HOME/lossy-runs/star_wars_iv_v7
@@ -107,7 +109,7 @@ op run --env-file .env.sw4.tpl -- uv run python decode.py $RUN --speech || [ $? 
 # 3. The same checks, speech now required. A line that failed (not refused): paste A again.
 op run --env-file .env.sw4.tpl -- uv run python $CHECK $RUN
 # 4. Video, detached so it outlives the shell or the job session
-MANAGER_KEEP_PROCESS=1 setsid nohup op run --env-file .env.sw4.tpl -- \
+PYTHONUNBUFFERED=1 MANAGER_KEEP_PROCESS=1 setsid nohup op run --env-file .env.sw4.tpl -- \
   uv run python tools/capped_run.py --cap "$CAP" ${BASELINE:+--baseline $BASELINE} --margin 0.5 --no-project \
     --output-dir $RUN --progress $RUN/decode_progress_runpod-ltx25-keyframe.json \
     --total-shots 2070 --shots $RUN/shots.json \
@@ -155,7 +157,8 @@ timeout -s TERM -k 30s 21600 $PY tools/face_swap.py $POST/run/input.mp4 $POST/ru
 )
 ```
 
-**While A's run is going.** A Manager job waits with `manager_wait` (`timer`,
+**While A's run is going.** Apply the [first-50 stop line](../0054-sw4-money-sheet/research.md#how-the-run-job-checks-the-first-50)
+using the supervisor's balance polls. After that check passes, a Manager job waits with `manager_wait` (`timer`,
 `rewake_in_seconds` 14400, `max_rewakes` 30 **on every call**; the job needs `secrets=true`), then
 checks `pgrep -af tools/capped_run.py` and `tail $RUN/capped_run.log`.
 
@@ -171,9 +174,10 @@ film is `~/lossy-post/sw4-v7/result/sw4-swapped.mp4`. Publishing is Will's.
 
 **Expected.** Dry run on a copy of v7, 20 Dec: 2,070 shots as 2,687 clips (126.3 min), 703
 keyframe shots, at most 745 klein images, costume lines on 1,127 shots, 1,413 lines to speak
-(~$2.66). **RunPod about $40 and 60-65 h of pod time [inferred, never measured on SW4]**: 0030's
-one-stage clip time times 1.7 (0025's two-stage ratio) on a secure A40. On a dearer fallback GPU
-the run can reach the cap first; it then stops with exit 3 and resumes.
+(~$2.66). The [money sheet](../0054-sw4-money-sheet/research.md#native-render-forecast) projects
+**62-72 pod-hours and $37-45 RunPod on secure A6000/A40 [inferred]**, based in part on 0030's
+measured SW4 native window. A dearer fallback GPU can reach the cap first; it then stops with
+exit 3 and resumes.
 
 **Dry run of 20 Dec** (part A on budgie against a scratch clone and a scratch copy of v7, with a
 stub `op` so nothing paid could start):
