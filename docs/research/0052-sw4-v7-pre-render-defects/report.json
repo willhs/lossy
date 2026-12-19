@@ -1,0 +1,443 @@
+{
+ "fingerprint": "8855b97c449f",
+ "cast_and_routing": {
+  "shots": 2070,
+  "routes": {
+   "no_characters": 306,
+   "design_character": 1061,
+   "keyframe": 703
+  },
+  "design_shots_with_a_person_(no_sheet_for_them)": 490,
+  "no_cast_shots": 306,
+  "no_cast_shots_whose_text_mentions_a_person_or_droid": 78,
+  "no_cast_shots_whose_text_mentions_one_and_prompt_drops_subjects": 78,
+  "shots_whose_prompt_drops_subjects_(action_50_chars_or_more)": 2066,
+  "shots_with_3_or_more_cast_(blocks_capped_at_2)": 305
+ },
+ "cast_errors_by_eye": {
+  "per_character": {
+   "general_dodonna": {
+    "cast_shots": 71,
+    "checked": 71,
+    "wrong": 58
+   },
+   "general_willard": {
+    "cast_shots": 46,
+    "checked": 46,
+    "wrong": 41
+   },
+   "red_four": {
+    "cast_shots": 52,
+    "checked": 52,
+    "wrong": 29
+   },
+   "red_six": {
+    "cast_shots": 30,
+    "checked": 30,
+    "wrong": 14
+   },
+   "red_three": {
+    "cast_shots": 28,
+    "checked": 28,
+    "wrong": 2
+   },
+   "red_leader": {
+    "cast_shots": 22,
+    "checked": 22,
+    "wrong": 1
+   },
+   "general_motti": {
+    "cast_shots": 7,
+    "checked": 7,
+    "wrong": 7
+   },
+   "aunt_beru": {
+    "cast_shots": 11,
+    "checked": 11,
+    "wrong": 0
+   },
+   "grand_moff_tarkin": {
+    "cast_shots": 83,
+    "checked": 83,
+    "wrong": 41
+   },
+   "obi_wan_ben_kenobi": {
+    "cast_shots": 248,
+    "checked": 23,
+    "wrong": 23
+   },
+   "han_solo": {
+    "cast_shots": 278,
+    "checked": 12,
+    "wrong": 12
+   }
+  },
+  "wrong_entries": 228,
+  "wrong_shots": 201,
+  "checked_entries": 385,
+  "shots_with_a_wrong_block_in_the_prompt": 137,
+  "shots_whose_drawn_first_frame_uses_a_wrong_sheet": 86,
+  "uncle_owen_shots_drawn_as_another_character": 36,
+  "uncle_owen_stand_in_shots_by_block": {
+   "general_dodonna": 13,
+   "obi_wan_ben_kenobi": 23,
+   "han_solo": 1
+  }
+ },
+ "identity_blocks": {
+  "blocks_without_frames": [],
+  "shared_sentences": [
+   {
+    "sentence": "A real man, 20s, with a slim build and fair skin.",
+    "characters": [
+     "general_motti",
+     "red_two"
+    ],
+    "shots": 142
+   },
+   {
+    "sentence": "His hair is thin, grey, and slicked back from a high, prominent forehead.",
+    "characters": [
+     "grand_moff_tarkin",
+     "general_dodonna"
+    ],
+    "shots": 89
+   }
+  ],
+  "near_twin_blocks_(shared_4_word_runs)": [
+   {
+    "characters": [
+     "grand_moff_tarkin",
+     "general_dodonna"
+    ],
+    "shared": 17,
+    "shots": 89
+   },
+   {
+    "characters": [
+     "general_motti",
+     "red_leader"
+    ],
+    "shared": 15,
+    "shots": 4
+   },
+   {
+    "characters": [
+     "luke_skywalker",
+     "red_leader"
+    ],
+    "shared": 12,
+    "shots": 373
+   },
+   {
+    "characters": [
+     "obi_wan_ben_kenobi",
+     "red_six"
+    ],
+    "shared": 10,
+    "shots": 206
+   },
+   {
+    "characters": [
+     "general_motti",
+     "red_two"
+    ],
+    "shared": 10,
+    "shots": 142
+   },
+   {
+    "characters": [
+     "obi_wan_ben_kenobi",
+     "aunt_beru"
+    ],
+    "shared": 8,
+    "shots": 198
+   },
+   {
+    "characters": [
+     "luke_skywalker",
+     "general_motti"
+    ],
+    "shared": 8,
+    "shots": 371
+   }
+  ],
+  "banned_words": {
+   "chief_jawa": {
+    "words": [
+     "hunched"
+    ],
+    "shots": 81
+   },
+   "chewbacca": {
+    "words": [
+     "sharp"
+    ],
+    "shots": 137
+   }
+  },
+  "clothing_or_headgear_in_a_person_block": {
+   "characters": {
+    "red_three": [
+     "helmet"
+    ],
+    "red_four": [
+     "cap"
+    ]
+   },
+   "shots": 47
+  },
+  "fixed_expression_in_a_person_block": {
+   "characters": {
+    "luke_skywalker": [
+     "expression"
+    ],
+    "princess_leia_organa": [
+     "expression"
+    ],
+    "obi_wan_ben_kenobi": [
+     "expression"
+    ],
+    "general_motti": [
+     "expression"
+    ],
+    "aunt_beru": [
+     "expression",
+     "gaze"
+    ],
+    "grand_moff_tarkin": [
+     "expression"
+    ],
+    "red_leader": [
+     "expression"
+    ],
+    "red_two": [
+     "expression"
+    ],
+    "red_three": [
+     "expression"
+    ],
+    "red_four": [
+     "expression"
+    ],
+    "red_six": [
+     "expression"
+    ],
+    "general_willard": [
+     "expression"
+    ]
+   },
+   "shots": 950
+  },
+  "describes_the_frames_not_the_person": {
+   "characters": {
+    "red_two": [
+     "is captured"
+    ],
+    "red_three": [
+     "consistent with",
+     "is seen"
+    ],
+    "general_willard": [
+     "is seen",
+     "often in"
+    ]
+   },
+   "shots": 182
+  }
+ },
+ "costumes": {
+  "person_shot_pairs_in_prompts": 1366,
+  "pairs_without_a_costume_line": 21,
+  "shots_without_one": 18,
+  "of_those_shots_with_no_garment_in_the_shot_text_either": 5,
+  "without_a_line_by_character": {
+   "general_dodonna": 7,
+   "han_solo": 4,
+   "luke_skywalker": 3,
+   "princess_leia_organa": 3,
+   "red_two": 1,
+   "red_four": 1,
+   "red_six": 1,
+   "general_willard": 1
+  },
+  "consecutive_shot_pairs": 445,
+  "outfit_sentence_changes_between_them": 23,
+  "distinct_outfit_sentences_by_character": {
+   "aunt_beru": 5,
+   "general_dodonna": 11,
+   "general_motti": 1,
+   "general_willard": 9,
+   "grand_moff_tarkin": 15,
+   "han_solo": 43,
+   "luke_skywalker": 53,
+   "obi_wan_ben_kenobi": 37,
+   "princess_leia_organa": 37,
+   "red_four": 13,
+   "red_leader": 3,
+   "red_six": 4,
+   "red_three": 8,
+   "red_two": 31
+  }
+ },
+ "prompts": {
+  "video_clip_prompts": 2687,
+  "video_prompt_words": {
+   "median": 249,
+   "p95": 332,
+   "max": 389,
+   "over_200": 2103,
+   "over_300": 619
+  },
+  "keyframe_editor_prompts": 703,
+  "keyframe_editor_prompt_words": {
+   "median": 293,
+   "p95": 388,
+   "max": 444,
+   "over_200": 703,
+   "over_300": 287
+  },
+  "name_strip": {
+   "shots_changed": 171,
+   "shots_left_with_an_orphan_'s": 60,
+   "shots_that_lost_an_ordinary_word": 93,
+   "shots_with_either": 153,
+   "ordinary_words_removed": {
+    "Red": 86,
+    "Two": 26,
+    "Three": 7
+   }
+  },
+  "shots_naming_the_film_or_a_real_person": 5
+ },
+ "speech": {
+  "dialog_lines": 1298,
+  "voice_map_in_run": false,
+  "lines_that_get_the_single_fallback_voice": 1298,
+  "designs_the_casting_step_would_silence": [
+   "chewbacca",
+   "chief_jawa",
+   "r2_d2"
+  ],
+  "lines_on_those_designs": 1,
+  "subtitle_lines_holding_two_speakers": 115,
+  "older_voice_map_preview": {
+   "people_given_the_other_sex": {
+    "red_two": "Jessica"
+   },
+   "their_lines_now": 88,
+   "voices_used_by_more_than_one": {
+    "Liam": 2,
+    "Brian": 2,
+    "Eric": 2
+   }
+  },
+  "uncle_owen_lines_(old_file_as_label)": {
+   "lines": 23,
+   "now_given_to": {
+    "obi_wan_ben_kenobi": 12,
+    "c_3po": 4,
+    "luke_skywalker": 2,
+    "han_solo": 2,
+    "aunt_beru": 2,
+    "general_dodonna": 1
+   }
+  },
+  "lines_the_speech_filter_refused_last_time": 26
+ },
+ "refused_cast_requests": {
+  "refused_shots": 73,
+  "with_no_cast": 20,
+  "keyframed": 37,
+  "with_a_labelled_wrong_entry": 3,
+  "shot_numbers": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   37,
+   112,
+   290,
+   340,
+   374,
+   376,
+   378,
+   379,
+   381,
+   383,
+   391,
+   393,
+   520,
+   522,
+   524,
+   536,
+   538,
+   542,
+   546,
+   548,
+   555,
+   564,
+   569,
+   610,
+   708,
+   728,
+   737,
+   741,
+   749,
+   1007,
+   1023,
+   1026,
+   1040,
+   1185,
+   1187,
+   1196,
+   1282,
+   1368,
+   1454,
+   1471,
+   1473,
+   1475,
+   1512,
+   1517,
+   1538,
+   1565,
+   1571,
+   1573,
+   1617,
+   1625,
+   1626,
+   1635,
+   1640,
+   1641
+  ]
+ },
+ "agreement_filter_(candidate_fix)": {
+  "within_0_shots": {
+   "wrong": 228,
+   "wrong_kept": 22,
+   "possible": 157,
+   "possible_kept": 35
+  },
+  "within_25_shots": {
+   "wrong": 228,
+   "wrong_kept": 48,
+   "possible": 157,
+   "possible_kept": 95
+  }
+ }
+}
