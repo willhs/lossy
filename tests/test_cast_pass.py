@@ -162,6 +162,34 @@ def test_run_cast_retries_a_bad_reply_and_keeps_going(tmp_path, monkeypatch):
     assert shot_map[11] == ["luke_skywalker"]
 
 
+def test_an_unfinished_log_from_another_registry_is_not_resumed(tmp_path, monkeypatch):
+    """Research 0055: stage 3 re-run between an interrupted cast and its resume. The old
+    answers were picked from other registry entries, so they are asked again."""
+    src, out = _two_shot_encode(tmp_path), tmp_path / "out"
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.setattr(encode.time, "sleep", lambda _: None)
+    first = MagicMock()
+    first.models.generate_content.side_effect = [_reply([{"shot": 10, "ids": ["P2"]}])] + [
+        RuntimeError("429")] * encode.CAST_CALL_ATTEMPTS
+    monkeypatch.setattr(encode, "_gemini_client", lambda key: first)
+    with pytest.raises(RuntimeError):
+        run_cast(_cast_args(src, out))
+
+    chars = json.loads((src / "characters.json").read_text())
+    chars["characters"][0]["description"] = "an older man, grey beard"   # a new stage 3
+    (src / "characters.json").write_text(json.dumps(chars))
+    second = MagicMock()
+    second.models.generate_content.side_effect = [
+        _reply([{"shot": 10, "ids": ["P1"]}]), _reply([{"shot": 11, "ids": []}])]
+    monkeypatch.setattr(encode, "_gemini_client", lambda key: second)
+    run_cast(_cast_args(src, out))
+
+    assert second.models.generate_content.call_count == 2   # shot 10 asked again
+    log = json.loads((out / "cast_pass.json").read_text())
+    assert log["cast"]["10"] == [chars["characters"][0]["name"]]
+    assert log["registry"] == encode.cast_registry_key(chars)
+
+
 def test_prompt_offers_none_of_these():
     prompt = encode.CAST_SYSTEM_PROMPT
     assert "none of these" in prompt and "N1" in prompt

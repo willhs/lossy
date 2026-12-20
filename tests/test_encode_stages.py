@@ -289,6 +289,27 @@ def test_a_costume_log_from_the_old_scene_grid_starts_over(tmp_path):
     # geometry that only looks like a rule word is kept
     ("A real man with fine expression lines and heavy, hooded lids.",
      "A real man with fine expression lines and heavy, hooded lids."),
+    # research 0055: no dangling fragment is left in the block
+    ("A real man. He has a determined and focused expression.", "A real man."),
+    ("A real woman. Her features suggest a kind and nurturing demeanor.", "A real woman."),
+    ("He has a youthful, somewhat angular face with a prominent brow.",
+     "He has a youthful face with a prominent brow."),
+    ("A real man. He has a stocky build and typically wears a uniform, often with a white vest.",
+     "A real man. He has a stocky build."),
+    ("A real man. He has a somewhat anxious facial expression and is frequently observed in offices.",
+     "A real man."),
+    ("A young man with blonde hair and fair skin, typically seen wearing simple tunics, often white.",
+     "A young man with blonde hair and fair skin."),
+    ("A white male astronaut with short brown hair and green eyes, typically seen wearing a spacesuit.",
+     "A white male astronaut with short brown hair and green eyes."),
+    ("A real man. He is typically dressed in dark clothing.", "A real man."),
+    ("A real man with light brown hair, often wearing a white collared shirt.", "A real man with light brown hair."),
+    # clothing on a lead sentence with no comma keeps the sex and age (voice casting and
+    # stage 4 read them from the first sentence)
+    ("A tall man in his forties in a black uniform with short dark hair.",
+     "A tall man in his forties with short dark hair."),
+    ("A woman in her thirties wearing a white dress, with long dark hair in two side buns.",
+     "A woman in her thirties, with long dark hair in two side buns."),
 ])
 def test_clean_person_block(block, cleaned):
     assert es.clean_person_block(block) == cleaned

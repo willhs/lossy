@@ -1,0 +1,10 @@
+when	decision	why	evidence	result
+2026-12-20	Playbook: investigation; research note 0055 is the deliverable, small fixes in the same change	Task asks for a review verdict and to fix small clear bugs with tests	task notes	chosen
+2026-12-20	Test pure functions on other films with live TMDB credits (free API), not Gemini	$0 rule forbids Gemini; TMDB credits are free and the rule depends on them	fetch_tmdb_casts.py, 10 films	done
+2026-12-20	File the dialogue-rule false positives (Bilbo, one-word credits, top-level dialog) as a task, do not fix	Not SW4-affecting; the right fix (frame confirmation vs capitalisation) is a design choice, not a small bug	dialogue_rule_offline.json: SW4 adds only on-screen people; LOTR adds absent Bilbo	filed e8af4e94
+2026-12-20	Fix the cleaner: bare-and phrase merge, comma tails go with dropped clause, empty verb/adverb clauses, no He-has rescue of predicates, degree words, no-comma clothing split	16 of 88 cached blocks came out broken; voice sex and stage 4 traits read the first sentence	cleaner_offline before 16 broken/2 leads lost -> after 0/0; v7 12 identity blocks unchanged	fixed
+2026-12-20	Stage 3: only the TMDB fetch falls back to unsupervised	A supervised-pass error silently produced the top-5 roster	test_a_supervised_pass_error_is_not_swallowed fails on old code	fixed
+2026-12-20	Stage 3 removes stale characters.pre_cast.json; cast log resumes only with the same registry hash	Runbook invites re-running stage 3 after the Owen check; identity would trust the old read, cast would mix registries	two tests fail on old code	fixed
+2026-12-20	No pronoun fallback in speaker_sex	Identity spec makes the first sentence state sex; fixed cleaner keeps it; keeps diff small	probes lost_sex_and_age 2 -> 0	rejected
+2026-12-20	Cap: recommend $12, do not edit the runbook cap	Projected ledger ~$9.4-9.6 vs $10 cap; raising a spend cap is Will's call	0050 $8.31/cast $6.92; trial $0.606/157 shots	flagged
+2026-12-20	Fingerprint: no code change; v10 must render in a fresh run dir	fingerprint covers shots+dialog count only, unchanged by stage 3 on	manifest.encode_fingerprint	flagged

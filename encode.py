@@ -1157,7 +1157,8 @@ def _text_match_cast(cast_entries, subjects_by_shot):
 
 
 def _dialogue_lines(entry: dict) -> list[str]:
-    return [((l.get("text") or "") if isinstance(l, dict) else str(l)).strip() for l in entry.get("dialogue") or []]
+    return [((ln.get("text") or "") if isinstance(ln, dict) else str(ln)).strip()
+            for ln in entry.get("dialogue") or []]
 
 
 def _dialogue_named_cast(cast_entries, prompts) -> dict:
@@ -1537,16 +1538,21 @@ def run_stage3(args):
         if not tmdb_api_key:
             print("Warning: --tmdb-id set but TMDB_API_KEY not found; using unsupervised mode")
         else:
+            media_type = getattr(args, 'tmdb_type', 'movie') or 'movie'
             try:
-                media_type = getattr(args, 'tmdb_type', 'movie') or 'movie'
                 cast_entries = fetch_tmdb_cast(tmdb_id, tmdb_api_key, media_type)
+            except Exception as e:
+                cast_entries = None
+                print(f"Warning: TMDB fetch failed ({e}); falling back to unsupervised mode")
+            # Only the fetch falls back. An error in the supervised pass itself (a Gemini
+            # error, a bug) used to land here too and silently swap the TMDB roster for the
+            # unsupervised top-5 one (research 0055).
+            if cast_entries is not None:
                 print(f"TMDB: fetched {len(cast_entries)} cast members")
                 print(f"Analyzing {len(subjects_by_shot)} shots (supervised)...")
                 characters_data = _run_supervised_stage3(
                     client, cast_entries, subjects_by_shot, prompts
                 )
-            except Exception as e:
-                print(f"Warning: TMDB fetch failed ({e}); falling back to unsupervised mode")
 
     # --- Unsupervised path (fallback or no --tmdb-id) ---
     if characters_data is None:
@@ -1586,6 +1592,12 @@ def run_stage3(args):
     _preserve_curated_fields(characters_path, characters_data)
     with open(characters_path, "w") as f:
         json.dump(characters_data, f, indent=2)
+    # `cast` keeps stage 3's registry as characters.pre_cast.json the first time it runs,
+    # and `identity` trusts it as stage 3's read. One from an earlier stage 3 is stale.
+    stale = os.path.join(output_dir, "characters.pre_cast.json")
+    if os.path.exists(stale):
+        os.remove(stale)
+        print(f"  Removed {stale}: it was an earlier stage 3's registry")
 
     print(f"\nCharacter registry saved to {characters_path}")
 
@@ -1801,7 +1813,7 @@ def run_cast(args):
         print(f"  Warning: {len(no_frames)} shots have no keyframes and keep their cast: {no_frames[:10]}")
 
     log_path = os.path.join(out_dir, "cast_pass.json")
-    log = _resume_cast_log(log_path, args.frames_per_shot)
+    log = _resume_cast_log(log_path, args.frames_per_shot, cast_registry_key(characters_data))
     cast: dict[int, list[str]] = {int(k): v for k, v in log["cast"].items()}
     done = set(cast) | {i for b in log["batches"] for i in b.get("asked", [])}
     if done:
@@ -1898,13 +1910,23 @@ def _cast_batch_retrying(client, types, characters_data, output_dir, scenes_by_i
             time.sleep(wait)
 
 
-def _resume_cast_log(log_path: str, frames_per_shot: int) -> dict:
+def cast_registry_key(characters_data: dict) -> str:
+    """Short hash of the registry as the model is asked with it (ids and descriptions)."""
+    import hashlib
+    text = cast_registry_text(characters_data) + "\n" + json.dumps(cast_registry_ids(characters_data))
+    return hashlib.sha1(text.encode()).hexdigest()[:12]
+
+
+def _resume_cast_log(log_path: str, frames_per_shot: int, registry: str) -> dict:
     """The unfinished cast_pass.json at log_path to resume, else a fresh log.
 
-    A finished log or one from another model, prompt version or frame count
-    starts over: its answers are not comparable to this run's.
+    A finished log or one from another model, prompt version, frame count or registry
+    (``cast_registry_key``) starts over: its answers are not comparable to this run's. A
+    stage 3 re-run between an interrupted cast and its resume changes the registry: the old
+    answers were picked from other entries (research 0055).
     """
-    fresh = {"model": ENCODE_MODEL, "prompt": CAST_PROMPT_VERSION, "frames_per_shot": frames_per_shot, "batches": [],
+    fresh = {"model": ENCODE_MODEL, "prompt": CAST_PROMPT_VERSION, "frames_per_shot": frames_per_shot,
+             "registry": registry, "batches": [],
              "input_tokens": 0, "output_tokens": 0, "cast": {}, "complete": False}
     if not os.path.exists(log_path):
         return fresh
@@ -1912,7 +1934,8 @@ def _resume_cast_log(log_path: str, frames_per_shot: int) -> dict:
         prev = json.load(f)
     # Only a log this code marked unfinished resumes; older logs have no "complete" key.
     if (prev.get("complete") is not False or prev.get("model") != ENCODE_MODEL
-            or prev.get("prompt") != CAST_PROMPT_VERSION or prev.get("frames_per_shot") != frames_per_shot):
+            or prev.get("prompt") != CAST_PROMPT_VERSION or prev.get("frames_per_shot") != frames_per_shot
+            or prev.get("registry") != registry):
         return fresh
     prev.setdefault("cast", {})
     return prev

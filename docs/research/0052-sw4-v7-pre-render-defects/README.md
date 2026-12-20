@@ -269,6 +269,11 @@ python3 -c 'import json,sys; [print(c["shots"][:10], c["description"]) for c in 
 Stop here. Go on only if that printed Owen and the description is of an older man: the next step is
 the paid one.
 
+*Research [0055](../0055-encode-changes-pre-reencode-review/README.md) (20 Dec): the chain is
+projected at ~$9.4-9.6 on this ledger, so `--cap 10` may stop it near the end (all steps but
+stage 4 resume); Will to choose $12 or accept that. Re-running stage 3 here is now safe: it
+removes a stale `characters.pre_cast.json` and `cast` will not resume a log from another registry.*
+
 ```bash
 uv run python $R --ledger $L --cap 10 encode.py cast $ENC --workers 6
 uv run python $R --ledger $L --cap 10 encode.py identity $ENC --workers 6

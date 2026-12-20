@@ -1,0 +1,437 @@
+{
+ "star_wars_iv_v2": {
+  "per_shot_dialogue": true,
+  "top_level_dialog_only": false,
+  "roster": [
+   "Luke Skywalker",
+   "Han Solo",
+   "Princess Leia Organa",
+   "Grand Moff Tarkin",
+   "Obi-Wan \"Ben\" Kenobi",
+   "C-3PO",
+   "R2-D2",
+   "Chewbacca",
+   "Darth Vader",
+   "Uncle Owen",
+   "Aunt Beru",
+   "Chief Jawa",
+   "General Dodonna",
+   "Red Leader",
+   "Red Two",
+   "Red Three",
+   "Red Four",
+   "Red Six",
+   "Gold Leader",
+   "Gold Two",
+   "Gold Five",
+   "General Taggi",
+   "General Motti",
+   "Commander #1",
+   "Stormtrooper",
+   "Red Two, Wedge Antilles"
+  ],
+  "hits": {
+   "luke_skywalker": {
+    "shots": [
+     1101
+    ],
+    "lines": [
+     "I'm Luke Skywalker. I'm here to rescue you."
+    ]
+   },
+   "han_solo": {
+    "shots": [
+     718
+    ],
+    "lines": [
+     "Han Solo. I'm captain of the Millennium Falcon."
+    ]
+   },
+   "c_3po": {
+    "shots": [
+     320,
+     1129,
+     1130,
+     1297
+    ],
+    "lines": [
+     "And I am C-3PO, human-cyborg relations.",
+     "- C-3PO. C-3PO. - Yes, sir?",
+     "- There she is. - C-3PO, do you copy?"
+    ]
+   },
+   "r2_d2": {
+    "shots": [
+     84,
+     240,
+     320,
+     321
+    ],
+    "lines": [
+     "R2-D2, where are you?",
+     "R2-D2, it is you! It is you!",
+     "And this is my counterpart, R2-D2."
+    ]
+   },
+   "chewbacca": {
+    "shots": [
+     714
+    ],
+    "lines": [
+     "Chewbacca here is first mate on a ship that might suit us."
+    ]
+   },
+   "darth_vader": {
+    "shots": [
+     139,
+     535,
+     139,
+     535
+    ],
+    "lines": [
+     "Darth Vader. Only you could be so bold.",
+     "A young Jedi named Darth Vader..."
+    ]
+   },
+   "uncle_owen": {
+    "shots": [
+     302,
+     303,
+     309,
+     616,
+     617
+    ],
+    "lines": [
+     "- Uncle Owen. - Yeah?",
+     "Uncle Owen, what about that one?",
+     "Uncle Owen."
+    ]
+   },
+   "aunt_beru": {
+    "shots": [
+     360,
+     616
+    ],
+    "lines": [
+     "I'll be right there, Aunt Beru.",
+     "Aunt Beru."
+    ]
+   },
+   "red_leader": {
+    "shots": [
+     1699,
+     1700,
+     1787,
+     1788,
+     1833,
+     1834,
+     1835,
+     1842,
+     1892
+    ],
+    "lines": [
+     "- This is it, boys. - Red Leader, this is Gold Leader.",
+     "Red Leader, this is Gold Leader. We're starting our attack run.",
+     "Gold Five to Red Leader, lost Tiree, lost Hutch.",
+     "Red boys, this is Red Leader.",
+     "Red Leader, this is Base One.",
+     "Red Leader, we're right above you."
+    ]
+   },
+   "red_two": {
+    "shots": [
+     1687,
+     1688,
+     1696,
+     1697,
+     1842,
+     1845
+    ],
+    "lines": [
+     "- Red Two standing by. - Red 11 standing by.",
+     "Cut the chatter, Red Two. Accelerate to attack speed.",
+     "- This is Red Two flying toward you. - Red Three standing by.",
+     "Copy, Base One. Luke, take Red Two and Three."
+    ]
+   },
+   "red_three": {
+    "shots": [
+     1684,
+     1724,
+     1725,
+     1842
+    ],
+    "lines": [
+     "- Red Seven standing by. - Red Three standing by.",
+     "- I'm going in. Cover me, Porkins. - Right with you, Red Three.",
+     "- This is Red Two flying toward you. - Red Three standing by."
+    ]
+   },
+   "red_six": {
+    "shots": [
+     1685,
+     1686,
+     1771,
+     1772
+    ],
+    "lines": [
+     "- Red Six standing by. - Red Nine standing by.",
+     "Red Six, can you see Red Five?"
+    ]
+   },
+   "gold_leader": {
+    "shots": [
+     1699,
+     1700,
+     1701,
+     1702,
+     1787,
+     1788,
+     1790,
+     1836,
+     1837,
+     1838
+    ],
+    "lines": [
+     "- This is it, boys. - Red Leader, this is Gold Leader.",
+     "- I copy, Gold Leader. - We're starting for the target shaft.",
+     "Red Leader, this is Gold Leader. We're starting our attack run.",
+     "I copy, Gold Leader. Move into position.",
+     "- I copy, Gold Leader. - They came from behind."
+    ]
+   },
+   "gold_five": {
+    "shots": [
+     1801,
+     1833,
+     1834,
+     1835
+    ],
+    "lines": [
+     "How many guns do you think, Gold Five?",
+     "Gold Five to Red Leader, lost Tiree, lost Hutch."
+    ]
+   },
+   "stormtrooper": {
+    "shots": [
+     1100,
+     1100,
+     1100
+    ],
+    "lines": [
+     "Aren't you a little short for a stormtrooper?"
+    ]
+   }
+  },
+  "added": []
+ },
+ "hp_wizard": {
+  "per_shot_dialogue": true,
+  "top_level_dialog_only": false,
+  "roster": [
+   "Harry Potter",
+   "Albus Dumbledore",
+   "Rubeus Hagrid",
+   "Molly Weasley",
+   "Quirinus Quirrell"
+  ],
+  "hits": {
+   "hagrid": {
+    "shots": [
+     6,
+     12
+    ],
+    "lines": [
+     "HAGRID: Harry! Harry!",
+     "You know, Hagrid. I know you do."
+    ]
+   }
+  },
+  "added": [
+   "hagrid"
+  ]
+ },
+ "lotr_moria": {
+  "per_shot_dialogue": true,
+  "top_level_dialog_only": false,
+  "roster": [
+   "Gollum",
+   "Frodo",
+   "Gandalf"
+  ],
+  "hits": {
+   "frodo": {
+    "shots": [
+     10,
+     21,
+     22
+    ],
+    "lines": [
+     "Can you give it to them, Frodo?",
+     "There are other forces at work in this world, Frodo, besides the will of evil."
+    ]
+   },
+   "bilbo": {
+    "shots": [
+     4,
+     7,
+     8,
+     15,
+     16,
+     23
+    ],
+    "lines": [
+     "It's a pity bilbo didn't kill him when he had the chance.",
+     "It is pity that stayed bilbo's hand.",
+     "The pity of bilbo may rule the fate of many.",
+     "Bilbo was meant to find the ring."
+    ]
+   },
+   "gollum": {
+    "shots": [
+     13
+    ],
+    "lines": [
+     "My heart tells me that gollum has some part to play yet, for good or ill..."
+    ]
+   }
+  },
+  "added": [
+   "bilbo"
+  ]
+ },
+ "apollo13_houston": {
+  "per_shot_dialogue": true,
+  "top_level_dialog_only": false,
+  "roster": [
+   "Jim Lovell",
+   "Fred Haise",
+   "Jack Swigert",
+   "Ken Mattingly",
+   "Gene Kranz",
+   "Marilyn Lovell",
+   "Tom Hanks",
+   "Derek Crane",
+   "NASA Director",
+   "CAPCOM 1",
+   "John Aaron - EECOM Arthur"
+  ],
+  "hits": {},
+  "added": []
+ },
+ "the_matrix_lobby": {
+  "per_shot_dialogue": true,
+  "top_level_dialog_only": false,
+  "roster": [],
+  "hits": {
+   "neo": {
+    "shots": [
+     16,
+     17
+    ],
+    "lines": [
+     "Neo..."
+    ]
+   },
+   "morpheus": {
+    "shots": [
+     32,
+     33,
+     35,
+     36
+    ],
+    "lines": [
+     "Hold on, Morpheus.",
+     "Can you hear me, Morpheus?"
+    ]
+   }
+  },
+  "added": [
+   "neo",
+   "morpheus"
+  ]
+ },
+ "big_lebowski": {
+  "per_shot_dialogue": true,
+  "top_level_dialog_only": false,
+  "roster": [],
+  "hits": {
+   "the_dude": {
+    "shots": [
+     0,
+     1,
+     28,
+     29,
+     71,
+     72
+    ],
+    "lines": [
+     "This Lebowski, he called himself the Dude.",
+     "There was a lot about the Dude that didn't make sense to me,",
+     "and I'm talking about the Dude here -",
+     "and that's the Dude,",
+     "and the Dude was most certainly that,",
+     "I'm the Dude, man."
+    ]
+   },
+   "donny": {
+    "shots": [
+     71,
+     78
+    ],
+    "lines": [
+     "- Were you listening, Donny? - What?",
+     "Donny, please."
+    ]
+   }
+  },
+  "added": [
+   "the_dude",
+   "donny"
+  ]
+ },
+ "phantom_podrace": {
+  "per_shot_dialogue": true,
+  "top_level_dialog_only": false,
+  "roster": [
+   "Qui-Gon Jinn",
+   "Anakin Skywalker",
+   "Jabba the Hutt",
+   "Jar Jar Binks",
+   "Padmé Amidala"
+  ],
+  "hits": {},
+  "added": []
+ },
+ "curb_s01e01": {
+  "per_shot_dialogue": false,
+  "top_level_dialog_only": true,
+  "roster": [
+   "Larry David",
+   "Cheryl Hines",
+   "Office Manager",
+   "Receptionist",
+   "Man in Black Shirt"
+  ],
+  "hits": {},
+  "added": []
+ },
+ "better_call_saul_s01e01": {
+  "per_shot_dialogue": true,
+  "top_level_dialog_only": false,
+  "roster": [],
+  "hits": {},
+  "added": []
+ },
+ "fmf_toast": {
+  "per_shot_dialogue": true,
+  "top_level_dialog_only": false,
+  "roster": [
+   "Mr. Fox",
+   "Mole",
+   "Rabbit"
+  ],
+  "hits": {},
+  "added": []
+ }
+}

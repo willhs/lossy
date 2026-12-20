@@ -1220,6 +1220,41 @@ class TestRunStage3WithTmdb:
         assert "Warning" in captured.out
         assert "falling back" in captured.out.lower()
 
+    def test_a_supervised_pass_error_is_not_swallowed(self, tmp_path, monkeypatch):
+        """Research 0055: only the TMDB fetch falls back. A failure in the supervised pass
+        used to swap in the unsupervised top-5 roster with only a warning."""
+        self._write_prompts(tmp_path)
+        mock_client = MagicMock()
+        # The supervised call fails; an unsupervised fallback would have succeeded.
+        fallback = MagicMock(text=json.dumps({"characters": [
+            {"name": "luke", "display_name": "Luke Skywalker", "description": "Young man.", "shots": [0, 2]}]}))
+        mock_client.models.generate_content.side_effect = [RuntimeError("503 UNAVAILABLE")] + [fallback] * 5
+        monkeypatch.setenv("GEMINI_API_KEY", "test-gemini")
+        monkeypatch.setenv("TMDB_API_KEY", "test-tmdb")
+        monkeypatch.setattr("google.genai.Client", lambda **kwargs: mock_client)
+        monkeypatch.setattr("encode.fetch_tmdb_cast", lambda *a, **kw: [
+            {"display_name": "Jawas", "actor": "", "name_key": "jawas"}])
+
+        with pytest.raises(RuntimeError, match="503"):
+            run_stage3(argparse.Namespace(output_dir=str(tmp_path), tmdb_id="11", tmdb_type="movie"))
+        assert not (tmp_path / "characters.json").exists()
+
+    def test_a_new_registry_removes_the_earlier_pre_cast_copy(self, tmp_path, monkeypatch):
+        """`identity` trusts characters.pre_cast.json as stage 3's read; `cast` writes it only
+        once, so one left from an earlier stage 3 would be trusted in place of the new one."""
+        self._write_prompts(tmp_path)
+        (tmp_path / "characters.pre_cast.json").write_text(json.dumps({"characters": []}))
+        mock_client = MagicMock()
+        mock_client.models.generate_content.return_value = MagicMock(text=json.dumps({"characters": [
+            {"name": "luke", "display_name": "Luke Skywalker", "description": "Young man.", "shots": [0, 2]}]}))
+        monkeypatch.setenv("GEMINI_API_KEY", "test-gemini")
+        monkeypatch.setattr("google.genai.Client", lambda **kwargs: mock_client)
+
+        run_stage3(argparse.Namespace(output_dir=str(tmp_path)))
+
+        assert (tmp_path / "characters.json").exists()
+        assert not (tmp_path / "characters.pre_cast.json").exists()
+
     def test_no_tmdb_id_uses_unsupervised(self, tmp_path, monkeypatch):
         """Without --tmdb-id, the original unsupervised path runs unchanged."""
         self._write_prompts(tmp_path)

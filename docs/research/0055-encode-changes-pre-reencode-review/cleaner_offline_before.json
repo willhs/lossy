@@ -1,0 +1,790 @@
+{
+ "summary": {
+  "blocks": 88,
+  "changed": 78,
+  "lost_sex_and_age": 2,
+  "emptied": 2
+ },
+ "changed": [
+  {
+   "film": "apollo13_houston",
+   "name": "jim_lovell",
+   "design": null,
+   "before": "A white male astronaut with short brown hair and green eyes, typically seen wearing a white NASA spacesuit or a white collared shirt and headset. He is often depicted in the cockpit of a spacecraft, looking at control panels, or in a spacecraft tunnel. He appears focused, sometimes concerned, and is shown speaking into a microphone.",
+   "after": "A white male astronaut with short brown hair. He is often depicted in the cockpit of a spacecraft, looking at control panels, or in a spacecraft tunnel. He appears focused, sometimes concerned, and is shown speaking into a microphone.",
+   "lost_sex_and_age": false,
+   "chars_before": 334,
+   "chars_after": 234
+  },
+  {
+   "film": "apollo13_houston",
+   "name": "fred_haise",
+   "design": null,
+   "before": "A white male astronaut with short, light brown or blond hair, often wearing a white NASA spacesuit or a white collared shirt and headset. He is frequently seen in the spacecraft cockpit, operating controls, or moving through spacecraft tunnels. He is depicted with a focused or concerned expression, sometimes with blood on his face.",
+   "after": "A white male astronaut with short, light brown or blond hair. He is depicted with blood on his face.",
+   "lost_sex_and_age": false,
+   "chars_before": 333,
+   "chars_after": 100
+  },
+  {
+   "film": "apollo13_houston",
+   "name": "jack_swigert",
+   "design": null,
+   "before": "A white male astronaut with short hair, wearing a white NASA spacesuit or a white collared shirt and headset. He is typically shown in the spacecraft cockpit, operating controls, or in a spacecraft tunnel. He is often depicted looking at control panels or monitors with intense focus.",
+   "after": "A white male astronaut with short hair. He is typically shown in the spacecraft cockpit, operating controls, or in a spacecraft tunnel. He is often depicted looking at control panels or monitors with intense focus.",
+   "lost_sex_and_age": false,
+   "chars_before": 284,
+   "chars_after": 214
+  },
+  {
+   "film": "apollo13_houston",
+   "name": "ken_mattingly",
+   "design": null,
+   "before": "A white male character, often seen wearing a white shirt, tie, and headset, sometimes with a vest. He is depicted in a control room or cockpit setting, looking intently at control panels or monitors. He has short hair and appears focused on his tasks.",
+   "after": "A white male character. He is depicted in a control room or cockpit setting, looking intently at control panels or monitors. He has short hair and appears focused on his tasks.",
+   "lost_sex_and_age": false,
+   "chars_before": 251,
+   "chars_after": 176
+  },
+  {
+   "film": "apollo13_houston",
+   "name": "gene_kranz",
+   "design": null,
+   "before": "A white male character, often balding or with short hair, wearing glasses and a light blue shirt with a dark tie, and a headset. He is typically seen in a control room setting, looking intently at control panels or monitors, sometimes speaking into a microphone. He appears focused and in charge.",
+   "after": "A white male character, often balding or with short hair, wearing glasses with a dark tie. He appears focused and in charge.",
+   "lost_sex_and_age": false,
+   "chars_before": 296,
+   "chars_after": 124
+  },
+  {
+   "film": "apollo13_houston",
+   "name": "marilyn_lovell",
+   "design": null,
+   "before": "A white female character, seen in domestic settings, often looking concerned or thoughtful. She is depicted in casual clothing or nightwear, sometimes with children present. Her appearance is that of a middle-aged woman.",
+   "after": "A white female character, often looking concerned or thoughtful. She is depicted in casual clothing or nightwear, sometimes with children present. Her appearance is that of a middle-aged woman.",
+   "lost_sex_and_age": false,
+   "chars_before": 220,
+   "chars_after": 193
+  },
+  {
+   "film": "apollo13_houston",
+   "name": "tom_hanks",
+   "design": null,
+   "before": "A white male actor, identified by name, with short brown hair and green eyes. He is seen wearing a white shirt and headset, looking directly at the camera or off-camera with a shifting expression from calm to concerned. He is depicted in a cockpit or control room setting.",
+   "after": "A white male actor, identified by name, with short brown hair and green eyes. He is depicted in a cockpit or control room setting.",
+   "lost_sex_and_age": false,
+   "chars_before": 272,
+   "chars_after": 130
+  },
+  {
+   "film": "apollo13_houston",
+   "name": "derek_crane",
+   "design": null,
+   "before": "A white male character, likely an astronaut or pilot, wearing a white uniform and headset. He is seen in a spacecraft cockpit or control room, looking intently at control panels or monitors. He has short hair and a focused demeanor.",
+   "after": "A white male character, likely an astronaut or pilot. He has short hair.",
+   "lost_sex_and_age": false,
+   "chars_before": 232,
+   "chars_after": 72
+  },
+  {
+   "film": "apollo13_houston",
+   "name": "nasa_director",
+   "design": null,
+   "before": "A white male character, likely in a position of authority, wearing a white shirt, tie, and headset. He is seen in a control room setting, observing consoles and potentially speaking. He appears older, with glasses and a balding head.",
+   "after": "A white male character, likely in a position of authority. He appears older, with glasses and a balding head.",
+   "lost_sex_and_age": false,
+   "chars_before": 233,
+   "chars_after": 109
+  },
+  {
+   "film": "apollo13_houston",
+   "name": "capcom_1",
+   "design": null,
+   "before": "A white male character, wearing a headset and a white shirt, seen in a control room environment. He is focused on consoles and monitors, appearing to communicate or receive information. He has short hair and a serious expression.",
+   "after": "A white male character. He is focused on consoles and monitors, appearing to communicate or receive information. He has short hair.",
+   "lost_sex_and_age": false,
+   "chars_before": 229,
+   "chars_after": 131
+  },
+  {
+   "film": "apollo13_houston",
+   "name": "john_aaron",
+   "design": null,
+   "before": "A white male character, wearing glasses and a headset, often seen in a control room environment. He is focused on computer monitors displaying complex data. His mouth is sometimes open as if speaking, indicating active communication during the mission.",
+   "after": "A white male character, wearing glasses. He is focused on computer monitors displaying complex data. His mouth is sometimes open as if speaking, indicating active communication during the mission.",
+   "lost_sex_and_age": false,
+   "chars_before": 252,
+   "chars_after": 196
+  },
+  {
+   "film": "bcs_gene",
+   "name": "jimmy_mcgill",
+   "design": null,
+   "before": "A middle-aged Caucasian male with thinning dark hair, often seen with a mustache and glasses. He typically wears business casual attire or, in this context, a Cinnabon uniform including a visor or baseball cap and apron. He is observant and often appears slightly out of focus or in the background.",
+   "after": "A middle-aged Caucasian male with thinning dark hair with a mustache and glasses. He typically wears business casual attire or, in this context and apron. He is observant and often appears slightly out of focus or in the background.",
+   "lost_sex_and_age": false,
+   "chars_before": 298,
+   "chars_after": 232
+  },
+  {
+   "film": "bcs_gene",
+   "name": "mike_ehrmantraut",
+   "design": null,
+   "before": "A Caucasian male in his late 50s or early 60s with a shaved head and a stern demeanor. He is often seen wearing practical, unassuming clothing like a bomber jacket. He is frequently positioned in the background or midground, observing his surroundings with a focused gaze.",
+   "after": "A Caucasian male in his late 50s or early 60s with a shaved head. He is frequently positioned in the background or midground, observing his surroundings.",
+   "lost_sex_and_age": false,
+   "chars_before": 272,
+   "chars_after": 153
+  },
+  {
+   "film": "bcs_gene",
+   "name": "kim_wexler",
+   "design": null,
+   "before": "A Caucasian female with dark hair, often seen in professional attire or casual wear. She is observant and can be found in various settings, sometimes in the foreground or background, interacting with others or navigating public spaces.",
+   "after": "A Caucasian female with dark hair. She is observant and can be found in various settings, sometimes in the foreground or background, interacting with others or navigating public spaces.",
+   "lost_sex_and_age": false,
+   "chars_before": 235,
+   "chars_after": 185
+  },
+  {
+   "film": "bcs_s01e01",
+   "name": "jimmy_mcgill",
+   "design": null,
+   "before": "A middle-aged man with thinning blonde hair, fair skin, and a clean-shaven face. He is frequently seen wearing distinctive, colorful suits, often in shades of brown or pinstripe, paired with patterned ties and light-colored dress shirts. His appearance is that of a charismatic, fast-talking lawyer, often captured in professional office settings, sitting at conference tables, or standing in doorways while gesturing during intense discussions with colleagues.",
+   "after": "A middle-aged man with thinning blonde hair, fair skin, and a clean-shaven face. His appearance is that of a charismatic, fast-talking lawyer with colleagues.",
+   "lost_sex_and_age": false,
+   "chars_before": 461,
+   "chars_after": 158
+  },
+  {
+   "film": "bcs_s01e01",
+   "name": "kim_wexler",
+   "design": null,
+   "before": "A professional woman with blonde hair, typically styled in a sleek, pulled-back fashion. She is seen wearing business attire, such as blazers and professional blouses, consistent with a high-powered legal environment. She is often observed sitting at conference tables alongside colleagues, participating in meetings, or positioned in the foreground of office scenes, maintaining a composed and focused demeanor while interacting with her peers.",
+   "after": "A professional woman with blonde hair, typically styled in a sleek, pulled-back fashion. She is often observed sitting at conference tables alongside colleagues, participating in meetings, or positioned in the foreground of office scenes, maintaining a composed with her peers.",
+   "lost_sex_and_age": false,
+   "chars_before": 445,
+   "chars_after": 277
+  },
+  {
+   "film": "curb_s01e01",
+   "name": "larry_david",
+   "design": null,
+   "before": "A middle-aged Caucasian man with a receding hairline and thinning hair, wearing glasses. He is typically dressed in casual but neat attire, often seen in dark blazers, polo shirts, or sweaters. He has a distinct, somewhat anxious facial expression and is frequently observed in various social and professional settings, often interacting with others in a conversational or argumentative manner.",
+   "after": "A middle-aged Caucasian man with a receding hairline and thinning hair, wearing glasses. He is typically dressed in casual but neat attire. He has is frequently observed in various social and professional settings, often interacting with others in a conversational or argumentative manner.",
+   "lost_sex_and_age": false,
+   "chars_before": 394,
+   "chars_after": 289
+  },
+  {
+   "film": "curb_s01e01",
+   "name": "cheryl_hines",
+   "design": null,
+   "before": "A middle-aged woman with shoulder-length reddish-brown hair. She is often seen wearing casual, comfortable clothing such as light blue long-sleeved shirts, sweaters, or henley tops, and occasionally athletic pants. She has a natural, approachable appearance and is frequently shown in domestic settings or accompanying the main character in various social situations.",
+   "after": "A middle-aged woman with shoulder-length reddish-brown hair. She has a natural, approachable appearance and is frequently shown in domestic settings or accompanying the main character in various social situations.",
+   "lost_sex_and_age": false,
+   "chars_before": 367,
+   "chars_after": 213
+  },
+  {
+   "film": "curb_s01e01",
+   "name": "office_manager",
+   "design": null,
+   "before": "A man with curly dark hair, typically dressed in a professional manner, often wearing a light-colored dress shirt, a patterned yellow tie, and purple suspenders. He is frequently seen sitting at an office desk, writing or working on documents, and maintains a formal, composed demeanor while interacting with others in the office environment.",
+   "after": "A man with curly dark hair, typically dressed in a professional manner, a patterned yellow tie, and purple suspenders.",
+   "lost_sex_and_age": false,
+   "chars_before": 342,
+   "chars_after": 118
+  },
+  {
+   "film": "curb_s01e01",
+   "name": "receptionist",
+   "design": null,
+   "before": "A woman with short dark hair, typically wearing a black top or dress. She is often seen in professional or social settings, frequently holding a pencil, pen, or clipboard, and appears to be organized and attentive. She is often observed interacting with others in a crowded environment, sometimes taking notes or managing tasks.",
+   "after": "A woman. She is often observed interacting with others in a crowded environment, sometimes taking notes or managing tasks.",
+   "lost_sex_and_age": false,
+   "chars_before": 328,
+   "chars_after": 122
+  },
+  {
+   "film": "curb_s01e01",
+   "name": "black_shirt_man",
+   "design": null,
+   "before": "A man with dark, shoulder-length hair, typically wearing a black shirt or jacket. He is often seen in office or social settings, frequently standing and gesturing while engaged in conversation. He appears to be a colleague or associate, often interacting with the main character or others in a professional or social context.",
+   "after": "A man. He appears to be a colleague or associate, often interacting with the main character or others in a professional or social context.",
+   "lost_sex_and_age": false,
+   "chars_before": 325,
+   "chars_after": 138
+  },
+  {
+   "film": "fmf_toast",
+   "name": "mr_fox",
+   "design": null,
+   "before": "An anthropomorphic fox with brown fur, wearing a tan suit and a yellow tie. He is often seen in a corduroy jacket and appears to be a leader, gesturing and speaking to groups.",
+   "after": "An anthropomorphic fox with brown fur, wearing a tan suit and a yellow tie.",
+   "lost_sex_and_age": false,
+   "chars_before": 175,
+   "chars_after": 75
+  },
+  {
+   "film": "fmf_toast",
+   "name": "mole",
+   "design": null,
+   "before": "The Mole is an anthropomorphic animal, appearing to be an adult. They are typically depicted with dark fur and have a somewhat rounded snout. In various scenes, the Mole is seen wearing different attire, including a black hoodie with piano key trim and a bandage on its cheeks, a suit, and is also shown holding a small skeleton figure. Their gender is not explicitly stated but is often portrayed as male.",
+   "after": "The Mole is an anthropomorphic animal, appearing to be an adult. They are typically depicted with dark fur and have a somewhat rounded snout. In various scenes with piano key trim and a bandage on its cheeks, a suit, and is also shown holding a small skeleton figure. Their gender is not explicitly stated but is often portrayed as male.",
+   "lost_sex_and_age": false,
+   "chars_before": 406,
+   "chars_after": 337
+  },
+  {
+   "film": "fmf_toast",
+   "name": "rabbit",
+   "design": null,
+   "before": "The Rabbit is an anthropomorphic character. In Shot 7, it wears a chef's coat and an orange bandana. In Shot 10, it sports a yellow cardigan, red scarf, and striped shirt, holding a knife. In Shots 17 and 18, the Rabbit is part of a group of various anthropomorphic animals, suggesting a community setting. Its age, gender, skin tone, hair, and eye color are not specified, but its attire indicates a role in either culinary or perhaps a more formal, possibly scientific or investigative, context.",
+   "after": "The Rabbit is an anthropomorphic character. In Shot 10, it sports a yellow cardigan, red scarf. In Shots 17 and 18, the Rabbit is part of a group of various anthropomorphic animals, suggesting a community setting. Its age, gender, skin tone, hair, and eye color are not specified, but its attire indicates a role in either culinary or perhaps a more formal, possibly scientific or investigative, context.",
+   "lost_sex_and_age": false,
+   "chars_before": 497,
+   "chars_after": 404
+  },
+  {
+   "film": "hp_wizard",
+   "name": "harry_potter",
+   "design": null,
+   "before": "A young boy, approximately 11 years old, with pale skin, messy dark brown hair, and iconic round-rimmed glasses. He is typically seen wearing casual, slightly oversized clothing, such as a plaid button-down shirt. His expression is often one of curiosity or quiet observation as he navigates his new environment. He has a slender build and a youthful, innocent appearance that contrasts with the mysterious world he is beginning to discover.",
+   "after": "A young boy, approximately 11 years old, with pale skin, messy dark brown hair, and iconic round-rimmed glasses. He has a slender build and a youthful, innocent appearance that contrasts with the mysterious world he is beginning to discover.",
+   "lost_sex_and_age": false,
+   "chars_before": 441,
+   "chars_after": 241
+  },
+  {
+   "film": "hp_wizard",
+   "name": "albus_dumbledore",
+   "design": null,
+   "before": "An elderly man of advanced age with a distinguished, weathered face and long, wild white hair and sideburns. He possesses a calm, authoritative presence. He is typically dressed in a dark, textured period coat or formal robes that suggest his status as a powerful wizard. His eyes are sharp and observant, often looking slightly downward or off-camera, conveying a sense of deep wisdom and hidden knowledge about the magical world.",
+   "after": "An elderly man of advanced age with a distinguished, weathered face and long white hair and sideburns. He possesses a calm, authoritative presence. His eyes are observant, often looking slightly downward or off-camera, conveying a sense of deep wisdom and hidden knowledge about the magical world.",
+   "lost_sex_and_age": false,
+   "chars_before": 431,
+   "chars_after": 297
+  },
+  {
+   "film": "hp_wizard",
+   "name": "rubeus_hagrid",
+   "design": null,
+   "before": "A large, imposing man with a massive frame, characterized by his long, wild, unkempt dark hair and a thick, bushy beard. He has a rugged, weathered appearance and is typically seen wearing heavy, dark, textured garments or reddish-brown coats that suit his outdoorsy nature. His presence is warm yet formidable, often seen interacting with magical creatures or guiding young students through the wizarding world.",
+   "after": "A large, imposing man with a massive frame, characterized by his long, unkempt dark hair and a thick, bushy beard. He has a rugged, weathered appearance. His presence is warm yet formidable with magical creatures or guiding young students through the wizarding world.",
+   "lost_sex_and_age": false,
+   "chars_before": 412,
+   "chars_after": 267
+  },
+  {
+   "film": "hp_wizard",
+   "name": "molly_weasley",
+   "design": null,
+   "before": "A middle-aged woman with a warm, maternal appearance and long auburn hair. She is characterized by her nurturing demeanor, often seen caring for children or infants. Her attire is typically modest and practical, reflecting her role as a homemaker in the wizarding world. She exudes a sense of kindness and stability, often found in domestic settings, providing comfort and protection to those around her.",
+   "after": "A middle-aged woman with a warm, maternal appearance and long auburn hair. Her attire is typically modest and practical, reflecting her role as a homemaker in the wizarding world. She exudes a sense of kindness and stability, often found in domestic settings, providing comfort and protection to those around her.",
+   "lost_sex_and_age": false,
+   "chars_before": 404,
+   "chars_after": 313
+  },
+  {
+   "film": "hp_wizard",
+   "name": "quirinus_quirrell",
+   "design": null,
+   "before": "A mysterious and nervous-looking man, often seen wearing a dark, hooded cloak that obscures his features. He has a pale complexion and a hesitant, recoiling posture, suggesting deep internal conflict or fear. His appearance is intentionally unsettling, with the cloak serving to hide his true nature. He is frequently associated with dark, atmospheric settings, casting spells or interacting with others in a way that suggests a hidden, sinister agenda.",
+   "after": "A mysterious and nervous-looking man. He has a pale complexion and a hesitant, recoiling posture, suggesting deep internal conflict or fear. His appearance is intentionally unsettling. He is frequently associated with dark, atmospheric settings, casting spells or interacting with others in a way that suggests a hidden, sinister agenda.",
+   "lost_sex_and_age": false,
+   "chars_before": 453,
+   "chars_after": 337
+  },
+  {
+   "film": "lotr_fellowship_khazaddum",
+   "name": "frodo",
+   "design": null,
+   "before": "A young hobbit with curly dark hair and pointed ears. He is typically seen wearing a light-colored shirt, often paired with a vest or scarf. He possesses a wide-eyed, fearful expression, reflecting his journey. His attire is rustic and simple, consistent with his life in the Shire, though he often carries the burden of his quest, appearing vulnerable yet determined as he navigates dangerous landscapes alongside his companions.",
+   "after": "A young hobbit with curly dark hair and pointed ears. His attire is rustic and simple, consistent with his life in the Shire, though he often carries the burden of his quest, appearing vulnerable yet determined as he navigates dangerous landscapes alongside his companions.",
+   "lost_sex_and_age": false,
+   "chars_before": 430,
+   "chars_after": 273
+  },
+  {
+   "film": "lotr_fellowship_khazaddum",
+   "name": "gandalf",
+   "design": null,
+   "before": "An elderly wizard with a long white or grey beard and hair. He is characterized by his iconic wide-brimmed hat and a long, dark, weathered cloak. He often carries a staff and is frequently seen smoking a pipe. His presence is commanding and wise, serving as a guide to the fellowship. He appears in various settings, from the Shire to rocky mountain paths, always maintaining his dignified and mysterious demeanor.",
+   "after": "An elderly wizard with a long white or grey beard and hair. He often carries a staff. His presence is commanding and wise, serving as a guide to the fellowship. He appears in various settings, from the Shire to rocky mountain paths, always maintaining his dignified.",
+   "lost_sex_and_age": false,
+   "chars_before": 414,
+   "chars_after": 266
+  },
+  {
+   "film": "lotr_fellowship_khazaddum",
+   "name": "aragorn",
+   "design": null,
+   "before": "A rugged man with long, dark, unkempt hair and a beard. He is dressed in dark, weathered medieval clothing, often including leather armor, a dark cloak with silver clasps, and occasionally a silver ring. He carries a pack and is frequently seen with a pipe. His appearance is that of a seasoned ranger, projecting strength and experience as he leads and protects the hobbits through treacherous territories.",
+   "after": "A rugged man with long, dark, unkempt hair and a beard. He is dressed in dark, weathered medieval clothing, often including leather armor with silver clasps, and occasionally a silver ring. He carries a pack with a pipe. His appearance is that of a seasoned ranger, projecting strength and experience as he leads and protects the hobbits through treacherous territories.",
+   "lost_sex_and_age": false,
+   "chars_before": 407,
+   "chars_after": 370
+  },
+  {
+   "film": "lotr_fellowship_khazaddum",
+   "name": "bilbo",
+   "design": null,
+   "before": "An elderly hobbit with curly white hair. He is typically seen wearing a green vest over a light-colored shirt. He has a gentle, aged appearance, reflecting his long life in the Shire. He is often depicted in domestic settings or standing alongside younger hobbits, embodying the peaceful and simple nature of his people before the onset of the great journey.",
+   "after": "An elderly hobbit with curly white hair. He has a gentle, aged appearance, reflecting his long life in the Shire. He is often depicted in domestic settings or standing alongside younger hobbits, embodying the peaceful and simple nature of his people before the onset of the great journey.",
+   "lost_sex_and_age": false,
+   "chars_before": 358,
+   "chars_after": 288
+  },
+  {
+   "film": "lotr_fellowship_khazaddum",
+   "name": "gimli",
+   "design": null,
+   "before": "A stout dwarf warrior with a thick, long reddish-brown beard. He is heavily armored, wearing an ornate metallic helmet and dark, textured chainmail. His appearance is rugged and battle-ready, reflecting his dwarven heritage. He is often seen in the company of the fellowship, standing out due to his distinctive armor and robust physical presence in both group shots and combat-ready stances.",
+   "after": "A stout dwarf warrior with a thick, long reddish-brown beard. He is heavily armored and dark, textured chainmail. His appearance is rugged and battle-ready, reflecting his dwarven heritage.",
+   "lost_sex_and_age": false,
+   "chars_before": 392,
+   "chars_after": 189
+  },
+  {
+   "film": "lotr_fellowship_khazaddum",
+   "name": "legolas",
+   "design": null,
+   "before": "An elegant elf with long blonde hair and pointed ears. He is dressed in refined, elven-style clothing, often seen in a brown velvet tunic or coat over a light-colored shirt. His appearance is graceful and agile, contrasting with the ruggedness of the human and dwarf members of the fellowship. He maintains a composed and watchful demeanor, often seen traveling with the group through various terrains.",
+   "after": "An elegant elf with long blonde hair and pointed ears. He is dressed in refined, elven-style clothing. His appearance is graceful and agile, contrasting with the ruggedness of the human and dwarf members of the fellowship. He maintains a composed with the group through various terrains.",
+   "lost_sex_and_age": false,
+   "chars_before": 402,
+   "chars_after": 287
+  },
+  {
+   "film": "lotr_fellowship_khazaddum",
+   "name": "arwen",
+   "design": null,
+   "before": "A beautiful female elf with long, dark hair and a silver tiara. She wears an ornate, patterned gown and a delicate metal circlet. Her appearance is ethereal and graceful, often seen standing in formal lines or flanked by other elves. She carries an air of nobility and serenity, with her attire reflecting the high culture and timeless beauty of the elven people.",
+   "after": "A beautiful female elf with long, dark hair and a silver tiara. She wears an ornate, patterned gown and a delicate metal circlet. Her appearance is ethereal and graceful. She carries an air of nobility and serenity, with her attire reflecting the high culture and timeless beauty of the elven people.",
+   "lost_sex_and_age": false,
+   "chars_before": 363,
+   "chars_after": 300
+  },
+  {
+   "film": "lotr_fellowship_khazaddum",
+   "name": "pippin",
+   "design": null,
+   "before": "Pippin is a young, male hobbit with a fair complexion and a youthful, mischievous expression. He has a mop of curly, chestnut-brown hair and bright, inquisitive eyes. He typically wears traditional hobbit attire: a simple linen shirt, a woolen waistcoat, knee-length breeches, and a sturdy, earth-toned cloak fastened with a brooch. His appearance reflects his adventurous spirit, often appearing slightly disheveled yet resilient as he journeys alongside his companions through the rugged wilderness.",
+   "after": "Pippin is a young, male hobbit with a fair complexion. He has a mop of curly, chestnut-brown hair and bright, inquisitive eyes. His appearance reflects his adventurous spirit, often appearing slightly disheveled yet resilient as he journeys alongside his companions through the rugged wilderness.",
+   "lost_sex_and_age": false,
+   "chars_before": 501,
+   "chars_after": 296
+  },
+  {
+   "film": "lotr_fellowship_khazaddum",
+   "name": "merry",
+   "design": null,
+   "before": "Merry is a young adult male hobbit with a fair, sun-kissed complexion and a friendly, expressive face. He has a mop of curly, light-brown hair and bright, inquisitive eyes. In his travels, he wears practical, rustic attire suited for the road: a sturdy linen shirt, a woolen waistcoat, and a heavy, earth-toned cloak fastened with a simple brooch. His appearance reflects his resilient spirit, blending the modest comfort of the Shire with the rugged necessities of adventure.",
+   "after": "Merry is a young adult male hobbit with a fair, sun-kissed complexion and a friendly, expressive face. He has a mop of curly, light-brown hair and bright, inquisitive eyes. His appearance reflects his resilient spirit, blending the modest comfort of the Shire with the rugged necessities of adventure.",
+   "lost_sex_and_age": false,
+   "chars_before": 476,
+   "chars_after": 301
+  },
+  {
+   "film": "lotr_moria",
+   "name": "frodo",
+   "design": null,
+   "before": "A young hobbit with curly brown hair and blue eyes. He often wears a dark green hooded cloak. His expressions frequently convey concern, apprehension, or seriousness.",
+   "after": "A young hobbit with curly brown hair and blue eyes.",
+   "lost_sex_and_age": false,
+   "chars_before": 166,
+   "chars_after": 51
+  },
+  {
+   "film": "lotr_moria",
+   "name": "gandalf",
+   "design": null,
+   "before": "Gandalf is an elderly, male wizard with a long, flowing grey or white beard and matching hair. His skin tone is fair, and his eyes are often described as bright and piercing. He typically wears simple, dark, rough robes, sometimes with a pointed hat and a staff. He is a figure of wisdom and authority, often appearing pensive or stern.",
+   "after": "Gandalf is an elderly, male wizard with a long, flowing grey or white beard and matching hair. His skin tone is fair, and his eyes are often described as bright and piercing. He is a figure of wisdom and authority, often appearing pensive or stern.",
+   "lost_sex_and_age": false,
+   "chars_before": 336,
+   "chars_after": 248
+  },
+  {
+   "film": "phantom_podrace",
+   "name": "qui_gon_jinn",
+   "design": null,
+   "before": "A human male, appearing middle-aged, with long brown hair often pulled back and a goatee. He typically wears a grey or brown robe. He has a thoughtful demeanor and is often seen observing or listening intently.",
+   "after": "A human male, appearing middle-aged, with long brown hair often pulled back and a goatee.",
+   "lost_sex_and_age": false,
+   "chars_before": 210,
+   "chars_after": 89
+  },
+  {
+   "film": "phantom_podrace",
+   "name": "anakin_skywalker",
+   "design": null,
+   "before": "A young human male, appearing to be a child or early adolescent, with blonde hair. He is often seen wearing a tan or light brown tunic and is associated with futuristic vehicles, sometimes piloting them.",
+   "after": "A young human male, appearing to be a child or early adolescent, with blonde hair.",
+   "lost_sex_and_age": false,
+   "chars_before": 203,
+   "chars_after": 82
+  },
+  {
+   "film": "phantom_podrace",
+   "name": "jar_jar_binks",
+   "design": null,
+   "before": "An alien character, appearing in a shot with other named characters. He is described as being on the left side of the frame in a foreground group.",
+   "after": "An alien character, appearing in a shot with other named characters.",
+   "lost_sex_and_age": false,
+   "chars_before": 146,
+   "chars_after": 68
+  },
+  {
+   "film": "phantom_podrace",
+   "name": "padme_amidala",
+   "design": null,
+   "before": "A human female, appearing in a shot with other named characters. She is described as being on the right side of the frame in a foreground group, alongside a handmaiden.",
+   "after": "A human female, appearing in a shot with other named characters.",
+   "lost_sex_and_age": false,
+   "chars_before": 168,
+   "chars_after": 64
+  },
+  {
+   "film": "seinfeld_s01e03",
+   "name": "jerry_seinfeld",
+   "design": null,
+   "before": "A male stand-up comedian with dark, wavy hair. He is typically seen wearing patterned blazers, light-colored shirts, and geometric-patterned ties while performing on stage. In other contexts, he is seen in casual attire like a black jacket over a grey t-shirt or a tan suede jacket over a dark shirt. He has a lean build and is often portrayed in professional or casual settings, sometimes appearing in hallways or social environments.",
+   "after": "A male stand-up comedian with dark, wavy hair. He has a lean build and is often portrayed in professional or casual settings, sometimes appearing in hallways or social environments.",
+   "lost_sex_and_age": false,
+   "chars_before": 435,
+   "chars_after": 181
+  },
+  {
+   "film": "seinfeld_s01e03",
+   "name": "george_costanza",
+   "design": null,
+   "before": "A middle-aged male with thinning hair and glasses. He is often seen wearing business-casual attire, typically a brown tweed or blazer over a dark sweater and a white collared shirt. He is portrayed as having a somewhat anxious or serious demeanor, often found in professional settings, hallways, or social situations alongside his peers.",
+   "after": "A middle-aged male with thinning hair and glasses.",
+   "lost_sex_and_age": false,
+   "chars_before": 337,
+   "chars_after": 50
+  },
+  {
+   "film": "seinfeld_s01e03",
+   "name": "cosmo_kramer",
+   "design": null,
+   "before": "A tall, lean male with distinctive, voluminous dark curly hair. He is frequently seen wearing a red or maroon button-down shirt paired with blue jeans. He has a high-energy presence and is often observed in domestic settings, such as an apartment or bedroom, sometimes interacting with others or sitting in chairs with his feet propped up.",
+   "after": "A tall, lean male with distinctive, voluminous dark curly hair. He has a high-energy presence and is often observed in domestic settings, such as an apartment or bedroom, sometimes interacting with others or sitting in chairs with his feet propped up.",
+   "lost_sex_and_age": false,
+   "chars_before": 339,
+   "chars_after": 251
+  },
+  {
+   "film": "seinfeld_s01e03",
+   "name": "elaine_benes",
+   "design": null,
+   "before": "A woman with dark, voluminous curly hair, often styled in a ponytail or updo. She is typically dressed in professional or smart-casual attire, such as tan or brown blazers over white collared shirts or blouses. She is frequently seen in video rental stores, restaurants, or vehicles, often holding items like VHS tapes or engaging in conversation with a warm, expressive demeanor.",
+   "after": "A woman with dark, voluminous curly hair, often styled in a ponytail or updo.",
+   "lost_sex_and_age": false,
+   "chars_before": 380,
+   "chars_after": 77
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "luke_skywalker",
+   "design": null,
+   "before": "A young Caucasian male, approximately 19-23 years old, with fair skin, light brown hair cut short and slightly tousled, and blue eyes. He has a youthful, somewhat angular face shape with a prominent brow and a straight nose. His jawline is defined but not overly broad. He typically has a clean-shaven appearance.",
+   "after": "A young Caucasian male, approximately 19-23 years old, with fair skin, light brown hair cut short and slightly tousled, and blue eyes. He has a youthful, somewhat face shape with a prominent brow and a straight nose. His jawline is defined but not overly broad. He typically has a clean-shaven appearance.",
+   "lost_sex_and_age": false,
+   "chars_before": 313,
+   "chars_after": 305
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "han_solo",
+   "design": null,
+   "before": "A Caucasian male, appearing to be in his late 20s to early 30s, with medium skin tone, dark brown hair cut short and slightly messy, and brown eyes. He has a rugged, somewhat angular face with a strong jawline, a straight nose, and often a slight smirk or determined expression. He typically has a clean-shaven appearance.",
+   "after": "A Caucasian male, appearing to be in his late 20s to early 30s, with medium skin tone, dark brown hair cut short and slightly messy, and brown eyes. He has a rugged, somewhat face with a strong jawline, a straight nose. He typically has a clean-shaven appearance.",
+   "lost_sex_and_age": false,
+   "chars_before": 322,
+   "chars_after": 263
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "princess_leia_organa",
+   "design": null,
+   "before": "A young Caucasian female, approximately 19-23 years old, with fair skin, brown eyes, and dark brown hair typically styled in a prominent bun on each side of her head. She has a relatively symmetrical face with a straight nose, defined cheekbones, and a determined or concerned expression. Her brow is usually smooth.",
+   "after": "A young Caucasian female, approximately 19-23 years old, with fair skin, brown eyes, and dark brown hair typically styled in a prominent bun on each side of her head. She has a relatively symmetrical face with a straight nose, defined cheekbones. Her brow is usually smooth.",
+   "lost_sex_and_age": false,
+   "chars_before": 316,
+   "chars_after": 274
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "grand_moff_tarkin",
+   "design": null,
+   "before": "An older Caucasian male with pale skin, sharp, severe features, and a stern expression. He has thinning grey hair, receding at the temples, and piercing eyes. His face is angular with a strong jawline and prominent cheekbones. He has a slender build and typically wears a dark grey Imperial uniform with visible rank insignia and medals.",
+   "after": "An older Caucasian male with pale skin, severe features. He has thinning grey hair, receding at the temples, and piercing eyes. His face is angular with a strong jawline and prominent cheekbones. He has a slender build with visible rank insignia and medals.",
+   "lost_sex_and_age": false,
+   "chars_before": 337,
+   "chars_after": 257
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "obi_wan_ben_kenobi",
+   "design": null,
+   "before": "An older Caucasian male with fair skin, a prominent white beard and mustache, and thinning white hair. He has kind, deep-set blue eyes and a generally gentle, wise expression. His face is lined with age, particularly around the eyes and mouth. He has a medium build and typically wears simple, light-colored robes.",
+   "after": "An older Caucasian male with fair skin, a prominent white beard and mustache, and thinning white hair. He has kind, deep-set blue eyes. His face is lined with age, particularly around the eyes and mouth. He has a medium build.",
+   "lost_sex_and_age": false,
+   "chars_before": 314,
+   "chars_after": 226
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "chewbacca",
+   "design": null,
+   "before": "A tall, bipedal alien creature covered in thick, shaggy, reddish-brown fur. It has a broad, somewhat flattened face with large, dark eyes, a prominent snout, and a wide mouth that often reveals sharp teeth. Its body is robust and muscular, and it typically wears a bandolier across its chest.",
+   "after": "A tall, bipedal alien creature covered in thick, shaggy, reddish-brown fur. It has a broad, somewhat flattened face with large, dark eyes, a prominent snout, and a wide mouth that often reveals teeth. Its body is robust and muscular, and it typically wears a bandolier across its chest.",
+   "lost_sex_and_age": false,
+   "chars_before": 292,
+   "chars_after": 286
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "darth_vader",
+   "design": null,
+   "before": "A tall, imposing figure encased in a black, life-support suit and helmet. The helmet is smooth and featureless except for a prominent breathing apparatus grille at the front and a distinctively shaped dome. The suit is segmented and armored, with a flowing black cape. The figure is entirely encased, with no visible skin or features.",
+   "after": "A tall, imposing figure encased in a black, life-support suit. The suit is segmented and armored, with a flowing black cape. The figure is entirely encased, with no visible skin or features.",
+   "lost_sex_and_age": false,
+   "chars_before": 334,
+   "chars_after": 190
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "uncle_owen",
+   "design": null,
+   "before": "A middle-aged Caucasian male, approximately 40-50 years old, with fair skin, brown eyes, and short brown hair. He has a weathered face with a somewhat square jaw and a generally unremarkable, working-class appearance. His brow is often set in a neutral or slightly concerned expression.",
+   "after": "A middle-aged Caucasian male, approximately 40-50 years old, with fair skin, brown eyes, and short brown hair. He has a weathered face with a somewhat square jaw and a generally unremarkable, working-class appearance.",
+   "lost_sex_and_age": false,
+   "chars_before": 286,
+   "chars_after": 217
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "aunt_beru",
+   "design": null,
+   "before": "A middle-aged Caucasian female, approximately 40-50 years old, with fair skin, brown eyes, and shoulder-length brown hair, often pulled back. She has a soft, rounded face with a gentle expression, a straight nose, and a relatively smooth brow. Her features suggest a kind and nurturing demeanor.",
+   "after": "A middle-aged Caucasian female, approximately 40-50 years old, with fair skin, brown eyes, and shoulder-length brown hair, often pulled back. She has a soft, rounded face, a straight nose, and a relatively smooth brow. Her features suggest a kind.",
+   "lost_sex_and_age": false,
+   "chars_before": 295,
+   "chars_after": 247
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "chief_jawa",
+   "design": null,
+   "before": "A small, diminutive alien creature, typically wearing a hooded brown robe that obscures most of its body. Its face is hidden within the hood, with only two glowing orange eyes visible. Its hands are small and claw-like. They are known for their scavenging and bartering.",
+   "after": "Its hands are small and claw-like. They are known for their scavenging and bartering.",
+   "lost_sex_and_age": false,
+   "chars_before": 270,
+   "chars_after": 85
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "general_dodonna",
+   "design": null,
+   "before": "A middle-aged to older Caucasian male with short, grey hair and a stern, focused expression. He has a strong jawline and deep-set eyes. He has a stocky build and typically wears a military uniform, often with a white vest or harness over a darker shirt.",
+   "after": "A middle-aged to older Caucasian male with short, grey hair. He has a strong jawline and deep-set eyes. He has a stocky build, often.",
+   "lost_sex_and_age": false,
+   "chars_before": 253,
+   "chars_after": 133
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "red_leader",
+   "design": null,
+   "before": "A human male, appearing to be in his late 20s or early 30s. He has fair skin, short brown hair, and blue eyes. His build is average. His face is somewhat angular with a straight nose and a defined jawline. He has a determined and focused expression.",
+   "after": "A human male, appearing to be in his late 20s or early 30s. He has fair skin, short brown hair, and blue eyes. His build is average. His face is somewhat angular with a straight nose and a defined jawline. He has a determined.",
+   "lost_sex_and_age": false,
+   "chars_before": 249,
+   "chars_after": 226
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "red_two",
+   "design": null,
+   "before": "A Caucasian male, appearing to be in his mid-20s, with fair skin, short brown hair, and blue eyes. He has a youthful, somewhat angular face with a prominent brow, a straight nose, and a defined jawline. He typically wears a pilot's helmet and flight suit.",
+   "after": "A Caucasian male, appearing to be in his mid-20s, with fair skin, short brown hair, and blue eyes. He has a youthful, somewhat face with a prominent brow, a straight nose, and a defined jawline.",
+   "lost_sex_and_age": false,
+   "chars_before": 255,
+   "chars_after": 194
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "red_three",
+   "design": null,
+   "before": "A Caucasian male, appearing to be in his mid-20s, with fair skin, short brown hair, and blue eyes. He has a youthful, somewhat angular face with a prominent brow, a straight nose, and a defined jawline. He typically wears a pilot's helmet and flight suit.",
+   "after": "A Caucasian male, appearing to be in his mid-20s, with fair skin, short brown hair, and blue eyes. He has a youthful, somewhat face with a prominent brow, a straight nose, and a defined jawline.",
+   "lost_sex_and_age": false,
+   "chars_before": 255,
+   "chars_after": 194
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "red_four",
+   "design": null,
+   "before": "A human male, appearing to be in his late 20s or early 30s. He has fair skin, short blond hair, and blue eyes. His build is average. His face is somewhat angular with a straight nose and a defined jawline. He has a focused and determined expression.",
+   "after": "A human male, appearing to be in his late 20s or early 30s. He has fair skin, short blond hair, and blue eyes. His build is average. His face is somewhat angular with a straight nose and a defined jawline. He has a focused.",
+   "lost_sex_and_age": false,
+   "chars_before": 249,
+   "chars_after": 223
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "red_six",
+   "design": null,
+   "before": "A human male, appearing to be in his late 20s or early 30s. He has fair skin, short brown hair, and blue eyes. His build is average. His face is somewhat angular with a straight nose and a defined jawline. He has a focused and determined expression.",
+   "after": "A human male, appearing to be in his late 20s or early 30s. He has fair skin, short brown hair, and blue eyes. His build is average. His face is somewhat angular with a straight nose and a defined jawline. He has a focused.",
+   "lost_sex_and_age": false,
+   "chars_before": 249,
+   "chars_after": 223
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "gold_leader",
+   "design": null,
+   "before": "A human male, appearing to be in his late 20s or early 30s. He has fair skin, short brown hair, and blue eyes. His build is average. His face is somewhat angular with a straight nose and a defined jawline. He has a focused and determined expression.",
+   "after": "A human male, appearing to be in his late 20s or early 30s. He has fair skin, short brown hair, and blue eyes. His build is average. His face is somewhat angular with a straight nose and a defined jawline. He has a focused.",
+   "lost_sex_and_age": false,
+   "chars_before": 249,
+   "chars_after": 223
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "gold_two",
+   "design": null,
+   "before": "A Caucasian male, appearing to be in his mid-20s, with fair skin, short brown hair, and blue eyes. He has a youthful, somewhat angular face with a prominent brow, a straight nose, and a defined jawline. He typically wears a pilot's helmet and flight suit.",
+   "after": "A Caucasian male, appearing to be in his mid-20s, with fair skin, short brown hair, and blue eyes. He has a youthful, somewhat face with a prominent brow, a straight nose, and a defined jawline.",
+   "lost_sex_and_age": false,
+   "chars_before": 255,
+   "chars_after": 194
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "gold_five",
+   "design": null,
+   "before": "A Caucasian male, appearing to be in his mid-20s, with fair skin, short brown hair, and blue eyes. He has a youthful, somewhat angular face with a prominent brow, a straight nose, and a defined jawline. He typically wears a pilot's helmet and flight suit.",
+   "after": "A Caucasian male, appearing to be in his mid-20s, with fair skin, short brown hair, and blue eyes. He has a youthful, somewhat face with a prominent brow, a straight nose, and a defined jawline.",
+   "lost_sex_and_age": false,
+   "chars_before": 255,
+   "chars_after": 194
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "general_taggi",
+   "design": null,
+   "before": "A middle-aged human male, appearing to be in his 50s. He has fair skin, short gray hair, and brown eyes. His build is stocky. His face is broad with a prominent brow, a somewhat bulbous nose, and a firm jaw. He has a stern and authoritative demeanor.",
+   "after": "A middle-aged human male, appearing to be in his 50s. He has fair skin, short gray hair, and brown eyes. His build is stocky. His face is broad with a prominent brow, a somewhat bulbous nose, and a firm jaw. He has a stern.",
+   "lost_sex_and_age": false,
+   "chars_before": 250,
+   "chars_after": 223
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "general_motti",
+   "design": null,
+   "before": "A middle-aged man with short, slicked-back dark hair and a stern expression. He has a round face with a prominent chin and wears a grey Imperial uniform with a high collar. He often appears to be in a position of authority during Imperial meetings.",
+   "after": "A middle-aged man with short, slicked-back dark hair. He has a round face with a prominent chin. He often appears to be in a position of authority during Imperial meetings.",
+   "lost_sex_and_age": false,
+   "chars_before": 248,
+   "chars_after": 172
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "commander_1",
+   "design": null,
+   "before": "A Caucasian male, appearing to be in his late 30s to early 40s, with fair skin, short brown hair, and blue eyes. He has an angular face with a strong brow, a straight nose, and a defined jawline. He typically wears a uniform and has a serious expression.",
+   "after": "A Caucasian male, appearing to be in his late 30s to early 40s, with fair skin, short brown hair, and blue eyes. He has a face with a strong brow, a straight nose, and a defined jawline.",
+   "lost_sex_and_age": false,
+   "chars_before": 254,
+   "chars_after": 186
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "stormtrooper",
+   "design": null,
+   "before": "A human soldier wearing a distinctive white armored suit and helmet. The helmet is characterized by a T-shaped visor and a black grille. The suit is form-fitting and white, with black accents on the chest and waist. The figure's gender and facial features are completely obscured by the armor.",
+   "after": "A human soldier wearing a distinctive white armored suit. The suit is form-fitting and white, with black accents on the chest and waist. The figure's gender and facial features are completely obscured by the armor.",
+   "lost_sex_and_age": false,
+   "chars_before": 293,
+   "chars_after": 214
+  },
+  {
+   "film": "star_wars_iv_v2",
+   "name": "red_two_wedge_antilles",
+   "design": null,
+   "before": "A young man, appearing to be in his early 20s, with short brown hair and blue eyes. He wears a white Rebel pilot's flight suit with orange accents and a helmet. His facial features are youthful and somewhat angular, with a straight nose and defined jawline.",
+   "after": "A young man, appearing to be in his early 20s, with short brown hair and blue eyes. He wears a white Rebel pilot's flight suit with orange accents. His facial features are youthful and somewhat angular, with a straight nose and defined jawline.",
+   "lost_sex_and_age": false,
+   "chars_before": 257,
+   "chars_after": 244
+  },
+  {
+   "film": "sw_r2_leia",
+   "name": "princess_leia_organa",
+   "design": null,
+   "before": "A young woman, appearing as a blue, translucent holographic projection. She is typically depicted wearing her iconic white hooded robe. Her expression is often serious, and she may be seen gesturing or looking around as if searching or conveying information.",
+   "after": "A young woman, appearing as a blue, translucent holographic projection.",
+   "lost_sex_and_age": false,
+   "chars_before": 258,
+   "chars_after": 71
+  },
+  {
+   "film": "sw_r2_leia",
+   "name": "luke_skywalker",
+   "design": null,
+   "before": "A young man with blonde hair and fair skin, typically seen wearing simple tunics, often white. He has a youthful appearance and expressive eyes that convey a range of emotions, from concern to determination, as he navigates his surroundings.",
+   "after": "A young man with blonde hair, often white. He has a youthful appearance and expressive eyes that convey a range of emotions, from concern to determination, as he navigates his surroundings.",
+   "lost_sex_and_age": false,
+   "chars_before": 241,
+   "chars_after": 189
+  },
+  {
+   "film": "probe",
+   "name": "probe0",
+   "design": false,
+   "before": "A tall man in his forties in a black uniform with short dark hair.",
+   "after": "",
+   "lost_sex_and_age": true,
+   "chars_before": 66,
+   "chars_after": 0
+  },
+  {
+   "film": "probe",
+   "name": "probe1",
+   "design": false,
+   "before": "A woman in her thirties wearing a white dress, with long dark hair in two side buns.",
+   "after": "",
+   "lost_sex_and_age": true,
+   "chars_before": 84,
+   "chars_after": 0
+  },
+  {
+   "film": "probe",
+   "name": "probe3",
+   "design": false,
+   "before": "A young man with a lean build. He is often seen in a grey hooded cloak.",
+   "after": "A young man with a lean build.",
+   "lost_sex_and_age": false,
+   "chars_before": 71,
+   "chars_after": 30
+  },
+  {
+   "film": "probe",
+   "name": "probe4",
+   "design": false,
+   "before": "A heavyset man in his sixties with a bald head and a stern expression.",
+   "after": "A heavyset man in his sixties with a bald head.",
+   "lost_sex_and_age": false,
+   "chars_before": 70,
+   "chars_after": 47
+  }
+ ]
+}

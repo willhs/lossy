@@ -209,13 +209,26 @@ _EXPRESSION = re.compile(r"\b(expressions?|gaze|demeanou?r)\b(?!\s+lines)", re.I
 _FRAMES_TALK = re.compile(r"\b(seen|captured|often in|in profile|consistent with|the frames?|this character)\b",
                           re.IGNORECASE)
 _WORN = re.compile(r"\b(helmets?|helmeted|caps?|hats?|hoods?|headsets?|headgear|visors?|goggles|berets?|"
-                   r"uniforms?|robes?|tunics?|dress|shirts?|jackets?|cloaks?|coats?|collars?(?!-)|vests?)\b",
+                   r"uniforms?|robes?|tunics?|dress|shirts?|jackets?|cloaks?|coats?|collars?(?!-)|vests?|"
+                   r"attire|clothing|clothes|outfits?|suits?|spacesuits?|aprons?|blazers?|sweaters?|blouses?|"
+                   r"dressed)\b",
                    re.IGNORECASE)
-_BARE_VERB = re.compile(r"^\s*(appears?|looks?|is|seems?)\s*$", re.IGNORECASE)
-# Clause boundaries: "and"/"with", or a comma that starts a new phrase (not an adjective list).
+# A clause with nothing left to draw: a bare verb ("He is", "appears") or only adverbs ("often").
+_ADVERB = r"(?:typically|often|usually|sometimes|frequently|generally|mostly|always)"
+_BARE_VERB = re.compile(rf"^\s*(?:(?:he|she|they|it)\s+)?(?:(?:appears?|looks?|is|are|seems?)(?:\s+{_ADVERB})*"
+                        rf"|{_ADVERB}(?:\s+{_ADVERB})*)\s*$", re.IGNORECASE)
+# Clause boundaries: "and"/"with", a comma that starts a new phrase (not an adjective list), or
+# clothing hung on a phrase with no comma ("a man in his forties in a black uniform").
 _CLAUSE = re.compile(r"(,?\s+(?:and|with)\s+|,\s+(?=(?:a|an|the|his|her|their|its|visible|often|seen|"
-                     r"consistent|giving|framed|which|wearing|dressed|in)\b))", re.IGNORECASE)
+                     r"consistent|giving|framed|which|wearing|dressed|in|typically|usually|sometimes|"
+                     r"frequently|generally|mostly)\b)|\s+(?=(?:wearing|dressed|in (?:a|an|the))\b))",
+                     re.IGNORECASE)
 _HAS = re.compile(r"^(He|She|They|It) (has|have) ")
+# What starts a new phrase after "and", rather than finishing an adjective pair ("a determined
+# and focused expression" is one phrase, "a firm mouth and a straight nose" two).
+_NOUN_START = re.compile(r"^(?:a|an|the|his|her|their|its|one|two|some|no)\b", re.IGNORECASE)
+_PREDICATE_START = re.compile(r"^(?:he|she|they|it|is|are|was|were|has|have|wears?|appears?|seems?|looks?|"
+                              r"typically|often|usually|sometimes|frequently|generally|mostly)\b", re.IGNORECASE)
 # The spec's caricature intensifiers that delete cleanly as words; adverbs keep the comma
 # before them ("pale, very thin" -> "pale, thin"), adjectives take it ("high, sharp
 # cheekbones" -> "high cheekbones").
@@ -237,10 +250,24 @@ def _breaks_rule(clause: str) -> bool:
 def _clean_sentence(sentence: str) -> str:
     body, end = (sentence[:-1], sentence[-1]) if sentence[-1:] in ".!?" else (sentence, ".")
     parts = _CLAUSE.split(body)
-    clauses, seps = parts[0::2], [""] + parts[1::2]
+    clauses, seps = [parts[0]], [""]
+    for sep, clause in zip(parts[1::2], parts[2::2]):
+        # A bare "and" inside one phrase ("a determined and focused expression") is not a
+        # boundary: split there, the rule word takes only its own half and leaves
+        # "He has a determined." behind.
+        if sep.strip().lower() == "and" and not (_NOUN_START.match(clause) or _PREDICATE_START.match(clause)):
+            clauses[-1] += sep + clause
+        else:
+            clauses.append(clause)
+            seps.append(sep)
     bad = [_breaks_rule(c) for c in clauses]
     if not any(bad):
         return sentence
+    # A comma phrase that is not a noun phrase hangs on the one before it ("tunics, often
+    # white"): it goes with a dropped one, or it would attach to the wrong thing.
+    for k in range(1, len(clauses)):
+        if bad[k - 1] and not bad[k] and seps[k].strip() == "," and not _NOUN_START.match(clauses[k]):
+            bad[k] = True
     kept = [k for k in range(1, len(clauses)) if not bad[k]]
     if not bad[0]:
         # "a man with <bad> and <good>": the good one takes over the dropped "with".
@@ -249,13 +276,15 @@ def _clean_sentence(sentence: str) -> str:
                 seps[k] = seps[k - 1]
         return clauses[0] + "".join(seps[k] + clauses[k] for k in kept) + end
     has = _HAS.match(clauses[0])
-    if not has or not kept:
-        return ""   # the main clause breaks a rule: the sentence goes
+    if not has or not kept or _PREDICATE_START.match(clauses[kept[0]]):
+        return ""   # the main clause breaks a rule (and nothing he "has" is left): the sentence goes
     # "He has <a fixed expression> with <a firm mouth> and <...>": keep what he has.
     return has.group(0) + clauses[kept[0]] + "".join(seps[k] + clauses[k] for k in kept[1:]) + end
 
 
 def _drop_caricature(text: str) -> str:
+    # A degree word goes with the intensifier it grades: "a somewhat angular face" -> "a face".
+    text = re.sub(rf"\b(?:somewhat|slightly|rather|quite|fairly)\s+(?={_ADJ}\b)", "", text, flags=re.IGNORECASE)
     text = _CARICATURE_PAIR.sub("", _CARICATURE_ADVERB.sub("", text))
     text = _CARICATURE_ADJ.sub(lambda m: ", " if m.group(1) and "," in m.group(3) else
                                (" " if m.group(1) else ""), text)
