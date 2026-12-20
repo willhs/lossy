@@ -310,6 +310,16 @@ def test_a_costume_log_from_the_old_scene_grid_starts_over(tmp_path):
      "A tall man in his forties with short dark hair."),
     ("A woman in her thirties wearing a white dress, with long dark hair in two side buns.",
      "A woman in her thirties, with long dark hair in two side buns."),
+    # the no-comma clothing split leaves no verb without its complement
+    ("A real man. His brow is often set in a neutral or slightly concerned expression.", "A real man."),
+    ("A real woman. She is typically depicted wearing her white hooded robe.", "A real woman."),
+    ("A tall, imposing figure encased in a black, life-support suit and helmet.", "A tall, imposing figure."),
+    ("A man with curly dark hair, typically dressed in a professional manner.", "A man with curly dark hair."),
+    ("A tall man clad in a black uniform with short hair.", "A tall man with short hair."),
+    ("The figure is entirely encased, with no visible skin.", "The figure is entirely encased, with no visible skin."),
+    # dropping a "but" clause does not cut the list before it in half
+    ("Its age, hair, and eye color are not specified, but its attire indicates a chef.",
+     "Its age, hair, and eye color are not specified."),
 ])
 def test_clean_person_block(block, cleaned):
     assert es.clean_person_block(block) == cleaned

@@ -191,10 +191,10 @@
    "name": "office_manager",
    "design": null,
    "before": "A man with curly dark hair, typically dressed in a professional manner, often wearing a light-colored dress shirt, a patterned yellow tie, and purple suspenders. He is frequently seen sitting at an office desk, writing or working on documents, and maintains a formal, composed demeanor while interacting with others in the office environment.",
-   "after": "A man with curly dark hair in a professional manner, a patterned yellow tie, and purple suspenders.",
+   "after": "A man with curly dark hair, a patterned yellow tie, and purple suspenders.",
    "lost_sex_and_age": false,
    "chars_before": 342,
-   "chars_after": 99
+   "chars_after": 74
   },
   {
    "film": "curb_s01e01",
@@ -241,10 +241,10 @@
    "name": "rabbit",
    "design": null,
    "before": "The Rabbit is an anthropomorphic character. In Shot 7, it wears a chef's coat and an orange bandana. In Shot 10, it sports a yellow cardigan, red scarf, and striped shirt, holding a knife. In Shots 17 and 18, the Rabbit is part of a group of various anthropomorphic animals, suggesting a community setting. Its age, gender, skin tone, hair, and eye color are not specified, but its attire indicates a role in either culinary or perhaps a more formal, possibly scientific or investigative, context.",
-   "after": "The Rabbit is an anthropomorphic character. In Shot 10, it sports a yellow cardigan, red scarf. In Shots 17 and 18, the Rabbit is part of a group of various anthropomorphic animals, suggesting a community setting. Its age, gender, skin tone, hair.",
+   "after": "The Rabbit is an anthropomorphic character. In Shot 10, it sports a yellow cardigan, red scarf. In Shots 17 and 18, the Rabbit is part of a group of various anthropomorphic animals, suggesting a community setting. Its age, gender, skin tone, hair, and eye color are not specified.",
    "lost_sex_and_age": false,
    "chars_before": 497,
-   "chars_after": 247
+   "chars_after": 280
   },
   {
    "film": "hp_wizard",
@@ -551,20 +551,20 @@
    "name": "darth_vader",
    "design": null,
    "before": "A tall, imposing figure encased in a black, life-support suit and helmet. The helmet is smooth and featureless except for a prominent breathing apparatus grille at the front and a distinctively shaped dome. The suit is segmented and armored, with a flowing black cape. The figure is entirely encased, with no visible skin or features.",
-   "after": "A tall, imposing figure encased. The figure is entirely encased, with no visible skin or features.",
+   "after": "A tall, imposing figure. The figure is entirely encased, with no visible skin or features.",
    "lost_sex_and_age": false,
    "chars_before": 334,
-   "chars_after": 98
+   "chars_after": 90
   },
   {
    "film": "star_wars_iv_v2",
    "name": "uncle_owen",
    "design": null,
    "before": "A middle-aged Caucasian male, approximately 40-50 years old, with fair skin, brown eyes, and short brown hair. He has a weathered face with a somewhat square jaw and a generally unremarkable, working-class appearance. His brow is often set in a neutral or slightly concerned expression.",
-   "after": "A middle-aged Caucasian male, approximately 40-50 years old, with fair skin, brown eyes, and short brown hair. He has a weathered face with a somewhat square jaw and a generally unremarkable, working-class appearance. His brow is often set.",
+   "after": "A middle-aged Caucasian male, approximately 40-50 years old, with fair skin, brown eyes, and short brown hair. He has a weathered face with a somewhat square jaw and a generally unremarkable, working-class appearance.",
    "lost_sex_and_age": false,
    "chars_before": 286,
-   "chars_after": 240
+   "chars_after": 217
   },
   {
    "film": "star_wars_iv_v2",
@@ -731,10 +731,10 @@
    "name": "princess_leia_organa",
    "design": null,
    "before": "A young woman, appearing as a blue, translucent holographic projection. She is typically depicted wearing her iconic white hooded robe. Her expression is often serious, and she may be seen gesturing or looking around as if searching or conveying information.",
-   "after": "A young woman, appearing as a blue, translucent holographic projection. She is typically depicted.",
+   "after": "A young woman, appearing as a blue, translucent holographic projection.",
    "lost_sex_and_age": false,
    "chars_before": 258,
-   "chars_after": 98
+   "chars_after": 71
   },
   {
    "film": "sw_r2_leia",

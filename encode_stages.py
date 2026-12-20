@@ -217,12 +217,16 @@ _WORN = re.compile(r"\b(helmets?|helmeted|caps?|hats?|hoods?|headsets?|headgear|
 _ADVERB = r"(?:typically|often|usually|sometimes|frequently|generally|mostly|always)"
 _BARE_VERB = re.compile(rf"^\s*(?:(?:he|she|they|it)\s+)?(?:(?:appears?|looks?|is|are|seems?)(?:\s+{_ADVERB})*"
                         rf"|{_ADVERB}(?:\s+{_ADVERB})*)\s*$", re.IGNORECASE)
-# Clause boundaries: "and"/"with", a comma that starts a new phrase (not an adjective list), or
-# clothing hung on a phrase with no comma ("a man in his forties in a black uniform").
-_CLAUSE = re.compile(r"(,?\s+(?:and|with)\s+|,\s+(?=(?:a|an|the|his|her|their|its|visible|often|seen|"
-                     r"consistent|giving|framed|which|wearing|dressed|in|typically|usually|sometimes|"
-                     r"frequently|generally|mostly)\b)|\s+(?=(?:wearing|dressed|in (?:a|an|the))\b))",
+# Clause boundaries: "and"/"with", ", but", a comma that starts a new phrase (not an adjective
+# list), or clothing hung on a phrase with no comma ("a man in his forties in a black uniform").
+_CLAUSE = re.compile(r"(,?\s+(?:and|with)\s+|,\s+but\s+|,\s+(?=(?:a|an|the|his|her|their|its|visible|"
+                     r"often|seen|consistent|giving|framed|which|wearing|dressed|in|typically|usually|"
+                     r"sometimes|frequently|generally|mostly)\b)|"
+                     r"\s+(?=(?:wearing|dressed|clad in|encased in|in (?:a|an|the))\b))",
                      re.IGNORECASE)
+# A clause ending so needs what follows it: no split without a comma there ("is often set | in a
+# neutral expression" would leave "His brow is often set.").
+_DANGLING = re.compile(r"\b(?:is|are|set|shown|depicted|portrayed|dressed|clad|encased)$", re.IGNORECASE)
 _HAS = re.compile(r"^(He|She|They|It) (has|have) ")
 # What starts a new phrase after "and", rather than finishing an adjective pair ("a determined
 # and focused expression" is one phrase, "a firm mouth and a straight nose" two).
@@ -255,7 +259,9 @@ def _clean_sentence(sentence: str) -> str:
         # A bare "and" inside one phrase ("a determined and focused expression") is not a
         # boundary: split there, the rule word takes only its own half and leaves
         # "He has a determined." behind.
-        if sep.strip().lower() == "and" and not (_NOUN_START.match(clause) or _PREDICATE_START.match(clause)):
+        one_phrase = sep.strip().lower() == "and" and not (
+            _NOUN_START.match(clause) or _PREDICATE_START.match(clause))
+        if one_phrase or (not sep.strip() and _DANGLING.search(clauses[-1])):
             clauses[-1] += sep + clause
         else:
             clauses.append(clause)

@@ -30,7 +30,12 @@ None of the reviewed commits has an SW4-specific rule; film names only appear in
    skin, typically seen wearing simple tunics, often white" became "blonde hair, often white".
    Two lead sentences were dropped whole, taking the sex and age with them. Sex and age matter
    beyond the block: `voice_casting.speaker_sex` and stage 4's candidate text read them from the
-   **first sentence** (`speaker_voices.traits_of`). After the fix: 0 of 88 broken, 0 leads lost.
+   **first sentence** (`speaker_voices.traits_of`). After the fix: 0 leads lost and the dangling
+   pieces above are gone. The review phase found that the first version of the fix still left some
+   ("His brow is often set.", "She is typically depicted.", "Its age, gender, skin tone, hair.")
+   and fixed those too. A few awkward joins remain, all from the older "with" rescue ("lawyer with
+   colleagues", "carries a pack with a pipe", the Mole's "In various scenes with ...", "The figure
+   is entirely, with no visible skin").
    On v7's 12 real identity blocks (0052's offline set) the fixed cleaner gives the same output
    as before, character for character.
 2. **Stage 3 hid errors in its own supervised pass** (fixed). `run_stage3` wrapped both the
@@ -57,9 +62,10 @@ Each finding is tagged [verified] (run or read in code here), [inferred] or [not
 ### Stage 3 dialogue rule (7651fdb, 1daeb8d)
 
 - **Works on SW4** [verified]. On v2's cached `shots.json` with live TMDB credits, the rule
-  matches 15 credited names, all spoken while the character is on screen or on the radio (Uncle
-  Owen 302/303/309/616/617, Gold Leader, Gold Five...). The v2 roster already has all of them,
-  so it adds nothing there. On v3's roster it adds Owen, Gold Leader and Gold Five (0052
+  matches 15 credited names, all real people in the story (Uncle Owen 302/303/309/616/617, Gold
+  Leader, Gold Five...). Not every matched shot shows them: on 84 C-3PO calls for R2-D2, and on
+  535 Obi-Wan talks about Vader. The v2 roster already has all 15, so it adds nothing there (the
+  rule never grows an existing entry). On v3's roster it adds Owen, Gold Leader and Gold Five (0052
   addendum). Two shots in `stormtrooper`'s spoken list, 1100 and 1100, are the same shot
   (duplicate lines). That is harmless because stub shots are `sorted(set(...))`.
 - **Adds people who are only talked about** [verified, other film]. LOTR Moria: Gandalf talks
@@ -102,6 +108,8 @@ in `encode_stages.py`:
 - A dropped "He has ..." main clause rescues the rest only when what is left is a thing he has,
   not a predicate ("is frequently observed").
 - A degree word goes with the intensifier it grades ("somewhat angular" -> nothing).
+- No split without a comma after a word that needs what follows ("is often set | in a ...").
+- A ", but" clause is its own clause, so dropping it does not cut the list before it.
 - Clothing hung on a lead sentence without a comma splits off ("a man in his forties in a black
   uniform", "a woman in her thirties wearing a white dress").
 - More clothing nouns are covered: attire, clothing, suit, outfit, apron, blazer, sweater,
