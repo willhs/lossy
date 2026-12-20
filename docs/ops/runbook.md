@@ -64,4 +64,4 @@ pod lifecycle handling in `runpod_pod.RunPodSession`:
 
 - **AI Studio 429s** — If the AI Studio key hits project-wide per-minute/region limits, route encode/voice-casting calls through Vertex AI on the same GCP project:
   `LOSSY_GEMINI_BACKEND=vertex LOSSY_ENCODE_MODEL=gemini-3.1-flash-lite`
-- **1Password secrets** — Plaintext `.env` is retired in favour of `.env.tpl` (`op://proj-lossy/...`). Run CLI commands with `op run --env-file .env.tpl -- <cmd>` (or `op-scope lossy -- <cmd>` interactively). Inside Manager jobs with `secrets=true`, verify availability without printing keys via `config.load_env()`.
+- **1Password secrets** — Plaintext `.env` is retired in favour of `.env.tpl` (`op://proj-lossy/...`). Run CLI commands with `uv run python tools/with_keys.py <cmd>`, and check availability (no values printed) with `uv run python tools/with_keys.py --check`. A `config.load_env()` check prints "no key" in a `secrets=true` job even when the keys are available. Details: "Secrets" in `.gent/rules.md`.
