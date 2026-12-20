@@ -206,10 +206,10 @@ def identity_shots(name: str, cast: dict[int, list[str]], shots_by_index: dict, 
 # and talk about the frames ("is seen", "is captured") is text a video model cannot draw.
 # The spec asks for none of it; this is the deterministic backstop, per clause.
 _EXPRESSION = re.compile(r"\b(expressions?|gaze|demeanou?r)\b(?!\s+lines)", re.IGNORECASE)
-_FRAMES_TALK = re.compile(r"\b(is seen|seen with|seen in|is captured|captured with|often in|in profile|"
-                          r"consistent with|the frames?|this character)\b", re.IGNORECASE)
+_FRAMES_TALK = re.compile(r"\b(seen|captured|often in|in profile|consistent with|the frames?|this character)\b",
+                          re.IGNORECASE)
 _WORN = re.compile(r"\b(helmets?|helmeted|caps?|hats?|hoods?|headsets?|headgear|visors?|goggles|berets?|"
-                   r"uniforms?|robes?|tunics?|dress|shirts?|jackets?|cloaks?|coats?|collars?|vests?)\b",
+                   r"uniforms?|robes?|tunics?|dress|shirts?|jackets?|cloaks?|coats?|collars?(?!-)|vests?)\b",
                    re.IGNORECASE)
 _BARE_VERB = re.compile(r"^\s*(appears?|looks?|is|seems?)\s*$", re.IGNORECASE)
 # Clause boundaries: "and"/"with", or a comma that starts a new phrase (not an adjective list).
@@ -243,6 +243,10 @@ def _clean_sentence(sentence: str) -> str:
         return sentence
     kept = [k for k in range(1, len(clauses)) if not bad[k]]
     if not bad[0]:
+        # "a man with <bad> and <good>": the good one takes over the dropped "with".
+        for k in kept:
+            if bad[k - 1] and "with" in seps[k - 1] and "and" in seps[k]:
+                seps[k] = seps[k - 1]
         return clauses[0] + "".join(seps[k] + clauses[k] for k in kept) + end
     has = _HAS.match(clauses[0])
     if not has or not kept:

@@ -69,9 +69,8 @@ and `star_wars_iv_v7/*.json`, read only, copied to the job's `evidence/`.
 ## Phase 1: Frame choice (root cause of the Dodonna/Tarkin and Motti/Red Two blocks)
 
 - [x] Test: `identity_shots` never shows a contested shot when an uncontested one exists, and takes every agreed shot even when fewer than `limit`.
-- [x] Change `identity_shots(name, cast, shots_by_index, limit, text_cast=None, people=None)` to tiered filling: agree -> uncontested -> contested (only if nothing else); solo and close framings first inside a tier.
-- [x] `run_identity` passes `people` (non-design names from stage 3's registry).
-- [x] Run offline on v3 data: Dodonna/Motti/Red Six pick no contested shot.
+- [x] Change `identity_shots` to tiered filling: agree -> uncontested -> contested (only if nothing else); solo and close framings first inside a tier. No `people` argument (see Assumptions: any character contests).
+- [x] Run offline on v3 data: Dodonna/Red Six pick no contested shot (Motti has no other shot, so he is unchanged).
 
 ## Phase 2: Prompt and cleaner
 

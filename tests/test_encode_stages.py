@@ -268,6 +268,10 @@ def test_a_costume_log_from_the_old_scene_grid_starts_over(tmp_path):
     # clothing hung on the lead sentence goes without taking the sex and age with it
     ("A real man, 50s, wearing a uniform.", "A real man, 50s."),
     ("A real man, 50s, in a dark tunic.", "A real man, 50s."),
+    ("A real man with a serious expression and a broad nose.", "A real man with a broad nose."),
+    ("A real man. He is often seen with a slight frown.", "A real man."),
+    ("A real man. He is frequently captured with his mouth open.", "A real man."),
+    ("He has collar-length brown hair and a broad nose.", "He has collar-length brown hair and a broad nose."),
     # talk about the frames, not the person
     ("A real man. He is seen with a neutral expression, often in profile.", "A real man."),
     ("A real man. He is captured with natural skin texture and ordinary facial asymmetries.", "A real man."),
