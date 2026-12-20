@@ -82,6 +82,11 @@ Each finding is tagged [verified] (run or read in code here), [inferred] or [not
 - 1daeb8d's one-shot rescue: the stub merges with the model's one-shot entry and keeps its
   description [verified by its test]. Fine.
 
+### Trial addendum (d4070b6)
+
+Fine. The headline numbers match `0052/trial_score.json` (wrong 38 -> 5, Owen 24 of 36), and the
+eye labels only score the run, they never feed it (ADR 0011) [verified, read].
+
 ### Cast "none of these" (7651fdb)
 
 - The N ids never reach `apply_cast` (`parse_cast_response` maps only registry ids), strangers
@@ -133,7 +138,8 @@ caricature words (research 0028). SW4 has no person this affects.
 
 ### Name strip (6f9b949)
 
-Read, not re-measured (0052 measured 171 -> 81 shots changed, 0 names left). `ordinary_words`
+Not re-measured on v7 (0052 measured 171 -> 81 shots changed, 0 names left). Run over the shot
+text of 12 cached encodes it leaves no bare "'s" [verified, review phase]. `ordinary_words`
 comes from the encode's own lowercase text, so it is not a word list and has no SW4 rule.
 Pre-existing, not from this commit: the credit `Obi-Wan "Ben" Kenobi` splits into the part
 `"Ben"` with its quotes, so a bare "Ben" is never stripped. v7's descriptions are name-free, so
