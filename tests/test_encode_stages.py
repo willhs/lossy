@@ -265,6 +265,9 @@ def test_a_costume_log_from_the_old_scene_grid_starts_over(tmp_path):
      "A real man. His hair is dark and short."),
     ("A real man. His hair is short and dark, visible beneath a military cap.",
      "A real man. His hair is short and dark."),
+    # clothing hung on the lead sentence goes without taking the sex and age with it
+    ("A real man, 50s, wearing a uniform.", "A real man, 50s."),
+    ("A real man, 50s, in a dark tunic.", "A real man, 50s."),
     # talk about the frames, not the person
     ("A real man. He is seen with a neutral expression, often in profile.", "A real man."),
     ("A real man. He is captured with natural skin texture and ordinary facial asymmetries.", "A real man."),
@@ -273,6 +276,12 @@ def test_a_costume_log_from_the_old_scene_grid_starts_over(tmp_path):
     # caricature intensifiers
     ("A real man with very pale skin, high, sharp cheekbones and a sharp, angular jaw.",
      "A real man with pale skin, high cheekbones and a jaw."),
+    # a predicate or paired intensifier must not leave a broken sentence
+    ("His face is angular and thin.", "His face is thin."),
+    ("He has sharp and alert features.", "He has alert features."),
+    ("He is thin and angular.", "He is thin."),
+    ("His jaw is pointed, and his nose is broad.", "His jaw is pointed, and his nose is broad."),
+    ("He has high and sharp cheekbones.", "He has high and sharp cheekbones."),
     # geometry that only looks like a rule word is kept
     ("A real man with fine expression lines and heavy, hooded lids.",
      "A real man with fine expression lines and heavy, hooded lids."),

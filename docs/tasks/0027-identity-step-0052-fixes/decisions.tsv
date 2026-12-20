@@ -8,4 +8,5 @@ when	decision	why	evidence	result
 2026-12-20	Banned words on designs are not a defect; ban scoped to humans	Ban comes from person blocks rendering as cartoons (0028); 'sharp teeth' on a creature is literal; 0052 already listed them under ship-as-is	report banned_words: chewbacca, chief_jawa only (both design)	chosen; person-only measure added
 2026-12-20	Keep 'expression lines' and drop bare 'appears' fragments	Wrinkles are geometry; 'and appears with <expression>' left a dangling verb	unit tests	chosen
 2026-12-20	A block the cleaner would empty is kept whole	An empty block would silently fall back to stage 3 text while labelled frames	fake-client run_identity test	chosen
-2026-12-20	Offline phase verified	-	pytest encode/identity tests 207 passed; identity_fix_offline.json	verified
+2026-12-20	Review: intensifiers kept when a predicate or after 'and'; paired ones go with their 'and'; clothing tail split off the lead sentence	Deleting the word left 'His face is and thin.'; a one-clause lead sentence with a uniform lost sex and age	probe of clean_person_block; unit tests; suite 1411 passed; v7 offline result unchanged	fixed
+2026-12-20	Offline phase verified-	pytest encode/identity tests 207 passed; identity_fix_offline.json	verified

@@ -214,13 +214,18 @@ _WORN = re.compile(r"\b(helmets?|helmeted|caps?|hats?|hoods?|headsets?|headgear|
 _BARE_VERB = re.compile(r"^\s*(appears?|looks?|is|seems?)\s*$", re.IGNORECASE)
 # Clause boundaries: "and"/"with", or a comma that starts a new phrase (not an adjective list).
 _CLAUSE = re.compile(r"(,?\s+(?:and|with)\s+|,\s+(?=(?:a|an|the|his|her|their|its|visible|often|seen|"
-                     r"consistent|giving|framed|which)\b))", re.IGNORECASE)
+                     r"consistent|giving|framed|which|wearing|dressed|in)\b))", re.IGNORECASE)
 _HAS = re.compile(r"^(He|She|They|It) (has|have) ")
 # The spec's caricature intensifiers that delete cleanly as words; adverbs keep the comma
 # before them ("pale, very thin" -> "pale, thin"), adjectives take it ("high, sharp
 # cheekbones" -> "high cheekbones").
 _CARICATURE_ADVERB = re.compile(r"\b(very|extremely|exaggeratedly|sharply)\s+", re.IGNORECASE)
-_CARICATURE_ADJ = re.compile(r"(,\s*)?\b(exaggerated|wild|sharp|pointed|angular|lanky|gangly|hunched)\b(,\s*|\s+)",
+_ADJ = r"(?:exaggerated|wild|sharp|pointed|angular|lanky|gangly|hunched)"
+# Paired with another adjective, the word goes with its "and": "angular and thin" -> "thin".
+_CARICATURE_PAIR = re.compile(rf"\b{_ADJ}\s+and\s+|\s+and\s+{_ADJ}\b(?=\s*(?:[,.;]|$))", re.IGNORECASE)
+# Before a noun only. One left as a predicate ("the jaw is pointed, and") or after "and" stays:
+# deleting it would break the sentence.
+_CARICATURE_ADJ = re.compile(rf"(,\s*)?(?<!\band )\b({_ADJ})\b(,\s*|\s+)(?!\s*(?:and|with|but|or)\b)",
                              re.IGNORECASE)
 
 
@@ -247,7 +252,7 @@ def _clean_sentence(sentence: str) -> str:
 
 
 def _drop_caricature(text: str) -> str:
-    text = _CARICATURE_ADVERB.sub("", text)
+    text = _CARICATURE_PAIR.sub("", _CARICATURE_ADVERB.sub("", text))
     text = _CARICATURE_ADJ.sub(lambda m: ", " if m.group(1) and "," in m.group(3) else
                                (" " if m.group(1) else ""), text)
     text = re.sub(r"\b([Aa])n ([^aeiouAEIOU\W])", r"\1 \2", text)   # an exaggerated nose -> a nose
