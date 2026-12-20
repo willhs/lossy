@@ -1105,6 +1105,18 @@ class TestDialogueNamedRoster:
         _, result = self._run()
         assert "red_two" not in {c["name"] for c in result["characters"]}
 
+    def test_a_one_shot_model_entry_does_not_block_the_dialogue_rule(self):
+        client = MagicMock()
+        found = {"characters": [{"name": "uncle_owen", "display_name": "Uncle Owen",
+                                 "description": "A man in his 50s.", "shots": [3]}]}
+        client.models.generate_content.return_value = MagicMock(text=json.dumps(found))
+        prompts = self._prompts()
+        subjects = [f"Shot {p['index']}: {p['description']['subjects']}" for p in prompts]
+        result = _run_supervised_stage3(client, self.CAST, subjects, prompts)
+        owen = next(c for c in result["characters"] if c["name"] == "uncle_owen")
+        assert owen["shots"] == [0, 2, 3]
+        assert owen["description"] == "A man in his 50s."
+
 
 # ---------------------------------------------------------------------------
 # run_stage3 with --tmdb-id

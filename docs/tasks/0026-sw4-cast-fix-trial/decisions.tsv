@@ -9,3 +9,4 @@ when	decision	why	evidence	result
 2026-12-20	Eye-labelled the 57 changed entries outside cast_labels.json	0052 labels only cover v7's entries, so new wrong entries would be invisible	trial_extra_labels.json, contact sheets in evidence/	wrong 45->9, possible kept 25->40 of 54
 2026-12-20	defect_report.py gains --fixed-ok instead of a new script	reuses 0052's own counts; default behaviour unchanged (v7 still 228)	report_v7.json vs report_trial.json	228->195
 2026-12-20	Recommend re-encode from stage 3, with a $0 Jawa-crowd prompt rule first	45->9 wrong on the worst stretch; Chief Jawa lost on 10 shots	research 0052 addendum	recommendation
+2026-12-20	Review: a roster entry with fewer than 2 shots counts as missing for the dialogue rule	the 2-shot filter dropped it afterwards, so a subtitle-named character could still be lost	tests/test_encode.py::test_a_one_shot_model_entry_does_not_block_the_dialogue_rule; 1389 passed	fixed

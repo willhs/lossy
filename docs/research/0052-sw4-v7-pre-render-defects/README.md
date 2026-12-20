@@ -240,7 +240,10 @@ window; the other 195 are outside it and untouched.
   (302, 303, 309, 616, 617), Gold Leader and Gold Five at $0 (no model call). That guarantee is the
   point of fix 1: Owen no longer depends on the model's mood. But when the rule is what adds him, his
   description comes from weak shot text (those shots' subjects mostly describe Luke and C-3PO), so
-  it will be vaguer than this run's. The same run also dropped General Willard from the roster.
+  it will be vaguer than this run's, or may describe someone else (likely the young man in most of
+  those shots), which could make `cast` confuse the two. That path was not run with a real model.
+  Read his description before paying for `cast`. The same run also dropped General Willard from the
+  roster.
 - **One run, both fixes together.** The budget allowed one cast pass, so how much each fix gives is
   not separated. 3 of the 9 remaining wrong entries are refusals, which neither fix touches.
 
@@ -260,7 +263,13 @@ cp output/star_wars_iv_v2/manifest.json $ENC/ && ln -s $PWD/output/star_wars_iv_
 L=$ENC/ledger.jsonl
 TMDB_API_KEY=$(op read op://proj-lossy/TMDB_API_KEY/credential) \
 uv run python $R --ledger $L --cap 10 encode.py stage3 $ENC --tmdb-id 11
-grep -i "uncle owen" $ENC/characters.json || echo "STOP: no Owen"     # check before paying for cast
+python3 -c 'import json,sys; [print(c["shots"][:10], c["description"]) for c in json.load(open(sys.argv[1]))["characters"] if c["name"]=="uncle_owen"]' $ENC/characters.json
+```
+
+Stop here. Go on only if that printed Owen and the description is of an older man: the next step is
+the paid one.
+
+```bash
 uv run python $R --ledger $L --cap 10 encode.py cast $ENC --workers 6
 uv run python $R --ledger $L --cap 10 encode.py identity $ENC --workers 6
 uv run python $R --ledger $L --cap 10 encode.py stage4 $ENC --candidate-pad 2

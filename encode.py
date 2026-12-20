@@ -1180,10 +1180,13 @@ def _dialogue_named_cast(cast_entries, prompts) -> dict:
 def _add_dialogue_named(chars_list, cast_entries, prompts) -> list[str]:
     """Add a stub roster entry for each credited character missing from chars_list whose
     name is spoken in the dialogue. Existing entries are left alone: a name spoken in a
-    shot does not put that person on screen. Returns the added names; each stub carries
-    the spoken lines in `named_in_dialogue` for its description prompt."""
-    present = {_character_dedupe_key(c.get("display_name") or c["name"]) for c in chars_list}
-    present |= {_character_dedupe_key(c["name"]) for c in chars_list}
+    shot does not put that person on screen. An entry with fewer than 2 shots counts as
+    missing (the roster filter would drop it), so its stub is merged with it by the
+    caller's duplicate collapse. Returns the added names; each stub carries the spoken
+    lines in `named_in_dialogue` for its description prompt."""
+    kept = [c for c in _collapse_duplicate_characters(chars_list) if len(c["shots"]) >= 2]
+    present = {_character_dedupe_key(c.get("display_name") or c["name"]) for c in kept}
+    present |= {_character_dedupe_key(c["name"]) for c in kept}
     added = []
     for key, hit in _dialogue_named_cast(cast_entries, prompts).items():
         dkey = _character_dedupe_key(hit["entry"]["display_name"])
