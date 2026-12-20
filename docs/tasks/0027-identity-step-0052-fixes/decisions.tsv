@@ -1,0 +1,3 @@
+when	decision	why	evidence	result
+2026-12-20	Playbook bug, size L, plan committed first	Defects are wrong outputs of an existing step; cluster of related failures	0052 identity rows	chosen
+2026-12-20	Root cause of Dodonna=Tarkin block is frame choice, not prompt	All 8 of Dodonna's identity shots are ones stage 3 read as another person (2 as Tarkin); pool logic skipped its 5 agreed shots	identity_shots replay on v3 cast/pre_cast: Dodonna contested 8/8, Motti 6/7, Red Six 5/8, Tarkin 0/8	confirmed
