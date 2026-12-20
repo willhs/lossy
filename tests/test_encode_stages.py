@@ -100,6 +100,30 @@ def test_identity_shots_trust_shots_both_reads_agree_on():
     assert es.identity_shots("trooper", cast, {}, 2, text) == [2, 3]
 
 
+def test_identity_shots_skip_shots_the_text_read_gives_to_someone_else():
+    # The cast pass puts the general on 8 shots; stage 3 agrees on 2, reads 4 as the
+    # governor's (contested) and names nobody on 2. The governor's shots must not be shown.
+    cast = {i: ["general"] for i in range(8)}
+    text = {0: ["general"], 1: ["general"], 2: ["governor"], 3: ["governor"],
+            4: ["governor", "droid"], 5: ["governor"]}
+    got = es.identity_shots("general", cast, {}, 4, text)
+    assert got == [0, 1, 6, 7]
+
+
+def test_identity_shots_take_every_agreed_shot_before_filling():
+    # Agreed shots are fewer than the limit and not solo; solo unagreed shots must not crowd them out.
+    cast = {0: ["a", "b"], 1: ["a", "b"], 2: ["a"], 3: ["a"], 4: ["a"], 5: ["a"]}
+    text = {0: ["a", "b"], 1: ["a", "b"]}
+    got = es.identity_shots("a", cast, {}, 4, text)
+    assert {0, 1} <= set(got) and len(got) == 4
+
+
+def test_identity_shots_fall_back_to_contested_only_when_nothing_else():
+    cast = {0: ["a"], 1: ["a"]}
+    text = {0: ["b"], 1: ["c"]}
+    assert es.identity_shots("a", cast, {}, 4, text) == [0, 1]
+
+
 # --- identity: a refusal must not end in a block written without frames (research 0050) ---
 
 def test_ask_surviving_drops_only_the_refused_frames():
@@ -148,7 +172,8 @@ class _IdentityClient:
             return _Resp("")
         if config.system_instruction == es.KIND_SYSTEM:
             return _Resp(json.dumps({"frames": [{"frame": k + 1, "covered": False} for k in range(len(shots))]}))
-        return _Resp(json.dumps({"kind": "person", "description": f"A real man seen in {len(shots)} frames."}))
+        block = f"A real man drawn from {len(shots)} frames. He has a neutral expression and short hair."
+        return _Resp(json.dumps({"kind": "person", "description": block}))
 
 
 def _run_identity(tmp_path, monkeypatch, refused):
@@ -166,7 +191,9 @@ def test_identity_keeps_the_frames_a_refusal_leaves(tmp_path, monkeypatch):
     chars, log = _run_identity(tmp_path, monkeypatch, {0})
     assert 0 not in log["luke"]["shots"] and log["luke"]["shots"], "a refused frame is dropped, the others kept"
     assert log["luke"]["status"] == "frames" and chars["luke"]["identity_basis"] == "frames"
-    assert chars["luke"]["description"].startswith("A real man seen in")
+    assert chars["luke"]["description"].startswith("A real man drawn from")
+    # the person block is cleaned of its fixed expression; the log keeps the model's answer
+    assert "expression" not in chars["luke"]["description"] and "expression" in log["luke"]["description"]
 
 
 def test_identity_records_no_frames_instead_of_a_text_only_block(tmp_path, monkeypatch, capsys):
@@ -221,3 +248,47 @@ def test_a_costume_log_from_the_old_scene_grid_starts_over(tmp_path):
     path.write_text(json.dumps({"model": "m", "scenes": [[0, 11]], "scenes_by": es.SCENES_BY, "reads": {}}))
     assert es.load_costume_log(str(path))["scenes"] == [[0, 11]]
     assert es.load_costume_log(str(tmp_path / "none.json")) == {"model": es.config.ENCODE_MODEL}
+
+
+# --- identity: what a person block must not hold (research 0052, task 0027) ---
+
+@pytest.mark.parametrize("block, cleaned", [
+    # a fixed expression, as its own sentence, as a trailing clause, and as the main clause
+    ("A real man, 60s. His expression is typically calm and observant.", "A real man, 60s."),
+    ("A real woman. She has a natural skin texture and a composed, alert expression.",
+     "A real woman. She has a natural skin texture."),
+    ("A real man. He has a neutral, focused expression with a firm mouth and a natural skin texture.",
+     "A real man. He has a firm mouth and a natural skin texture."),
+    ("A real woman. She has a calm, steady gaze and a neutral, gentle expression.", "A real woman."),
+    # headgear and clothing go, the hair stays
+    ("A real man. His hair is dark and short, visible beneath the rim of a helmet.",
+     "A real man. His hair is dark and short."),
+    ("A real man. His hair is short and dark, visible beneath a military cap.",
+     "A real man. His hair is short and dark."),
+    # talk about the frames, not the person
+    ("A real man. He is seen with a neutral expression, often in profile.", "A real man."),
+    ("A real man. He is captured with natural skin texture and ordinary facial asymmetries.", "A real man."),
+    ("A real man. He has natural skin texture and appears with a serious, focused expression.",
+     "A real man. He has natural skin texture."),
+    # caricature intensifiers
+    ("A real man with very pale skin, high, sharp cheekbones and a sharp, angular jaw.",
+     "A real man with pale skin, high cheekbones and a jaw."),
+    # geometry that only looks like a rule word is kept
+    ("A real man with fine expression lines and heavy, hooded lids.",
+     "A real man with fine expression lines and heavy, hooded lids."),
+])
+def test_clean_person_block(block, cleaned):
+    assert es.clean_person_block(block) == cleaned
+
+
+def test_twin_blocks_flag_a_shared_sentence_and_not_distinct_people():
+    hair = "His hair is thin, grey, and slicked back from a high, prominent forehead."
+    chars = [
+        {"name": "governor", "description": f"A real man, 60. {hair} Pale eyes."},
+        {"name": "general", "description": f"A real man, 50. {hair} A white beard."},
+        {"name": "farmer", "description": "A real man, 40s, with a weathered face and a broad nose."},
+        {"name": "droid", "design": True, "description": f"A golden robot. {hair}"},
+    ]
+    twins = es.twin_blocks(chars)
+    assert [t["characters"] for t in twins] == [["governor", "general"]]
+    assert twins[0]["shared_sentences"] == [hair]

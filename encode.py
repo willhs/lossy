@@ -581,9 +581,15 @@ IDENTITY_DESCRIPTION_SPEC = (
     "or 'quick-moving', and those words crowd out the ones it can use. "
     "Prefer 'asymmetric half-smile, heavy brow, broad straight nose' over "
     "'sardonic and rugged'. "
-    "Do NOT describe clothing or costume for human characters -- this one "
-    "description is prepended to every shot they appear in, so a costume "
-    "named here is wrong everywhere they wear something else. Exception: when "
+    "Do NOT describe clothing or costume, headgear included (helmet, cap, "
+    "hat, hood, headset, visor), for human characters, and do NOT give them an "
+    "expression, gaze or mood ('a neutral, focused expression', 'a steady "
+    "gaze') -- this one description is prepended to every shot they appear "
+    "in, so a costume, helmet or expression named here is wrong everywhere "
+    "they wear or show something else. Describe hair as it is, not as seen "
+    "under a helmet. Describe the person, never the frames or how they are "
+    "shown: no 'is seen', 'is captured', 'appears', 'often in profile', "
+    "'consistent with'. Exception: when "
     "the costume or shell IS the character and never changes (droids, masked "
     "or armoured figures, non-human creatures), describe it. "
     "For a character with no human skeleton (a droid or robot), describe it "
@@ -600,7 +606,8 @@ IDENTITY_DESCRIPTION_SPEC = (
     "video model reads them as a drawn character: a 'very thin, angular' man "
     "with a 'mop of hair' rendered as a cartoon. Say 'tall and slim, thick "
     "dark curly hair brushed back from a high forehead, natural skin "
-    "texture' instead."
+    "texture' instead. That ban is for humans: on a creature or droid a "
+    "literal feature ('sharp teeth', a 'hunched' posture) may be named."
 )
 
 

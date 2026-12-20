@@ -54,7 +54,8 @@ and `star_wars_iv_v7/*.json`, read only, copied to the job's `evidence/`.
 ## Assumptions
 
 - Contested = the cast pass lists the character but stage 3's text cast lists another
-  *person* (non-design) there and not this character. Contested shots are used only if the
+  character there (any, design or not: nothing marks designs before this step runs) and not
+  this character. Contested shots are used only if the
   character has no other shot (better few right frames than many wrong; zero would mean a
   text-only block).
 - Agreed shots are always all taken (up to `limit`) before filling from uncontested shots.
@@ -67,29 +68,29 @@ and `star_wars_iv_v7/*.json`, read only, copied to the job's `evidence/`.
 
 ## Phase 1: Frame choice (root cause of the Dodonna/Tarkin and Motti/Red Two blocks)
 
-- [ ] Test: `identity_shots` never shows a contested shot when an uncontested one exists, and takes every agreed shot even when fewer than `limit`.
-- [ ] Change `identity_shots(name, cast, shots_by_index, limit, text_cast=None, people=None)` to tiered filling: agree -> uncontested -> contested (only if nothing else); solo and close framings first inside a tier.
-- [ ] `run_identity` passes `people` (non-design names from stage 3's registry).
-- [ ] Run offline on v3 data: Dodonna/Motti/Red Six pick no contested shot.
+- [x] Test: `identity_shots` never shows a contested shot when an uncontested one exists, and takes every agreed shot even when fewer than `limit`.
+- [x] Change `identity_shots(name, cast, shots_by_index, limit, text_cast=None, people=None)` to tiered filling: agree -> uncontested -> contested (only if nothing else); solo and close framings first inside a tier.
+- [x] `run_identity` passes `people` (non-design names from stage 3's registry).
+- [x] Run offline on v3 data: Dodonna/Motti/Red Six pick no contested shot.
 
 ## Phase 2: Prompt and cleaner
 
-- [ ] Spec text: no fixed expression or gaze, no headgear for humans, write about the person not the frames; intensifier ban for humans (keep the `Do NOT use caricature intensifiers -- ... because` shape `defect_report.banned_words` parses).
-- [ ] Tests for `clean_person_block` on the 0052 sentences (as general fixtures).
-- [ ] Implement `clean_person_block(text) -> str` in `encode_stages.py`; apply it to person blocks in `run_identity`.
-- [ ] Twin check `twin_blocks(chars)` -> logged under `identity_pass.json` `twins`, warned.
-- [ ] Run: `uv run python -m pytest tests/test_encode_stages.py -q` — passes.
+- [x] Spec text: no fixed expression or gaze, no headgear for humans, write about the person not the frames; intensifier ban for humans (keep the `Do NOT use caricature intensifiers -- ... because` shape `defect_report.banned_words` parses).
+- [x] Tests for `clean_person_block` on the 0052 sentences (as general fixtures).
+- [x] Implement `clean_person_block(text) -> str` in `encode_stages.py`; apply it to person blocks in `run_identity`.
+- [x] Twin check `twin_blocks(chars)` -> logged under `identity_pass.json` `twins`, warned.
+- [x] Run: `uv run python -m pytest tests/test_encode_stages.py -q` — passes.
 
 ## Phase 3: Measure offline and document
 
-- [ ] Script `docs/research/0052-sw4-v7-pre-render-defects/identity_fix_offline.py`: v7 blocks -> cleaned blocks; frame choice before/after; writes `identity_fix_offline.json`.
-- [ ] `defect_report.py`: add person-only banned-word count.
-- [ ] 0052 addendum: each defect, what prevents it, before/after offline numbers, how measured after the re-encode.
-- [ ] Run the test ladder rung; commit.
+- [x] Script `docs/research/0052-sw4-v7-pre-render-defects/identity_fix_offline.py`: v7 blocks -> cleaned blocks; frame choice before/after; writes `identity_fix_offline.json`.
+- [x] `defect_report.py`: add person-only banned-word count.
+- [x] 0052 addendum: each defect, what prevents it, before/after offline numbers, how measured after the re-encode.
+- [x] Run the test ladder rung; commit.
 
 ## Phase N: Wrap
 
-- [ ] `git status` clean after commit.
+- [x] `git status` clean after commit.
 
 ## References
 

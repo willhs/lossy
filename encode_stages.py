@@ -164,24 +164,129 @@ def identity_shots(name: str, cast: dict[int, list[str]], shots_by_index: dict, 
                    text_cast: dict[int, list[str]] | None = None) -> list[int]:
     """The character's shots to show, spread through the film.
 
-    Most trusted first: shots where the frame-based cast pass and stage 3's text-based
-    lists agree the character is there (two independent reads; on SW4 the cast pass
-    alone put a minor character on others' shots), then shots it is alone in, then the
-    rest. Closer framings are preferred within that pool.
+    Filled by trust, tier after tier until ``limit``: shots where the frame-based cast
+    pass and stage 3's text-based lists agree the character is there (two independent
+    reads), then shots stage 3 gives to nobody else. A *contested* shot, one stage 3 reads
+    as another character's and not this one's, is shown only when the character has no
+    other shot: on SW4 v7 all eight of Dodonna's frames were contested (two were stage 3's
+    Tarkin shots) and his block came out as Tarkin's look (research 0052, task 0027).
+    Inside a tier, shots the character is alone in and closer framings come first.
     """
     own = sorted(i for i, names in cast.items() if name in names)
-    agree = [i for i in own if text_cast is None or name in text_cast.get(i, [])]
-    pools = [[i for i in agree if len(cast[i]) == 1], agree,
-             [i for i in own if len(cast[i]) == 1], own]
-    pool = next((p for p in pools if len(p) >= limit), agree or own)
+    if text_cast is None:
+        tiers = [own]
+    else:
+        agree = [i for i in own if name in text_cast.get(i, [])]
+        contested = [i for i in own if name not in text_cast.get(i, []) and text_cast.get(i)]
+        free = [i for i in own if i not in agree and i not in contested]
+        tiers = [agree, free] if agree or free else [contested]
 
     def close(i):
         st = ((shots_by_index.get(i) or {}).get("description") or {}).get("shot_type", "")
         return st in CLOSE_SHOT_TYPES
 
-    near = [i for i in pool if close(i)]
-    chosen = near if len(near) >= limit else pool
-    return spread(chosen, limit)
+    def pick(tier: list[int], need: int) -> list[int]:
+        if len(tier) <= need:
+            return tier
+        solo = [i for i in tier if len(cast[i]) == 1]
+        pool = solo if len(solo) >= need else tier
+        near = [i for i in pool if close(i)]
+        return spread(near if len(near) >= need else pool, need)
+
+    chosen: list[int] = []
+    for tier in tiers:
+        if len(chosen) >= limit:
+            break
+        chosen += pick(tier, limit - len(chosen))
+    return sorted(chosen)
+
+
+# What a person block must not hold (research 0052, task 0027). The block is prepended to
+# every shot the person is in, so a fixed expression or a helmet is wrong in most of them,
+# and talk about the frames ("is seen", "is captured") is text a video model cannot draw.
+# The spec asks for none of it; this is the deterministic backstop, per clause.
+_EXPRESSION = re.compile(r"\b(expressions?|gaze|demeanou?r)\b(?!\s+lines)", re.IGNORECASE)
+_FRAMES_TALK = re.compile(r"\b(is seen|seen with|seen in|is captured|captured with|often in|in profile|"
+                          r"consistent with|the frames?|this character)\b", re.IGNORECASE)
+_WORN = re.compile(r"\b(helmets?|helmeted|caps?|hats?|hoods?|headsets?|headgear|visors?|goggles|berets?|"
+                   r"uniforms?|robes?|tunics?|dress|shirts?|jackets?|cloaks?|coats?|collars?|vests?)\b",
+                   re.IGNORECASE)
+_BARE_VERB = re.compile(r"^\s*(appears?|looks?|is|seems?)\s*$", re.IGNORECASE)
+# Clause boundaries: "and"/"with", or a comma that starts a new phrase (not an adjective list).
+_CLAUSE = re.compile(r"(,?\s+(?:and|with)\s+|,\s+(?=(?:a|an|the|his|her|their|its|visible|often|seen|"
+                     r"consistent|giving|framed|which)\b))", re.IGNORECASE)
+_HAS = re.compile(r"^(He|She|They|It) (has|have) ")
+# The spec's caricature intensifiers that delete cleanly as words; adverbs keep the comma
+# before them ("pale, very thin" -> "pale, thin"), adjectives take it ("high, sharp
+# cheekbones" -> "high cheekbones").
+_CARICATURE_ADVERB = re.compile(r"\b(very|extremely|exaggeratedly|sharply)\s+", re.IGNORECASE)
+_CARICATURE_ADJ = re.compile(r"(,\s*)?\b(exaggerated|wild|sharp|pointed|angular|lanky|gangly|hunched)\b(,\s*|\s+)",
+                             re.IGNORECASE)
+
+
+def _breaks_rule(clause: str) -> bool:
+    return bool(_EXPRESSION.search(clause) or _FRAMES_TALK.search(clause) or _WORN.search(clause)
+                or _BARE_VERB.match(clause))
+
+
+def _clean_sentence(sentence: str) -> str:
+    body, end = (sentence[:-1], sentence[-1]) if sentence[-1:] in ".!?" else (sentence, ".")
+    parts = _CLAUSE.split(body)
+    clauses, seps = parts[0::2], [""] + parts[1::2]
+    bad = [_breaks_rule(c) for c in clauses]
+    if not any(bad):
+        return sentence
+    kept = [k for k in range(1, len(clauses)) if not bad[k]]
+    if not bad[0]:
+        return clauses[0] + "".join(seps[k] + clauses[k] for k in kept) + end
+    has = _HAS.match(clauses[0])
+    if not has or not kept:
+        return ""   # the main clause breaks a rule: the sentence goes
+    # "He has <a fixed expression> with <a firm mouth> and <...>": keep what he has.
+    return has.group(0) + clauses[kept[0]] + "".join(seps[k] + clauses[k] for k in kept[1:]) + end
+
+
+def _drop_caricature(text: str) -> str:
+    text = _CARICATURE_ADVERB.sub("", text)
+    text = _CARICATURE_ADJ.sub(lambda m: ", " if m.group(1) and "," in m.group(3) else
+                               (" " if m.group(1) else ""), text)
+    text = re.sub(r"\b([Aa])n ([^aeiouAEIOU\W])", r"\1 \2", text)   # an exaggerated nose -> a nose
+    return re.sub(r"\b([Aa]) ([aeiouAEIOU])", r"\1n \2", text)       # a sharp, angular eye -> an eye
+
+
+def clean_person_block(text: str) -> str:
+    """A person's identity block without what one may not hold: a fixed expression or gaze,
+    clothing or headgear, talk about the frames, caricature intensifiers. Clause by clause;
+    a sentence whose main clause breaks a rule is dropped. Never used on a design block,
+    whose costume or shell is its look."""
+    text = _drop_caricature(text)
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if s.strip()]
+    return " ".join(c for c in (_clean_sentence(s) for s in sentences) if c)
+
+
+TWIN_RUNS = 8         # shared four-word runs that make two blocks twins (research 0052's measure)
+TWIN_SENTENCE = 25    # a shared sentence longer than this many characters
+
+
+def twin_blocks(chars: list[dict]) -> list[dict]:
+    """Pairs of person blocks that read as one person: a shared sentence or >= TWIN_RUNS shared
+    four-word runs. On SW4 v7 Dodonna's block was Tarkin's look (research 0052)."""
+    people = [c for c in chars if not manifest.is_design(c) and c.get("description")]
+
+    def sentences(c):
+        return {s.strip() for s in re.split(r"(?<=[.!?])\s+", c["description"]) if len(s.strip()) > TWIN_SENTENCE}
+
+    def runs(c):
+        w = re.findall(r"[a-z0-9'-]+", c["description"].lower())
+        return {tuple(w[i:i + 4]) for i in range(len(w) - 3)}
+
+    out = []
+    for k, a in enumerate(people):
+        for b in people[k + 1:]:
+            shared, n = sorted(sentences(a) & sentences(b)), len(runs(a) & runs(b))
+            if shared or n >= TWIN_RUNS:
+                out.append({"characters": [a["name"], b["name"]], "shared_sentences": shared, "shared_runs": n})
+    return out
 
 
 NO_FRAMES = {"shots": [], "votes": [], "kind": None, "description": None, "refused": True,
@@ -298,12 +403,21 @@ def run_identity(args) -> None:
             unread.append(char["name"])
             continue
         desc = (answer.get("description") or "").strip()
+        char["design"] = answer.get("kind") == "design"
+        if desc and not char["design"]:
+            # The log keeps the model's own answer; a block the cleaner would empty is kept whole.
+            desc = clean_person_block(desc) or desc
         if desc:
             char["description"] = desc
-        char["design"] = answer.get("kind") == "design"
         char["identity_basis"] = "frames"
         char.pop("keep_name", None)
     manifest.write_json_atomic(manifest.characters_path(src), data)
+    log["twins"] = twin_blocks(chars)
+    manifest.write_json_atomic(log_path, log)
+    for t in log["twins"]:
+        print(f"WARNING: twin identity blocks {' / '.join(t['characters'])}: "
+              f"{t['shared_runs']} shared four-word runs, {len(t['shared_sentences'])} shared sentences",
+              file=sys.stderr)
     print(f"Identity: {sum(bool(c.get('design')) for c in chars)} design, "
           f"{sum(c.get('design') is False for c in chars)} person, "
           f"{len(unread)} with no frames -> {manifest.characters_path(src)}")

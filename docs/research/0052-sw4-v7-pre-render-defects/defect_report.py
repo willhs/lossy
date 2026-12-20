@@ -225,6 +225,9 @@ def identity_section(probe, chars) -> dict:
         "near_twin_blocks_(shared_4_word_runs)": [
             {"characters": [a, b], "shared": k, "shots": touched([a, b])} for k, a, b in twins],
         "banned_words": {n: {"words": w, "shots": touched([n])} for n, w in banned.items()},
+        # Task 0027: the ban is for humans; a creature's 'sharp teeth' is literal.
+        "banned_words_in_person_blocks": {n: {"words": w, "shots": touched([n])} for n, w in banned.items()
+                                          if n in {c["name"] for c in people}},
     }
     for label, pattern in (("clothing_or_headgear_in_a_person_block", HEADGEAR_OR_CLOTHING),
                            ("fixed_expression_in_a_person_block", EXPRESSION),

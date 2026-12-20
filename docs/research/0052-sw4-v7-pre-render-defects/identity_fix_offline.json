@@ -1,0 +1,461 @@
+{
+ "blocks": {
+  "before": {
+   "fixed_expression_in_a_person_block": {
+    "characters": 12,
+    "shots": 950
+   },
+   "describes_the_frames_not_the_person": {
+    "characters": 3,
+    "shots": 182
+   },
+   "clothing_or_headgear_in_a_person_block": {
+    "characters": 2,
+    "shots": 47
+   },
+   "shared_sentences": [
+    {
+     "characters": [
+      "general_motti",
+      "red_two"
+     ],
+     "shots": 142
+    },
+    {
+     "characters": [
+      "grand_moff_tarkin",
+      "general_dodonna"
+     ],
+     "shots": 89
+    }
+   ],
+   "banned_words_in_person_blocks": {}
+  },
+  "after": {
+   "fixed_expression_in_a_person_block": {
+    "characters": 0,
+    "shots": 0
+   },
+   "describes_the_frames_not_the_person": {
+    "characters": 0,
+    "shots": 0
+   },
+   "clothing_or_headgear_in_a_person_block": {
+    "characters": 0,
+    "shots": 0
+   },
+   "shared_sentences": [
+    {
+     "characters": [
+      "general_motti",
+      "red_two"
+     ],
+     "shots": 142
+    },
+    {
+     "characters": [
+      "grand_moff_tarkin",
+      "general_dodonna"
+     ],
+     "shots": 89
+    }
+   ],
+   "banned_words_in_person_blocks": {}
+  },
+  "blocks_changed": {
+   "luke_skywalker": {
+    "before": "A real man, early 20s. He has a slim build, fair skin with a natural, slightly weathered texture, and short, light-blonde hair with a side-parted, slightly messy cut. His eyes are clear, bright blue, set under a straight, prominent brow. He has a straight, narrow nose, a defined jawline, and a thin, natural mouth. He has a natural, neutral expression with visible skin pores and subtle, realistic facial asymmetries.",
+    "after": "A real man, early 20s. He has a slim build, fair skin with a natural, slightly weathered texture, and short, light-blonde hair with a side-parted, slightly messy cut. His eyes are clear, bright blue, set under a straight, prominent brow. He has a straight, narrow nose, a defined jawline, and a thin, natural mouth. He has visible skin pores and subtle, realistic facial asymmetries."
+   },
+   "princess_leia_organa": {
+    "before": "A real woman, 20s, with fair skin and a slender build. She has dark brown hair styled into two large, symmetrical, coiled buns on either side of her head. Her face is heart-shaped with a smooth forehead, dark almond-shaped eyes, and a small, straight nose. Her mouth is small with a natural, defined lip line, and her jawline is firm. She has a natural skin texture and a composed, alert expression.",
+    "after": "A real woman, 20s, with fair skin and a slender build. She has dark brown hair styled into two large, symmetrical, coiled buns on either side of her head. Her face is heart-shaped with a smooth forehead, dark almond-shaped eyes, and a small, straight nose. Her mouth is small with a natural, defined lip line, and her jawline is firm. She has a natural skin texture."
+   },
+   "obi_wan_ben_kenobi": {
+    "before": "A real man, 60s. He has a medium build, fair skin with natural, weathered texture and fine lines around the eyes and mouth. He has thinning, short white hair and a neatly trimmed white beard and mustache. His face is oval with a straight, prominent nose, a firm jawline, and light blue, deep-set eyes under natural, light-colored brows. His expression is typically calm and observant.",
+    "after": "A real man, 60s. He has a medium build, fair skin with natural, weathered texture and fine lines around the eyes and mouth. He has thinning, short white hair and a neatly trimmed white beard and mustache. His face is oval with a straight, prominent nose, a firm jawline, and light blue, deep-set eyes under natural, light-colored brows."
+   },
+   "general_motti": {
+    "before": "A real man, 20s, with a slim build and fair skin. He has short, dark brown hair with a straight fringe across his forehead. His face is oval with a straight, narrow nose, a defined jawline, and a small, thin-lipped mouth. His eyes are dark and set under a smooth, unlined brow. He has a natural, clean-shaven appearance with a neutral, attentive expression.",
+    "after": "A real man, 20s, with a slim build and fair skin. He has short, dark brown hair with a straight fringe across his forehead. His face is oval with a straight, narrow nose, a defined jawline, and a small, thin-lipped mouth. His eyes are dark and set under a smooth, unlined brow. He has a natural, clean-shaven appearance."
+   },
+   "aunt_beru": {
+    "before": "A real woman, 50 years old. She has a soft, rounded face shape, fair skin with natural texture, and fine lines around the eyes and mouth. Her hair is short, brown, and slightly tousled. She has clear blue eyes set under natural, light-colored brows, a small straight nose, and a natural mouth. Her build is soft and maternal. She has a calm, steady gaze and a neutral, gentle expression.",
+    "after": "A real woman, 50 years old. She has a soft, rounded face shape, fair skin with natural texture, and fine lines around the eyes and mouth. Her hair is short, brown, and slightly tousled. She has clear blue eyes set under natural, light-colored brows, a small straight nose, and a natural mouth. Her build is soft and maternal."
+   },
+   "grand_moff_tarkin": {
+    "before": "A real man, 60 years old. He has a gaunt, thin build, pale skin with visible age lines and a natural, weathered texture. His hair is thin, grey, and slicked back from a high, prominent forehead. His face is lean with high cheekbones, a thin, straight nose, and a tight, thin-lipped mouth. His eyes are pale and deep-set under heavy, hooded lids. He has a prominent jawline and a natural, serious expression.",
+    "after": "A real man, 60 years old. He has a gaunt, thin build, pale skin with visible age lines and a natural, weathered texture. His hair is thin, grey, and slicked back from a high, prominent forehead. His face is lean with high cheekbones, a thin, straight nose, and a tight, thin-lipped mouth. His eyes are pale and deep-set under heavy, hooded lids. He has a prominent jawline."
+   },
+   "red_leader": {
+    "before": "A real man, 20s. He has a slim build, fair skin with natural texture, and short, dark brown hair. His face is oval-shaped with a straight, narrow nose, a defined jawline, and a small, thin-lipped mouth. His eyes are deep-set and dark, framed by straight, dark brows. He has a neutral, focused expression. His features are symmetrical and clean-shaven.",
+    "after": "A real man, 20s. He has a slim build, fair skin with natural texture, and short, dark brown hair. His face is oval-shaped with a straight, narrow nose, a defined jawline, and a small, thin-lipped mouth. His eyes are deep-set and dark, framed by straight, dark brows. His features are symmetrical and clean-shaven."
+   },
+   "red_two": {
+    "before": "A real man, 20s, with a slim build and fair skin. He has a youthful, slightly rounded face, a straight nose, and a soft jawline. His hair is short and light brown. He has light-colored eyes and a natural, earnest expression. His features are balanced, with a moderate brow and a well-defined mouth. He is captured with natural skin texture and ordinary facial asymmetries.",
+    "after": "A real man, 20s, with a slim build and fair skin. He has a youthful, slightly rounded face, a straight nose, and a soft jawline. His hair is short and light brown. He has light-colored eyes. His features are balanced, with a moderate brow and a well-defined mouth."
+   },
+   "red_three": {
+    "before": "A real man in his 40s. He has a medium skin tone, a prominent dark mustache, and dark eyes. His face is oval-shaped with a defined jawline and a straight nose. He has natural skin texture and appears with a serious, focused expression. His hair is dark and short, visible beneath the rim of a helmet. He is seen with a natural, mature appearance, consistent with a pilot in a high-stakes environment.",
+    "after": "A real man in his 40s. He has a medium skin tone, a prominent dark mustache, and dark eyes. His face is oval-shaped with a defined jawline and a straight nose. He has natural skin texture. His hair is dark and short."
+   },
+   "red_four": {
+    "before": "A real man, 30s, with a lean build and a clean-shaven face. He has a defined jawline, a straight nose, and deep-set eyes. His hair is short and dark, visible beneath a military cap. He has a neutral, focused expression with a firm mouth and a natural skin texture.",
+    "after": "A real man, 30s, with a lean build and a clean-shaven face. He has a defined jawline, a straight nose, and deep-set eyes. His hair is short and dark. He has a firm mouth and a natural skin texture."
+   },
+   "red_six": {
+    "before": "A real man, 40s. He has a medium build, fair skin, and short, light brown hair that is thinning at the temples. His face is oval-shaped with a prominent, straight nose, a firm jawline, and thin lips. He has deep-set, light-colored eyes under a slightly heavy brow. His expression is typically serious and focused, with natural skin texture and subtle lines around the eyes and mouth.",
+    "after": "A real man, 40s. He has a medium build, fair skin, and short, light brown hair that is thinning at the temples. His face is oval-shaped with a prominent, straight nose, a firm jawline, and thin lips. He has deep-set, light-colored eyes under a slightly heavy brow."
+   },
+   "general_willard": {
+    "before": "A real man, 40 years old, with a medium build and fair skin. He has short, dark hair and a round face shape. His features include a broad nose, a small mouth, and dark eyes set under thick, dark brows. His skin texture is natural and slightly weathered, and he has a soft, rounded jawline. He is seen with a neutral expression, often in profile.",
+    "after": "A real man, 40 years old, with a medium build and fair skin. He has short, dark hair and a round face shape. His features include a broad nose, a small mouth, and dark eyes set under thick, dark brows. His skin texture is natural and slightly weathered, and he has a soft, rounded jawline."
+   }
+  }
+ },
+ "frames": {
+  "princess_leia_organa": {
+   "v3_shots": [
+    114,
+    341,
+    625,
+    1180
+   ],
+   "v3_contested": [],
+   "now_shots": [
+    114,
+    341,
+    625,
+    1180,
+    1258,
+    1500,
+    1561,
+    2049
+   ],
+   "now_contested": []
+  },
+  "obi_wan_ben_kenobi": {
+   "v3_shots": [
+    402,
+    500,
+    523,
+    539,
+    561,
+    731,
+    745,
+    1290
+   ],
+   "v3_contested": [],
+   "now_shots": [
+    402,
+    500,
+    523,
+    539,
+    561,
+    731,
+    745,
+    1290
+   ],
+   "now_contested": []
+  },
+  "general_motti": {
+   "v3_shots": [
+    1600,
+    1601,
+    1603,
+    1605
+   ],
+   "v3_contested": [
+    1600,
+    1601,
+    1603,
+    1605
+   ],
+   "now_shots": [
+    1600,
+    1601,
+    1603,
+    1605,
+    1607,
+    1643,
+    1644
+   ],
+   "now_contested": [
+    1600,
+    1601,
+    1603,
+    1605,
+    1607,
+    1643,
+    1644
+   ]
+  },
+  "aunt_beru": {
+   "v3_shots": [
+    372,
+    380,
+    387,
+    389,
+    395,
+    399,
+    401,
+    425
+   ],
+   "v3_contested": [],
+   "now_shots": [
+    372,
+    380,
+    387,
+    389,
+    395,
+    399,
+    401,
+    425
+   ],
+   "now_contested": []
+  },
+  "han_solo": {
+   "v3_shots": [
+    746,
+    788,
+    889,
+    935,
+    1483,
+    1526,
+    1562,
+    1599
+   ],
+   "v3_contested": [],
+   "now_shots": [
+    746,
+    788,
+    889,
+    935,
+    1483,
+    1526,
+    1562,
+    1599
+   ],
+   "now_contested": []
+  },
+  "grand_moff_tarkin": {
+   "v3_shots": [
+    584,
+    590,
+    598,
+    929,
+    982,
+    1105,
+    1108,
+    1953
+   ],
+   "v3_contested": [],
+   "now_shots": [
+    584,
+    590,
+    598,
+    929,
+    982,
+    1105,
+    1108,
+    1953
+   ],
+   "now_contested": []
+  },
+  "red_leader": {
+   "v3_shots": [
+    1595,
+    1656,
+    1661,
+    1665,
+    1670,
+    1674,
+    1772
+   ],
+   "v3_contested": [
+    1595,
+    1772
+   ],
+   "now_shots": [
+    1655,
+    1661,
+    1664,
+    1665,
+    1667,
+    1670,
+    1674,
+    1973
+   ],
+   "now_contested": []
+  },
+  "red_two": {
+   "v3_shots": [
+    1749,
+    1949,
+    1966,
+    1971,
+    1995,
+    2015,
+    2026
+   ],
+   "v3_contested": [],
+   "now_shots": [
+    1666,
+    1749,
+    1949,
+    1966,
+    1971,
+    1995,
+    2015,
+    2026
+   ],
+   "now_contested": []
+  },
+  "general_dodonna": {
+   "v3_shots": [
+    373,
+    377,
+    384,
+    390,
+    602,
+    656,
+    658,
+    1736
+   ],
+   "v3_contested": [
+    373,
+    377,
+    384,
+    390,
+    602,
+    656,
+    658,
+    1736
+   ],
+   "now_shots": [
+    657,
+    1087,
+    1592,
+    1594,
+    1598,
+    1604,
+    1608
+   ],
+   "now_contested": []
+  },
+  "red_three": {
+   "v3_shots": [
+    1724,
+    1745,
+    1752,
+    1779,
+    1806,
+    1827,
+    1829,
+    1844
+   ],
+   "v3_contested": [
+    1724,
+    1745,
+    1752,
+    1779,
+    1806,
+    1827,
+    1829,
+    1844
+   ],
+   "now_shots": [
+    679,
+    1633,
+    1663,
+    1665,
+    1667,
+    1669,
+    1672,
+    1674
+   ],
+   "now_contested": []
+  },
+  "red_four": {
+   "v3_shots": [
+    996,
+    998,
+    1910,
+    1916,
+    1918
+   ],
+   "v3_contested": [
+    996,
+    998,
+    1910,
+    1916,
+    1918
+   ],
+   "now_shots": [
+    657,
+    1633,
+    1655,
+    1661,
+    1663,
+    1669,
+    1670,
+    1674
+   ],
+   "now_contested": []
+  },
+  "red_six": {
+   "v3_shots": [
+    583,
+    589,
+    593,
+    597,
+    599,
+    1794,
+    1797,
+    1975
+   ],
+   "v3_contested": [
+    583,
+    589,
+    593,
+    597,
+    599,
+    1794,
+    1797
+   ],
+   "now_shots": [
+    1661,
+    1663,
+    1665,
+    1669,
+    1670,
+    1672,
+    1674,
+    1975
+   ],
+   "now_contested": []
+  },
+  "general_willard": {
+   "v3_shots": [
+    700,
+    712,
+    1002,
+    1069
+   ],
+   "v3_contested": [
+    700
+   ],
+   "now_shots": [
+    682,
+    697,
+    715,
+    716,
+    717,
+    1002,
+    1069,
+    1772
+   ],
+   "now_contested": []
+  }
+ }
+}

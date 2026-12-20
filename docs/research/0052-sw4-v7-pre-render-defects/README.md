@@ -287,3 +287,73 @@ they will move. Worth a $0 follow-up first: give the cast prompt a rule that a c
 
 Run files (cast_pass.json, the trial's characters.json, the contact sheets) are in the job's
 `evidence/` dir, outside git.
+
+## Addendum (task 0027, 20 Dec 2026): identity fixes folded into the step
+
+[Task 0027](../../tasks/0027-identity-step-0052-fixes/task.md). Spend **$0**: no model call, no
+re-encode, nothing written to budgie (run files only read). The next re-encode from stage 3 (the
+command above) picks these up with no extra flag. General rules only (ADR 0011).
+
+### What the `identity` step now does
+
+1. **Frames from trusted shots** (`identity_shots`). Diagnosis: all 8 shots shown for Dodonna
+   were shots stage 3's text read gives to someone else (Obi-Wan x4, Luke x2, **Tarkin x2**); the
+   pool rule skipped his 5 shots both reads agree on because 5 < 8. So his block was Tarkin's look.
+   Now shots fill tier by tier: every agreed shot, then shots stage 3 gives to nobody, and a
+   *contested* shot (stage 3 names someone else there and not him) only if the character has no
+   other shot.
+2. **Prompt** (`IDENTITY_DESCRIPTION_SPEC`, also stage 3's): no headgear (helmet, cap, hat, hood,
+   headset, visor), no expression, gaze or mood, no talk about the frames ("is seen", "is
+   captured", "often in profile", "consistent with") for a human. The intensifier ban is said to be
+   for humans: a creature's "sharp teeth" or "hunched" posture is literal.
+3. **Cleaner** (`clean_person_block`), on every person block before it is written: drops each
+   clause holding a fixed expression/gaze, clothing or headgear, or frames talk, and the caricature
+   intensifiers; a sentence whose main clause breaks a rule goes ("He has <expression> with <a firm
+   mouth>" keeps the mouth). `identity_pass.json` keeps the model's own answer.
+4. **Twin check** (`twin_blocks`): two person blocks sharing a sentence or >= 8 four-word runs are
+   written to `identity_pass.json` `twins` and warned. No re-ask (that would cost calls; the cause,
+   wrong frames, is fix 1).
+
+### Offline result on v7 ([identity_fix_offline.py](identity_fix_offline.py) -> [identity_fix_offline.json](identity_fix_offline.json))
+
+Blocks: v7's own blocks through the cleaner, measured with `defect_report.identity_section`.
+
+| Defect (0052 table) | Before | After cleaner | Prevented by |
+|---|---:|---:|---|
+| Fixed "expression" in person blocks | 12 blocks, 950 shots | 0 | prompt + cleaner |
+| Block describes the frames | 3 blocks, 182 shots | 0 | prompt + cleaner |
+| Helmet or cap in a person block | 2 blocks, 47 shots | 0 | prompt + cleaner |
+| Banned words in a person block | 0 | 0 | cleaner (designs exempt, see below) |
+| Dodonna's block is Tarkin's look (shared sentence) | 89 shots | not measurable at $0 | frame choice; twin warning |
+| Motti and Red Two share a sentence | 142 shots | not measurable at $0 | frame choice (partly); twin warning |
+
+Frames: shots v3's identity pass showed vs what `identity_shots` now picks from the same cast
+lists, counting contested shots: Dodonna 8/8 -> 0/7, Red Six 7/8 -> 0/8, Red Three 8/8 -> 0/8,
+Red Four 5/5 -> 0/8, Red Leader 2/7 -> 0/8, Willard 1/4 -> 0/8; Tarkin, Luke, Han, Beru, Obi-Wan,
+Red Two unchanged at 0. Dodonna's frames are now his 5 agreed rebel-briefing shots (1592-1608)
+plus two no one else claims.
+
+### Decided not a defect
+
+- **"sharp" on Chewbacca, "hunched" on the Jawa.** The ban exists because those words turn a
+  *person* into a cartoon (research 0028). On a creature they describe what is there ("sharp
+  teeth"). The spec now says so; `defect_report.py` gained `banned_words_in_person_blocks`, the
+  measure that matters (0 before and after).
+
+### Still open
+
+- **Motti**: the cast pass puts him on 7 shots, all contested (stage 3 reads them as Leia, Luke,
+  Obi-Wan) and none agreed, so he falls back to them unchanged. The re-encode's cast (task 0026,
+  "none of these") is what moves this; the twin warning shows whether it did.
+- Red Three and Red Four now draw 4 of their 8 shots from the same multi-pilot briefing shots (the
+  cast pass lists both). Watch the twin warning for that pair.
+- The prompt wording was not tested against a model ($0); the cleaner is what guarantees the
+  three cleared rows.
+
+### How to measure after the re-encode
+
+`defect_report.py $ENC --fixed-ok --out /tmp/v10_report.json` (the command above), then in
+`identity_blocks`: `fixed_expression_in_a_person_block`, `describes_the_frames_not_the_person`,
+`clothing_or_headgear_in_a_person_block` and `banned_words_in_person_blocks` should all be empty;
+`shared_sentences` and `near_twin_blocks_(shared_4_word_runs)` should no longer pair Dodonna with
+Tarkin or Motti with Red Two. Also read `identity_pass.json` `twins` and the step's WARNING lines.

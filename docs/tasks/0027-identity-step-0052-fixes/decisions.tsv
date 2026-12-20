@@ -1,3 +1,11 @@
 when	decision	why	evidence	result
 2026-12-20	Playbook bug, size L, plan committed first	Defects are wrong outputs of an existing step; cluster of related failures	0052 identity rows	chosen
 2026-12-20	Root cause of Dodonna=Tarkin block is frame choice, not prompt	All 8 of Dodonna's identity shots are ones stage 3 read as another person (2 as Tarkin); pool logic skipped its 5 agreed shots	identity_shots replay on v3 cast/pre_cast: Dodonna contested 8/8, Motti 6/7, Red Six 5/8, Tarkin 0/8	confirmed
+2026-12-20	Contested = stage 3 names any other character there and not this one (not persons only)	Design flags are decided by this same step, so no person/design split exists yet	pre_cast has no design/keep_name fields	chosen
+2026-12-20	Contested shots used only when no agreed or free shot exists	Few right frames beat many wrong; zero frames would fall back to a stage-3 text block	Motti: 0 agreed, 0 free -> unchanged 7/7 contested	chosen; Motti left open
+2026-12-20	Fill tier by tier instead of picking one pool	Old rule skipped Dodonna's 5 agreed shots because 5 < limit 8	Dodonna now 5 agreed + 2 free, 0 contested	chosen
+2026-12-20	Deterministic cleaner as backstop, no re-ask on rule breaks or twins	$0 and testable now; a re-ask costs calls and cannot be tested offline	cleaner on v7: expression 950->0, frames talk 182->0, headgear 47->0 shots	chosen
+2026-12-20	Banned words on designs are not a defect; ban scoped to humans	Ban comes from person blocks rendering as cartoons (0028); 'sharp teeth' on a creature is literal; 0052 already listed them under ship-as-is	report banned_words: chewbacca, chief_jawa only (both design)	chosen; person-only measure added
+2026-12-20	Keep 'expression lines' and drop bare 'appears' fragments	Wrinkles are geometry; 'and appears with <expression>' left a dangling verb	unit tests	chosen
+2026-12-20	A block the cleaner would empty is kept whole	An empty block would silently fall back to stage 3 text while labelled frames	fake-client run_identity test	chosen
+2026-12-20	Offline phase verified	-	pytest encode/identity tests 207 passed; identity_fix_offline.json	verified
