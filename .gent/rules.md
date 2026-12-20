@@ -1,5 +1,7 @@
 # Agent Guidelines
 
+This file is `.gent/rules.md`; `AGENTS.md` is a symlink to it, so edit `.gent/rules.md`.
+
 ## Project Overview
 
 lossy is a Python CLI pipeline that encodes films into text descriptions and decodes them back into video using AI generation. Three standalone scripts: `encode.py`, `decode.py`, `pipeline.py`. Dependencies are managed with uv (`pyproject.toml` + `uv.lock`); run `uv sync`.
@@ -75,7 +77,7 @@ python encode.py stage3 output/film --tmdb-id 60059 --tmdb-type tv  # TV series
 # Stage 4: speaker attribution (dialog line -> character, speakers.json)
 python encode.py stage4 output/film
 
-# Propose a per-character voice map + short samples for review (not final -- edit voice_map.json to re-cast)
+# Per-character voice map + short samples (used as written; re-cast by changing the step, ADR 0011)
 python voice_casting.py output/film --sample
 
 # Decode (generate clips)
@@ -85,7 +87,7 @@ python decode.py output/film --strategy fal-seedance
 python decode.py output/film --strategy fal-seedance --stitch
 ```
 
-Requires `.env` with API keys for the chosen strategy (see README.md).
+Stages that call an API need keys: see "Secrets".
 
 ## Running Tests
 
@@ -122,15 +124,16 @@ Keys live in the 1Password vault `proj-lossy`, one item per key, value in the `c
 field: `FAL_KEY`, `GEMINI_API_KEY`, `HF_TOKEN`, `REPLICATE_API_TOKEN`, `RUNPOD_API_KEY`,
 `TMDB_API_KEY` (e.g. `op://proj-lossy/FAL_KEY/credential`). `.env.tpl` (committed) holds only
 `op://` references. `.env.sw4.tpl` is the SW4 full run's two-key subset (`RUNPOD_API_KEY`, `FAL_KEY`) on
-budgie's `lossy-budgie` vault (research 0048, "Secrets for the run"). Run anything that needs a key one of three ways:
+budgie's `lossy-budgie` vault (research 0048, "Secrets for the run"). Run anything that needs a key, in a
+Manager job (dispatched with `secrets=true`) or on the Mac (prompts 1Password), with:
 
-- `op run --env-file .env.tpl -- <command>` (prompts 1Password on the Mac)
-- `op-scope lossy -- <command>` (the vault-scoped service account; refuses to run inside a Manager job)
-- Manager jobs dispatched with `secrets=true`
+- `uv run python tools/with_keys.py <command>`
+- `uv run python tools/with_keys.py --check` -- each key `set`/`MISSING` (never a value) and whether Google
+  default credentials load. Run it before parking on missing credentials: keys are not in the shell
+  until `op run`, so a bare environment check says "no key" when there is one.
 
-In a job, a denied `.env` read is not "no keys": check with
-`uv run python -c "import config,os; config.load_env(); print(bool(os.environ.get('RUNPOD_API_KEY')))"`
-(prints only True/False) before parking on missing credentials.
+In a job, don't call `op run` directly (it swaps `HOME`, hiding `~/.ssh` and the Google credentials) or
+`op-scope` (refused inside jobs).
 
 Never write a resolved key to a file or print it. Don't regenerate a secret-bearing `.env`
 with `op inject`. The old plaintext `.env` is being retired (Nov 2026).
