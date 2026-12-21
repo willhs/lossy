@@ -1,0 +1,6 @@
+step	decision	why	evidence	result
+premise	Access ok: claude -p --model claude-opus-5-6 answers with modelUsage claude-opus-5-6; stream-json input carries base64 images with --tools "" (~0.8k overhead tokens)	need $0 vision calls	test call 22 Dec	ok
+registry	Calibrate with the Mac star_wars_iv_v2 characters.json + general_willard from its backup_encode_20260804	v7 roster is on budgie (out of bounds); both are unedited encode outputs and cover every labelled name	grep general_willard	chosen
+arms	Primary arm gives display names; anonymous ids arm secondary	check is QA not an encode input (ADR 0011 allows world knowledge in evaluation); anonymous tells how far it generalises	ADR 0011 point 3	pre-registered
+flag rule	Wrong = cast entry in neither seen nor unsure; missing = seen not in cast; unsure never flags	a flag should mean the model is confident	-	pre-registered
+pass line	Written and committed before any labelled call	task asks for it	README Pre-registration	committed
