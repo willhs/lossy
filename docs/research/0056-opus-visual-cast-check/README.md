@@ -104,4 +104,138 @@ if the pass line holds, gets one documented command for a ~200-shot stratified s
 
 ## Result
 
-(pending)
+**Pass. Opus 5.6 is a usable cast checker, and better than the existing Gemini cast pass on every
+pre-registered comparison.** It caught 238 of the 239 labelled wrong names, saw Uncle Owen on all 36
+of his shots, and refused nothing. Its weak spot is telling X-wing pilots apart: treat pilot flags as
+"cannot be confirmed", not "wrong".
+
+Run on 22 Dec 2026: 346 labelled shots per arm, 58 calls per arm, no refusals, no unparsed replies.
+Observed model in every call's `modelUsage`: `claude-opus-5-6`, effort medium. Lossy spend **$0**.
+Tool and scorer were committed ("cast_check: blind visual cast check ...") before the first labelled call. Raw answers:
+`answers_named.json`, `answers_anonymous.json`; scores: `calibration.json`.
+
+### Pass line (named arm) [Direct: calibration.json]
+
+| line | needed | named | anonymous (not used for the line) |
+|---|---|---|---|
+| P1 wrong-name recall, 438 entries | >= 0.85 | **0.996** (238/239) | 0.987 (236/239) |
+| P1 precision, possible pilots left out | >= 0.80 | **0.964** (238/247) | 0.922 (236/256) |
+| P2 Owen seen on his 36 shots | >= 30 | **36** | 36 |
+| P2 missing-name flag recall, 0045 | >= 0.80 | **1.00** (10/10) | 1.00 (10/10) |
+| P3 refused or unparsed | <= 5% | **0%** | 0% |
+
+Also reported:
+
+- Precision on all 438 entries: 0.728 named, 0.722 anonymous. This would have missed 0.80, so **the
+  pass depends on the pilot amendment**, which was committed before any labelled call.
+- Flagging everything would score precision 0.679 with the possible pilots left out (0.546 on all
+  438), so precision alone says little. The sharper number is how often it flags a "possible"
+  entry that is not a pilot: 9 of 113 named, 20 of 113 anonymous.
+- Missing-name flag precision on 0045: 10/12 named, 10/11 anonymous.
+- Unsure: 15 of 438 entries named (10 are the Jawa entry), 21 anonymous.
+
+### Against the Gemini cast pass
+
+| | Gemini `cast` | Opus named | Opus anonymous |
+|---|---|---|---|
+| (i) 0045 window, exact | 34/38 | 36/38 | 37/38 |
+| (ii) 269-425: wrong names caught | 33/38 | 38/38 | 38/38 |
+| (ii) 269-425: possible names wrongly dropped | 1/11 | 0/11 | 0/11 |
+| (iii) Owen found | 24/36 | 36/36 | 36/36 |
+
+The anonymous arm sees what Gemini sees (ids and descriptions, no names) and still wins all three, so
+the gain is not only from knowing the film by name. It is not a clean model-against-model test:
+Gemini's (ii) and (iii) used v7's registry text and batches of 40 shots, Opus the Mac registry and
+batches of 6.
+
+### Wrong names, per character
+
+"False flags" are flags on entries labelled possible. Columns 2-5 are the named arm.
+
+| character | recall | precision | false flags / possible | unsure | anon recall | anon false flags |
+|---|---|---|---|---|---|---|
+| aunt_beru | - | - | 0/11 | 0 | - | 0/11 |
+| c_3po | - | - | 0/4 | 1 | - | 1/4 |
+| chief_jawa | - | - | 0/10 | 10 | - | 0/10 |
+| general_dodonna | 59/59 | 59/62 | 3/13 | 1 | 57/59 | 13/13 |
+| general_motti | 7/7 | 7/7 | - | 0 | 7/7 | - |
+| general_willard | 41/41 | 41/44 | 3/5 | 1 | 41/41 | 3/5 |
+| grand_moff_tarkin | 41/41 | 41/44 | 3/42 | 0 | 41/41 | 3/42 |
+| han_solo | 13/13 | 13/13 | - | 0 | 13/13 | - |
+| luke_skywalker | 1/1 | 1/1 | 0/2 | 0 | 1/1 | 0/2 |
+| obi_wan_ben_kenobi | 23/23 | 23/23 | - | 0 | 23/23 | - |
+| princess_leia_organa | - | - | 0/1 | 0 | - | 0/1 |
+| r2_d2 | 8/8 | 8/8 | - | 0 | 8/8 | - |
+| red_four | 29/29 | 29/52 | 23/23 | 0 | 29/29 | 22/23 |
+| red_leader | 1/1 | 1/20 | 19/21 | 2 | 1/1 | 19/21 |
+| red_six | 14/14 | 14/30 | 16/16 | 0 | 14/14 | 16/16 |
+| red_three | 1/2 | 1/23 | 22/26 | 0 | 1/2 | 14/26 |
+| uncle_owen | - | - | 0/25 | 0 | - | 0/25 |
+
+### Who it saw, per character, 0045 window (named arm)
+
+| character | recall | precision |
+|---|---|---|
+| c_3po | 1/1 | 1/1 |
+| chewbacca | 11/11 | 11/11 |
+| han_solo | 11/11 | 11/12 |
+| luke_skywalker | 13/13 | 13/13 |
+| obi_wan_ben_kenobi | 6/6 | 6/6 |
+| princess_leia_organa | 12/12 | 12/12 |
+| r2_d2 | 1/1 | 1/1 |
+| stormtrooper | 15/15 | 15/16 |
+
+### Looking at the disagreements
+
+I looked at the frames after scoring. Not blind, and I am the same model as the checker, so this is
+weaker evidence than the labels. No score was changed.
+
+- All 9 non-pilot false flags of the named arm look right to me [Inferred]: Tarkin is not in the frames of 578, 579 or
+  580; Dodonna is not in 1643, 1644 or 1973; nobody matching Willard is in 1595, 1680 or 1772.
+  "Possible" meant only that the role could be there.
+- The one wrong name it did not flag (1745 `red_three`) looks like a label error: a moustached pilot
+  fitting that role fills the first frame [Inferred].
+- 1315: a stormtrooper is visible behind Luke in two frames, and the 0045 truth lacks it. 1312: a tiny
+  figure in a dark vest; it cannot be settled from the frames.
+- Many pilot flags are on wide hangar shots with only distant ground crew (1661, 1669), where no
+  named pilot can be made out. In cockpit shots it often picks a different pilot than the cast list does,
+  and nothing here says which is right.
+- Missing-name flags outside 0045 have no labels. In the 60-shot trial below it raised 17 on 13 shots:
+  11 clearly right, 3 plausible (1582 Luke, 698, 1241), 3 I could not settle (1254, and 1849 twice:
+  helmeted or dark).
+
+### What this does not show
+
+- **The labels are easy ones.** "Wrong" means the role cannot be in that setting. A subtler mistake,
+  such as a swap between two men in the same scene, is barely tested. Expect lower recall there.
+- **The labels were made by an agent by eye**, not by a person, and may share the checker's blind spots.
+- **Jawas**: the named arm answered "unsure" on all 10 `chief_jawa` entries (it will not say which
+  Jawa is the chief), so it never flags them. The anonymous arm saw a Jawa on all 10.
+- **Duplicate registry entries** (`red_two` and `red_two_wedge_antilles`) can give false flags for one
+  of the two.
+- **Film knowledge**: with names given it may lean on knowing Star Wars. The anonymous arm's near-equal
+  score suggests this matters little here; a less famous title is untested.
+- One run per arm; run-to-run variation was not measured.
+
+## The command
+
+```bash
+uv run python tools/cast_check.py ENCODE_DIR --out REPORT_DIR --sample 200
+```
+
+- Reads `characters.json`, `shots.json`, `manifest.json` and `keyframes/` from ENCODE_DIR and never
+  writes there (it refuses a REPORT_DIR inside it). Run it where `claude` is logged in. If the encode
+  is on another machine, copy those four over first.
+- Half the sample is spread evenly over the film: **use that row for a film-wide rate**. The other
+  half tops up characters with few sampled shots, so its rate runs high by design.
+- Writes `answers.json` and `report.md` (rates, per character, every flagged shot). Re-running the
+  same command resumes; use a new REPORT_DIR for a new encode.
+- Tried end to end on the Mac's old `star_wars_iv_v2` encode with `--sample 60`: 10 calls, 25 s with
+  4 workers (load average 16-22 on 18 cores). 200 shots is about 34 calls.
+- Reading it: non-pilot wrong-name flags were right 193 of 202 times by the labels, though the true
+  share depends on how many names are wrong in the encode being checked. Look at the frames of a few
+  flags before acting.
+- It only flags (ADR 0011). Never edit a cast list from the report: fix the encode step, re-run it,
+  then check again.
+
+Next: the ~200-shot sample on the v10 encode, once it exists (after-merge subtask of `cdf65439`).

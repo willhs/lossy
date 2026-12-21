@@ -57,7 +57,7 @@ Rules:
 - Use everything visible: face, age, build, hair, costume, setting.
 - Several soldiers of the same design are one id.
 
-Return ONLY JSON: {"shots": [{"shot": <number>, "people": "...", "seen": ["P3"], "unsure": [], "strangers": 0, "refused": false}]} with one entry for every shot given, in order."""
+Return ONLY JSON: {"shots": [{"shot": <number>, "people": "...", "seen": ["P3"], "unsure": [], "strangers": 0, "refused": false}]} with one entry for every shot given, in order."""  # noqa: E501
 
 
 @dataclass(frozen=True)
@@ -206,7 +206,8 @@ def call_claude(message: dict) -> tuple[str, dict]:
     return result.get("result") or "", usage
 
 
-def ask_batch(characters: list[dict], named: bool, frames: dict[int, list[str]]) -> tuple[dict[int, Answer], list[dict]]:
+def ask_batch(characters: list[dict], named: bool,
+              frames: dict[int, list[str]]) -> tuple[dict[int, Answer], list[dict]]:
     """Answers for every shot in `frames`, plus one record per call.
 
     Shots a reply leaves out or garbles are asked again one by one; a shot that still has no usable
@@ -315,7 +316,8 @@ def report(cast: dict[int, set[str]], answers: dict[int, Answer], even: list[int
            "Flags only (ADR 0011): never edit a cast list from this. A flag is the model disagreeing, not",
            "proof; how often it is right is in docs/research/0056-opus-visual-cast-check/README.md.", "",
            f"Observed model: {models}. Arm: {log['key']['arm']}. Shots asked: {len(asked)}; "
-           f"refused: {len(refused)} {refused or ''}; no keyframes: {len(log['no_frames'])} {log['no_frames'] or ''}.", "",
+           f"refused: {len(refused)} {refused or ''}; "
+           f"no keyframes: {len(log['no_frames'])} {log['no_frames'] or ''}.", "",
            "| sample | shots | shots with a wrong name | wrong cast entries | shots missing a name | missing names "
            "| cast entries it was unsure of |", "|---|---|---|---|---|---|---|",
            "| even (stands for the film) " + totals(even),
@@ -324,8 +326,10 @@ def report(cast: dict[int, set[str]], answers: dict[int, Answer], even: list[int
            "|---|---|---|---|---|"]
     per = {k: Counter(n for f in flags.values() for n in getattr(f, k)) for k in ("wrong", "missing", "unsure")}
     listed = Counter(n for s in flags for n in cast[s])
-    for name in sorted(set(listed) | set(per["missing"]), key=lambda n: (-per["wrong"][n], -per["missing"][n], n)):
-        out.append(f"| {name} | {listed[name]} | {per['wrong'][name]} | {per['unsure'][name]} | {per['missing'][name]} |")
+    worst_first = sorted(set(listed) | set(per["missing"]), key=lambda n: (-per["wrong"][n], -per["missing"][n], n))
+    for name in worst_first:
+        cells = (name, listed[name], per["wrong"][name], per["unsure"][name], per["missing"][name])
+        out.append("| " + " | ".join(map(str, cells)) + " |")
     out += ["", "## Flagged shots", "", "| shot | wrong | missing | cast list | seen |", "|---|---|---|---|---|"]
     for s, f in flags.items():
         if f.wrong or f.missing:
