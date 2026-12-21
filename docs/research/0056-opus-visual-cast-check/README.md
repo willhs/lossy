@@ -79,7 +79,12 @@ name except `general_willard`, whose entry is taken from the same dir's
 
 All must hold (named arm):
 
-- P1. Wrong-name recall **>= 0.85** and precision **>= 0.80** on the 438 entries.
+- P1. Wrong-name recall **>= 0.85** on the 438 entries, and precision **>= 0.80** on them
+  leaving out the 86 "possible" entries of `red_leader`, `red_three`, `red_four` and `red_six`
+  (amended before any labelled call: those labels mean only that the role could be there, and
+  the four pilots' descriptions are near-identical, so a right "cannot tell which pilot" answer
+  would count as a false flag). Their `wrong` entries stay in. Precision on all 438 is reported
+  too.
 - P2. Owen seen on **>= 30 of 36** stand-in shots, and 0045 missing-name flag recall **>= 0.80**.
 - P3. Refused or unparsed shots **<= 5%**.
 

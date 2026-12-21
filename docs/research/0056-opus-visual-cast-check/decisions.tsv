@@ -4,3 +4,4 @@ registry	Calibrate with the Mac star_wars_iv_v2 characters.json + general_willar
 arms	Primary arm gives display names; anonymous ids arm secondary	check is QA not an encode input (ADR 0011 allows world knowledge in evaluation); anonymous tells how far it generalises	ADR 0011 point 3	pre-registered
 flag rule	Wrong = cast entry in neither seen nor unsure; missing = seen not in cast; unsure never flags	a flag should mean the model is confident	-	pre-registered
 pass line	Written and committed before any labelled call	task asks for it	README Pre-registration	committed
+pass line amend	P1 precision leaves out the 86 possible entries of red_leader/three/four/six; still report precision on all 438	operator steer e00388b3: possible pilot labels are unverified and the pilots look alike, so P1 could fail on label weakness not vision; no labelled call had run	cast_labels.json possible counts 21+26+23+16	amended before any labelled call
