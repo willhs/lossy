@@ -2,7 +2,7 @@
 
     python3 docs/research/0062-how-few-words/squeeze.py STAGE --scratch DIR
 
-STAGE, in order: segment, select, key, texts, squeeze, read, match, grade, survive.
+STAGE, in order: segment, select, key, texts, squeeze, read, match, grade, survive, recheck.
 DIR/in/<title>.json are copies of finished encodes' shots.json. Every model call is a fresh
 `claude -p` session on the subscription ($0): no tools, no settings, an empty working directory.
 Replies are cached in DIR/replies, so a stage can be re-run; DIR/calls.jsonl counts every attempt
@@ -84,7 +84,7 @@ NAME_WORDS = [
     (r"larry david|larry|david", "the man"), (r"cheryl( hines| david)?", "the woman"),
     (r"jeff( greene| garlin)?", "the man"), (r"richard lewis", "the man"), (r"hbo", "the channel"),
 ]
-NAME_RE = [(re.compile(rf"(?<![\w-])(?:{p})(?![\w-])", re.I), r) for p, r in NAME_WORDS]
+NAME_RE = [(re.compile(rf"(?<![\w-])(?:{p})(?![\w-])", re.IGNORECASE), r) for p, r in NAME_WORDS]
 QUOTED = re.compile(r"(?<!\w)(['\"‘“])[^'\"’”\n]{2,80}(['\"’”])(?!\w)")
 
 
@@ -92,7 +92,11 @@ def strip_names(text):
     text = QUOTED.sub("some writing", text)
     for rx, repl in NAME_RE:
         text = rx.sub(repl, text)
-    return re.sub(r"\b(the|a|an) (the|a|an) ", r"\2 ", text, flags=re.I)
+    return re.sub(r"\b(the|a|an) (the|a|an) ", r"\2 ", text, flags=re.IGNORECASE)
+
+
+class UsageLimit(Exception):
+    """The subscription's usage limit refused the call: stop, and resume later from the cache."""
 
 
 # -- one model call -----------------------------------------------------------------------------
@@ -102,14 +106,19 @@ class Caller:
         os.makedirs(self.dir, exist_ok=True)
 
     def spent(self):
-        return sum(1 for _ in open(self.log)) if os.path.exists(self.log) else 0
+        """Attempts that reached the model: one the usage limit turned away is logged but not counted."""
+        rows = []
+        if os.path.exists(self.log):
+            with open(self.log) as f:
+                rows = [json.loads(line) for line in f]
+        return len(rows) - 2 * sum("refused" in r for r in rows)
 
     def ask(self, key, system, prompt, check, effort="low"):
         """Parsed JSON reply for `key`; cached by the prompt's hash; one retry on a bad reply."""
         sha = hashlib.sha256(f"{system}\n{prompt}".encode()).hexdigest()[:12]
         path = f"{self.dir}/{key}.json"
         if os.path.exists(path):
-            old = json.load(open(path))
+            old = load(path)
             if old["sha"] == sha:
                 return old["data"]
         for attempt in (1, 2):
@@ -122,10 +131,15 @@ class Caller:
                 text = self.run(system, prompt, effort)
                 data = json.loads(text[text.index("{"):text.rindex("}") + 1])
                 check(data)
+            except UsageLimit as err:
+                with self.lock, open(self.log, "a") as f:
+                    f.write(json.dumps({"key": key, "refused": str(err)}) + "\n")
+                raise SystemExit(f"stopped, run again after the reset: {err}") from err
             except (ValueError, KeyError, TypeError, AssertionError, RuntimeError, subprocess.TimeoutExpired) as err:
                 print(f"{key} attempt {attempt}: {type(err).__name__} {str(err)[:200]}", flush=True)
                 continue
-            json.dump({"sha": sha, "data": data}, open(path, "w"), indent=1)
+            with open(path, "w") as f:
+                json.dump({"sha": sha, "data": data}, f, indent=1)
             return data
         return None
 
@@ -139,9 +153,11 @@ class Caller:
                "--output-format", "json"]
         with tempfile.TemporaryDirectory(prefix="squeeze_") as cwd:
             done = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=cwd, env=env,
-                                  timeout=TIMEOUT_S)
+                                  timeout=TIMEOUT_S, check=False)
         out = json.loads(done.stdout)
         result = next(m for m in out if m.get("type") == "result") if isinstance(out, list) else out
+        if result.get("is_error") and "limit" in str(result.get("result")):
+            raise UsageLimit(str(result["result"])[:200])
         if result.get("is_error"):
             raise RuntimeError(str(result.get("result"))[:300])
         if MODEL not in (result.get("modelUsage") or {}):
@@ -150,8 +166,11 @@ class Caller:
 
     def many(self, jobs):
         """jobs: (key, system, prompt, check, effort) -> {key: data}; a job that failed twice is None."""
-        with ThreadPoolExecutor(WORKERS) as pool:
+        pool = ThreadPoolExecutor(WORKERS)
+        try:
             replies = dict(zip([j[0] for j in jobs], pool.map(lambda j: self.ask(*j), jobs)))
+        finally:
+            pool.shutdown(cancel_futures=True)
         print(f"{len(jobs)} jobs, {sum(v is None for v in replies.values())} failed, calls so far {self.spent()}")
         return replies
 
@@ -161,11 +180,13 @@ def rng(*parts):
 
 
 def load(path):
-    return json.load(open(path))
+    with open(path) as f:
+        return json.load(f)
 
 
 def save(path, data):
-    json.dump(data, open(path, "w"), indent=1, ensure_ascii=True)
+    with open(path, "w") as f:
+        json.dump(data, f, indent=1, ensure_ascii=True)
 
 
 def shots_of(scratch, title):
@@ -193,7 +214,9 @@ def segment(args, caller):
         lines = [f"{i} | {s['description']['setting'][:70]} | {s['description']['subjects'][:70]} | {said(s)}"
                  for i, s in enumerate(shots_of(args.scratch, t))]
 
-        def check(data, n=len(lines)):
+        total = len(lines)
+
+        def check(data, n=total):
             assert data["scenes"][0]["first"] == 0 and data["scenes"][-1]["last"] == n - 1, "does not cover"
             assert all(b["first"] == a["last"] + 1 for a, b in zip(data["scenes"], data["scenes"][1:])), "gap"
         jobs.append((f"segment_{t}", SEGMENT, f"{name}\nshot | place | people | dialogue\n" + "\n".join(lines),
@@ -209,7 +232,7 @@ def select(args, _):
     """Up to six scenes a title, one drawn from each sixth of its long-enough scenes; three neighbours each."""
     out = {}
     for t, scenes in load(f"{args.scratch}/segments.json").items():
-        def chain(i):
+        def chain(i, scenes=scenes):
             while scenes[i].get("same_as") is not None and scenes[i]["same_as"] < i:
                 i = scenes[i]["same_as"]
             return i
@@ -460,6 +483,32 @@ def match(args, caller):
     save(f"{HERE}/data/matches.json", got)
 
 
+def recheck(args, caller):
+    """Added after the results: matching again with at most one scene a title per session, so that no option
+    can be ruled out by seeing it belong to another item."""
+    out, options, jobs, sheets, got = load(f"{HERE}/data/texts.json"), load(f"{args.scratch}/options.json"), [], {}, {}
+    for c in [("anon", "cut", "line"), ("field", "place", "10"), ("field", "sound", "10"), ("field", "look", "10")]:
+        for n in range(SCENES_PER_TITLE):
+            text, right = [], {}
+            for i, k in enumerate([k for k in (f"{t}_{n}" for t in TITLES) if k in out], 1):
+                order = rng("recheck", cond(c), k).sample(range(4), 4)
+                right[str(i)] = (k, "ABCD"[order.index(0)])
+                text.append(f"# Item {i}\nNOTE:\n{out[k][cond(c)]}\n" + "\n".join(
+                    f"{'ABCD'[j]}:\n{options[k][o]}" for j, o in enumerate(order)))
+
+            def check(data, right=right):
+                assert all(data[i] in list("ABCD") for i in right)
+            sheets[f"recheck_{cond(c)}_{n}"] = (cond(c), right)
+            jobs.append((f"recheck_{cond(c)}_{n}", MATCH, "\n\n".join(text), check, "low"))
+    for name, reply in caller.many(jobs).items():
+        c, right = sheets[name]
+        got |= {f"{k}|{c}": None if reply is None else int(reply[i] == letter) for i, (k, letter) in right.items()}
+    save(f"{HERE}/data/matches_recheck.json", got)
+    for c in sorted({kc.split("|")[1] for kc in got}):
+        marks = [v for kc, v in got.items() if kc.endswith("|" + c) and v is not None]
+        print(c, f"{sum(marks)} of {len(marks)}")
+
+
 def key_text(k, gold):
     people = "\n".join(f"  p{i + 1}: {p['name']} ({p['role']})" for i, p in enumerate(gold["people"]))
     events = "\n".join(f"  e{i + 1}: {e}" for i, e in enumerate(gold["seen"] + [gold["plot"]]))
@@ -525,7 +574,7 @@ def survive(args, caller):
 
 
 if __name__ == "__main__":
-    stages = {f.__name__: f for f in (segment, select, key, texts, squeeze, read, match, grade, survive)}
+    stages = {f.__name__: f for f in (segment, select, key, texts, squeeze, read, match, grade, survive, recheck)}
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("stage", choices=stages)
     ap.add_argument("--scratch", required=True)

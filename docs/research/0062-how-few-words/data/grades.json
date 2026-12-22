@@ -1,0 +1,7997 @@
+{
+ "star_wars_iv_v2_0|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_0|anon-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_0|anon-cut-5": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_0|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_0|anon-rewrite-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_0|anon-cut-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_0|anon-unusual-line": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_0|anon-cut-line": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_0|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_0|field-action-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_0|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_0|anon-unusual-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_0|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_0|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_0|anon-unusual-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_0|named-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_0|anon-unusual-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_0|anon-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_0|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_0|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_0|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_0|anon-rewrite-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_0|named-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_0|anon-cut-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_0|anon-unusual-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_0|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_0|anon-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_1|field-look-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_1|field-place-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-cut-5": {
+  "scene": 1,
+  "named": [
+   "p4"
+  ],
+  "picked": [
+   "p4"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_1|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|field-sound-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-rewrite-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-unusual-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|told-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_1|anon-cut-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|field-action-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_1|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-unusual-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|named-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_1|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_1|named-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_1|field-people-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e1"
+  ]
+ },
+ "star_wars_iv_v2_1|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_1|anon-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_1|anon-cut-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_2|named-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-unusual-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_2|field-place-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_2|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-unusual-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|field-look-10": {
+  "scene": 0,
+  "named": [
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_2|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-cut-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_2|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_2|named-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e3",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_2|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_2|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e3",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_2|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e3",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_2|field-action-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-rewrite-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-cut-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_2|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_2|anon-unusual-line": {
+  "scene": 1,
+  "named": [
+   "p4"
+  ],
+  "picked": [
+   "p4"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_2|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_3|anon-rewrite-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|named-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_3|anon-cut-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-cut-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|field-action-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-cut-line": {
+  "scene": 0,
+  "named": [
+   "p3"
+  ],
+  "picked": [
+   "p3"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_3|anon-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|field-place-10": {
+  "scene": 0,
+  "named": [
+   "p4"
+  ],
+  "picked": [
+   "p4"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_3|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|named-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_3|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-unusual-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_3|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_3|anon-cut-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-unusual-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|anon-unusual-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_3|field-people-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|named-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|field-sound-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|field-place-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_4|field-look-10": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|anon-rewrite-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|anon-unusual-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|anon-unusual-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|anon-cut-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|told-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|told-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|named-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_4|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|anon-unusual-line": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|anon-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|anon-cut-10": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|field-action-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|anon-cut-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|anon-rewrite-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|anon-unusual-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|anon-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|anon-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_4|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_4|anon-cut-5": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_4|anon-cut-line": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_5|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-unusual-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_5|anon-cut-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-unusual-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_5|named-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_5|named-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_5|field-look-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_5|field-sound-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_5|told-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-cut-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-unusual-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-cut-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_5|told-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "star_wars_iv_v2_5|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_5|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "star_wars_iv_v2_5|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-unusual-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-cut-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_5|anon-cut-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_5|field-people-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_5|field-place-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "star_wars_iv_v2_5|anon-rewrite-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "star_wars_iv_v2_5|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "star_wars_iv_v2_5|anon-unusual-5": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_0|anon-full-100": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-cut-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_0|named-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-unusual-50": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-cut-50": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-unusual-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-unusual-25": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_0|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_0|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-unusual-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-cut-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-rewrite-50": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-unusual-5": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_0|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_0|named-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_0|field-action-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-rewrite-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-cut-25": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_0|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_0|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_0|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_0|named-full-100": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-cut-5": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_0|anon-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_0|named-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_1|named-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_1|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_1|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_1|anon-cut-line": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_1|anon-unusual-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_1|anon-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_1|field-sound-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_1|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_1|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_1|anon-full-100": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_1|anon-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_1|anon-rewrite-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_1|anon-unusual-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_1|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_1|anon-cut-25": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_1|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_1|anon-cut-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_1|named-full-100": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_1|anon-cut-5": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_1|anon-rewrite-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_1|named-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_1|named-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_1|anon-cut-10": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_1|anon-unusual-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_1|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_1|anon-unusual-line": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_1|anon-unusual-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_2|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|anon-unusual-25": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_2|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_2|named-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_2|anon-cut-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_2|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|anon-unusual-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_2|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_2|anon-unusual-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|anon-unusual-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_2|named-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_2|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_2|anon-cut-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_2|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_2|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_2|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_2|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|anon-rewrite-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|anon-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|anon-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_2|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_3|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_3|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_3|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_3|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_3|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_3|named-full-100": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_3|named-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_3|anon-cut-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_3|anon-rewrite-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_3|anon-cut-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_3|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_3|named-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_3|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_3|anon-unusual-line": {
+  "scene": 0,
+  "named": [
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_3|anon-unusual-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_3|anon-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_3|anon-cut-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_3|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_3|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_3|named-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_3|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_3|anon-unusual-10": {
+  "scene": 0,
+  "named": [
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_3|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_3|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_3|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_3|anon-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_3|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_4|anon-rewrite-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-unusual-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|field-look-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_4|field-sound-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|field-place-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_4|named-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-cut-line": {
+  "scene": 0,
+  "named": [
+   "p3"
+  ],
+  "picked": [
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_4|named-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-cut-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|field-people-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_4|anon-cut-10": {
+  "scene": 0,
+  "named": [
+   "p3"
+  ],
+  "picked": [
+   "p3"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_4|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_4|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_4|anon-unusual-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "seinfeld_s01e03_5|anon-cut-5": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_5|anon-unusual-50": {
+  "scene": 0,
+  "named": [
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|field-place-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_5|anon-cut-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_5|anon-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|anon-full-100": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_5|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_5|anon-unusual-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_5|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_5|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_5|told-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|named-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_5|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|named-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|named-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_5|anon-rewrite-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|told-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_5|anon-rewrite-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_5|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "seinfeld_s01e03_5|anon-cut-50": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|anon-cut-25": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "seinfeld_s01e03_5|anon-unusual-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "seinfeld_s01e03_5|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "seinfeld_s01e03_5|anon-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-unusual-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|field-look-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_0|named-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|field-place-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-cut-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "better_call_saul_s01e01_0|field-people-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|named-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "better_call_saul_s01e01_0|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-rewrite-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-cut-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "better_call_saul_s01e01_0|field-sound-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-unusual-line": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|field-action-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-unusual-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_0|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|told-rewrite-5": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-rewrite-5": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|named-rewrite-25": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-unusual-25": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-unusual-50": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_1|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "better_call_saul_s01e01_1|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "better_call_saul_s01e01_1|anon-cut-25": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p3"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-full-100": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|named-full-100": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|field-action-10": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|named-rewrite-line": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-rewrite-25": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-rewrite-10": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-unusual-5": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p3"
+  ],
+  "events": [
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-rewrite-50": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|told-rewrite-line": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-unusual-10": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-unusual-line": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-cut-50": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|named-rewrite-5": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "better_call_saul_s01e01_1|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "better_call_saul_s01e01_1|anon-rewrite-line": {
+  "scene": 1,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_1|anon-cut-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_1|field-people-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p3"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_2|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "better_call_saul_s01e01_2|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_2|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "better_call_saul_s01e01_2|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_2|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|anon-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|anon-cut-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_2|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "better_call_saul_s01e01_2|anon-unusual-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "better_call_saul_s01e01_2|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "better_call_saul_s01e01_2|named-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_2|anon-cut-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|anon-cut-5": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_2|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_2|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_2|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|anon-rewrite-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "better_call_saul_s01e01_2|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "better_call_saul_s01e01_2|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|named-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_2|anon-unusual-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_2|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_3|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_3|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_3|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "better_call_saul_s01e01_3|anon-cut-25": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "better_call_saul_s01e01_3|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e3",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|named-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|field-people-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_3|anon-rewrite-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|anon-cut-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p3"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "better_call_saul_s01e01_3|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|field-look-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_3|anon-unusual-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "better_call_saul_s01e01_3|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_3|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_3|anon-cut-line": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "better_call_saul_s01e01_3|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|anon-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "better_call_saul_s01e01_3|anon-unusual-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "better_call_saul_s01e01_3|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|named-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e4"
+  ]
+ },
+ "better_call_saul_s01e01_3|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "better_call_saul_s01e01_3|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e4"
+  ]
+ },
+ "curb_s01e01_0|anon-unusual-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-cut-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "curb_s01e01_0|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_0|named-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|field-sound-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "curb_s01e01_0|anon-unusual-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "curb_s01e01_0|anon-cut-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-rewrite-10": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|told-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_0|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_0|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_0|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_0|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|named-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_0|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_1|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3",
+   "e4"
+  ]
+ },
+ "curb_s01e01_1|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|anon-rewrite-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "curb_s01e01_1|anon-unusual-50": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "curb_s01e01_1|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|named-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "curb_s01e01_1|anon-cut-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|anon-unusual-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e3"
+  ]
+ },
+ "curb_s01e01_1|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "curb_s01e01_1|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_1|anon-unusual-25": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|field-people-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|anon-cut-25": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "curb_s01e01_1|anon-rewrite-25": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|anon-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|named-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "curb_s01e01_1|anon-unusual-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_1|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e4"
+  ]
+ },
+ "curb_s01e01_1|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "curb_s01e01_1|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_2|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "curb_s01e01_2|anon-unusual-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_2|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "curb_s01e01_2|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_2|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_2|anon-unusual-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|anon-cut-50": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|field-people-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_2|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e4"
+  ]
+ },
+ "curb_s01e01_2|named-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|anon-cut-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_2|named-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_2|anon-rewrite-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2",
+   "p3"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|anon-cut-25": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p3"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_2|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": []
+ },
+ "curb_s01e01_2|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|anon-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "curb_s01e01_2|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_2|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_2|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": []
+ },
+ "curb_s01e01_3|anon-unusual-25": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|named-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|anon-unusual-50": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "curb_s01e01_3|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|named-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_3|anon-cut-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "curb_s01e01_3|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|anon-cut-5": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "curb_s01e01_3|anon-cut-25": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_3|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": []
+ },
+ "curb_s01e01_3|anon-rewrite-50": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|anon-unusual-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|anon-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|anon-rewrite-25": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_3|anon-unusual-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_3|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_3|told-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|named-rewrite-5": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|named-full-100": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|anon-full-100": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|anon-rewrite-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_3|anon-cut-50": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|told-rewrite-line": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "curb_s01e01_4|named-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "curb_s01e01_4|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p3"
+  ],
+  "events": []
+ },
+ "curb_s01e01_4|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|anon-rewrite-50": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "curb_s01e01_4|anon-unusual-50": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "curb_s01e01_4|anon-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|anon-rewrite-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_4|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_4|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "curb_s01e01_4|anon-unusual-25": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "curb_s01e01_4|anon-cut-50": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|anon-full-100": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|named-rewrite-25": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|anon-unusual-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "curb_s01e01_4|anon-unusual-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_4|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e3",
+   "e4"
+  ]
+ },
+ "curb_s01e01_4|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p2",
+   "p3"
+  ],
+  "events": []
+ },
+ "curb_s01e01_4|anon-cut-10": {
+  "scene": 0,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "curb_s01e01_4|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p3",
+   "p4"
+  ],
+  "events": []
+ },
+ "curb_s01e01_4|named-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|anon-cut-25": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_4|anon-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p3",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-cut-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1"
+  ]
+ },
+ "curb_s01e01_5|anon-unusual-50": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-unusual-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|field-people-10": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e2"
+  ]
+ },
+ "curb_s01e01_5|field-action-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|told-rewrite-line": {
+  "scene": 0,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-cut-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_5|anon-cut-50": {
+  "scene": 1,
+  "named": [
+   "p1",
+   "p2"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-unusual-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-unusual-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-full-100": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|named-rewrite-5": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|named-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|field-look-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_5|anon-rewrite-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-cut-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p4"
+  ],
+  "events": []
+ },
+ "curb_s01e01_5|told-rewrite-5": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|field-place-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_5|anon-unusual-25": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|named-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-rewrite-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1"
+  ],
+  "events": [
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-cut-line": {
+  "scene": 0,
+  "named": [],
+  "picked": [
+   "p1",
+   "p2"
+  ],
+  "events": []
+ },
+ "curb_s01e01_5|named-full-100": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ },
+ "curb_s01e01_5|anon-rewrite-10": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2"
+  ]
+ },
+ "curb_s01e01_5|field-sound-10": {
+  "scene": 0,
+  "named": [],
+  "picked": [],
+  "events": []
+ },
+ "curb_s01e01_5|anon-rewrite-50": {
+  "scene": 1,
+  "named": [
+   "p1"
+  ],
+  "picked": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "events": [
+   "e1",
+   "e2",
+   "e3"
+  ]
+ }
+}

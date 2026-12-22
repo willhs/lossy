@@ -110,3 +110,6 @@ All 2,070 shots through `tools/cast_check.py` ($0). 369 shots have a confirmed m
 
 ## [2026-12-23] code | README followed from a fresh clone at $0, first-run breakage fixed
 `pipeline.py` now lists missing keys, FFmpeg and the RunPod SSH key with a rough cost before the first stage, counts video and speech cost, and names the file stitch wrote. The compare page reads `shot_index.json` and `shots.json` (broken since the June rename), its server no longer serves dotfiles, and the README gained the clone, key, SSH key and face model steps.
+
+## [2026-12-23] research | 0062 how few words can a scene lose (task `ed1133b3`)
+22 scenes from four finished encodes, squeezed three ways and read by fresh Claude sessions ($0, 289 calls). Without names or dialogue, scene recognition falls from 77% at 1,300 words to 50% at 127, 36% at 66 and 23% on one line. Telling the reader the title lifts 66 words to 86%, so the film is lost before the scene. Rewriting across shots keeps 77% of visible events at 5%, cutting by rule keeps 8%. `research/0062-how-few-words/README.md`.

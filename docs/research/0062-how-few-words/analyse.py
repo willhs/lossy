@@ -30,7 +30,7 @@ def row(k, c):
     answer, grade, title = answers.get(f"{k}|{c}"), grades.get(f"{k}|{c}"), k[:-2]
     out = {"match": matches.get(f"{k}|{c}")}
     if answer and grade:
-        knows = int(bool(re.search(TITLES[title][1], answer["title"], re.I)))
+        knows = int(bool(re.search(TITLES[title][1], answer["title"], re.IGNORECASE)))
         people = len(key[k]["people"])
         out |= {"title": knows, "scene": knows * grade["scene"],
                 "named": len(set(grade["named"])) / people, "picked": len(set(grade["picked"])) / people,
@@ -96,6 +96,17 @@ for c in map(cond, CONDITIONS):
     print(c, "|", " | ".join(f"{t[:8]} " + " / ".join(show(x) for x in s.values())
                              for t, s in scores["titles"][c].items()))
 
+print("\nfame: the six squeezed no-name texts at 5% and one line, pooled over methods")
+LOW = [f"anon-{m}-{b}" for m in ("cut", "rewrite", "unusual") for b in ("5", "line")]
+scores["fame"] = {}
+for t in TITLES:
+    per_scene = {m: {k: mean([rows[k, c][m] for c in LOW]) for k in SCENES if k[:-2] == t} for m in ("title", "scene")}
+    plot = mean([rows[k, cond(c)]["plot"] for k in SCENES if k[:-2] == t for c in CONDITIONS if c[0] == "anon"])
+    scores["fame"][t] = {m: {"mean": round(mean(v.values()), 3), "ci": interval(v)} for m, v in per_scene.items()}
+    scores["fame"][t]["plot_from_memory"] = round(plot, 3)
+    print(t, "| title", show(scores["fame"][t]["title"], True), "| scene", show(scores["fame"][t]["scene"], True),
+          f"| plot point given, all 16 no-name conditions, never in the text: {plot:.0%}")
+
 print("\nfalls off: first budget under half the full-text rate (matching: half way from chance)")
 for m, floor in (("scene", 0), ("match", .25)):
     full = scores["conditions"]["anon-full-100"][m]["mean"]
@@ -122,3 +133,7 @@ for a, b in PAIRS:
 
 with open(f"{HERE}/data/scores.json", "w") as f:
     json.dump(scores, f, indent=1)
+
+hand, again = load("hand_check"), load("matches_recheck")
+print(f"\njudge agrees with the hand check on {sum(h['mine'] == h['judge'] for h in hand.values())} of {len(hand)}")
+print(f"matching again, one scene a title per session: {sum(again.values())} of {len(again)}")

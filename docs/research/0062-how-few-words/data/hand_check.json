@@ -1,0 +1,162 @@
+{
+ "star_wars_iv_v2_0|anon-cut-5": {
+  "mine": 0,
+  "judge": 0
+ },
+ "seinfeld_s01e03_5|anon-cut-line": {
+  "mine": 0,
+  "judge": 0
+ },
+ "star_wars_iv_v2_1|told-rewrite-5": {
+  "mine": 1,
+  "judge": 1
+ },
+ "better_call_saul_s01e01_1|field-action-10": {
+  "mine": 1,
+  "judge": 1
+ },
+ "better_call_saul_s01e01_0|anon-unusual-25": {
+  "mine": 1,
+  "judge": 1
+ },
+ "better_call_saul_s01e01_2|anon-cut-25": {
+  "mine": 1,
+  "judge": 1
+ },
+ "star_wars_iv_v2_5|anon-cut-50": {
+  "mine": 0,
+  "judge": 0
+ },
+ "star_wars_iv_v2_5|field-look-10": {
+  "mine": 1,
+  "judge": 0
+ },
+ "curb_s01e01_5|anon-rewrite-10": {
+  "mine": 1,
+  "judge": 1
+ },
+ "seinfeld_s01e03_1|anon-cut-50": {
+  "mine": 0,
+  "judge": 0
+ },
+ "seinfeld_s01e03_0|anon-rewrite-25": {
+  "mine": 1,
+  "judge": 0
+ },
+ "star_wars_iv_v2_3|told-rewrite-5": {
+  "mine": 1,
+  "judge": 1
+ },
+ "seinfeld_s01e03_5|anon-unusual-25": {
+  "mine": 0,
+  "judge": 1
+ },
+ "curb_s01e01_3|anon-rewrite-50": {
+  "mine": 0,
+  "judge": 0
+ },
+ "seinfeld_s01e03_5|anon-rewrite-25": {
+  "mine": 0,
+  "judge": 0
+ },
+ "star_wars_iv_v2_2|anon-rewrite-5": {
+  "mine": 1,
+  "judge": 1
+ },
+ "seinfeld_s01e03_1|anon-rewrite-50": {
+  "mine": 0,
+  "judge": 0
+ },
+ "star_wars_iv_v2_1|named-rewrite-25": {
+  "mine": 1,
+  "judge": 1
+ },
+ "star_wars_iv_v2_4|anon-cut-10": {
+  "mine": 0,
+  "judge": 0
+ },
+ "star_wars_iv_v2_3|named-rewrite-5": {
+  "mine": 1,
+  "judge": 1
+ },
+ "star_wars_iv_v2_5|field-place-10": {
+  "mine": 1,
+  "judge": 0
+ },
+ "curb_s01e01_1|named-rewrite-line": {
+  "mine": 1,
+  "judge": 1
+ },
+ "curb_s01e01_4|anon-rewrite-5": {
+  "mine": 0,
+  "judge": 0
+ },
+ "curb_s01e01_0|anon-unusual-50": {
+  "mine": 1,
+  "judge": 1
+ },
+ "seinfeld_s01e03_4|anon-unusual-5": {
+  "mine": 1,
+  "judge": 1
+ },
+ "better_call_saul_s01e01_1|anon-cut-line": {
+  "mine": 0,
+  "judge": 0
+ },
+ "better_call_saul_s01e01_1|anon-rewrite-line": {
+  "mine": 1,
+  "judge": 1
+ },
+ "seinfeld_s01e03_4|field-sound-10": {
+  "mine": 1,
+  "judge": 1
+ },
+ "curb_s01e01_0|anon-rewrite-10": {
+  "mine": 1,
+  "judge": 1
+ },
+ "seinfeld_s01e03_0|anon-cut-10": {
+  "mine": 0,
+  "judge": 0
+ },
+ "seinfeld_s01e03_2|named-rewrite-5": {
+  "mine": 0,
+  "judge": 0
+ },
+ "star_wars_iv_v2_4|field-sound-10": {
+  "mine": 0,
+  "judge": 0
+ },
+ "star_wars_iv_v2_0|anon-rewrite-10": {
+  "mine": 0,
+  "judge": 0
+ },
+ "star_wars_iv_v2_4|told-rewrite-5": {
+  "mine": 0,
+  "judge": 0
+ },
+ "curb_s01e01_5|told-rewrite-5": {
+  "mine": 1,
+  "judge": 1
+ },
+ "star_wars_iv_v2_0|named-rewrite-25": {
+  "mine": 1,
+  "judge": 1
+ },
+ "seinfeld_s01e03_5|named-rewrite-25": {
+  "mine": 0,
+  "judge": 0
+ },
+ "star_wars_iv_v2_1|anon-rewrite-10": {
+  "mine": 1,
+  "judge": 1
+ },
+ "curb_s01e01_2|anon-full-100": {
+  "mine": 1,
+  "judge": 1
+ },
+ "star_wars_iv_v2_2|anon-full-100": {
+  "mine": 1,
+  "judge": 1
+ }
+}
