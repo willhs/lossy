@@ -277,9 +277,9 @@ removes a stale `characters.pre_cast.json` and `cast` will not resume a log from
 ```bash
 uv run python $R --ledger $L --cap 10 encode.py cast $ENC --workers 6
 uv run python $R --ledger $L --cap 10 encode.py identity $ENC --workers 6
+uv run python $R --ledger $L --cap 10 encode.py costumes $ENC --workers 6   # before stage4, which reads costumes.json (moved 23 Dec)
 uv run python $R --ledger $L --cap 10 encode.py stage4 $ENC --candidate-pad 2
 uv run python $R --ledger $L --cap 10 encode.py voices $ENC --video media/star_wars_iv.mp4 --candidate-pad 2 --no-ask --seeded   # v7's rule, $0
-uv run python $R --ledger $L --cap 10 encode.py costumes $ENC --workers 6
 uv run python $R --ledger $L --cap 10 encode.py style $ENC
 uv run python $R --ledger $L --cap 10 voice_casting.py $ENC
 uv run python docs/research/0052-sw4-v7-pre-render-defects/defect_report.py $ENC --fixed-ok --out /tmp/v10_report.json

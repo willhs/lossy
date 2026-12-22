@@ -336,3 +336,202 @@ def test_twin_blocks_flag_a_shared_sentence_and_not_distinct_people():
     twins = es.twin_blocks(chars)
     assert [t["characters"] for t in twins] == [["governor", "general"]]
     assert twins[0]["shared_sentences"] == [hair]
+
+
+# --- reuse: redo only what changed since the answer was made (architecture review, probes P1 P2 P11) ---
+
+class _NoCalls:
+    """A client that must not be asked."""
+
+    def __init__(self):
+        self.models = self
+
+    def generate_content(self, **kwargs):
+        raise AssertionError("a model call was made")
+
+
+class _LookClient:
+    """identity: names the shots it was shown; keeps the text it was sent."""
+
+    def __init__(self):
+        self.models = self
+        self.calls, self.texts = 0, []
+
+    def generate_content(self, model, contents, config):
+        self.calls += 1
+        texts = [p.text for p in contents[0].parts if getattr(p, "text", None)]
+        self.texts += texts
+        shots = [int(m.group(1)) for t in texts if (m := re.match(r"Frame \d+ \(shot (\d+)\)", t))]
+        if config.system_instruction == es.KIND_SYSTEM:
+            return _Resp(json.dumps({"frames": [{"frame": k + 1, "covered": False} for k in range(len(shots))]}))
+        return _Resp(json.dumps({"kind": "person", "description": f"A real man seen in {sorted(set(shots))}."}))
+
+
+class _WardrobeClient:
+    """costumes: one outfit for every id it is given."""
+
+    def __init__(self):
+        self.models = self
+        self.calls = 0
+
+    def generate_content(self, model, contents, config):
+        self.calls += 1
+        ids = re.findall(r"^- (P\d+):", contents[0].parts[0].text, re.M)
+        return _Resp(json.dumps({"people": [
+            {"id": i, "outfits": [{"first_shot": 0, "last_shot": 7, "wears": "He wears a red coat."}]}
+            for i in ids]}))
+
+
+def _film(tmp_path, chars):
+    kdir = tmp_path / "keyframes"
+    kdir.mkdir()
+    for i in range(8):
+        (kdir / f"{i + 1:04d}-01.jpg").write_bytes(f"\xff\xd8 shot{i}".encode("latin-1"))
+    shots = [{"index": i, "start_s": float(i), "end_s": i + 1.0,
+              "description": {"subjects": "a figure", "shot_type": "close-up", "setting": "a room"}}
+             for i in range(8)]
+    manifest.save_shots(str(tmp_path), shots, [{"text": "Hello", "start_s": 0.0, "end_s": 1.0}])
+    manifest.write_json_atomic(manifest.characters_path(str(tmp_path)), {"characters": chars})
+
+
+def _stage(monkeypatch, stage, tmp_path, client):
+    import types as pytypes
+
+    monkeypatch.setattr(es, "_client", lambda: client)
+    stage(pytypes.SimpleNamespace(output_dir=str(tmp_path), workers=1))
+    return client
+
+
+def _recast(tmp_path, **shots_by_name):
+    path = manifest.characters_path(str(tmp_path))
+    data = json.load(open(path))
+    for c in data["characters"]:
+        if c["name"] in shots_by_name:
+            c["shots"] = shots_by_name[c["name"]]
+    manifest.write_json_atomic(path, data)
+
+
+def _strip_keys(log_path, section):
+    """Turn a pass log into one written before answers recorded their inputs (v7, v10)."""
+    log = json.load(open(log_path))
+    for entry in log[section].values():
+        entry.pop("key", None)
+        entry.pop("earlier", None)
+    manifest.write_json_atomic(str(log_path), log)
+
+
+def _written(tmp_path, *names):
+    return [(tmp_path / n).read_bytes() for n in names]
+
+
+def _luke():
+    return [{"name": "luke", "description": "Stage 3 text.", "shots": [0, 1, 2, 3]}]
+
+
+def test_identity_asks_again_after_a_recast(tmp_path, monkeypatch):
+    _film(tmp_path, _luke())
+    _stage(monkeypatch, es.run_identity, tmp_path, _LookClient())
+    _recast(tmp_path, luke=[4, 5, 6, 7])
+    client = _stage(monkeypatch, es.run_identity, tmp_path, _LookClient())
+    assert client.calls == 2
+    chars = json.load(open(manifest.characters_path(str(tmp_path))))["characters"]
+    assert chars[0]["description"] == "A real man seen in [4, 5, 6, 7]."
+    # the redo starts from the text the first answer started from, not from the stale block
+    assert not any("seen in [0, 1, 2, 3]" in t for t in client.texts)
+    assert any("Stage 3 text." in t for t in client.texts)
+
+
+def test_identity_and_costumes_make_no_call_when_nothing_changed(tmp_path, monkeypatch):
+    _film(tmp_path, _luke())
+    _stage(monkeypatch, es.run_identity, tmp_path, _LookClient())
+    _stage(monkeypatch, es.run_costumes, tmp_path, _WardrobeClient())
+    before = _written(tmp_path, "characters.json", "costumes.json")
+    _stage(monkeypatch, es.run_identity, tmp_path, _NoCalls())
+    _stage(monkeypatch, es.run_costumes, tmp_path, _NoCalls())
+    assert _written(tmp_path, "characters.json", "costumes.json") == before
+
+
+@pytest.mark.parametrize("change", ["model", "prompt", "frame"])
+def test_identity_asks_again_when_an_input_changes(tmp_path, monkeypatch, change):
+    _film(tmp_path, _luke())
+    _stage(monkeypatch, es.run_identity, tmp_path, _LookClient())
+    if change == "model":
+        monkeypatch.setattr(es.config, "ENCODE_MODEL", "another-model")
+    elif change == "prompt":
+        monkeypatch.setattr(es, "KIND_SYSTEM", es.KIND_SYSTEM + " Be careful.")
+    else:
+        (tmp_path / "keyframes" / "0001-01.jpg").write_bytes(b"\xff\xd8 re-extracted")
+    assert _stage(monkeypatch, es.run_identity, tmp_path, _LookClient()).calls == 2
+
+
+def test_logs_with_no_record_of_inputs_are_kept_and_reported(tmp_path, monkeypatch, capsys):
+    _film(tmp_path, _luke())
+    _stage(monkeypatch, es.run_identity, tmp_path, _LookClient())
+    _stage(monkeypatch, es.run_costumes, tmp_path, _WardrobeClient())
+    _strip_keys(tmp_path / "identity_pass.json", "characters")
+    _strip_keys(tmp_path / "costume_pass.json", "reads")
+    before = _written(tmp_path, "characters.json", "costumes.json")
+    capsys.readouterr()
+    _stage(monkeypatch, es.run_identity, tmp_path, _NoCalls())
+    _stage(monkeypatch, es.run_costumes, tmp_path, _NoCalls())
+    assert _written(tmp_path, "characters.json", "costumes.json") == before
+    err = capsys.readouterr().err
+    assert "identity_pass.json: 1 answer(s) with no record" in err
+    assert "costume_pass.json: 1 answer(s) with no record" in err
+    assert "no longer match" not in err
+
+    _recast(tmp_path, luke=[4, 5, 6, 7])   # still kept, but the report now says it is stale
+    _stage(monkeypatch, es.run_identity, tmp_path, _NoCalls())
+    _stage(monkeypatch, es.run_costumes, tmp_path, _NoCalls())
+    err = capsys.readouterr().err
+    assert "no longer match the cast: luke" in err
+    assert "no longer match the cast: shots 0-7" in err
+
+
+def test_identity_will_not_judge_inputs_without_keyframes(tmp_path, monkeypatch):
+    _film(tmp_path, _luke())
+    _stage(monkeypatch, es.run_identity, tmp_path, _LookClient())
+    before = _written(tmp_path, "identity_pass.json")
+    (tmp_path / "keyframes").rename(tmp_path / "elsewhere")
+    with pytest.raises(SystemExit):
+        _stage(monkeypatch, es.run_identity, tmp_path, _NoCalls())
+    assert _written(tmp_path, "identity_pass.json") == before
+
+
+def test_costumes_dress_the_new_cast_after_a_recast(tmp_path, monkeypatch):
+    _film(tmp_path, [{"name": "luke", "description": "A real man.", "design": False, "shots": list(range(8))},
+                     {"name": "leia", "description": "A real woman.", "design": False, "shots": []}])
+    _stage(monkeypatch, es.run_costumes, tmp_path, _WardrobeClient())
+    _recast(tmp_path, luke=[], leia=list(range(8)))
+    assert _stage(monkeypatch, es.run_costumes, tmp_path, _WardrobeClient()).calls == 1
+    scenes = json.load(open(tmp_path / "costumes.json"))["scenes"]
+    assert [list(s["costumes"]) for s in scenes] == [["leia"]]
+
+
+def test_costumes_does_not_save_a_file_it_rejects(tmp_path, monkeypatch):
+    _film(tmp_path, [{"name": "luke", "description": "A real man.", "design": False, "shots": []}])
+    with pytest.raises(ValueError):
+        _stage(monkeypatch, es.run_costumes, tmp_path, _NoCalls())
+    assert not list(tmp_path.glob("costumes.json*"))
+
+
+@pytest.mark.parametrize("dressed", [False, True])
+def test_stage4_says_when_it_runs_without_costumes(tmp_path, monkeypatch, capsys, dressed):
+    import types as pytypes
+
+    _film(tmp_path, _luke())
+    if dressed:
+        manifest.write_json_atomic(str(tmp_path / "costumes.json"), {"scenes": [
+            {"first_shot": 0, "last_shot": 7, "costumes": {"luke": "He wears a red coat."}}]})
+
+    class _Speakers:
+        def __init__(self):
+            self.models = self
+
+        def generate_content(self, model, contents, config):
+            return _Resp(json.dumps({"assignments": [{"line": 0, "character": "luke"}]}))
+
+    monkeypatch.setattr(encode, "_require_gemini_client", _Speakers)
+    encode.run_stage4(pytypes.SimpleNamespace(output_dir=str(tmp_path), candidate_pad=0))
+    err = capsys.readouterr().err
+    assert ("without costume lines" in err) is (not dressed)

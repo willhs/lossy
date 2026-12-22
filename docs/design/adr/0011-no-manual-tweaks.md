@@ -43,8 +43,10 @@ config). No person, and no agent who looked at the film, its frames or its audio
 
 The process for a film (research 0050 lists each run file with its command):
 
-`stage1 -> stage2 -> stage3 --tmdb-id -> cast -> identity -> stage4 -> costumes -> style ->
+`stage1 -> stage2 -> stage3 --tmdb-id -> cast -> identity -> costumes -> stage4 -> style ->
 voice_casting.py`
+
+(`costumes` moved ahead of `stage4`, which reads `costumes.json`; corrected 23 Dec 2026.)
 
 `characters.json` carries `design` (written by `identity` from the frames) in place of the hand-set
 `keep_name`. The decoder reads both through `manifest.is_design`, so older run dirs decode the same.

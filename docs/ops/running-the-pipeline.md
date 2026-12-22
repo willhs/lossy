@@ -41,7 +41,12 @@ python encode.py stage3 output/film
 python encode.py stage3 output/film --tmdb-id 11
 python encode.py stage3 output/film --tmdb-id 60059 --tmdb-type tv  # TV series
 
-# Stage 4: speaker attribution (dialog line -> character, speakers.json)
+# After stage 3, before stage 4 (ADR 0011): per-shot cast, identity blocks, costume lines
+python encode.py cast output/film
+python encode.py identity output/film
+python encode.py costumes output/film
+
+# Stage 4: speaker attribution (dialog line -> character, speakers.json); reads costumes.json
 python encode.py stage4 output/film
 
 # Per-character voice map + short samples (used as written; re-cast by changing the step, ADR 0011)

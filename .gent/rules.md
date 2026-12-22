@@ -17,7 +17,7 @@ lossy is a Python CLI pipeline that encodes films into text descriptions and dec
 
 One line each; flags, measurements and research pointers are in `docs/design/key-files.md` (read the entry before changing a module).
 
-- `encode.py` -- encoder CLI: stage1 shots+keyframes, stage2 prompts, stage3 character registry (`--tmdb-id` seeds it from TMDB), stage4 speaker attribution, `cast`, `identity`, `costumes`, `style`, `voices`, `sight`, `voice-embed`, `split-dialog`. Order: `stage1 -> stage2 -> stage3 --tmdb-id -> cast -> identity -> stage4 -> costumes -> style -> voice_casting.py`
+- `encode.py` -- encoder CLI: stage1 shots+keyframes, stage2 prompts, stage3 character registry (`--tmdb-id` seeds it from TMDB), stage4 speaker attribution, `cast`, `identity`, `costumes`, `style`, `voices`, `sight`, `voice-embed`, `split-dialog`. Order: `stage1 -> stage2 -> stage3 --tmdb-id -> cast -> identity -> costumes -> stage4 -> style -> voice_casting.py`
 - `encode_stages.py` -- the `identity`, `costumes` and `style` stages (ADR 0011, research 0050)
 - `voice_casting.py` -- per-character voice map (`voice_map.json`), used as written
 - `speaker_voices.py`, `speaker_sight.py`, `dialog_turns.py` -- speaker attribution from voice, sight and split turns (research 0050 addenda)

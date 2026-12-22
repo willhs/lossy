@@ -71,7 +71,7 @@ All stage-to-stage communication lives in one output directory per film. `manife
 
 Under ADR-0011 (no manual tweaks), every decoder input is produced by an automated encode step run on the source film in order:
 
-`stage1 -> stage2 -> stage3 --tmdb-id -> cast -> identity -> stage4 -> costumes -> style -> voice_casting.py`
+`stage1 -> stage2 -> stage3 --tmdb-id -> cast -> identity -> costumes -> stage4 -> style -> voice_casting.py`
 
 - **Stage 1 (`encode.py stage1`)** — PySceneDetect AdaptiveDetector (ADR-003) splits the source into shots; FFmpeg extracts 2-8 keyframes per shot at 512px. Writes `shot_index.json` and `keyframes/`.
 - **Stage 2 (`encode.py stage2`)** — Enriches each shot with metadata (subtitles, camera motion, audio buckets) and calls Gemini to produce structured descriptions (`shot_type`, `camera_movement`, `subjects`, `action`, `lighting`, `color_palette`, `mood`, `setting`, `sound`) plus `temporal_segments` for long shots (ADR-007). Splits two-speaker subtitles (`" - "`) into one turn per dialog entry (`dialog_turns.py`; `encode.py split-dialog` migrates existing encodes). Writes `shots.json` (v2), `camera_motion.json`, `audio_labels.json`, `subtitles.srt`.

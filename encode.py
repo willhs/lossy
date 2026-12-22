@@ -2096,6 +2096,12 @@ def run_stage4(args):
     import speaker_voices
     traits = {c["name"]: speaker_voices.traits_of(c) for c in characters}
     scenes = speaker_voices.load_costume_scenes(output_dir)
+    no_costumes = "" if scenes else (
+        f"WARNING: stage 4 is running without costume lines ({os.path.join(output_dir, 'costumes.json')} "
+        "is missing or has no scenes), so candidates cannot be told apart by what they wear. "
+        "Run `encode.py costumes` first, then stage4.")
+    if no_costumes:
+        print(no_costumes, file=sys.stderr, flush=True)
 
     client = _require_gemini_client()
 
@@ -2161,6 +2167,8 @@ def run_stage4(args):
     unattributed = len(dialog) - len(assignments)
     print(f"\nSpeaker attribution saved to {speakers_file}")
     print(f"  {len(assignments)} lines attributed, {unattributed} unattributed (batch failures)")
+    if no_costumes:
+        print(no_costumes, file=sys.stderr)   # again: the batch lines above scroll the first away
 
 
 # ---------------------------------------------------------------------------

@@ -10,6 +10,10 @@ file the decoder reads, with no hand edits in between:
 - ``style``     -- one style line from keyframes sampled across the film, stored as
   shots.json ``style_prefix`` (replaces the typed --style-prefix).
 
+``identity`` and ``costumes`` keep a pass log, and each answer in it records a key of what
+it was made from. A re-run asks again only where the key differs. An answer with no key (a log
+from before keys) is kept and reported: asking again costs money.
+
 The stages' outputs go to the decoder as written. Names the describe pass wrote stay (Will,
 17 Dec: no post-hoc name strip; model familiarity with a famous film is a known limitation).
 When the model is asked what is *on screen* (costumes), it sees characters as anonymous ids
@@ -21,6 +25,7 @@ Gemini clients come from ``config.gemini_client`` at call time, so a runner can 
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -76,11 +81,46 @@ def _ask(client, parts: list, system: str, temperature: float = 0.0) -> dict:
     raise AssertionError("unreachable")
 
 
+def _read(path: str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
+
+
 def _image(path: str):
     from google.genai import types
 
-    with open(path, "rb") as f:
-        return types.Part.from_bytes(data=f.read(), mime_type="image/jpeg")
+    return types.Part.from_bytes(data=_read(path), mime_type="image/jpeg")
+
+
+def input_key(*inputs: str | bytes) -> str:
+    """The key a pass log records for one answer: a hash of what it was made from."""
+    digest = hashlib.sha256()
+    for item in inputs:
+        data = item.encode() if isinstance(item, str) else item
+        digest.update(len(data).to_bytes(8, "big") + data)
+    return digest.hexdigest()
+
+
+def outdated(entry: dict, key: str) -> bool:
+    """Was this logged answer made from something else? One with no key cannot be told,
+    so it is not: it was paid for and is kept (``report_unkeyed``)."""
+    return entry.get("key", key) != key
+
+
+def report_unkeyed(log_name: str, entries: list[dict], mismatched: list[str]) -> None:
+    """Say which reused answers have no key, and which of those visibly no longer fit."""
+    count = sum("key" not in e for e in entries)
+    if not count:
+        return
+    stale = f" {len(mismatched)} no longer match the cast: {', '.join(mismatched)}." if mismatched else ""
+    print(f"WARNING: {log_name}: {count} answer(s) with no record of their inputs (an older log), "
+          f"kept as they are.{stale} To ask them all again (paid), move the log aside.", file=sys.stderr)
+
+
+def _require_keyframes(src: str) -> None:
+    """Without the frames every key would differ, and paid answers would be replaced by none."""
+    if not os.path.isdir(manifest.keyframes_dir(src)):
+        sys.exit(f"Error: {manifest.keyframes_dir(src)} not found; run stage1 or restore the keyframes.")
 
 
 def spread(items: list, limit: int) -> list:
@@ -345,6 +385,15 @@ def _read_from_frames(entry: dict | None) -> bool:
     return entry.get("status", "frames" if entry.get("shots") else "no_frames") == "frames"
 
 
+def identity_block(answer: dict) -> str:
+    """The description ``identity`` writes for a logged answer ("" leaves the registry's)."""
+    desc = (answer.get("description") or "").strip()
+    if desc and answer.get("kind") != "design":
+        # The log keeps the model's own answer; a block the cleaner would empty is kept whole.
+        desc = clean_person_block(desc) or desc
+    return desc
+
+
 def ask_surviving(call, frames: list):
     """``call(frames)`` -> answer, on as many of ``frames`` as the model will look at.
 
@@ -370,6 +419,7 @@ def run_identity(args) -> None:
     from encode import shot_keyframes
 
     src = args.output_dir
+    _require_keyframes(src)
     data = _load_characters(src)
     chars = data["characters"]
     shots, _ = manifest.load_shots(src)
@@ -400,12 +450,26 @@ def run_identity(args) -> None:
             return answer
         return ask_surviving(call, frames)
 
-    def ask(char: dict) -> dict:
+    def chosen(char: dict) -> list[tuple[int, str]]:
         picked = identity_shots(char["name"], cast, shots_by_index, IDENTITY_SHOTS, text_cast)
-        frames = [(i, p) for i in picked
-                  for p in shot_keyframes(src, scenes, i, IDENTITY_FRAMES_PER_SHOT)]
-        stripped = strip_character_names(char.get("description", ""), names) or "(none)"
+        return [(i, p) for i in picked
+                for p in shot_keyframes(src, scenes, i, IDENTITY_FRAMES_PER_SHOT)]
+
+    def key_of(frames: list) -> str:
+        # Not the description: this stage rewrites it, so every re-run would look changed.
+        return input_key(config.ENCODE_MODEL, KIND_SYSTEM, system,
+                         *[x for i, path in frames for x in (str(i), _read(path))])
+
+    def ask(char: dict) -> dict:
+        frames = chosen(char)
+        # A redo starts from the text the last answer started from, not from the block that
+        # answer wrote (which may be the stale look being replaced).
+        last = log["characters"].get(char["name"]) or {}
+        current = char.get("description", "")
+        source = last["earlier"] if "earlier" in last and current == identity_block(last) else current
+        stripped = strip_character_names(source, names) or "(none)"
         earlier = f"Earlier text-only description (may be wrong): {stripped}"
+        key = key_of(frames)
         # 1. Kind by majority of frames, counted here: asked as one free choice, the model
         # followed the single bare face among armoured frames (SW4's armoured soldiers).
         votes_answer, frames = asked(lambda f: [earlier, *frame_parts(f)], KIND_SYSTEM, frames)
@@ -425,10 +489,26 @@ def run_identity(args) -> None:
             return NO_FRAMES
         kind = answer.get("kind") if design is None else ("design" if design else "person")
         return {"shots": [i for i, _ in used], "votes": votes, "kind": kind,
-                "description": answer.get("description"), "refused": False, "status": "frames"}
+                "description": answer.get("description"), "refused": False, "status": "frames",
+                "key": key, "earlier": source}
 
-    # A character with no usable frame is asked again on a re-run (a refusal can be transient).
-    todo = [c for c in chars if not _read_from_frames(log["characters"].get(c["name"]))]
+    # A character with no usable frame is asked again on a re-run (a refusal can be transient);
+    # one with an answer only when its key differs.
+    todo, reused, mismatched = [], [], []
+    for char in chars:
+        entry = log["characters"].get(char["name"])
+        if not _read_from_frames(entry):
+            todo.append(char)
+            continue
+        frames = chosen(char)
+        if outdated(entry, key_of(frames)):
+            todo.append(char)
+            continue
+        reused.append(entry)
+        if "key" not in entry and not set(entry.get("shots", [])) <= {i for i, _ in frames}:
+            mismatched.append(char["name"])
+    print(f"  {len(todo)} to ask, {len(reused)} reused", flush=True)
+    report_unkeyed("identity_pass.json", reused, mismatched)
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         for char, answer in zip(todo, pool.map(ask, todo)):
             log["characters"][char["name"]] = answer
@@ -446,11 +526,8 @@ def run_identity(args) -> None:
             char.pop("design", None)
             unread.append(char["name"])
             continue
-        desc = (answer.get("description") or "").strip()
+        desc = identity_block(answer)
         char["design"] = answer.get("kind") == "design"
-        if desc and not char["design"]:
-            # The log keeps the model's own answer; a block the cleaner would empty is kept whole.
-            desc = clean_person_block(desc) or desc
         if desc:
             char["description"] = desc
         char["identity_basis"] = "frames"
@@ -642,6 +719,7 @@ def run_costumes(args) -> None:
     from encode import shot_keyframes
 
     src = args.output_dir
+    _require_keyframes(src)
     chars = _load_characters(src)["characters"]
     by_name = {c["name"]: c for c in chars}
     if not any("design" in c for c in chars):
@@ -676,41 +754,69 @@ def run_costumes(args) -> None:
                 out.append((i, files[len(files) // 2]))
         return out
 
-    def read(scene: list[int]) -> dict:
+    def request(scene: list[int]) -> tuple[list[str], str, list[tuple[int, str, str]]]:
+        """What a scene's read is made from: its people, the header, and (shot, label, frame)s."""
         first, last = scene
         indices = [i for i in sorted(subjects) if first <= i <= last]
         people = people_of(indices, cast, by_name)
-        if not people:
-            return {"people": {}}
-        ids = {f"P{n + 1}": name for n, name in enumerate(people)}
-        back = {v: k for k, v in ids.items()}
+        back = {name: f"P{n + 1}" for n, name in enumerate(people)}
         header = "People:\n" + "\n".join(
-            f"- {pid}: {strip_character_names(by_name[n]['description'], names)}" for pid, n in ids.items())
+            f"- {pid}: {strip_character_names(by_name[n]['description'], names)}" for n, pid in back.items())
+        frames = []
+        for i, path in frames_for(indices, people) if people else []:
+            here = ", ".join(back[n] for n in cast.get(i, []) if n in back) or "none"
+            frames.append((i, f"Shot {i} (ids: {here}): {strip_character_names(subjects[i], names)}", path))
+        return people, header, frames
+
+    def key_of(header: str, frames: list) -> str:
+        return input_key(config.ENCODE_MODEL, COSTUME_SYSTEM, header,
+                         *[x for _, label, path in frames for x in (label, _read(path))])
+
+    def read(scene: list[int]) -> dict:
+        people, header, frames = request(scene)
+        key = key_of(header, frames)
+        if not people:
+            return {"people": {}, "key": key}
+        ids = {f"P{n + 1}": name for n, name in enumerate(people)}
 
         def ask(frames):
             parts: list = [header]
-            for i, path in frames:
-                here = ", ".join(back[n] for n in cast.get(i, []) if n in back) or "none"
-                parts += [f"Shot {i} (ids: {here}): {strip_character_names(subjects[i], names)}", _image(path)]
+            for _, label, path in frames:
+                parts += [label, _image(path)]
             try:
                 return _ask(client, parts, COSTUME_SYSTEM).get("people", []), []
             except (Refused, ValueError):
                 if len(frames) <= MIN_SPLIT:
-                    return [], [i for i, _ in frames]
+                    return [], [i for i, _, _ in frames]
             half = len(frames) // 2
             a, b = ask(frames[:half]), ask(frames[half:])
             return a[0] + b[0], a[1] + b[1]
 
-        frames = frames_for(indices, people)
         answer, unread = ask(frames) if frames else ([], [])
-        record = {"people": {n: [] for n in people}, "frames": [i for i, _ in frames], "unread": unread}
+        record = {"people": {n: [] for n in people}, "frames": [i for i, _, _ in frames], "unread": unread,
+                  "key": key}
         for p in answer:
             name = ids.get(str(p.get("id", "")).strip())
             if name and p.get("visible", True):
                 record["people"][name] += p.get("outfits", []) or []
         return record
 
-    todo = [s for s in log["scenes"] if str(s[0]) not in log["reads"]]
+    todo, reused, mismatched = [], [], []
+    for scene in log["scenes"]:
+        record = log["reads"].get(str(scene[0]))
+        if record is None:
+            todo.append(scene)
+            continue
+        people, header, frames = request(scene)
+        if outdated(record, key_of(header, frames)):
+            todo.append(scene)
+            continue
+        reused.append(record)
+        if "key" not in record and (set(record["people"]) != set(people)
+                                    or record.get("frames", []) != [i for i, _, _ in frames]):
+            mismatched.append(f"shots {scene[0]}-{scene[1]}")
+    print(f"  {len(todo)} to read, {len(reused)} reused", flush=True)
+    report_unkeyed("costume_pass.json", reused, mismatched)
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         for scene, record in zip(todo, pool.map(read, todo)):
             log["reads"][str(scene[0])] = record
@@ -724,9 +830,15 @@ def run_costumes(args) -> None:
         entries += per_shot_lines(first, last, cast, record["people"])
     out = {"scenes": entries}
     path = os.path.join(src, "costumes.json")
-    manifest.write_json_atomic(path, out)
     from keyframes import load_costumes
-    load_costumes(path, by_name)   # the decoder's own checks
+    draft = path + ".draft"
+    manifest.write_json_atomic(draft, out)
+    try:
+        load_costumes(draft, by_name)   # the decoder's own checks, before it becomes costumes.json
+    except ValueError:
+        os.remove(draft)
+        raise
+    os.replace(draft, path)
     dressed = sum(e["last_shot"] - e["first_shot"] + 1 for e in entries)
     print(f"Costumes: {len(entries)} entries over {dressed} shots -> {path}")
 
