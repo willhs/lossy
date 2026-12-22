@@ -98,3 +98,6 @@ Fixed four defects found in 0050 (`1dffb7a`: `ask_surviving` split-on-refusal so
 
 ## [2026-12-22] research | 0060 sceptical check of 0058 and 0059 (task `a94b7d0b`)
 All headline numbers reproduce. 0058's Opus lead (93 of 98 against 84) rests on labels Opus made itself, and Opus drops Dodonna and the pilots, so Gemini stays the cast model and the opt-in backend is not built yet. 0059 holds; its accuracy for this film is bounded at 60.0% to 68.6%, and v8 speakers stay. `research/0060-sceptical-check-cast-and-speakers/README.md`.
+
+## [2026-12-22] reorg | AGENTS.md slimmed to its 8 KB budget
+Moved the long Key Files list to `design/key-files.md` and the command reference to `ops/running-the-pipeline.md` (text kept, one source-library filename dropped); AGENTS.md keeps one line per module. Nothing links to the removed sections.
