@@ -95,3 +95,6 @@ Fixed four defects found in 0050 (`1dffb7a`: `ask_surviving` split-on-refusal so
 
 ## [2026-12-22] research | 0059 film-wide SW4 speaker accuracy (task `7d9c888b`)
 `tools/speaker_score.py` aligns a public transcript and screenplay to the dialog lines as evaluation-only labels (1,220 of 1,413). The launch speakers (v8) are right on 65.7% (95% 56.7 to 73.9), v7 63.4%, v9 56.1%, text-only v4 64.2%. The largest cause is a speaker missing from the per-shot cast (197 of 419 errors). `research/0059-sw4-filmwide-speaker-accuracy/README.md`.
+
+## [2026-12-22] reorg | AGENTS.md slimmed to its 8 KB budget
+Moved the long Key Files list to `design/key-files.md` and the command reference to `ops/running-the-pipeline.md` (text kept, one source-library filename dropped); AGENTS.md keeps one line per module. Nothing links to the removed sections.

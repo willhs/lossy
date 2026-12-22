@@ -1,0 +1,55 @@
+---
+id: running-the-pipeline
+type: runbook
+purpose: "Commands for running the whole pipeline and each stage by hand."
+scope: ["ops", "cli"]
+non_goals: []
+tags: ["cli", "pipeline", "runbook"]
+related: ["../design/key-files.md", "runbook.md"]
+---
+
+## Purpose
+
+The command reference moved out of `AGENTS.md` to keep it under its 8 KB budget. Stages that call an API need keys: see "Secrets" in `AGENTS.md`.
+
+## Full pipeline and stages
+
+```bash
+# Full pipeline
+python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance
+
+# Dry run (preview commands)
+python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance --dry-run
+
+# Skip encoding (re-run decode+stitch only)
+python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance --skip encode1 encode2
+```
+
+### Individual stages
+
+```bash
+# Encode
+python encode.py stage1 media/film.mp4 -o output/film
+python encode.py stage2 output/film
+
+# Stage 3: character registry (unsupervised — no TMDB)
+python encode.py stage3 output/film
+
+# Stage 3: TMDB-seeded (recommended for movies)
+# Requires TMDB_API_KEY (see "Secrets"). Get a free key at themoviedb.org/settings/api.
+# Find the TMDB ID on themoviedb.org (e.g. Star Wars IV = 11)
+python encode.py stage3 output/film --tmdb-id 11
+python encode.py stage3 output/film --tmdb-id 60059 --tmdb-type tv  # TV series
+
+# Stage 4: speaker attribution (dialog line -> character, speakers.json)
+python encode.py stage4 output/film
+
+# Per-character voice map + short samples (used as written; re-cast by changing the step, ADR 0011)
+python voice_casting.py output/film --sample
+
+# Decode (generate clips)
+python decode.py output/film --strategy fal-seedance
+
+# Stitch (combine clips into final video)
+python decode.py output/film --strategy fal-seedance --stitch
+```
