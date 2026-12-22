@@ -1161,10 +1161,48 @@ def _dialogue_lines(entry: dict) -> list[str]:
             for ln in entry.get("dialogue") or []]
 
 
-def _dialogue_named_cast(cast_entries, prompts) -> dict:
-    """Credited characters whose full credited name is spoken in a shot's dialogue.
+def _spoken_lines(prompts, dialog=None) -> dict[int, list[str]]:
+    """{shot index: [subtitle lines]}, from each shot's `dialogue`. An encode that keeps
+    its subtitles only in shots.json's top-level `dialog` has them mapped on by time."""
+    if dialog and not any(e.get("dialogue") for e in prompts):
+        by_time = align_subtitles_to_shots(dialog, prompts)
+        prompts = [{"index": i, "dialogue": lines} for i, lines in by_time.items()]
+    return {e["index"]: _dialogue_lines(e) for e in prompts}
+
+
+# A name set off by punctuation or a turn dash on both sides is someone being spoken to,
+# or labelling their own line; after "I'm" or "this is" it is someone saying who they are.
+_BEFORE_ADDRESS = re.compile(r'(?:^|[,.!?;:…"]|(?:^|\s)-+)\s*$')
+_AFTER_ADDRESS = re.compile(r'\s*(?:$|[,.!?;:…"]|-(?!\w))')
+_INTRODUCES = re.compile(r"\b(?:I[’']m|I am|this is|my name is|my name[’']s|call me)\s+$", re.IGNORECASE)
+
+
+def _name_in_line(pat, line: str) -> tuple[bool, bool]:
+    """(named, addressed) for one subtitle line.
+
+    Named: the name is in the line with its last word capitalised, so "a stormtrooper"
+    and "hey, man" are not the credits "Stormtrooper" and "Man". Addressed: said to or
+    by that character, which puts them in the scene; "Bilbo was meant to find the ring"
+    does not.
+    """
+    named = addressed = False
+    for m in pat.finditer(line):
+        if m.group().split()[-1][0].islower():
+            continue
+        named = True
+        before, after = line[:m.start()], line[m.end():]
+        if _AFTER_ADDRESS.match(after) and (_BEFORE_ADDRESS.search(before) or _INTRODUCES.search(before)):
+            addressed = True
+    return named, addressed
+
+
+def _dialogue_named_cast(cast_entries, prompts, dialog=None) -> dict:
+    """Credited characters the dialogue speaks to, or has introduce themselves.
 
     -> {name_key: {"entry": cast entry, "shots": [shot indices], "lines": [spoken lines]}}
+
+    `shots` and `lines` are every one that names them; at least one line must address
+    them (research 0055: talk about an absent Bilbo made him a roster entry).
 
     Stage 3 otherwise only reads shot text, which never names a character the describer
     did not recognise (SW4: Uncle Owen is credited and named in six subtitle lines, but
@@ -1172,31 +1210,36 @@ def _dialogue_named_cast(cast_entries, prompts) -> dict:
     research 0052). Whole display names only: single words of a name are often
     ordinary words ("Red", "Two").
     """
+    spoken_by_shot = _spoken_lines(prompts, dialog)
     out = {}
+    addressed = set()
     for entry in cast_entries:
         pat = re.compile(r'\b' + re.escape(entry['display_name']) + r'\b', re.IGNORECASE)
-        for e in prompts:
-            spoken = [t for t in _dialogue_lines(e) if pat.search(t)]
+        for index, texts in spoken_by_shot.items():
+            found = [(t, _name_in_line(pat, t)) for t in texts]
+            spoken = [t for t, (named, _) in found if named]
             if not spoken:
                 continue
             hit = out.setdefault(entry["name_key"], {"entry": entry, "shots": [], "lines": []})
-            hit["shots"].append(e["index"])
+            hit["shots"].append(index)
             hit["lines"].extend(t for t in spoken if t not in hit["lines"])
-    return out
+            if any(to_them for _, (_, to_them) in found):
+                addressed.add(entry["name_key"])
+    return {key: hit for key, hit in out.items() if key in addressed}
 
 
-def _add_dialogue_named(chars_list, cast_entries, prompts) -> list[str]:
-    """Add a stub roster entry for each credited character missing from chars_list whose
-    name is spoken in the dialogue. Existing entries are left alone: a name spoken in a
-    shot does not put that person on screen. An entry with fewer than 2 shots counts as
-    missing (the roster filter would drop it), so its stub is merged with it by the
-    caller's duplicate collapse. Returns the added names; each stub carries the spoken
-    lines in `named_in_dialogue` for its description prompt."""
+def _add_dialogue_named(chars_list, cast_entries, prompts, dialog=None) -> list[str]:
+    """Add a stub roster entry for each credited character missing from chars_list whom
+    the dialogue addresses (`_dialogue_named_cast`). Existing entries are left alone: a
+    name spoken in a shot does not put that person on screen. An entry with fewer than 2
+    shots counts as missing (the roster filter would drop it), so its stub is merged with
+    it by the caller's duplicate collapse. Returns the added names; each stub carries the
+    spoken lines in `named_in_dialogue` for its description prompt."""
     kept = [c for c in _collapse_duplicate_characters(chars_list) if len(c["shots"]) >= 2]
     present = {_character_dedupe_key(c.get("display_name") or c["name"]) for c in kept}
     present |= {_character_dedupe_key(c["name"]) for c in kept}
     added = []
-    for key, hit in _dialogue_named_cast(cast_entries, prompts).items():
+    for key, hit in _dialogue_named_cast(cast_entries, prompts, dialog).items():
         dkey = _character_dedupe_key(hit["entry"]["display_name"])
         if dkey in present:
             continue
@@ -1246,7 +1289,7 @@ def _make_supervised_system_prompt(cast_entries):
     )
 
 
-def _run_supervised_stage3(client, cast_entries, subjects_by_shot, prompts):
+def _run_supervised_stage3(client, cast_entries, subjects_by_shot, prompts, dialog=None):
     """TMDB-seeded two-step character discovery: text match then supervised Gemini."""
     from google.genai import types
 
@@ -1317,7 +1360,7 @@ def _run_supervised_stage3(client, cast_entries, subjects_by_shot, prompts):
                 })
 
     # Step 3b: credited characters still missing whose name is spoken in the subtitles.
-    added = _add_dialogue_named(chars_list, cast_entries, prompts)
+    added = _add_dialogue_named(chars_list, cast_entries, prompts, dialog)
     if added:
         print(f"  Named only in dialogue, added: {', '.join(added)}")
 
@@ -1516,6 +1559,7 @@ def run_stage3(args):
 
     # Support both v2 format ({"format": "v2", "shots": [...]}) and v1 (flat array)
     prompts = raw["shots"] if isinstance(raw, dict) and raw.get("format") == "v2" else raw
+    dialog = raw.get("dialog") if isinstance(raw, dict) else None
 
     # Collect subjects with shot indices
     subjects_by_shot = []
@@ -1551,7 +1595,7 @@ def run_stage3(args):
                 print(f"TMDB: fetched {len(cast_entries)} cast members")
                 print(f"Analyzing {len(subjects_by_shot)} shots (supervised)...")
                 characters_data = _run_supervised_stage3(
-                    client, cast_entries, subjects_by_shot, prompts
+                    client, cast_entries, subjects_by_shot, prompts, dialog
                 )
 
     # --- Unsupervised path (fallback or no --tmdb-id) ---

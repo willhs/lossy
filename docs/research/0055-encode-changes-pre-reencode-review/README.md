@@ -201,3 +201,54 @@ uv run python docs/research/0055-encode-changes-pre-reencode-review/cleaner_offl
 ```
 
 `output` is the primary checkout's cached encodes (gitignored). The TMDB casts are not committed.
+
+## Addendum (23 Dec 2026): the dialogue rule fixed (task `e8af4e94`)
+
+$0: cached encodes, the free TMDB credits API, a fake Gemini client. No model call.
+
+**The rule now:** a missing credit is added only if (1) its name is in the subtitles with the
+last word capitalised, and (2) at least one of those lines speaks to them or has them say who
+they are: the name set off by punctuation or a turn dash on both sides ("Uncle Owen, what
+about that one?", "HAGRID: ..."), or after "I'm" / "I am" / "this is" / "my name is" / "call
+me". The stub's shots are still every shot that names them. Encodes whose subtitles are only
+in the top-level `dialog` are mapped onto the shots by time.
+
+**Options scored** ([dialogue_rule_variants.py](dialogue_rule_variants.py)). The probe runs 21
+one-word common-noun credits (Tank, Doctor, Man, Kid, Mom ...) over the subtitles of 17 cached
+encodes.
+
+| Variant | Absent "Bilbo" added | Probe stubs |
+|---|---|---:|
+| old (name anywhere) | yes | 25 |
+| capitalised only | no | 8 |
+| addressed only | no | 8 |
+| **both (shipped)** | **no** | **5** |
+
+"Capitalised only" drops Bilbo by luck: that subtitle file writes most of the names in lower
+case, leaving one capitalised line. The address test drops him for the right reason.
+
+- **SW4** [verified]: from a roster without them, Uncle Owen, Gold Leader and Gold Five are
+  added with the same shot lists as before, on v2 and on the current `sw4_v10` encode. On v10
+  the rule's matched names go from 15 to 13 (Stormtrooper, correctly; Chewbacca, whose one
+  line is one shot, so it could not pass the two-shot filter anyway).
+- **Real `run_stage3`, old code against new** [verified]: LOTR Moria's `bilbo` stub is gone;
+  an encode with top-level `dialog` only now gets an add (with a first-name test credit: its
+  TMDB full names are never spoken, so on its real cast nothing changes).
+
+**Limits, not fixed:**
+
+- One real loss in the cached encodes: a person only ever named with a title first
+  ("Councilman X.") is not seen as addressed. Allowing any capitalised word before the name
+  would let "Poor Bilbo." through.
+- The 5 probe stubs left are words of address used as such ("Mom, Dad!", "Sir, ...", "Kid!")
+  or as an exclamation ("Boy, am I glad"). They matter only if TMDB credits exactly that word.
+- A mention can still look like an address: a list ("Luke, Han, and Leia"), or a bare name as
+  an answer ("Who did it? - Bilbo."). The address forms are English.
+- Not tried: confirming a stub from frames before `cast` sees it. It needs paid model calls
+  to measure.
+- Separate path, noticed here: stage 3's **shot-text** match is still case-blind, so "a tank
+  top" matches the credit "Tank" (one shot in the cached Matrix clip, so the two-shot filter
+  drops it).
+
+`dialogue_rule_offline.py` and its JSON above are the 20 Dec snapshot; re-run, it now applies
+the new rule (per-shot dialogue only).
