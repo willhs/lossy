@@ -1,0 +1,147 @@
+{
+ "key": {
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "arm": "named",
+  "prompt_version": 1,
+  "frames_per_shot": 4,
+  "registry": "bd367778c7f261f6"
+ },
+ "observed_models": {
+  "claude-opus-5-6": {
+   "calls": 34,
+   "output_tokens": 26866
+  }
+ },
+ "calls": 34,
+ "refused": 0,
+ "even": {
+  "shots": 100,
+  "cast_entries": 130,
+  "wrong_entries": 14,
+  "wrong_shots": 11,
+  "missing_names": 21,
+  "missing_shots": 19,
+  "flagged_shots": 27,
+  "han_seen": 15,
+  "han_missing": 7
+ },
+ "topup": {
+  "shots": 100,
+  "cast_entries": 228,
+  "wrong_entries": 62,
+  "wrong_shots": 41,
+  "missing_names": 25,
+  "missing_shots": 24,
+  "flagged_shots": 48,
+  "han_seen": 26,
+  "han_missing": 13
+ },
+ "full_run_same_even_shots": {
+  "shots": 100,
+  "cast_entries": 130,
+  "wrong_entries": 15,
+  "wrong_shots": 12,
+  "missing_names": 18,
+  "missing_shots": 18,
+  "flagged_shots": 27,
+  "han_seen": 16,
+  "han_missing": 8
+ },
+ "full_film": {
+  "shots": 2070,
+  "cast_entries": 2720,
+  "wrong_entries": 342,
+  "wrong_shots": 296,
+  "missing_names": 414,
+  "missing_shots": 353,
+  "flagged_shots": 517,
+  "han_seen": 285,
+  "han_missing": 153
+ },
+ "repeat_run": {
+  "shots_same_seen_set": 175,
+  "wrong": {
+   "both": 75,
+   "sample_only": [
+    [
+     1437,
+     "darth_vader"
+    ]
+   ],
+   "full_only": [
+    [
+     1644,
+     "red_three"
+    ],
+    [
+     1797,
+     "red_two"
+    ],
+    [
+     1822,
+     "luke_skywalker"
+    ]
+   ]
+  },
+  "missing": {
+   "both": 39,
+   "sample_only": [
+    [
+     582,
+     "darth_vader"
+    ],
+    [
+     584,
+     "darth_vader"
+    ],
+    [
+     720,
+     "luke_skywalker"
+    ],
+    [
+     1196,
+     "luke_skywalker"
+    ],
+    [
+     1616,
+     "chewbacca"
+    ],
+    [
+     1796,
+     "red_six"
+    ],
+    [
+     1798,
+     "luke_skywalker"
+    ]
+   ],
+   "full_only": [
+    [
+     291,
+     "c_3po"
+    ],
+    [
+     842,
+     "general_motti"
+    ],
+    [
+     1196,
+     "han_solo"
+    ],
+    [
+     1261,
+     "han_solo"
+    ],
+    [
+     1796,
+     "gold_five"
+    ],
+    [
+     1797,
+     "gold_leader"
+    ]
+   ]
+  }
+ }
+}

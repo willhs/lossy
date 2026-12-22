@@ -238,4 +238,49 @@ uv run python tools/cast_check.py ENCODE_DIR --out REPORT_DIR --sample 200
 - It only flags (ADR 0011). Never edit a cast list from the report: fix the encode step, re-run it,
   then check again.
 
-Next: the ~200-shot sample on the v10 encode, once it exists (after-merge subtask of `cdf65439`).
+## Addendum (23 Dec 2026): the 200-shot sample on sw4_v10, and does a sample tell the truth?
+
+The command above, run unchanged on a copy of `sw4_v10`: 200 shots, 34 calls, 81 s (load average
+24-29 on 18 cores), 0 refused, observed model `claude-opus-5-6`, **$0**. [Direct]
+
+**v10 does not pass: about 1 shot in 4 has a flag.** Research
+[0061](../0061-sw4-v10-full-cast-check/README.md) checked every v10 shot while this job was waiting, so
+use its rates, causes and fixes (Steady `1492a5fc`). What this run adds is a check of the method, since
+0061 is a separate run of the same checker on the same encode.
+
+**The sample gave the right picture.** The even half against the whole film [Direct: v10_sample.json]:
+
+| | even sample, 100 shots | whole film, 2,070 shots (0061 run) |
+|---|---|---|
+| Shots with any flag | 27 (27%) | 517 (25%) |
+| Wrong names, of names cast | 14/130 (11%) | 342/2,720 (13%) |
+| Shots missing a name | 19 (19%) | 353 (17%) |
+| Han missing, of shots he is seen in | 7/15 | 153/285 |
+
+X-wing pilots are included here, so the film column is a little higher than 0061's headline rates.
+100 shots is a small sample: 11 shots with a wrong name means anywhere from 6% to 19% (Wilson, 95%).
+The top-up half flags 62 of 228 names (27%); it over-samples rare characters, so it is not a film rate.
+
+**Two runs mostly agree** on the same 200 shots [Direct]:
+
+| | flagged by both | this run only | 0061's run only |
+|---|---|---|---|
+| Wrong names | 75 | 1 | 3 |
+| Missing names | 39 | 7 | 6 |
+
+Wrong-name flags are repeatable. Missing-name flags are less so: most of the 13 that changed are
+pilots, or people who are dark, from behind or partly in frame. 175 of 200 shots got exactly the same names.
+
+**Frames.** I looked at every flagged shot. 73 of the 76 wrong-name flags look right, 1 looks false
+(1438 `c_3po`, a gold figure by the ramp) and 2 I cannot settle (225, 1163). Of the 46 missing-name
+flags, 34 look right, 9 I cannot settle, and 3 look false (1244 and 1798 `luke_skywalker`, 1796
+`red_six`). Same limit as before: I am the same model as the checker and saw the flag first. [Inferred]
+
+**So:** 200 shots (about 1.5 minutes) is enough to say "not ready". To pass an encode or to rank
+causes, check every shot (`--sample 2070`, about 10 minutes, also $0).
+
+Keyframe files are numbered from 1 and shots from 0, so shot 585 is `0586-*.jpg`. Use
+`encode.shot_keyframes` when looking at frames by hand; my first look was off by one and was redone.
+
+Files: `v10_sample_answers.json`, `v10_sample.json`. To redo the comparison:
+`uv run python docs/research/0056-opus-visual-cast-check/v10_sample.py ENCODE_DIR docs/research/0056-opus-visual-cast-check/v10_sample_answers.json`
