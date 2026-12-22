@@ -1,0 +1,8 @@
+ts	phase	decision	why	evidence	result
+2026-12-22T09:23:45Z	premise	kept the task's file list	the notes were unverified; commit counts confirm it	git log --since='14 days ago' --name-only	premise holds
+2026-12-22T09:23:45Z	explore	read the encode, decode and supervisor code inline, no subagents	the job rules forbid waiting on background agents and the hot files fit in one read	encode.py, encode_stages.py, decode.py, capped_run.py	eleven suspected faults
+2026-12-22T09:23:45Z	probe	ran each suspected fault with fake clients before reporting it	a claim from reading alone can be wrong; running it is free	job evidence/probe.txt P1-P11	all eleven reproduced
+2026-12-22T09:23:45Z	rank	put step inputs first, ahead of the spend gate	it is the only candidate that can silently put wrong content in the film	P1, P2, P11	ranked 1
+2026-12-22T09:23:45Z	rank	left out a single cap for RunPod, fal and Gemini	balance and estimates are different facts; one cap would hide that	tools/capped_run.py, keyframes.py:430	listed under nothing worth doing
+2026-12-22T09:23:45Z	rank	marked candidates 3 and 4 as wait	they edit the rehearsed launch path and the render's constructor	0048 README.md:101-117, strategies_video.py:1980	wait until after the run
+2026-12-22T09:23:45Z	scope	did not commit the probe script	the task says no code changes	job evidence/probe.py	steps and results are in the note

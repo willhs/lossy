@@ -101,3 +101,6 @@ All headline numbers reproduce. 0058's Opus lead (93 of 98 against 84) rests on 
 
 ## [2026-12-22] reorg | AGENTS.md slimmed to its 8 KB budget
 Moved the long Key Files list to `design/key-files.md` and the command reference to `ops/running-the-pipeline.md` (text kept, one source-library filename dropped); AGENTS.md keeps one line per module. Nothing links to the removed sections.
+
+## [2026-12-22] research | Architecture review of the encode and decode pipeline
+Report only, $0. Five ranked candidates: encode steps do not record their inputs, model calls have no single spend gate, per-film settings are kept by hand, the dry run rebuilds the strategy, and encode-dir readers are copied. Also found: the documented order runs `costumes` after stage 4, which reads `costumes.json`. `research/architecture-review-2026-12/research.md`.
