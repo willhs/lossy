@@ -362,3 +362,152 @@ plus two no one else claims.
 `clothing_or_headgear_in_a_person_block` and `banned_words_in_person_blocks` should all be empty;
 `shared_sentences` and `near_twin_blocks_(shared_4_word_runs)` should no longer pair Dodonna with
 Tarkin or Motti with Red Two. Also read `identity_pass.json` `twins` and the step's WARNING lines.
+
+## Addendum (22 Dec 2026): sw4_v10 re-encode on Flex tier ($3.83 of $5.00 cap)
+
+Steady task `96927b5e`. Ran on `MacBook-Pro` in `$HOME/lossy-encode/sw4_v10` (resumed from
+`stage4` after an earlier session completed `stage3`, `cast`, `identity` and `costumes`, and was
+interrupted at 25/29 batches of `stage4`). Every step passed `--tier flex --cap 5` to
+`run_encode.py`, which books Flex at half of standard price (`$0.125/$0.75` per M text tokens,
+`$0.25` per M audio tokens; verified against the ledger to `<$0.000001` per token-bearing row)
+`[Direct]`. No RunPod or fal call, no render, no write to budgie, no change to job `08db840b`,
+no hand edit to any encode file (ADR 0011).
+
+**Answer:** all steps finished under the $5.00 cap (`$3.8259` ledger total, `$2.3033` at returned
+token counts only), and every task 0027 identity check cleared. **Do not render v10 without
+reviewing three new cast/identity findings first:** `uncle_owen` absorbed 67 shots after shot 617
+(and 13 of his 31 spoken lines are after 2,500 s), `red_leader` got Darth Vader's armor description
+(`is_design=True`), and `gold_five` has 0 cast shots (`identity_basis=no_frames`), failing
+`check_ready.py`.
+
+### Spend (`$HOME/lossy-encode/sw4_v10/ledger.jsonl`)
+
+| Step | Calls | Token calls | Blocked | Ledger USD | Token-only USD | Blocked est. USD | Input tokens | Output tokens |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `stage3` | 10 | 10 | 0 | $0.0253 | $0.0253 | $0.0000 | 93,839 | 18,050 |
+| `cast` | 626 | 307 | 319 | $3.4090 | $1.9344 | $1.4746 | 12,733,953 | 456,869 |
+| `identity` | 40 | 40 | 0 | $0.0760 | $0.0760 | $0.0000 | 577,958 | 5,034 |
+| `costumes` | 173 | 125 | 48 | $0.1987 | $0.1507 | $0.0480 | 1,044,959 | 26,746 |
+| `stage4` (25 prior + 29 full) | 54 | 54 | 0 | $0.1138 | $0.1138 | $0.0000 | 387,668 | 87,134 |
+| `voices --no-ask --seeded` | 0 | 0 | 0 | $0.0000 | $0.0000 | $0.0000 | 0 | 0 |
+| `style` | 1 | 1 | 0 | $0.0022 | $0.0022 | $0.0000 | 17,254 | 53 |
+| `voice_casting.py` | 2 | 2 | 0 | $0.0009 | $0.0009 | $0.0000 | 2,206 | 872 |
+| **Total** | **906** | **539** | **367** | **$3.8259** | **$2.3033** | **$1.5227** | **14,857,837** | **594,758** |
+
+All counts `[Direct]` from `ledger.jsonl`. Audio tokens were `0` on every call; errors were `0`.
+The 25 interrupted `stage4` calls cost `$0.0538`; the completed 29-batch `stage4` run cost
+`$0.0600`. `cast_pass.json` itself records `8,709,101` input / `141,377` output tokens (`$1.1947`
+at Flex); `ledger.jsonl`'s higher `cast` token-only sum (`$1.9344`) includes thought tokens and
+retries not kept in `cast_pass.json` `[Inferred]`. Individual ledger rows round to 6 decimals, so
+`token_only + blocked_est` differs from `ledger_total` by `$0.000014`.
+
+### Defect report: v7 vs trial (spliced) vs v10
+
+Scored by `defect_report.py --fixed-ok` on `sw4_v10` against 0052's `cast_labels.json`
+`[Direct]`:
+
+| Metric | v7 | Trial (269-425 spliced) | v10 |
+|---|---:|---:|---:|
+| Wrong entries (`cast_labels.json`, of 228) | 228 | 195 | **7** (221 no longer cast) |
+| Wrong shots | 201 | 169 | 7 |
+| Shots with a wrong block in the prompt | 137 | 110 | 5 |
+| Drawn first frames using a wrong sheet | 86 | 70 | 5 |
+| Possible entries kept (`cast_labels.json`, of 157) | 157 | n/a | **42** |
+| Uncle Owen's 36 shots cast as `uncle_owen` | 0 | 24 | **32** |
+| Uncle Owen's 36 shots with a wrong stand-in | 36 | 5 | 4 (all Obi-Wan) |
+| Refused cast shots | 73 | n/a | 73 (20 no cast, 36 keyframed, 3 labelled wrong) |
+| No-cast shots (mentioning a person/droid) | 306 (78) | 310 (81) | 459 (225) |
+| Keyframe / design / no-cast routes | 703 / 1061 / 306 | 702 / 1058 / 310 | 623 / 988 / 459 |
+| Costumes: person-shot pairs missing a line | 21 / 1366 | 43 / 1360 | 27 / 1252 (14 are `uncle_owen`) |
+| Video clip prompts >300 words (median / max) | 619 (249 / 389) | 613 (248 / 389) | 331 (228 / 372) |
+| Name strip: orphan `'s` / lost ordinary word | 60 / 93 | 60 / 93 | **0 / 0** (81 shots changed) |
+| Lines using the fallback voice | 1298 / 1298 | 1298 / 1298 | **0 / 1413** |
+| Two-speaker subtitles left | 115 | 115 | **0** |
+
+The headline `228 -> 7` drop is flattering for two reasons `[Direct]`:
+
+- **Two characters dropped from stage 3's roster:** `general_dodonna` (58 wrong, 13 possible in
+  0052) and `general_willard` (41 wrong, 5 possible) are absent from v10, removing 99 wrong entries
+  and 18 possible entries by omission.
+- **Most minor characters shrank heavily:** `possible` kept fell to `42/157`: Tarkin `38/42`
+  (wrong `1/41`), Red Three `2/26` (wrong `0/2`), Aunt Beru `2/11` (wrong `0/0`), Red Four `0/23`
+  (wrong `2/29`), Red Six `0/16` (wrong `0/14`), Red Leader `0/21` (wrong `0/1`). The remaining 7
+  wrong entries are `obi_wan_ben_kenobi` (`400, 402, 424, 425`), `red_four` (`581, 588`) and
+  `grand_moff_tarkin` (`1951`); none of those 7 was a refused cast request.
+
+Window 269-425 (`cast_labels.json` plus `trial_extra_labels.json`) `[Direct]`:
+
+| Metric (shots 269-425) | v7 | Trial | v10 |
+|---|---:|---:|---:|
+| Wrong entries, 0052 labels (of 38) | 38 | 5 | **4** |
+| Possible entries kept, 0052 labels (of 11) | 11 | 10 | 2 |
+| Wrong entries, extra labels (of 11) | 7 | 4 | **0** |
+| Possible entries kept, extra labels (of 43) | 14 | 30 | **37** |
+| Uncle Owen cast / wrong stand-in (of 36) | 0 / 36 | 24 / 5 | **32 / 4** |
+| `chief_jawa` cast shots in window | 26 | 16 | **26** |
+| Total cast entries in window | 283 | 261 | 261 |
+
+**Chief Jawa was not lost in v10** `[Direct]`: `26` shots in 269-425 (matching v7, vs `16` in the
+trial) and `82` film-wide (stage 3: `53`).
+
+### Uncle Owen and new defects found
+
+- **Uncle Owen passed the stage-3 gate and absorbed later scenes** `[Direct]`: pre-cast
+  description starts `"A real man, 50 years old, with a medium build and sun-weathered, tanned skin."`
+  (20 stage-3 shots); post-identity starts `"A real man, 60 years old, ..."`. On his 36 labelled
+  shots he is cast on `32` and missed on `4` (`400, 402, 424, 425`, all Obi-Wan). Three of the 36
+  (`379, 381, 393`) were refused in `cast_pass.json` and fell back to stage 3, which kept Owen.
+  **Outside those 36 shots he has `74` more entries** (`106` total: `34` in 269-425, `5` in
+  426-617, `67` after shot 617), overlapping v7's wrong shots for Dodonna (21), Obi-Wan (19),
+  Willard (6), Red Six (5), Han (3) and Red Four (2). In `speakers.json`, `13` of his `31` lines
+  are after `2,500 s` (shots `693-1505`). Because 0052 never labelled Owen as wrong, `defect_report.py`
+  does not count those 67+ late shots as errors `[Supported]`.
+- **`red_leader` got Darth Vader's description** `[Direct]`: `cast` placed `red_leader` only on
+  shots `[580, 581, 588]` (Death Star conference room); `identity` saw `[581, 581, 588, 588]` and
+  described polished black armor and an angular black helmet, marking `is_design=True` (silenced,
+  0 dialog lines, `"angular"` flagged in `banned_words` though exempt from
+  `banned_words_in_person_blocks`).
+- **`gold_five` has no frames and fails `check_ready.py`** `[Direct]`: `cast` gave `gold_five` 0
+  shots, `identity_pass.json` recorded `status="no_frames"`, `refused=True`, and
+  `check_ready.py --before-speech --no-fetch` returned `FAIL registry is encode-made ... hand-set or unflagged: ['gold_five']`.
+- **Task 0027 identity checks all cleared** `[Direct]`: `shared_sentences` `0`,
+  `fixed_expression_in_a_person_block` `0`, `describes_the_frames_not_the_person` `0`,
+  `clothing_or_headgear_in_a_person_block` `0`, `banned_words_in_person_blocks` `0`.
+  `chewbacca` still carries `"sharp"` (145 shots, literal teeth, exempt). `identity_pass.json`
+  `twins` flagged 4 pairs (none pairing Dodonna/Tarkin or Motti/Red Two): `general_motti` /
+  `gold_leader` (12 shared runs, 8 shots), `red_two` / `gold_leader` (10, 5),
+  `obi_wan_ben_kenobi` / `uncle_owen` (8, 289) and `general_motti` / `red_four` (8, 8).
+- **Voice casting and fingerprint** `[Direct]`: fingerprint is `fa5351e7cfe9` (matches research
+  0055). `stage4` attributed all `1,413` lines (`0` batch failures); `voices --no-ask --seeded`
+  changed `447` lines from the text pick (`192` certain lines, `7` named voices, `231` with no voice
+  read). `voice_map.json` has `0` sex mismatches and `0` fallback-voice lines; 4 voices are shared
+  across the 15 male speakers (`Eric`: stormtrooper/red_four; `Brian`: red_two/red_six; `George`:
+  obi_wan_ben_kenobi/gold_leader; `Daniel`: c_3po/grand_moff_tarkin). `uncle_owen` uses `Bill`.
+
+### What is left before the render
+
+1. **Decide whether to accept or fix v10's cast/identity issues** (`uncle_owen`'s 67 shots after
+   shot 617, `red_leader`'s Vader description, `gold_five`'s `no_frames` failing `check_ready.py`,
+   dropped `general_dodonna`/`general_willard`, and the `459` no-cast shots, `225` of whose text
+   mentions a person or droid).
+2. **Re-score speakers film-wide with `tools/speaker_score.py`** (research 0059). Note: 0050's
+   `speaker_errors.py` compares raw dialog indices against unsplit v2 (`1,298` vs `1,413` lines;
+   `0/25` exact text matches on lines `797-821`), so it cannot score split dialog.
+3. **Sync `$HOME/lossy-encode/sw4_v10` to `budgie:lossy-runs/star_wars_iv_v10`** (fresh run dir,
+   never v7's), update the launch command, and run `check_ready.py` from a clean `origin/main`
+   checkout with `LOSSY_FACE_MODELS` present and keys injected.
+4. **Generate speech** (`0/1413` done; `check_ready.py` estimates `~$2.66` fal ElevenLabs for
+   53,171 chars) and check for content-filter refusals before launching video.
+
+### What we don't know
+
+- How many of `uncle_owen`'s `74` entries outside the 36 labelled shots are visually wrong (we did
+  not open film frames; `67` are after shot 617 and `13` of his `31` spoken lines are after
+  `2,500 s`, strongly indicating most are wrong `[Inferred]`).
+- Film-wide speaker accuracy on v10 (local transcript pages for `tools/speaker_score.py` were not
+  fetched here, and `speaker_errors.py` does not align split dialog).
+- Exact billing on Google's invoice for the `367` blocked calls (`$1.5227` is the ledger's
+  input-only upper-bound estimate, not returned usage).
+- Why `cast` had `319` blocked calls on Flex when `cast_pass.json` lists `90` batches and `73`
+  refused shots (likely recursive splitting of blocked batches `[Inferred]`, not traced in this
+  run).
