@@ -1,0 +1,4 @@
+ts	phase	decision	why	evidence	result
+2026-12-22T13:41:03Z	premise	encode finished, cast_pass.json complete=True; go ahead	task says stop if no finished cast step	0052 README addendum 22 Dec; cast_pass.json	ok
+2026-12-22T13:41:03Z	tool	no change to cast_check.py	pick_sample returns every shot when n >= shot count (2,070 of 2,070, no top-up)	tools/cast_check.py pick_sample	no code change
+2026-12-22T13:41:03Z	rules	wrote groups, frame-check rule and intervals before reading a flag	stops me choosing the split after seeing the result	README Rules	committed
