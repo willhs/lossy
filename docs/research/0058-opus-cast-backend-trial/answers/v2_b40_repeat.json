@@ -1,0 +1,6045 @@
+{
+  "arm": "v2_b40_repeat",
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "prompt": 2,
+  "batch": 40,
+  "registry": "28e408efd3ab",
+  "calls": [
+    {
+      "shots": [
+        40,
+        79
+      ],
+      "n": 40,
+      "seconds": 34.9,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1927,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 22616,
+        "webSearchRequests": 0,
+        "costUSD": 0.21961920000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 487,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 22616,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        400,
+        439
+      ],
+      "n": 40,
+      "seconds": 46.9,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1935,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26955,
+        "webSearchRequests": 0,
+        "costUSD": 0.25449120000000003,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 366,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26955,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        360,
+        399
+      ],
+      "n": 40,
+      "seconds": 46.7,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1445,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 27886,
+        "webSearchRequests": 0,
+        "costUSD": 0.2521392,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 27886,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        240,
+        279
+      ],
+      "n": 40,
+      "seconds": 47.0,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2975,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28507,
+        "webSearchRequests": 0,
+        "costUSD": 0.2877072,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 804,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28507,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        80,
+        119
+      ],
+      "n": 40,
+      "seconds": 48.4,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1626,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26957,
+        "webSearchRequests": 0,
+        "costUSD": 0.2483272,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26957,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        320,
+        359
+      ],
+      "n": 40,
+      "seconds": 57.0,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1358,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28195,
+        "webSearchRequests": 0,
+        "costUSD": 0.2528712,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28195,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        120,
+        159
+      ],
+      "n": 40,
+      "seconds": 62.5,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1667,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28197,
+        "webSearchRequests": 0,
+        "costUSD": 0.2590672,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28197,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        280,
+        319
+      ],
+      "n": 40,
+      "seconds": 76.1,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1956,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 27887,
+        "webSearchRequests": 0,
+        "costUSD": 0.26236719999999997,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 27887,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        560,
+        599
+      ],
+      "n": 40,
+      "seconds": 60.5,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2800,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28194,
+        "webSearchRequests": 0,
+        "costUSD": 0.2817032,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 747,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28194,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        720,
+        759
+      ],
+      "n": 40,
+      "seconds": 47.5,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2315,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28504,
+        "webSearchRequests": 0,
+        "costUSD": 0.27448320000000004,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 393,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28504,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        680,
+        719
+      ],
+      "n": 40,
+      "seconds": 70.1,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2820,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 27577,
+        "webSearchRequests": 0,
+        "costUSD": 0.2771672,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 27577,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        840,
+        879
+      ],
+      "n": 40,
+      "seconds": 55.2,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2915,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 27885,
+        "webSearchRequests": 0,
+        "costUSD": 0.2815312,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 826,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 27885,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        920,
+        959
+      ],
+      "n": 40,
+      "seconds": 42.4,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1781,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28194,
+        "webSearchRequests": 0,
+        "costUSD": 0.2613232,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28194,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        600,
+        639
+      ],
+      "n": 40,
+      "seconds": 76.1,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2962,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28506,
+        "webSearchRequests": 0,
+        "costUSD": 0.2874392,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 919,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28506,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        800,
+        839
+      ],
+      "n": 40,
+      "seconds": 84.4,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2819,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26334,
+        "webSearchRequests": 0,
+        "costUSD": 0.2672032,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 717,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26334,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1000,
+        1039
+      ],
+      "n": 40,
+      "seconds": 50.1,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2417,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28546,
+        "webSearchRequests": 0,
+        "costUSD": 0.27685919999999997,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 699,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28546,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        640,
+        679
+      ],
+      "n": 40,
+      "seconds": 103.5,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 3494,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 27885,
+        "webSearchRequests": 0,
+        "costUSD": 0.2931112,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 27885,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1080,
+        1119
+      ],
+      "n": 40,
+      "seconds": 57.2,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2821,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26684,
+        "webSearchRequests": 0,
+        "costUSD": 0.2700432,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 951,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26684,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1320,
+        1359
+      ],
+      "n": 40,
+      "seconds": 36.4,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1331,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 25756,
+        "webSearchRequests": 0,
+        "costUSD": 0.2328192,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 25756,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        960,
+        999
+      ],
+      "n": 40,
+      "seconds": 85.3,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2042,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28506,
+        "webSearchRequests": 0,
+        "costUSD": 0.26903920000000003,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28506,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1400,
+        1439
+      ],
+      "n": 40,
+      "seconds": 37.3,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1880,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26686,
+        "webSearchRequests": 0,
+        "costUSD": 0.2512392,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26686,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1240,
+        1279
+      ],
+      "n": 40,
+      "seconds": 71.4,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2439,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26686,
+        "webSearchRequests": 0,
+        "costUSD": 0.2624192,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 697,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26686,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1280,
+        1319
+      ],
+      "n": 40,
+      "seconds": 68.6,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1681,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 25757,
+        "webSearchRequests": 0,
+        "costUSD": 0.2398272,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 25757,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1440,
+        1479
+      ],
+      "n": 40,
+      "seconds": 43.9,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1747,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26065,
+        "webSearchRequests": 0,
+        "costUSD": 0.24361120000000003,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26065,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1520,
+        1559
+      ],
+      "n": 40,
+      "seconds": 21.9,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1636,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26376,
+        "webSearchRequests": 0,
+        "costUSD": 0.24387920000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26376,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1040,
+        1079
+      ],
+      "n": 40,
+      "seconds": 84.7,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 3404,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 25757,
+        "webSearchRequests": 0,
+        "costUSD": 0.27428719999999995,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 1230,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 25757,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1560,
+        1599
+      ],
+      "n": 40,
+      "seconds": 24.3,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2508,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 27926,
+        "webSearchRequests": 0,
+        "costUSD": 0.2737192,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 27926,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1640,
+        1679
+      ],
+      "n": 40,
+      "seconds": 32.4,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 3139,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28547,
+        "webSearchRequests": 0,
+        "costUSD": 0.2913072,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 798,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28547,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1600,
+        1639
+      ],
+      "n": 40,
+      "seconds": 35.4,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 3885,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28545,
+        "webSearchRequests": 0,
+        "costUSD": 0.3062112,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 1282,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28545,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1880,
+        1919
+      ],
+      "n": 40,
+      "seconds": 33.4,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2847,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 27924,
+        "webSearchRequests": 0,
+        "costUSD": 0.28048320000000004,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 771,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 27924,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1960,
+        1999
+      ],
+      "n": 40,
+      "seconds": 21.0,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1991,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26377,
+        "webSearchRequests": 0,
+        "costUSD": 0.2509872,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26377,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1680,
+        1719
+      ],
+      "n": 40,
+      "seconds": 47.4,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 3303,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 27926,
+        "webSearchRequests": 0,
+        "costUSD": 0.28961919999999997,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 1134,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 27926,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1720,
+        1759
+      ],
+      "n": 40,
+      "seconds": 45.8,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2745,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26687,
+        "webSearchRequests": 0,
+        "costUSD": 0.2685472,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 719,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26687,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1840,
+        1879
+      ],
+      "n": 40,
+      "seconds": 35.7,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2560,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 27304,
+        "webSearchRequests": 0,
+        "costUSD": 0.2697832,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 780,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 27304,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1920,
+        1959
+      ],
+      "n": 40,
+      "seconds": 21.8,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2322,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 28236,
+        "webSearchRequests": 0,
+        "costUSD": 0.27247920000000003,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 627,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 28236,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1800,
+        1839
+      ],
+      "n": 40,
+      "seconds": 42.1,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 3309,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 27615,
+        "webSearchRequests": 0,
+        "costUSD": 0.2872512,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 1345,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 27615,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        1760,
+        1799
+      ],
+      "n": 40,
+      "seconds": 46.4,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 3666,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 26997,
+        "webSearchRequests": 0,
+        "costUSD": 0.2894472,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 1448,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 26997,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    {
+      "shots": [
+        2000,
+        2039
+      ],
+      "n": 40,
+      "seconds": 26.6,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 2292,
+        "cacheReadInputTokens": 716,
+        "cacheCreationInputTokens": 25755,
+        "webSearchRequests": 0,
+        "costUSD": 0.2520312,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 25755,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  ],
+  "unanswered": [],
+  "cast": {
+    "40": [],
+    "41": [],
+    "42": [],
+    "43": [],
+    "44": [],
+    "45": [],
+    "46": [],
+    "47": [],
+    "48": [],
+    "49": [],
+    "50": [],
+    "51": [],
+    "52": [],
+    "53": [],
+    "54": [
+      "stormtrooper"
+    ],
+    "55": [
+      "stormtrooper"
+    ],
+    "56": [],
+    "57": [
+      "stormtrooper"
+    ],
+    "58": [
+      "stormtrooper"
+    ],
+    "59": [],
+    "60": [
+      "stormtrooper"
+    ],
+    "61": [],
+    "62": [
+      "stormtrooper"
+    ],
+    "63": [
+      "stormtrooper"
+    ],
+    "64": [
+      "stormtrooper"
+    ],
+    "65": [
+      "stormtrooper"
+    ],
+    "66": [
+      "stormtrooper"
+    ],
+    "67": [
+      "stormtrooper"
+    ],
+    "68": [],
+    "69": [
+      "stormtrooper",
+      "c_3po",
+      "r2_d2"
+    ],
+    "70": [
+      "c_3po",
+      "r2_d2",
+      "stormtrooper"
+    ],
+    "71": [
+      "c_3po",
+      "r2_d2",
+      "stormtrooper"
+    ],
+    "72": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "73": [],
+    "74": [
+      "c_3po",
+      "r2_d2",
+      "stormtrooper"
+    ],
+    "75": [
+      "c_3po",
+      "stormtrooper"
+    ],
+    "76": [
+      "stormtrooper"
+    ],
+    "77": [],
+    "78": [],
+    "79": [],
+    "400": [
+      "uncle_owen",
+      "luke_skywalker"
+    ],
+    "401": [
+      "aunt_beru"
+    ],
+    "402": [
+      "uncle_owen"
+    ],
+    "403": [
+      "luke_skywalker"
+    ],
+    "404": [
+      "luke_skywalker"
+    ],
+    "405": [],
+    "406": [
+      "luke_skywalker"
+    ],
+    "407": [
+      "luke_skywalker"
+    ],
+    "408": [
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "409": [
+      "c_3po"
+    ],
+    "410": [
+      "luke_skywalker"
+    ],
+    "411": [
+      "c_3po"
+    ],
+    "412": [
+      "luke_skywalker"
+    ],
+    "413": [
+      "c_3po"
+    ],
+    "414": [
+      "luke_skywalker"
+    ],
+    "415": [
+      "c_3po"
+    ],
+    "416": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "417": [],
+    "418": [],
+    "419": [],
+    "420": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "421": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "422": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "423": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "424": [
+      "uncle_owen"
+    ],
+    "425": [
+      "aunt_beru",
+      "uncle_owen"
+    ],
+    "426": [
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "427": [],
+    "428": [],
+    "429": [],
+    "430": [],
+    "431": [
+      "luke_skywalker",
+      "r2_d2",
+      "c_3po"
+    ],
+    "432": [
+      "r2_d2",
+      "c_3po"
+    ],
+    "433": [
+      "c_3po"
+    ],
+    "434": [
+      "luke_skywalker",
+      "r2_d2",
+      "c_3po"
+    ],
+    "435": [
+      "r2_d2",
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "436": [
+      "luke_skywalker"
+    ],
+    "437": [
+      "c_3po",
+      "r2_d2",
+      "luke_skywalker"
+    ],
+    "438": [
+      "c_3po"
+    ],
+    "439": [
+      "luke_skywalker"
+    ],
+    "360": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "361": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "362": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "363": [
+      "r2_d2"
+    ],
+    "364": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "365": [
+      "r2_d2"
+    ],
+    "366": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "367": [
+      "r2_d2"
+    ],
+    "368": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "369": [
+      "r2_d2"
+    ],
+    "370": [
+      "luke_skywalker",
+      "uncle_owen",
+      "aunt_beru"
+    ],
+    "371": [
+      "luke_skywalker"
+    ],
+    "372": [
+      "aunt_beru"
+    ],
+    "373": [
+      "uncle_owen"
+    ],
+    "374": [
+      "luke_skywalker"
+    ],
+    "375": [
+      "uncle_owen"
+    ],
+    "376": [
+      "luke_skywalker"
+    ],
+    "377": [
+      "uncle_owen"
+    ],
+    "378": [
+      "luke_skywalker"
+    ],
+    "379": [
+      "luke_skywalker",
+      "uncle_owen",
+      "aunt_beru"
+    ],
+    "380": [
+      "aunt_beru"
+    ],
+    "381": [
+      "luke_skywalker",
+      "uncle_owen"
+    ],
+    "382": [
+      "luke_skywalker",
+      "uncle_owen"
+    ],
+    "383": [
+      "luke_skywalker"
+    ],
+    "384": [
+      "uncle_owen"
+    ],
+    "385": [
+      "luke_skywalker"
+    ],
+    "386": [
+      "luke_skywalker",
+      "uncle_owen",
+      "aunt_beru"
+    ],
+    "387": [
+      "luke_skywalker",
+      "aunt_beru"
+    ],
+    "388": [
+      "uncle_owen"
+    ],
+    "389": [
+      "luke_skywalker",
+      "aunt_beru"
+    ],
+    "390": [
+      "uncle_owen"
+    ],
+    "391": [
+      "luke_skywalker"
+    ],
+    "392": [
+      "luke_skywalker",
+      "uncle_owen"
+    ],
+    "393": [
+      "luke_skywalker",
+      "uncle_owen"
+    ],
+    "394": [
+      "uncle_owen"
+    ],
+    "395": [
+      "aunt_beru"
+    ],
+    "396": [
+      "luke_skywalker"
+    ],
+    "397": [
+      "uncle_owen"
+    ],
+    "398": [
+      "luke_skywalker",
+      "uncle_owen",
+      "aunt_beru"
+    ],
+    "399": [
+      "aunt_beru"
+    ],
+    "240": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "241": [
+      "stormtrooper"
+    ],
+    "242": [
+      "stormtrooper"
+    ],
+    "243": [
+      "stormtrooper"
+    ],
+    "244": [
+      "r2_d2"
+    ],
+    "245": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "246": [
+      "r2_d2"
+    ],
+    "247": [
+      "c_3po",
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "248": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "249": [
+      "chief_jawa"
+    ],
+    "250": [
+      "c_3po",
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "251": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "252": [
+      "r2_d2"
+    ],
+    "253": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "254": [
+      "c_3po",
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "255": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "256": [
+      "r2_d2"
+    ],
+    "257": [
+      "chief_jawa"
+    ],
+    "258": [
+      "chief_jawa"
+    ],
+    "259": [
+      "chief_jawa"
+    ],
+    "260": [
+      "chief_jawa"
+    ],
+    "261": [
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "262": [
+      "c_3po",
+      "chief_jawa"
+    ],
+    "263": [
+      "chief_jawa"
+    ],
+    "264": [
+      "chief_jawa"
+    ],
+    "265": [
+      "chief_jawa"
+    ],
+    "266": [
+      "chief_jawa"
+    ],
+    "267": [
+      "c_3po",
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "268": [
+      "chief_jawa"
+    ],
+    "269": [
+      "luke_skywalker",
+      "uncle_owen",
+      "chief_jawa"
+    ],
+    "270": [
+      "luke_skywalker",
+      "uncle_owen",
+      "chief_jawa"
+    ],
+    "271": [
+      "luke_skywalker"
+    ],
+    "272": [
+      "luke_skywalker",
+      "aunt_beru"
+    ],
+    "273": [
+      "luke_skywalker"
+    ],
+    "274": [
+      "luke_skywalker"
+    ],
+    "275": [
+      "chief_jawa"
+    ],
+    "276": [
+      "luke_skywalker",
+      "uncle_owen",
+      "chief_jawa"
+    ],
+    "277": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2",
+      "uncle_owen",
+      "chief_jawa"
+    ],
+    "278": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2",
+      "uncle_owen",
+      "chief_jawa"
+    ],
+    "279": [
+      "c_3po",
+      "uncle_owen"
+    ],
+    "80": [],
+    "81": [
+      "stormtrooper",
+      "darth_vader"
+    ],
+    "82": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "83": [
+      "r2_d2",
+      "princess_leia_organa"
+    ],
+    "84": [
+      "c_3po"
+    ],
+    "85": [
+      "r2_d2",
+      "princess_leia_organa"
+    ],
+    "86": [
+      "c_3po"
+    ],
+    "87": [
+      "princess_leia_organa",
+      "r2_d2"
+    ],
+    "88": [
+      "c_3po"
+    ],
+    "89": [
+      "r2_d2"
+    ],
+    "90": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "91": [
+      "c_3po"
+    ],
+    "92": [
+      "r2_d2"
+    ],
+    "93": [
+      "c_3po"
+    ],
+    "94": [
+      "r2_d2"
+    ],
+    "95": [
+      "r2_d2",
+      "c_3po"
+    ],
+    "96": [
+      "princess_leia_organa"
+    ],
+    "97": [
+      "stormtrooper"
+    ],
+    "98": [
+      "stormtrooper"
+    ],
+    "99": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "100": [
+      "darth_vader"
+    ],
+    "101": [
+      "darth_vader"
+    ],
+    "102": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "103": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "104": [
+      "darth_vader"
+    ],
+    "105": [
+      "darth_vader"
+    ],
+    "106": [
+      "darth_vader"
+    ],
+    "107": [
+      "darth_vader"
+    ],
+    "108": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "109": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "110": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "111": [
+      "stormtrooper"
+    ],
+    "112": [
+      "princess_leia_organa"
+    ],
+    "113": [
+      "stormtrooper"
+    ],
+    "114": [
+      "princess_leia_organa"
+    ],
+    "115": [
+      "stormtrooper"
+    ],
+    "116": [
+      "princess_leia_organa"
+    ],
+    "117": [
+      "stormtrooper"
+    ],
+    "118": [
+      "princess_leia_organa"
+    ],
+    "119": [
+      "stormtrooper",
+      "princess_leia_organa"
+    ],
+    "320": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "321": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "322": [
+      "c_3po"
+    ],
+    "323": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "324": [
+      "r2_d2"
+    ],
+    "325": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "326": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "327": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "c_3po",
+      "r2_d2"
+    ],
+    "328": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "329": [
+      "luke_skywalker"
+    ],
+    "330": [
+      "princess_leia_organa"
+    ],
+    "331": [
+      "princess_leia_organa"
+    ],
+    "332": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "333": [
+      "luke_skywalker"
+    ],
+    "334": [
+      "princess_leia_organa"
+    ],
+    "335": [
+      "princess_leia_organa"
+    ],
+    "336": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "337": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "338": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "339": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "340": [
+      "luke_skywalker"
+    ],
+    "341": [
+      "princess_leia_organa"
+    ],
+    "342": [
+      "princess_leia_organa"
+    ],
+    "343": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "344": [
+      "luke_skywalker"
+    ],
+    "345": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "346": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "347": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "348": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "349": [
+      "luke_skywalker"
+    ],
+    "350": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "351": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "352": [
+      "princess_leia_organa"
+    ],
+    "353": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "354": [
+      "princess_leia_organa"
+    ],
+    "355": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "356": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "c_3po",
+      "r2_d2"
+    ],
+    "357": [],
+    "358": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "359": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "120": [
+      "stormtrooper"
+    ],
+    "121": [
+      "stormtrooper",
+      "princess_leia_organa"
+    ],
+    "122": [
+      "r2_d2",
+      "c_3po"
+    ],
+    "123": [
+      "r2_d2"
+    ],
+    "124": [
+      "r2_d2"
+    ],
+    "125": [
+      "r2_d2"
+    ],
+    "126": [
+      "c_3po"
+    ],
+    "127": [
+      "r2_d2",
+      "c_3po"
+    ],
+    "128": [
+      "c_3po"
+    ],
+    "129": [
+      "r2_d2"
+    ],
+    "130": [
+      "c_3po"
+    ],
+    "131": [
+      "r2_d2"
+    ],
+    "132": [
+      "c_3po"
+    ],
+    "133": [
+      "c_3po"
+    ],
+    "134": [],
+    "135": [],
+    "136": [],
+    "137": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "138": [],
+    "139": [
+      "stormtrooper",
+      "princess_leia_organa",
+      "darth_vader"
+    ],
+    "140": [
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "141": [
+      "darth_vader"
+    ],
+    "142": [
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "143": [
+      "darth_vader"
+    ],
+    "144": [
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "145": [
+      "darth_vader"
+    ],
+    "146": [
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "147": [
+      "darth_vader",
+      "stormtrooper",
+      "princess_leia_organa"
+    ],
+    "148": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "149": [],
+    "150": [
+      "darth_vader"
+    ],
+    "151": [],
+    "152": [
+      "darth_vader"
+    ],
+    "153": [
+      "darth_vader"
+    ],
+    "154": [],
+    "155": [
+      "darth_vader"
+    ],
+    "156": [
+      "r2_d2",
+      "c_3po"
+    ],
+    "157": [
+      "c_3po"
+    ],
+    "158": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "159": [],
+    "280": [
+      "uncle_owen",
+      "c_3po"
+    ],
+    "281": [
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "282": [
+      "uncle_owen",
+      "c_3po"
+    ],
+    "283": [
+      "c_3po",
+      "uncle_owen"
+    ],
+    "284": [
+      "uncle_owen",
+      "c_3po"
+    ],
+    "285": [
+      "c_3po",
+      "uncle_owen"
+    ],
+    "286": [
+      "uncle_owen",
+      "c_3po",
+      "chief_jawa"
+    ],
+    "287": [
+      "chief_jawa"
+    ],
+    "288": [
+      "c_3po",
+      "uncle_owen",
+      "luke_skywalker",
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "289": [
+      "c_3po",
+      "uncle_owen"
+    ],
+    "290": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "291": [
+      "r2_d2",
+      "chief_jawa",
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "292": [
+      "uncle_owen",
+      "c_3po",
+      "luke_skywalker",
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "293": [
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "294": [
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "295": [
+      "c_3po"
+    ],
+    "296": [
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "297": [
+      "chief_jawa"
+    ],
+    "298": [
+      "r2_d2"
+    ],
+    "299": [
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "300": [
+      "c_3po"
+    ],
+    "301": [
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "302": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "303": [
+      "uncle_owen",
+      "chief_jawa"
+    ],
+    "304": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "305": [
+      "uncle_owen",
+      "chief_jawa"
+    ],
+    "306": [
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "307": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "308": [
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "309": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "310": [
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "311": [
+      "uncle_owen",
+      "chief_jawa"
+    ],
+    "312": [
+      "luke_skywalker",
+      "c_3po",
+      "chief_jawa"
+    ],
+    "313": [
+      "luke_skywalker",
+      "c_3po",
+      "chief_jawa"
+    ],
+    "314": [
+      "r2_d2",
+      "uncle_owen",
+      "chief_jawa"
+    ],
+    "315": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "316": [
+      "c_3po"
+    ],
+    "317": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "318": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "319": [
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "560": [
+      "luke_skywalker"
+    ],
+    "561": [
+      "obi_wan_ben_kenobi"
+    ],
+    "562": [
+      "luke_skywalker"
+    ],
+    "563": [
+      "obi_wan_ben_kenobi"
+    ],
+    "564": [
+      "luke_skywalker"
+    ],
+    "565": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "566": [
+      "obi_wan_ben_kenobi",
+      "c_3po"
+    ],
+    "567": [
+      "luke_skywalker"
+    ],
+    "568": [
+      "obi_wan_ben_kenobi",
+      "c_3po"
+    ],
+    "569": [
+      "luke_skywalker"
+    ],
+    "570": [
+      "obi_wan_ben_kenobi",
+      "c_3po"
+    ],
+    "571": [
+      "luke_skywalker"
+    ],
+    "572": [
+      "obi_wan_ben_kenobi",
+      "c_3po"
+    ],
+    "573": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "c_3po",
+      "r2_d2"
+    ],
+    "574": [
+      "obi_wan_ben_kenobi"
+    ],
+    "575": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "r2_d2"
+    ],
+    "576": [
+      "obi_wan_ben_kenobi",
+      "c_3po"
+    ],
+    "577": [],
+    "578": [
+      "general_motti"
+    ],
+    "579": [],
+    "580": [
+      "general_motti"
+    ],
+    "581": [
+      "grand_moff_tarkin",
+      "darth_vader",
+      "general_motti"
+    ],
+    "582": [
+      "grand_moff_tarkin"
+    ],
+    "583": [
+      "general_motti"
+    ],
+    "584": [
+      "grand_moff_tarkin"
+    ],
+    "585": [],
+    "586": [
+      "grand_moff_tarkin"
+    ],
+    "587": [
+      "darth_vader"
+    ],
+    "588": [
+      "grand_moff_tarkin",
+      "darth_vader",
+      "general_motti"
+    ],
+    "589": [
+      "general_motti"
+    ],
+    "590": [
+      "grand_moff_tarkin"
+    ],
+    "591": [
+      "general_motti"
+    ],
+    "592": [
+      "darth_vader"
+    ],
+    "593": [
+      "general_motti"
+    ],
+    "594": [
+      "grand_moff_tarkin",
+      "darth_vader",
+      "general_motti"
+    ],
+    "595": [
+      "general_motti"
+    ],
+    "596": [
+      "darth_vader"
+    ],
+    "597": [
+      "general_motti"
+    ],
+    "598": [
+      "grand_moff_tarkin"
+    ],
+    "599": [],
+    "720": [
+      "han_solo",
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "721": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "722": [
+      "han_solo",
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "723": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "724": [
+      "han_solo",
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "725": [
+      "luke_skywalker"
+    ],
+    "726": [
+      "han_solo",
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "727": [
+      "obi_wan_ben_kenobi"
+    ],
+    "728": [
+      "luke_skywalker"
+    ],
+    "729": [
+      "obi_wan_ben_kenobi"
+    ],
+    "730": [
+      "han_solo"
+    ],
+    "731": [
+      "obi_wan_ben_kenobi"
+    ],
+    "732": [
+      "han_solo",
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "733": [
+      "obi_wan_ben_kenobi"
+    ],
+    "734": [
+      "han_solo",
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "735": [
+      "luke_skywalker"
+    ],
+    "736": [
+      "obi_wan_ben_kenobi"
+    ],
+    "737": [
+      "luke_skywalker"
+    ],
+    "738": [
+      "obi_wan_ben_kenobi"
+    ],
+    "739": [
+      "han_solo"
+    ],
+    "740": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "741": [
+      "luke_skywalker"
+    ],
+    "742": [
+      "obi_wan_ben_kenobi"
+    ],
+    "743": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "744": [
+      "han_solo"
+    ],
+    "745": [
+      "obi_wan_ben_kenobi"
+    ],
+    "746": [
+      "han_solo"
+    ],
+    "747": [
+      "obi_wan_ben_kenobi"
+    ],
+    "748": [
+      "han_solo"
+    ],
+    "749": [
+      "luke_skywalker"
+    ],
+    "750": [
+      "stormtrooper"
+    ],
+    "751": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "752": [
+      "stormtrooper"
+    ],
+    "753": [
+      "stormtrooper",
+      "han_solo",
+      "chewbacca"
+    ],
+    "754": [
+      "chewbacca"
+    ],
+    "755": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "756": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker"
+    ],
+    "757": [
+      "han_solo"
+    ],
+    "758": [],
+    "759": [
+      "han_solo"
+    ],
+    "680": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "681": [
+      "luke_skywalker"
+    ],
+    "682": [],
+    "683": [],
+    "684": [
+      "luke_skywalker"
+    ],
+    "685": [],
+    "686": [
+      "luke_skywalker"
+    ],
+    "687": [],
+    "688": [
+      "luke_skywalker"
+    ],
+    "689": [
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "690": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "691": [
+      "luke_skywalker"
+    ],
+    "692": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "693": [
+      "luke_skywalker"
+    ],
+    "694": [
+      "luke_skywalker"
+    ],
+    "695": [
+      "luke_skywalker"
+    ],
+    "696": [
+      "luke_skywalker"
+    ],
+    "697": [],
+    "698": [
+      "luke_skywalker"
+    ],
+    "699": [
+      "luke_skywalker"
+    ],
+    "700": [
+      "luke_skywalker"
+    ],
+    "701": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "702": [
+      "luke_skywalker"
+    ],
+    "703": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "704": [
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "705": [
+      "chewbacca"
+    ],
+    "706": [],
+    "707": [
+      "obi_wan_ben_kenobi"
+    ],
+    "708": [
+      "luke_skywalker"
+    ],
+    "709": [],
+    "710": [
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "711": [
+      "luke_skywalker"
+    ],
+    "712": [],
+    "713": [],
+    "714": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "c_3po",
+      "r2_d2",
+      "chewbacca",
+      "stormtrooper"
+    ],
+    "715": [],
+    "716": [],
+    "717": [],
+    "718": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "719": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "840": [
+      "grand_moff_tarkin",
+      "princess_leia_organa",
+      "darth_vader"
+    ],
+    "841": [
+      "princess_leia_organa",
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "842": [
+      "grand_moff_tarkin",
+      "princess_leia_organa"
+    ],
+    "843": [
+      "princess_leia_organa",
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "844": [
+      "grand_moff_tarkin",
+      "princess_leia_organa",
+      "darth_vader"
+    ],
+    "845": [
+      "princess_leia_organa",
+      "darth_vader"
+    ],
+    "846": [
+      "grand_moff_tarkin",
+      "princess_leia_organa",
+      "darth_vader"
+    ],
+    "847": [],
+    "848": [
+      "princess_leia_organa",
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "849": [
+      "grand_moff_tarkin",
+      "princess_leia_organa"
+    ],
+    "850": [
+      "princess_leia_organa",
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "851": [
+      "grand_moff_tarkin",
+      "princess_leia_organa"
+    ],
+    "852": [
+      "princess_leia_organa",
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "853": [
+      "grand_moff_tarkin",
+      "princess_leia_organa"
+    ],
+    "854": [
+      "princess_leia_organa",
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "855": [],
+    "856": [
+      "princess_leia_organa",
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "857": [
+      "grand_moff_tarkin",
+      "princess_leia_organa",
+      "darth_vader"
+    ],
+    "858": [
+      "princess_leia_organa",
+      "darth_vader"
+    ],
+    "859": [
+      "grand_moff_tarkin",
+      "princess_leia_organa"
+    ],
+    "860": [
+      "princess_leia_organa",
+      "darth_vader"
+    ],
+    "861": [
+      "grand_moff_tarkin",
+      "princess_leia_organa"
+    ],
+    "862": [
+      "princess_leia_organa",
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "863": [],
+    "864": [],
+    "865": [],
+    "866": [],
+    "867": [],
+    "868": [],
+    "869": [],
+    "870": [],
+    "871": [
+      "princess_leia_organa",
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "872": [],
+    "873": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "c_3po",
+      "r2_d2",
+      "chewbacca"
+    ],
+    "874": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "c_3po",
+      "r2_d2",
+      "chewbacca"
+    ],
+    "875": [
+      "obi_wan_ben_kenobi"
+    ],
+    "876": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "han_solo",
+      "r2_d2"
+    ],
+    "877": [
+      "luke_skywalker"
+    ],
+    "878": [
+      "han_solo"
+    ],
+    "879": [
+      "chewbacca",
+      "c_3po",
+      "r2_d2"
+    ],
+    "920": [
+      "luke_skywalker"
+    ],
+    "921": [
+      "obi_wan_ben_kenobi",
+      "han_solo"
+    ],
+    "922": [
+      "luke_skywalker"
+    ],
+    "923": [
+      "obi_wan_ben_kenobi",
+      "han_solo"
+    ],
+    "924": [
+      "luke_skywalker"
+    ],
+    "925": [
+      "obi_wan_ben_kenobi",
+      "han_solo"
+    ],
+    "926": [
+      "han_solo"
+    ],
+    "927": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "han_solo",
+      "r2_d2",
+      "chewbacca"
+    ],
+    "928": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "929": [
+      "grand_moff_tarkin"
+    ],
+    "930": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "931": [
+      "grand_moff_tarkin"
+    ],
+    "932": [],
+    "933": [
+      "han_solo"
+    ],
+    "934": [],
+    "935": [
+      "han_solo"
+    ],
+    "936": [],
+    "937": [
+      "chewbacca"
+    ],
+    "938": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "939": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "940": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "941": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "942": [
+      "obi_wan_ben_kenobi",
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "943": [
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "chewbacca"
+    ],
+    "944": [
+      "obi_wan_ben_kenobi",
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "945": [
+      "chewbacca",
+      "luke_skywalker",
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "946": [
+      "obi_wan_ben_kenobi",
+      "han_solo"
+    ],
+    "947": [
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "chewbacca"
+    ],
+    "948": [
+      "obi_wan_ben_kenobi",
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "949": [],
+    "950": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "951": [
+      "obi_wan_ben_kenobi",
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "952": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "953": [
+      "chewbacca",
+      "luke_skywalker",
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "954": [],
+    "955": [
+      "obi_wan_ben_kenobi",
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "956": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "957": [
+      "obi_wan_ben_kenobi",
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "958": [],
+    "959": [
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "chewbacca"
+    ],
+    "600": [
+      "general_motti",
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "601": [
+      "general_motti"
+    ],
+    "602": [
+      "grand_moff_tarkin"
+    ],
+    "603": [
+      "general_motti",
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "604": [
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "605": [
+      "general_motti"
+    ],
+    "606": [
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "607": [
+      "c_3po",
+      "r2_d2",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "chief_jawa"
+    ],
+    "608": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker"
+    ],
+    "609": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "610": [
+      "luke_skywalker"
+    ],
+    "611": [
+      "c_3po",
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "612": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "613": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "c_3po",
+      "r2_d2"
+    ],
+    "614": [],
+    "615": [
+      "luke_skywalker"
+    ],
+    "616": [
+      "luke_skywalker"
+    ],
+    "617": [
+      "luke_skywalker"
+    ],
+    "618": [],
+    "619": [
+      "luke_skywalker"
+    ],
+    "620": [],
+    "621": [
+      "luke_skywalker"
+    ],
+    "622": [
+      "luke_skywalker"
+    ],
+    "623": [
+      "darth_vader"
+    ],
+    "624": [
+      "princess_leia_organa"
+    ],
+    "625": [
+      "princess_leia_organa"
+    ],
+    "626": [
+      "darth_vader",
+      "princess_leia_organa"
+    ],
+    "627": [
+      "darth_vader",
+      "princess_leia_organa"
+    ],
+    "628": [
+      "princess_leia_organa"
+    ],
+    "629": [],
+    "630": [
+      "princess_leia_organa"
+    ],
+    "631": [
+      "darth_vader"
+    ],
+    "632": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "r2_d2"
+    ],
+    "633": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "c_3po",
+      "r2_d2",
+      "chief_jawa"
+    ],
+    "634": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker"
+    ],
+    "635": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "636": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker"
+    ],
+    "637": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "638": [],
+    "639": [
+      "r2_d2",
+      "c_3po",
+      "obi_wan_ben_kenobi",
+      "luke_skywalker"
+    ],
+    "800": [
+      "stormtrooper"
+    ],
+    "801": [
+      "stormtrooper"
+    ],
+    "802": [
+      "han_solo"
+    ],
+    "803": [
+      "stormtrooper"
+    ],
+    "804": [
+      "han_solo",
+      "stormtrooper"
+    ],
+    "805": [
+      "stormtrooper"
+    ],
+    "806": [
+      "chewbacca",
+      "stormtrooper"
+    ],
+    "807": [
+      "han_solo",
+      "stormtrooper"
+    ],
+    "808": [
+      "han_solo"
+    ],
+    "809": [
+      "stormtrooper",
+      "han_solo"
+    ],
+    "810": [
+      "stormtrooper"
+    ],
+    "811": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "812": [
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "c_3po",
+      "r2_d2",
+      "luke_skywalker"
+    ],
+    "813": [
+      "stormtrooper"
+    ],
+    "814": [
+      "stormtrooper",
+      "chief_jawa"
+    ],
+    "815": [
+      "han_solo"
+    ],
+    "816": [],
+    "817": [
+      "chewbacca"
+    ],
+    "818": [
+      "han_solo"
+    ],
+    "819": [
+      "chewbacca"
+    ],
+    "820": [],
+    "821": [],
+    "822": [
+      "han_solo",
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "823": [
+      "chewbacca",
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "824": [],
+    "825": [],
+    "826": [],
+    "827": [],
+    "828": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "829": [
+      "chewbacca",
+      "obi_wan_ben_kenobi"
+    ],
+    "830": [
+      "chewbacca",
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "831": [
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "832": [
+      "han_solo",
+      "luke_skywalker",
+      "chewbacca",
+      "obi_wan_ben_kenobi"
+    ],
+    "833": [
+      "luke_skywalker",
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "834": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "835": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "836": [],
+    "837": [],
+    "838": [
+      "grand_moff_tarkin"
+    ],
+    "839": [
+      "princess_leia_organa",
+      "darth_vader"
+    ],
+    "1000": [
+      "chewbacca"
+    ],
+    "1001": [
+      "han_solo"
+    ],
+    "1002": [],
+    "1003": [
+      "chewbacca",
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "1004": [
+      "chewbacca",
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "r2_d2",
+      "c_3po"
+    ],
+    "1005": [
+      "luke_skywalker"
+    ],
+    "1006": [
+      "han_solo"
+    ],
+    "1007": [
+      "luke_skywalker"
+    ],
+    "1008": [
+      "han_solo"
+    ],
+    "1009": [
+      "c_3po"
+    ],
+    "1010": [
+      "obi_wan_ben_kenobi",
+      "han_solo"
+    ],
+    "1011": [
+      "luke_skywalker"
+    ],
+    "1012": [
+      "r2_d2",
+      "c_3po"
+    ],
+    "1013": [
+      "r2_d2"
+    ],
+    "1014": [
+      "r2_d2"
+    ],
+    "1015": [
+      "c_3po"
+    ],
+    "1016": [
+      "obi_wan_ben_kenobi",
+      "han_solo"
+    ],
+    "1017": [
+      "c_3po"
+    ],
+    "1018": [],
+    "1019": [
+      "obi_wan_ben_kenobi",
+      "han_solo"
+    ],
+    "1020": [
+      "luke_skywalker"
+    ],
+    "1021": [],
+    "1022": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1023": [
+      "obi_wan_ben_kenobi",
+      "han_solo"
+    ],
+    "1024": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker"
+    ],
+    "1025": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker"
+    ],
+    "1026": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker"
+    ],
+    "1027": [
+      "obi_wan_ben_kenobi",
+      "luke_skywalker"
+    ],
+    "1028": [
+      "chewbacca",
+      "c_3po",
+      "han_solo"
+    ],
+    "1029": [
+      "chewbacca",
+      "han_solo",
+      "c_3po",
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1030": [
+      "chewbacca",
+      "han_solo",
+      "c_3po",
+      "r2_d2",
+      "luke_skywalker"
+    ],
+    "1031": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1032": [
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "1033": [
+      "r2_d2",
+      "luke_skywalker"
+    ],
+    "1034": [
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "1035": [
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "1036": [
+      "r2_d2",
+      "c_3po"
+    ],
+    "1037": [
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "1038": [
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "1039": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "640": [
+      "c_3po"
+    ],
+    "641": [
+      "stormtrooper"
+    ],
+    "642": [],
+    "643": [
+      "c_3po",
+      "r2_d2",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "644": [
+      "stormtrooper",
+      "c_3po",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "645": [
+      "stormtrooper"
+    ],
+    "646": [
+      "obi_wan_ben_kenobi",
+      "r2_d2",
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "647": [
+      "stormtrooper"
+    ],
+    "648": [
+      "stormtrooper",
+      "c_3po",
+      "obi_wan_ben_kenobi",
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "649": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "r2_d2",
+      "c_3po",
+      "stormtrooper"
+    ],
+    "650": [
+      "stormtrooper"
+    ],
+    "651": [
+      "stormtrooper",
+      "c_3po",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "r2_d2"
+    ],
+    "652": [],
+    "653": [
+      "c_3po",
+      "luke_skywalker"
+    ],
+    "654": [
+      "chief_jawa",
+      "c_3po",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "655": [
+      "c_3po",
+      "obi_wan_ben_kenobi",
+      "r2_d2"
+    ],
+    "656": [
+      "luke_skywalker"
+    ],
+    "657": [],
+    "658": [
+      "luke_skywalker"
+    ],
+    "659": [
+      "obi_wan_ben_kenobi"
+    ],
+    "660": [
+      "luke_skywalker"
+    ],
+    "661": [
+      "obi_wan_ben_kenobi",
+      "c_3po",
+      "r2_d2",
+      "luke_skywalker",
+      "chief_jawa"
+    ],
+    "662": [],
+    "663": [],
+    "664": [],
+    "665": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "666": [],
+    "667": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "668": [],
+    "669": [],
+    "670": [],
+    "671": [
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "672": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "673": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "674": [],
+    "675": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "676": [],
+    "677": [],
+    "678": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "679": [],
+    "1080": [
+      "han_solo"
+    ],
+    "1081": [
+      "luke_skywalker",
+      "chewbacca"
+    ],
+    "1082": [],
+    "1083": [
+      "han_solo"
+    ],
+    "1084": [],
+    "1085": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1086": [],
+    "1087": [],
+    "1088": [
+      "luke_skywalker",
+      "chewbacca"
+    ],
+    "1089": [
+      "han_solo"
+    ],
+    "1090": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1091": [],
+    "1092": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1093": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1094": [
+      "luke_skywalker"
+    ],
+    "1095": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1096": [
+      "princess_leia_organa"
+    ],
+    "1097": [
+      "luke_skywalker"
+    ],
+    "1098": [
+      "princess_leia_organa"
+    ],
+    "1099": [
+      "luke_skywalker"
+    ],
+    "1100": [
+      "princess_leia_organa"
+    ],
+    "1101": [
+      "luke_skywalker"
+    ],
+    "1102": [
+      "princess_leia_organa"
+    ],
+    "1103": [
+      "luke_skywalker"
+    ],
+    "1104": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "darth_vader"
+    ],
+    "1105": [
+      "grand_moff_tarkin"
+    ],
+    "1106": [
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "1107": [
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "1108": [
+      "grand_moff_tarkin"
+    ],
+    "1109": [
+      "darth_vader"
+    ],
+    "1110": [
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "1111": [
+      "grand_moff_tarkin"
+    ],
+    "1112": [
+      "darth_vader"
+    ],
+    "1113": [
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "1114": [
+      "obi_wan_ben_kenobi",
+      "r2_d2"
+    ],
+    "1115": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1116": [],
+    "1117": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1118": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1119": [
+      "han_solo",
+      "chewbacca",
+      "stormtrooper"
+    ],
+    "1320": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1321": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1322": [
+      "stormtrooper",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1323": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1324": [],
+    "1325": [],
+    "1326": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1327": [
+      "stormtrooper"
+    ],
+    "1328": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1329": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1330": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1331": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1332": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1333": [],
+    "1334": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1335": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1336": [
+      "stormtrooper"
+    ],
+    "1337": [
+      "stormtrooper",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1338": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1339": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1340": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1341": [
+      "stormtrooper"
+    ],
+    "1342": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1343": [
+      "stormtrooper"
+    ],
+    "1344": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1345": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1346": [
+      "stormtrooper",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1347": [
+      "stormtrooper",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1348": [
+      "princess_leia_organa",
+      "luke_skywalker",
+      "stormtrooper"
+    ],
+    "1349": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1350": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1351": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1352": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1353": [
+      "stormtrooper",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1354": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1355": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1356": [],
+    "1357": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1358": [
+      "luke_skywalker",
+      "stormtrooper"
+    ],
+    "1359": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "960": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "961": [],
+    "962": [
+      "luke_skywalker",
+      "chewbacca"
+    ],
+    "963": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "964": [],
+    "965": [
+      "luke_skywalker",
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "966": [
+      "luke_skywalker",
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "967": [
+      "luke_skywalker",
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "968": [
+      "luke_skywalker",
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "969": [],
+    "970": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "971": [
+      "luke_skywalker",
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "972": [
+      "luke_skywalker",
+      "chewbacca"
+    ],
+    "973": [],
+    "974": [],
+    "975": [],
+    "976": [],
+    "977": [
+      "stormtrooper"
+    ],
+    "978": [],
+    "979": [
+      "stormtrooper"
+    ],
+    "980": [
+      "stormtrooper"
+    ],
+    "981": [
+      "stormtrooper"
+    ],
+    "982": [
+      "grand_moff_tarkin"
+    ],
+    "983": [
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "984": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "985": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "986": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "987": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "988": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "989": [
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "990": [
+      "stormtrooper"
+    ],
+    "991": [
+      "luke_skywalker",
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "stormtrooper"
+    ],
+    "992": [
+      "luke_skywalker",
+      "han_solo",
+      "obi_wan_ben_kenobi",
+      "chewbacca"
+    ],
+    "993": [
+      "stormtrooper"
+    ],
+    "994": [],
+    "995": [],
+    "996": [],
+    "997": [
+      "stormtrooper"
+    ],
+    "998": [],
+    "999": [
+      "stormtrooper",
+      "chewbacca"
+    ],
+    "1400": [
+      "darth_vader",
+      "obi_wan_ben_kenobi"
+    ],
+    "1401": [
+      "obi_wan_ben_kenobi",
+      "darth_vader"
+    ],
+    "1402": [
+      "darth_vader",
+      "obi_wan_ben_kenobi"
+    ],
+    "1403": [
+      "obi_wan_ben_kenobi",
+      "darth_vader"
+    ],
+    "1404": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "1405": [
+      "stormtrooper"
+    ],
+    "1406": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1407": [
+      "chewbacca"
+    ],
+    "1408": [
+      "han_solo",
+      "chewbacca",
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1409": [
+      "stormtrooper"
+    ],
+    "1410": [
+      "han_solo",
+      "chewbacca",
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1411": [
+      "obi_wan_ben_kenobi",
+      "darth_vader"
+    ],
+    "1412": [
+      "obi_wan_ben_kenobi",
+      "darth_vader"
+    ],
+    "1413": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1414": [
+      "darth_vader",
+      "obi_wan_ben_kenobi"
+    ],
+    "1415": [
+      "obi_wan_ben_kenobi",
+      "darth_vader"
+    ],
+    "1416": [
+      "obi_wan_ben_kenobi",
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "1417": [
+      "darth_vader",
+      "obi_wan_ben_kenobi"
+    ],
+    "1418": [
+      "stormtrooper"
+    ],
+    "1419": [
+      "obi_wan_ben_kenobi",
+      "darth_vader",
+      "stormtrooper"
+    ],
+    "1420": [
+      "stormtrooper"
+    ],
+    "1421": [
+      "han_solo",
+      "chewbacca",
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1422": [
+      "c_3po",
+      "stormtrooper"
+    ],
+    "1423": [
+      "r2_d2",
+      "c_3po"
+    ],
+    "1424": [
+      "han_solo",
+      "chewbacca",
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1425": [
+      "r2_d2",
+      "c_3po"
+    ],
+    "1426": [
+      "chewbacca",
+      "han_solo",
+      "princess_leia_organa",
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1427": [
+      "stormtrooper",
+      "darth_vader"
+    ],
+    "1428": [
+      "darth_vader",
+      "obi_wan_ben_kenobi"
+    ],
+    "1429": [
+      "luke_skywalker",
+      "chewbacca"
+    ],
+    "1430": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1431": [
+      "darth_vader"
+    ],
+    "1432": [
+      "obi_wan_ben_kenobi",
+      "darth_vader"
+    ],
+    "1433": [
+      "darth_vader"
+    ],
+    "1434": [
+      "darth_vader",
+      "obi_wan_ben_kenobi"
+    ],
+    "1435": [],
+    "1436": [
+      "luke_skywalker"
+    ],
+    "1437": [
+      "stormtrooper",
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1438": [
+      "han_solo",
+      "princess_leia_organa",
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1439": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "r2_d2",
+      "c_3po"
+    ],
+    "1240": [
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1241": [
+      "c_3po",
+      "r2_d2",
+      "stormtrooper"
+    ],
+    "1242": [
+      "princess_leia_organa",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1243": [
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1244": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1245": [
+      "r2_d2"
+    ],
+    "1246": [
+      "c_3po"
+    ],
+    "1247": [
+      "r2_d2"
+    ],
+    "1248": [
+      "c_3po"
+    ],
+    "1249": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "chewbacca",
+      "han_solo"
+    ],
+    "1250": [
+      "c_3po"
+    ],
+    "1251": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "chewbacca"
+    ],
+    "1252": [
+      "c_3po"
+    ],
+    "1253": [
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1254": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1255": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1256": [
+      "luke_skywalker"
+    ],
+    "1257": [
+      "r2_d2"
+    ],
+    "1258": [
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1259": [
+      "r2_d2"
+    ],
+    "1260": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1261": [
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1262": [
+      "chewbacca"
+    ],
+    "1263": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1264": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1265": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1266": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1267": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1268": [
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1269": [
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1270": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1271": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1272": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1273": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1274": [
+      "obi_wan_ben_kenobi",
+      "stormtrooper"
+    ],
+    "1275": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1276": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1277": [],
+    "1278": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1279": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "1280": [
+      "princess_leia_organa"
+    ],
+    "1281": [
+      "han_solo"
+    ],
+    "1282": [
+      "princess_leia_organa"
+    ],
+    "1283": [
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "1284": [
+      "chewbacca"
+    ],
+    "1285": [
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "1286": [
+      "princess_leia_organa"
+    ],
+    "1287": [
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "1288": [
+      "chewbacca",
+      "princess_leia_organa",
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "1289": [
+      "stormtrooper"
+    ],
+    "1290": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1291": [
+      "stormtrooper",
+      "obi_wan_ben_kenobi"
+    ],
+    "1292": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1293": [
+      "stormtrooper"
+    ],
+    "1294": [
+      "obi_wan_ben_kenobi",
+      "stormtrooper"
+    ],
+    "1295": [
+      "stormtrooper",
+      "obi_wan_ben_kenobi"
+    ],
+    "1296": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1297": [
+      "chewbacca",
+      "luke_skywalker",
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1298": [
+      "stormtrooper"
+    ],
+    "1299": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1300": [
+      "stormtrooper"
+    ],
+    "1301": [
+      "stormtrooper"
+    ],
+    "1302": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "han_solo",
+      "chewbacca",
+      "stormtrooper"
+    ],
+    "1303": [
+      "stormtrooper"
+    ],
+    "1304": [
+      "han_solo",
+      "stormtrooper",
+      "chewbacca",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1305": [
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1306": [
+      "stormtrooper",
+      "han_solo"
+    ],
+    "1307": [
+      "han_solo"
+    ],
+    "1308": [
+      "stormtrooper",
+      "han_solo"
+    ],
+    "1309": [
+      "chewbacca"
+    ],
+    "1310": [
+      "chewbacca"
+    ],
+    "1311": [
+      "chewbacca"
+    ],
+    "1312": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "1313": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "1314": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1315": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1316": [
+      "luke_skywalker",
+      "stormtrooper",
+      "princess_leia_organa"
+    ],
+    "1317": [
+      "stormtrooper"
+    ],
+    "1318": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1319": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1440": [
+      "luke_skywalker"
+    ],
+    "1441": [
+      "stormtrooper",
+      "darth_vader"
+    ],
+    "1442": [
+      "stormtrooper"
+    ],
+    "1443": [
+      "stormtrooper"
+    ],
+    "1444": [
+      "darth_vader"
+    ],
+    "1445": [
+      "darth_vader"
+    ],
+    "1446": [
+      "han_solo",
+      "princess_leia_organa",
+      "r2_d2",
+      "luke_skywalker",
+      "stormtrooper",
+      "darth_vader"
+    ],
+    "1447": [
+      "han_solo",
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1448": [
+      "han_solo",
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1449": [
+      "luke_skywalker"
+    ],
+    "1450": [
+      "stormtrooper",
+      "darth_vader"
+    ],
+    "1451": [
+      "stormtrooper"
+    ],
+    "1452": [
+      "stormtrooper",
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1453": [
+      "stormtrooper"
+    ],
+    "1454": [
+      "luke_skywalker",
+      "stormtrooper"
+    ],
+    "1455": [
+      "luke_skywalker"
+    ],
+    "1456": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "1457": [
+      "han_solo"
+    ],
+    "1458": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1459": [],
+    "1460": [
+      "chewbacca"
+    ],
+    "1461": [
+      "han_solo"
+    ],
+    "1462": [
+      "chewbacca"
+    ],
+    "1463": [],
+    "1464": [
+      "luke_skywalker"
+    ],
+    "1465": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1466": [
+      "princess_leia_organa",
+      "luke_skywalker",
+      "r2_d2",
+      "c_3po"
+    ],
+    "1467": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1468": [
+      "chewbacca"
+    ],
+    "1469": [],
+    "1470": [
+      "princess_leia_organa",
+      "luke_skywalker",
+      "r2_d2",
+      "c_3po"
+    ],
+    "1471": [
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1472": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1473": [
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1474": [
+      "c_3po",
+      "r2_d2",
+      "han_solo"
+    ],
+    "1475": [
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1476": [
+      "c_3po",
+      "r2_d2",
+      "han_solo"
+    ],
+    "1477": [
+      "han_solo"
+    ],
+    "1478": [
+      "princess_leia_organa",
+      "luke_skywalker",
+      "r2_d2",
+      "c_3po"
+    ],
+    "1479": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1520": [
+      "han_solo"
+    ],
+    "1521": [
+      "luke_skywalker"
+    ],
+    "1522": [],
+    "1523": [
+      "luke_skywalker"
+    ],
+    "1524": [
+      "luke_skywalker"
+    ],
+    "1525": [
+      "han_solo"
+    ],
+    "1526": [
+      "han_solo"
+    ],
+    "1527": [
+      "chewbacca",
+      "princess_leia_organa"
+    ],
+    "1528": [],
+    "1529": [
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "1530": [
+      "han_solo"
+    ],
+    "1531": [
+      "luke_skywalker"
+    ],
+    "1532": [],
+    "1533": [
+      "luke_skywalker"
+    ],
+    "1534": [
+      "han_solo"
+    ],
+    "1535": [],
+    "1536": [
+      "han_solo"
+    ],
+    "1537": [],
+    "1538": [
+      "luke_skywalker"
+    ],
+    "1539": [
+      "luke_skywalker"
+    ],
+    "1540": [],
+    "1541": [
+      "han_solo"
+    ],
+    "1542": [
+      "princess_leia_organa"
+    ],
+    "1543": [
+      "luke_skywalker"
+    ],
+    "1544": [
+      "han_solo"
+    ],
+    "1545": [],
+    "1546": [
+      "han_solo"
+    ],
+    "1547": [],
+    "1548": [
+      "han_solo"
+    ],
+    "1549": [
+      "luke_skywalker"
+    ],
+    "1550": [
+      "princess_leia_organa",
+      "chewbacca"
+    ],
+    "1551": [
+      "c_3po"
+    ],
+    "1552": [
+      "r2_d2"
+    ],
+    "1553": [],
+    "1554": [
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "1555": [
+      "chewbacca",
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1556": [
+      "princess_leia_organa"
+    ],
+    "1557": [
+      "han_solo"
+    ],
+    "1558": [
+      "princess_leia_organa"
+    ],
+    "1559": [
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1040": [
+      "luke_skywalker",
+      "han_solo",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1041": [
+      "luke_skywalker",
+      "han_solo",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1042": [
+      "luke_skywalker",
+      "han_solo",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1043": [
+      "chewbacca"
+    ],
+    "1044": [
+      "luke_skywalker",
+      "han_solo",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1045": [
+      "chewbacca"
+    ],
+    "1046": [
+      "luke_skywalker",
+      "han_solo",
+      "c_3po",
+      "r2_d2",
+      "chewbacca"
+    ],
+    "1047": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1048": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1049": [
+      "c_3po",
+      "r2_d2",
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1050": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1051": [],
+    "1052": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1053": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1054": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1055": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1056": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1057": [
+      "stormtrooper",
+      "obi_wan_ben_kenobi"
+    ],
+    "1058": [
+      "darth_vader"
+    ],
+    "1059": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1060": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1061": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1062": [],
+    "1063": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1064": [],
+    "1065": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1066": [
+      "luke_skywalker"
+    ],
+    "1067": [],
+    "1068": [
+      "luke_skywalker",
+      "chewbacca"
+    ],
+    "1069": [],
+    "1070": [],
+    "1071": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "1072": [],
+    "1073": [
+      "han_solo"
+    ],
+    "1074": [
+      "chewbacca"
+    ],
+    "1075": [
+      "chewbacca"
+    ],
+    "1076": [],
+    "1077": [
+      "luke_skywalker"
+    ],
+    "1078": [
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "1079": [
+      "luke_skywalker"
+    ],
+    "1560": [
+      "princess_leia_organa",
+      "han_solo"
+    ],
+    "1561": [
+      "princess_leia_organa"
+    ],
+    "1562": [
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1563": [
+      "han_solo",
+      "princess_leia_organa",
+      "luke_skywalker"
+    ],
+    "1564": [
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "1565": [
+      "luke_skywalker"
+    ],
+    "1566": [
+      "han_solo"
+    ],
+    "1567": [
+      "luke_skywalker"
+    ],
+    "1568": [
+      "han_solo"
+    ],
+    "1569": [
+      "luke_skywalker"
+    ],
+    "1570": [
+      "han_solo"
+    ],
+    "1571": [
+      "luke_skywalker"
+    ],
+    "1572": [
+      "han_solo"
+    ],
+    "1573": [
+      "luke_skywalker"
+    ],
+    "1574": [
+      "han_solo"
+    ],
+    "1575": [],
+    "1576": [],
+    "1577": [],
+    "1578": [],
+    "1579": [],
+    "1580": [],
+    "1581": [],
+    "1582": [
+      "princess_leia_organa",
+      "han_solo",
+      "luke_skywalker"
+    ],
+    "1583": [
+      "r2_d2"
+    ],
+    "1584": [],
+    "1585": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "1586": [
+      "princess_leia_organa"
+    ],
+    "1587": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1588": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1589": [
+      "princess_leia_organa"
+    ],
+    "1590": [
+      "chewbacca"
+    ],
+    "1591": [
+      "han_solo"
+    ],
+    "1592": [
+      "princess_leia_organa"
+    ],
+    "1593": [
+      "r2_d2"
+    ],
+    "1594": [
+      "princess_leia_organa"
+    ],
+    "1595": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1596": [],
+    "1597": [
+      "princess_leia_organa"
+    ],
+    "1598": [
+      "princess_leia_organa"
+    ],
+    "1599": [
+      "han_solo"
+    ],
+    "1640": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1641": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1642": [],
+    "1643": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1644": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1645": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1646": [
+      "luke_skywalker"
+    ],
+    "1647": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1648": [
+      "luke_skywalker"
+    ],
+    "1649": [
+      "r2_d2"
+    ],
+    "1650": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1651": [
+      "c_3po"
+    ],
+    "1652": [
+      "r2_d2"
+    ],
+    "1653": [
+      "c_3po"
+    ],
+    "1654": [
+      "r2_d2"
+    ],
+    "1655": [],
+    "1656": [],
+    "1657": [],
+    "1658": [],
+    "1659": [],
+    "1660": [],
+    "1661": [],
+    "1662": [],
+    "1663": [],
+    "1664": [],
+    "1665": [],
+    "1666": [],
+    "1667": [],
+    "1668": [],
+    "1669": [],
+    "1670": [],
+    "1671": [],
+    "1672": [],
+    "1673": [
+      "luke_skywalker"
+    ],
+    "1674": [],
+    "1675": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1676": [],
+    "1677": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1678": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1679": [],
+    "1600": [
+      "princess_leia_organa"
+    ],
+    "1601": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1602": [],
+    "1603": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1604": [],
+    "1605": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1606": [
+      "c_3po",
+      "chewbacca"
+    ],
+    "1607": [
+      "princess_leia_organa"
+    ],
+    "1608": [
+      "princess_leia_organa"
+    ],
+    "1609": [],
+    "1610": [],
+    "1611": [
+      "grand_moff_tarkin",
+      "darth_vader"
+    ],
+    "1612": [
+      "luke_skywalker",
+      "c_3po"
+    ],
+    "1613": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1614": [
+      "luke_skywalker",
+      "han_solo",
+      "c_3po",
+      "chewbacca"
+    ],
+    "1615": [
+      "luke_skywalker",
+      "han_solo",
+      "c_3po",
+      "chewbacca"
+    ],
+    "1616": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1617": [
+      "luke_skywalker"
+    ],
+    "1618": [
+      "han_solo",
+      "c_3po",
+      "chewbacca"
+    ],
+    "1619": [
+      "luke_skywalker"
+    ],
+    "1620": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1621": [
+      "luke_skywalker"
+    ],
+    "1622": [
+      "han_solo",
+      "c_3po",
+      "chewbacca"
+    ],
+    "1623": [
+      "luke_skywalker"
+    ],
+    "1624": [
+      "han_solo",
+      "c_3po",
+      "chewbacca"
+    ],
+    "1625": [
+      "luke_skywalker",
+      "han_solo",
+      "c_3po",
+      "chewbacca"
+    ],
+    "1626": [
+      "luke_skywalker"
+    ],
+    "1627": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1628": [
+      "luke_skywalker"
+    ],
+    "1629": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1630": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1631": [],
+    "1632": [],
+    "1633": [],
+    "1634": [
+      "princess_leia_organa"
+    ],
+    "1635": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "c_3po",
+      "r2_d2"
+    ],
+    "1636": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1637": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1638": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1639": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1880": [],
+    "1881": [],
+    "1882": [],
+    "1883": [],
+    "1884": [],
+    "1885": [
+      "stormtrooper"
+    ],
+    "1886": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1887": [],
+    "1888": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1889": [
+      "luke_skywalker"
+    ],
+    "1890": [],
+    "1891": [
+      "darth_vader"
+    ],
+    "1892": [],
+    "1893": [
+      "luke_skywalker"
+    ],
+    "1894": [],
+    "1895": [],
+    "1896": [
+      "luke_skywalker"
+    ],
+    "1897": [],
+    "1898": [
+      "darth_vader"
+    ],
+    "1899": [],
+    "1900": [],
+    "1901": [],
+    "1902": [],
+    "1903": [
+      "luke_skywalker"
+    ],
+    "1904": [],
+    "1905": [
+      "luke_skywalker"
+    ],
+    "1906": [],
+    "1907": [
+      "grand_moff_tarkin"
+    ],
+    "1908": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1909": [
+      "luke_skywalker"
+    ],
+    "1910": [],
+    "1911": [],
+    "1912": [],
+    "1913": [
+      "luke_skywalker"
+    ],
+    "1914": [],
+    "1915": [],
+    "1916": [],
+    "1917": [
+      "luke_skywalker"
+    ],
+    "1918": [],
+    "1919": [],
+    "1960": [
+      "darth_vader"
+    ],
+    "1961": [
+      "luke_skywalker"
+    ],
+    "1962": [],
+    "1963": [],
+    "1964": [
+      "luke_skywalker"
+    ],
+    "1965": [],
+    "1966": [
+      "luke_skywalker"
+    ],
+    "1967": [
+      "darth_vader"
+    ],
+    "1968": [],
+    "1969": [
+      "luke_skywalker"
+    ],
+    "1970": [
+      "luke_skywalker"
+    ],
+    "1971": [
+      "luke_skywalker"
+    ],
+    "1972": [
+      "c_3po",
+      "princess_leia_organa"
+    ],
+    "1973": [],
+    "1974": [
+      "c_3po",
+      "princess_leia_organa"
+    ],
+    "1975": [],
+    "1976": [
+      "luke_skywalker"
+    ],
+    "1977": [
+      "r2_d2",
+      "darth_vader"
+    ],
+    "1978": [
+      "darth_vader"
+    ],
+    "1979": [
+      "darth_vader"
+    ],
+    "1980": [
+      "r2_d2"
+    ],
+    "1981": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1982": [
+      "r2_d2"
+    ],
+    "1983": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1984": [],
+    "1985": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1986": [],
+    "1987": [],
+    "1988": [],
+    "1989": [],
+    "1990": [],
+    "1991": [],
+    "1992": [],
+    "1993": [],
+    "1994": [],
+    "1995": [
+      "luke_skywalker"
+    ],
+    "1996": [
+      "darth_vader"
+    ],
+    "1997": [],
+    "1998": [
+      "luke_skywalker"
+    ],
+    "1999": [],
+    "1680": [],
+    "1681": [],
+    "1682": [],
+    "1683": [],
+    "1684": [],
+    "1685": [],
+    "1686": [],
+    "1687": [],
+    "1688": [
+      "luke_skywalker"
+    ],
+    "1689": [
+      "r2_d2"
+    ],
+    "1690": [],
+    "1691": [],
+    "1692": [],
+    "1693": [
+      "luke_skywalker"
+    ],
+    "1694": [],
+    "1695": [],
+    "1696": [
+      "luke_skywalker"
+    ],
+    "1697": [],
+    "1698": [],
+    "1699": [],
+    "1700": [],
+    "1701": [
+      "luke_skywalker"
+    ],
+    "1702": [],
+    "1703": [],
+    "1704": [],
+    "1705": [],
+    "1706": [
+      "stormtrooper"
+    ],
+    "1707": [],
+    "1708": [],
+    "1709": [],
+    "1710": [],
+    "1711": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1712": [],
+    "1713": [],
+    "1714": [],
+    "1715": [],
+    "1716": [
+      "luke_skywalker"
+    ],
+    "1717": [
+      "luke_skywalker"
+    ],
+    "1718": [],
+    "1719": [
+      "luke_skywalker"
+    ],
+    "1720": [],
+    "1721": [
+      "stormtrooper"
+    ],
+    "1722": [
+      "darth_vader"
+    ],
+    "1723": [
+      "luke_skywalker"
+    ],
+    "1724": [],
+    "1725": [],
+    "1726": [],
+    "1727": [
+      "stormtrooper"
+    ],
+    "1728": [
+      "stormtrooper"
+    ],
+    "1729": [],
+    "1730": [],
+    "1731": [],
+    "1732": [],
+    "1733": [],
+    "1734": [],
+    "1735": [],
+    "1736": [
+      "grand_moff_tarkin"
+    ],
+    "1737": [],
+    "1738": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1739": [],
+    "1740": [],
+    "1741": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1742": [],
+    "1743": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1744": [],
+    "1745": [],
+    "1746": [],
+    "1747": [],
+    "1748": [],
+    "1749": [],
+    "1750": [],
+    "1751": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1752": [],
+    "1753": [],
+    "1754": [
+      "luke_skywalker"
+    ],
+    "1755": [
+      "luke_skywalker"
+    ],
+    "1756": [],
+    "1757": [],
+    "1758": [
+      "luke_skywalker"
+    ],
+    "1759": [],
+    "1840": [
+      "grand_moff_tarkin"
+    ],
+    "1841": [],
+    "1842": [
+      "c_3po",
+      "princess_leia_organa"
+    ],
+    "1843": [],
+    "1844": [],
+    "1845": [
+      "luke_skywalker"
+    ],
+    "1846": [],
+    "1847": [
+      "luke_skywalker"
+    ],
+    "1848": [],
+    "1849": [],
+    "1850": [],
+    "1851": [],
+    "1852": [],
+    "1853": [],
+    "1854": [],
+    "1855": [],
+    "1856": [],
+    "1857": [],
+    "1858": [],
+    "1859": [
+      "luke_skywalker"
+    ],
+    "1860": [],
+    "1861": [],
+    "1862": [],
+    "1863": [],
+    "1864": [],
+    "1865": [],
+    "1866": [],
+    "1867": [],
+    "1868": [
+      "darth_vader"
+    ],
+    "1869": [],
+    "1870": [],
+    "1871": [],
+    "1872": [
+      "darth_vader"
+    ],
+    "1873": [],
+    "1874": [],
+    "1875": [],
+    "1876": [],
+    "1877": [],
+    "1878": [],
+    "1879": [],
+    "1920": [
+      "luke_skywalker"
+    ],
+    "1921": [],
+    "1922": [
+      "luke_skywalker"
+    ],
+    "1923": [
+      "luke_skywalker"
+    ],
+    "1924": [],
+    "1925": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1926": [
+      "r2_d2"
+    ],
+    "1927": [],
+    "1928": [],
+    "1929": [],
+    "1930": [],
+    "1931": [
+      "luke_skywalker"
+    ],
+    "1932": [],
+    "1933": [],
+    "1934": [],
+    "1935": [],
+    "1936": [],
+    "1937": [],
+    "1938": [],
+    "1939": [
+      "luke_skywalker"
+    ],
+    "1940": [],
+    "1941": [],
+    "1942": [
+      "darth_vader"
+    ],
+    "1943": [],
+    "1944": [
+      "luke_skywalker"
+    ],
+    "1945": [
+      "r2_d2"
+    ],
+    "1946": [
+      "darth_vader"
+    ],
+    "1947": [],
+    "1948": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1949": [],
+    "1950": [
+      "darth_vader"
+    ],
+    "1951": [
+      "princess_leia_organa"
+    ],
+    "1952": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1953": [
+      "grand_moff_tarkin"
+    ],
+    "1954": [
+      "darth_vader"
+    ],
+    "1955": [
+      "r2_d2"
+    ],
+    "1956": [
+      "c_3po",
+      "princess_leia_organa"
+    ],
+    "1957": [
+      "luke_skywalker"
+    ],
+    "1958": [],
+    "1959": [],
+    "1800": [],
+    "1801": [],
+    "1802": [],
+    "1803": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1804": [],
+    "1805": [],
+    "1806": [],
+    "1807": [],
+    "1808": [],
+    "1809": [],
+    "1810": [],
+    "1811": [],
+    "1812": [],
+    "1813": [],
+    "1814": [],
+    "1815": [
+      "darth_vader"
+    ],
+    "1816": [],
+    "1817": [],
+    "1818": [
+      "darth_vader"
+    ],
+    "1819": [],
+    "1820": [
+      "darth_vader"
+    ],
+    "1821": [],
+    "1822": [],
+    "1823": [],
+    "1824": [],
+    "1825": [],
+    "1826": [],
+    "1827": [],
+    "1828": [],
+    "1829": [],
+    "1830": [],
+    "1831": [],
+    "1832": [],
+    "1833": [
+      "darth_vader"
+    ],
+    "1834": [],
+    "1835": [
+      "luke_skywalker"
+    ],
+    "1836": [],
+    "1837": [],
+    "1838": [],
+    "1839": [
+      "luke_skywalker"
+    ],
+    "1760": [
+      "luke_skywalker"
+    ],
+    "1761": [],
+    "1762": [
+      "darth_vader"
+    ],
+    "1763": [
+      "darth_vader"
+    ],
+    "1764": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1765": [
+      "luke_skywalker"
+    ],
+    "1766": [],
+    "1767": [],
+    "1768": [],
+    "1769": [
+      "luke_skywalker"
+    ],
+    "1770": [
+      "r2_d2"
+    ],
+    "1771": [
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1772": [],
+    "1773": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1774": [
+      "luke_skywalker"
+    ],
+    "1775": [],
+    "1776": [],
+    "1777": [
+      "luke_skywalker"
+    ],
+    "1778": [],
+    "1779": [],
+    "1780": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1781": [
+      "luke_skywalker"
+    ],
+    "1782": [],
+    "1783": [],
+    "1784": [],
+    "1785": [],
+    "1786": [
+      "luke_skywalker"
+    ],
+    "1787": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1788": [],
+    "1789": [],
+    "1790": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "1791": [],
+    "1792": [
+      "darth_vader"
+    ],
+    "1793": [],
+    "1794": [],
+    "1795": [],
+    "1796": [],
+    "1797": [],
+    "1798": [],
+    "1799": [],
+    "2000": [],
+    "2001": [
+      "darth_vader"
+    ],
+    "2002": [
+      "darth_vader"
+    ],
+    "2003": [],
+    "2004": [
+      "luke_skywalker"
+    ],
+    "2005": [
+      "darth_vader"
+    ],
+    "2006": [],
+    "2007": [
+      "han_solo"
+    ],
+    "2008": [],
+    "2009": [],
+    "2010": [],
+    "2011": [
+      "darth_vader"
+    ],
+    "2012": [],
+    "2013": [
+      "han_solo"
+    ],
+    "2014": [
+      "princess_leia_organa",
+      "c_3po"
+    ],
+    "2015": [
+      "luke_skywalker"
+    ],
+    "2016": [],
+    "2017": [
+      "luke_skywalker"
+    ],
+    "2018": [],
+    "2019": [],
+    "2020": [],
+    "2021": [],
+    "2022": [],
+    "2023": [
+      "grand_moff_tarkin"
+    ],
+    "2024": [],
+    "2025": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "2026": [
+      "luke_skywalker"
+    ],
+    "2027": [],
+    "2028": [
+      "darth_vader"
+    ],
+    "2029": [],
+    "2030": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "c_3po",
+      "chewbacca"
+    ],
+    "2031": [
+      "luke_skywalker",
+      "c_3po",
+      "r2_d2"
+    ],
+    "2032": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "chewbacca"
+    ],
+    "2033": [
+      "luke_skywalker"
+    ],
+    "2034": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "2035": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "2036": [
+      "luke_skywalker",
+      "han_solo",
+      "chewbacca"
+    ],
+    "2037": [
+      "princess_leia_organa"
+    ],
+    "2038": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "2039": [
+      "luke_skywalker",
+      "chewbacca"
+    ]
+  },
+  "strangers": {
+    "40": 2,
+    "42": 1,
+    "44": 1,
+    "48": 1,
+    "49": 2,
+    "50": 1,
+    "53": 1,
+    "55": 1,
+    "56": 1,
+    "59": 1,
+    "61": 1,
+    "62": 1,
+    "63": 1,
+    "65": 1,
+    "66": 1,
+    "67": 1,
+    "68": 1,
+    "69": 1,
+    "70": 1,
+    "73": 1,
+    "74": 1,
+    "75": 1,
+    "76": 1,
+    "77": 1,
+    "78": 1,
+    "79": 1,
+    "427": 1,
+    "428": 2,
+    "429": 2,
+    "430": 2,
+    "240": 1,
+    "241": 1,
+    "242": 1,
+    "247": 2,
+    "249": 3,
+    "250": 1,
+    "254": 1,
+    "257": 1,
+    "258": 2,
+    "259": 1,
+    "260": 1,
+    "261": 1,
+    "262": 1,
+    "263": 2,
+    "264": 1,
+    "265": 1,
+    "266": 1,
+    "267": 4,
+    "276": 1,
+    "277": 4,
+    "278": 2,
+    "81": 1,
+    "97": 2,
+    "99": 1,
+    "100": 1,
+    "101": 1,
+    "102": 1,
+    "103": 1,
+    "104": 1,
+    "105": 1,
+    "106": 1,
+    "107": 1,
+    "108": 1,
+    "136": 2,
+    "139": 1,
+    "141": 1,
+    "147": 1,
+    "148": 1,
+    "149": 1,
+    "150": 1,
+    "151": 1,
+    "152": 1,
+    "153": 2,
+    "154": 1,
+    "155": 2,
+    "281": 1,
+    "287": 1,
+    "288": 2,
+    "291": 1,
+    "292": 5,
+    "293": 3,
+    "302": 1,
+    "303": 3,
+    "304": 1,
+    "305": 3,
+    "307": 1,
+    "308": 1,
+    "309": 1,
+    "310": 1,
+    "311": 2,
+    "312": 1,
+    "313": 1,
+    "314": 2,
+    "578": 4,
+    "579": 5,
+    "580": 4,
+    "581": 6,
+    "583": 1,
+    "585": 2,
+    "588": 4,
+    "589": 1,
+    "591": 1,
+    "593": 1,
+    "595": 1,
+    "597": 1,
+    "599": 2,
+    "750": 3,
+    "752": 3,
+    "753": 1,
+    "756": 1,
+    "757": 1,
+    "758": 1,
+    "680": 3,
+    "681": 1,
+    "682": 2,
+    "683": 2,
+    "684": 1,
+    "685": 2,
+    "686": 1,
+    "687": 3,
+    "690": 2,
+    "691": 2,
+    "692": 2,
+    "693": 2,
+    "694": 2,
+    "695": 2,
+    "696": 2,
+    "697": 5,
+    "698": 2,
+    "699": 2,
+    "700": 2,
+    "701": 2,
+    "702": 2,
+    "703": 1,
+    "704": 2,
+    "705": 2,
+    "706": 2,
+    "707": 1,
+    "708": 1,
+    "709": 1,
+    "710": 1,
+    "712": 4,
+    "713": 5,
+    "714": 4,
+    "715": 1,
+    "716": 1,
+    "717": 1,
+    "840": 2,
+    "841": 1,
+    "842": 1,
+    "843": 1,
+    "844": 2,
+    "845": 1,
+    "846": 2,
+    "848": 1,
+    "849": 1,
+    "850": 1,
+    "851": 1,
+    "857": 2,
+    "858": 1,
+    "860": 1,
+    "862": 1,
+    "863": 1,
+    "865": 1,
+    "867": 1,
+    "868": 1,
+    "869": 1,
+    "871": 1,
+    "928": 2,
+    "930": 2,
+    "601": 1,
+    "603": 2,
+    "605": 2,
+    "623": 2,
+    "627": 3,
+    "629": 2,
+    "800": 1,
+    "838": 2,
+    "839": 1,
+    "1000": 1,
+    "1001": 1,
+    "1002": 1,
+    "1004": 1,
+    "640": 1,
+    "641": 2,
+    "642": 2,
+    "644": 4,
+    "647": 1,
+    "651": 3,
+    "652": 1,
+    "653": 2,
+    "655": 1,
+    "657": 1,
+    "661": 2,
+    "662": 3,
+    "663": 2,
+    "664": 3,
+    "666": 6,
+    "668": 1,
+    "669": 1,
+    "670": 1,
+    "671": 1,
+    "673": 1,
+    "674": 7,
+    "676": 7,
+    "677": 3,
+    "679": 3,
+    "1081": 1,
+    "1087": 1,
+    "1088": 1,
+    "1104": 1,
+    "1106": 1,
+    "1107": 1,
+    "1109": 1,
+    "1110": 1,
+    "1112": 1,
+    "1113": 1,
+    "976": 1,
+    "979": 2,
+    "984": 1,
+    "985": 1,
+    "986": 1,
+    "987": 1,
+    "988": 1,
+    "989": 1,
+    "993": 2,
+    "995": 2,
+    "996": 1,
+    "998": 1,
+    "999": 2,
+    "1271": 1,
+    "1554": 1,
+    "1049": 1,
+    "1051": 1,
+    "1054": 1,
+    "1055": 3,
+    "1056": 3,
+    "1062": 2,
+    "1063": 1,
+    "1064": 2,
+    "1065": 1,
+    "1067": 1,
+    "1069": 1,
+    "1070": 1,
+    "1071": 1,
+    "1072": 1,
+    "1078": 1,
+    "1079": 1,
+    "1579": 1,
+    "1580": 1,
+    "1581": 1,
+    "1582": 2,
+    "1583": 1,
+    "1585": 1,
+    "1586": 4,
+    "1587": 4,
+    "1588": 2,
+    "1589": 4,
+    "1592": 4,
+    "1593": 2,
+    "1594": 3,
+    "1595": 4,
+    "1597": 5,
+    "1598": 4,
+    "1641": 2,
+    "1643": 3,
+    "1644": 3,
+    "1645": 2,
+    "1647": 1,
+    "1649": 1,
+    "1650": 1,
+    "1652": 2,
+    "1653": 1,
+    "1654": 2,
+    "1655": 1,
+    "1656": 1,
+    "1657": 1,
+    "1658": 3,
+    "1659": 2,
+    "1660": 1,
+    "1661": 1,
+    "1662": 3,
+    "1663": 2,
+    "1664": 1,
+    "1665": 1,
+    "1666": 1,
+    "1667": 1,
+    "1668": 1,
+    "1669": 1,
+    "1670": 1,
+    "1671": 1,
+    "1672": 2,
+    "1674": 1,
+    "1676": 1,
+    "1677": 1,
+    "1678": 1,
+    "1600": 3,
+    "1601": 1,
+    "1603": 4,
+    "1604": 3,
+    "1605": 1,
+    "1606": 1,
+    "1607": 6,
+    "1608": 4,
+    "1612": 2,
+    "1613": 2,
+    "1614": 1,
+    "1615": 1,
+    "1616": 1,
+    "1618": 2,
+    "1620": 2,
+    "1622": 1,
+    "1623": 1,
+    "1624": 1,
+    "1625": 2,
+    "1626": 2,
+    "1627": 2,
+    "1628": 2,
+    "1630": 2,
+    "1631": 2,
+    "1632": 1,
+    "1633": 3,
+    "1634": 2,
+    "1635": 2,
+    "1880": 2,
+    "1882": 1,
+    "1885": 2,
+    "1886": 1,
+    "1887": 1,
+    "1888": 1,
+    "1892": 1,
+    "1894": 1,
+    "1895": 1,
+    "1897": 1,
+    "1901": 1,
+    "1907": 2,
+    "1908": 3,
+    "1910": 1,
+    "1912": 1,
+    "1916": 1,
+    "1918": 1,
+    "1972": 2,
+    "1973": 2,
+    "1974": 1,
+    "1975": 2,
+    "1983": 1,
+    "1988": 4,
+    "1989": 1,
+    "1680": 5,
+    "1682": 1,
+    "1683": 1,
+    "1684": 1,
+    "1685": 1,
+    "1687": 1,
+    "1690": 1,
+    "1692": 1,
+    "1693": 2,
+    "1695": 1,
+    "1697": 1,
+    "1699": 1,
+    "1700": 1,
+    "1702": 1,
+    "1703": 1,
+    "1705": 1,
+    "1706": 1,
+    "1711": 5,
+    "1712": 2,
+    "1718": 1,
+    "1721": 1,
+    "1722": 2,
+    "1723": 1,
+    "1724": 1,
+    "1725": 1,
+    "1728": 1,
+    "1730": 1,
+    "1731": 1,
+    "1732": 1,
+    "1733": 2,
+    "1734": 1,
+    "1736": 2,
+    "1740": 1,
+    "1742": 2,
+    "1744": 1,
+    "1745": 2,
+    "1746": 1,
+    "1747": 1,
+    "1749": 1,
+    "1752": 1,
+    "1753": 1,
+    "1840": 2,
+    "1842": 5,
+    "1843": 1,
+    "1844": 1,
+    "1846": 1,
+    "1849": 1,
+    "1853": 1,
+    "1855": 1,
+    "1857": 1,
+    "1860": 1,
+    "1862": 1,
+    "1864": 1,
+    "1867": 1,
+    "1870": 1,
+    "1875": 1,
+    "1876": 1,
+    "1878": 1,
+    "1879": 1,
+    "1921": 1,
+    "1928": 1,
+    "1929": 1,
+    "1930": 1,
+    "1934": 1,
+    "1935": 1,
+    "1937": 2,
+    "1938": 1,
+    "1940": 1,
+    "1943": 1,
+    "1948": 1,
+    "1949": 1,
+    "1950": 1,
+    "1951": 1,
+    "1953": 1,
+    "1956": 1,
+    "1801": 1,
+    "1802": 4,
+    "1803": 2,
+    "1806": 1,
+    "1808": 1,
+    "1809": 1,
+    "1810": 1,
+    "1812": 1,
+    "1813": 1,
+    "1816": 1,
+    "1821": 1,
+    "1822": 1,
+    "1824": 1,
+    "1825": 1,
+    "1827": 1,
+    "1828": 1,
+    "1829": 1,
+    "1830": 1,
+    "1832": 1,
+    "1834": 1,
+    "1836": 1,
+    "1837": 1,
+    "1763": 1,
+    "1764": 4,
+    "1767": 1,
+    "1772": 2,
+    "1773": 2,
+    "1776": 1,
+    "1779": 1,
+    "1780": 1,
+    "1783": 1,
+    "1787": 1,
+    "1788": 1,
+    "1790": 1,
+    "1793": 6,
+    "1794": 1,
+    "1796": 1,
+    "1797": 1,
+    "1798": 1,
+    "2006": 1,
+    "2009": 1,
+    "2014": 2,
+    "2018": 1,
+    "2020": 1,
+    "2022": 1,
+    "2023": 1,
+    "2030": 4,
+    "2031": 2,
+    "2035": 1,
+    "2036": 1,
+    "2037": 1,
+    "2038": 2,
+    "2039": 3
+  }
+}

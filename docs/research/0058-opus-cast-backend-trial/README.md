@@ -114,3 +114,165 @@ Anything else is **not enough evidence**.
 
 Batch effect: `v2_b40` against `v2_b6` on the same shots. If only batch 6 meets L2 and L3, a yes
 is for batch 6 only.
+
+## Result
+
+**Yes, as an optional backend at the step's own batch of 40.** Every line of the pre-registered rule
+held. Shown exactly what Gemini was shown, Opus got 93 of 98 shots exactly right and Gemini 84.
+**But do not swap an Opus cast into SW4 as it stands:** on today's prompt it left out General Dodonna
+and every rebel pilot in all 1,520 shots asked (see "What it loses").
+
+Run on 22 Dec 2026: 608 calls, no refusal, no unusable reply, no shot unanswered. Every call's
+`modelUsage` says `claude-opus-5-6`. Two arms hit the subscription's 5-hour limit and were resumed
+after it reset. Every saved answer was kept; the few batches in flight at that moment were not saved,
+so they were asked again without their first answer being seen. Scores: `scores.json`. Answers: `answers/`.
+
+### Pass line [Direct: scores.json]
+
+| line | needed | got | |
+|---|---|---|---|
+| L1 model effect, `v1_b1`, exact of 98 | beat Gemini, p < 0.05 | 93 against 84, p = 0.035 | held |
+| L1 fresh 60 alone | not behind | 57 against 49 | held |
+| L2 today's step at batch 40, exact of 98 | >= 88 | 90 | held |
+| L2 0045 window | >= 35 of 38 | 36 | held |
+| L3 wrong names repeated | <= 10% | 0 of 198 | held |
+| L3 Owen found | >= 30 of 36 | 36 | held |
+| L3 possible names kept | >= 85% | 92 of 108 (85.2%) | held **by one name** |
+| L3 plot-impossible names, 1,204 unlabelled shots | <= Gemini's | 0 against 67 | held |
+| L4 same cast on a repeat | >= 90% | 1,487 of 1,520 (97.8%) | held |
+| L4 exact count on a repeat | within 3 | 90 and 90 | held |
+| L5 unanswered | <= 1% | 0 | held |
+
+### Model effect: same prompt, registry text, frames and batch
+
+| | Opus | Gemini |
+|---|---|---|
+| one shot per call: exact, fresh 60 | **57** | 49 |
+| one shot per call: exact, 0045's 38 | 36 | 35 |
+| one shot per call: missing / extra names, all 98 | 0 / 5 | 4 / 12 |
+| one shot per call: known wrong names repeated (tilted against Gemini) | 1 of 198 | 14 of 198 |
+| one shot per call: Owen found (same tilt) | 36 of 36 | 20 of 36 |
+| 38 shots per call, 0045 window: exact | 36 | 34 |
+
+- The fresh shots carry the result (10 shots only Opus got right, 2 only Gemini, p = 0.039). On the
+  0045 window the two are level.
+- Gemini's typical mistake is putting a named person on a stranger: Owen on two Yavin extras (1588,
+  1678), Obi-Wan in a cantina crowd (674). Film-wide it put 43 Owens and 30 Obi-Wans outside the part
+  of the story they are in.
+- Of Gemini's 128 plot-impossible names on the 1,520 shots, 97 were added by its own pass and 31 were
+  there before it.
+- Refusals do not explain the gap: none of the 14 shots Gemini got wrong still had its old cast,
+  which a refused shot would. Refusing 97 shots film-wide is still a cost only Gemini had.
+
+### Batch effect: today's prompt
+
+| | batch 40 | batch 40, repeat | batch 6 |
+|---|---|---|---|
+| exact, 98 | 90 | 90 | **93** |
+| exact, fresh 60 | 54 | 54 | 57 |
+| Owen found | 36 | 36 | 34 |
+| possible names kept, of 108 | 92 | 92 | 90 |
+| calls, for the same labels | 38 | 38 | 155 |
+
+- The batch makes little difference: 3 shots of 98 (p = 0.25). So 0056's lead did not come from its
+  small batches.
+- Batch 6 **misses** L3 (83.3% of possible names kept, 85% needed). Batch 40 passes with 85.2%. Two
+  names apart: read that line as "both about 84%".
+- Two of batch 40's extra misses are 1054 and 1090: having seen Luke and Han put stormtrooper armour
+  on, it names them under the helmets and drops `stormtrooper`. That is true to the story, but the
+  label wants the trooper, and the decoder would be told to draw their faces.
+- On today's prompt at batch 40 the lead over Gemini's stored pass (90 against 84) could be chance
+  (p = 0.24), and that comparison is not like for like: the prompts and batches differ.
+
+### Against the 20 Dec trial, not like for like
+
+The only stored Gemini run on today's prompt kept 5 of 38 wrong names on 269-425 and found Owen on 24 of
+36 shots. Opus at batch 40 repeated 0 of all 198 and found Owen on 36. The trial used its own registry,
+with a different description of Owen, so this is context and not a measurement.
+
+### What it loses
+
+On today's prompt Opus never uses `general_dodonna` or any of the nine pilots, at either batch size.
+Gemini's stored pass gave them 239 entries on the same 1,520 shots.
+
+- **It is the prompt and the registry, not eyesight.** On the old prompt Opus gave Dodonna 8 shots and
+  pilots 28, of 376. Today's prompt adds "none of these" and "being the same sex and roughly the same
+  age is NOT enough".
+- **Dodonna's registry text is wrong**: "short, grey hair ... strong jawline ... stocky", with no beard.
+  Opus describes him in the briefing as "older man with grey-white hair and a full white-grey beard" and
+  calls him a stranger. I looked at the frames: he is on screen in at least 9 of the 13 "possible"
+  shots it dropped [Inferred: my eye, after scoring]. Tarkin, dropped on 578-580, is not in the frames
+  of 578 and 580, so those look right (0056 says the same of all three).
+- **The pilots' texts are near-identical**, so refusing to pick is honest, and most of Gemini's pilot
+  names cannot be trusted either: it called Luke "Wedge" in both labelled cockpit shots (1913, 1917).
+- **Why it matters** [Inferred from the code, not run]: later steps read the cast. A character with no
+  shots has no frames for `identity`, and stage 4 only offers a line the characters cast nearby, so
+  the pilots' battle lines could not be given to them.
+- Whether Gemini on today's prompt loses them too is unknown. It dropped Chief Jawa in the 20 Dec trial
+  for the same kind of reason. Check this on tonight's re-encode, which runs that prompt.
+
+This showed up only because I looked past the pass line: the rule left the four look-alike pilots out of
+"possible names kept", and the 98 fully labelled shots hold no scored pilot or Dodonna.
+
+### How far to trust this
+
+- **The fresh labels were made by the model under test.** Gemini's errors on them are mostly gross
+  (Owen at Yavin), which limits the risk, but nobody independent has checked them.
+- Some misses are probably my labels: a trooper is visible in the distance in 1241. I changed none.
+- The plot limits need no one's eyesight and point the same way, but catch only gross errors.
+- One film, which both models may know. The names were hidden; the faces were not.
+- The p-value behind L1 rests on 15 shots. It is a real but modest lead, not a landslide.
+- Effort was medium only.
+
+## Recommendation
+
+**Yes: add it as an opt-in backend, default unchanged.** It is as good or better on the main cast, never
+refused a frame, and costs no API money. Before its output feeds a render:
+
+1. Fix the descriptions the cast step is given (Dodonna's beard, pilots that differ), by fixing stage 3.
+   Never by hand (ADR 0011). This would help either model.
+2. Re-run the cast and check that Dodonna and the pilots have shots.
+
+Nothing here is a reason to stop or change tonight's re-encode.
+
+### The smallest change (not built)
+
+1. **One setting**: `LOSSY_CAST_BACKEND=gemini` (default) or `claude-cli`, read in `config.py`.
+2. **One shared caller**: move `call_claude` out of `tools/cast_check.py` into a small module, with the
+   system prompt and model as arguments. `cast_check.py` then imports it.
+3. **`encode._cast_batch`** picks the caller. Prompt, registry text, frames, batch, parser, halving of
+   refused batches and `apply_cast` stay as they are. The Claude side needs three things:
+   - cut the reply to its outer `{...}` before parsing;
+   - skip `_require_gemini_client`;
+   - treat a usage-limit error as "stop, resume later", not as something to retry three times.
+4. **`cast_pass.json` must record the model that answered.** `_resume_cast_log` compares `ENCODE_MODEL`
+   today, so without this an interrupted Gemini run could be finished by Opus unnoticed.
+5. Tests with a fake `claude` on PATH, and one line in the docs.
+
+Only `cast` changes. Every other encode step still needs Gemini.
+
+### Without a Claude subscription
+
+They change nothing: Gemini stays the default, with their own key (v3's film-wide cast cost $6.92).
+Opus through the paid API would take the same prompt, but costs more: the CLI put these 38 calls at $10.17
+at list price, so about **$14** for a film's 52. It would need its own small caller, because
+`call_claude` removes API keys on purpose. Not worth building until someone asks.
+
+### What it costs on the subscription
+
+A film is 52 calls. The 38 here took about 3 minutes with 8 at once. All five arms together were $46 at
+list price and, on top of other work, used up a 5-hour window that was 72% full. By that measure one
+film pass is roughly a tenth of a window [Inferred].
+
+## Re-running
+
+```bash
+T=docs/research/0058-opus-cast-backend-trial
+uv run python $T/trial.py plan                          # calls per arm
+uv run python $T/trial.py ask v2_b40 --workers 8        # resumes; answers/ already holds every arm
+uv run python $T/trial.py score GEMINI_AFTER.json       # writes scores.json, no call
+uv run python $T/checks.py GEMINI_AFTER.json GEMINI_BEFORE.json   # the after-the-fact checks
+```
+
+The two Gemini files are `recheck_characters_current.json` and `recheck_characters_backup.json` in Manager
+job `d8659ee7`'s archived evidence.

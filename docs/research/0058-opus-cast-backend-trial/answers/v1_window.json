@@ -1,0 +1,186 @@
+{
+  "arm": "v1_window",
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "prompt": 1,
+  "batch": 38,
+  "registry": "28e408efd3ab",
+  "calls": [
+    {
+      "shots": [
+        1284,
+        1321
+      ],
+      "n": 38,
+      "seconds": 18.6,
+      "usage": {
+        "inputTokens": 2,
+        "outputTokens": 1226,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 25594,
+        "webSearchRequests": 0,
+        "costUSD": 0.22927999999999998,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 25594,
+        "canonicalModel": "claude-opus-5-6",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  ],
+  "unanswered": [],
+  "cast": {
+    "1284": [
+      "chewbacca"
+    ],
+    "1285": [
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "1286": [
+      "princess_leia_organa"
+    ],
+    "1287": [
+      "luke_skywalker",
+      "han_solo"
+    ],
+    "1288": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "chewbacca"
+    ],
+    "1289": [
+      "stormtrooper"
+    ],
+    "1290": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1291": [
+      "obi_wan_ben_kenobi",
+      "stormtrooper"
+    ],
+    "1292": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1293": [
+      "stormtrooper"
+    ],
+    "1294": [
+      "obi_wan_ben_kenobi",
+      "stormtrooper"
+    ],
+    "1295": [
+      "obi_wan_ben_kenobi",
+      "stormtrooper"
+    ],
+    "1296": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1297": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "chewbacca"
+    ],
+    "1298": [
+      "stormtrooper"
+    ],
+    "1299": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1300": [
+      "stormtrooper"
+    ],
+    "1301": [
+      "stormtrooper"
+    ],
+    "1302": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "chewbacca",
+      "stormtrooper"
+    ],
+    "1303": [
+      "stormtrooper"
+    ],
+    "1304": [
+      "luke_skywalker",
+      "han_solo",
+      "princess_leia_organa",
+      "chewbacca",
+      "stormtrooper"
+    ],
+    "1305": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1306": [
+      "han_solo",
+      "stormtrooper"
+    ],
+    "1307": [
+      "han_solo"
+    ],
+    "1308": [
+      "han_solo",
+      "stormtrooper"
+    ],
+    "1309": [
+      "chewbacca"
+    ],
+    "1310": [
+      "chewbacca"
+    ],
+    "1311": [
+      "chewbacca"
+    ],
+    "1312": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1313": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1314": [
+      "han_solo",
+      "chewbacca"
+    ],
+    "1315": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1316": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1317": [
+      "stormtrooper"
+    ],
+    "1318": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1319": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1320": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1321": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ]
+  },
+  "strangers": {}
+}

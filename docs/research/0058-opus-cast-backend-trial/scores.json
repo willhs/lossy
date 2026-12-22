@@ -1,0 +1,3564 @@
+{
+ "opus": {
+  "v2_b40": {
+   "fresh60": {
+    "exact": 54,
+    "n": 60,
+    "missing": 2,
+    "extra": 4,
+    "true_names": 55,
+    "not_exact": [
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "luke_skywalker"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1090,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "luke_skywalker"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1241,
+      "said": [
+       "c_3po",
+       "r2_d2",
+       "stormtrooper"
+      ],
+      "truth": [
+       "c_3po",
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 1260,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1348,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1622,
+      "said": [
+       "c_3po",
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     }
+    ]
+   },
+   "window0045": {
+    "exact": 36,
+    "n": 38,
+    "missing": 0,
+    "extra": 2,
+    "true_names": 70,
+    "not_exact": [
+     {
+      "shot": 1312,
+      "said": [
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     }
+    ]
+   },
+   "full_truth": {
+    "exact": 90,
+    "n": 98,
+    "missing": 2,
+    "extra": 6,
+    "true_names": 125,
+    "not_exact": [
+     {
+      "shot": 1312,
+      "said": [
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     },
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "luke_skywalker"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1090,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "luke_skywalker"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1241,
+      "said": [
+       "c_3po",
+       "r2_d2",
+       "stormtrooper"
+      ],
+      "truth": [
+       "c_3po",
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 1260,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1348,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1622,
+      "said": [
+       "c_3po",
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     }
+    ]
+   },
+   "wrong_names_said": [
+    0,
+    198
+   ],
+   "possible_nonpilot_kept": [
+    92,
+    108
+   ],
+   "possible_lost": [
+    [
+     578,
+     "grand_moff_tarkin"
+    ],
+    [
+     579,
+     "grand_moff_tarkin"
+    ],
+    [
+     580,
+     "grand_moff_tarkin"
+    ],
+    [
+     1592,
+     "general_dodonna"
+    ],
+    [
+     1594,
+     "general_dodonna"
+    ],
+    [
+     1597,
+     "general_dodonna"
+    ],
+    [
+     1598,
+     "general_dodonna"
+    ],
+    [
+     1604,
+     "general_dodonna"
+    ],
+    [
+     1607,
+     "general_dodonna"
+    ],
+    [
+     1608,
+     "general_dodonna"
+    ],
+    [
+     1634,
+     "general_dodonna"
+    ],
+    [
+     1643,
+     "general_dodonna"
+    ],
+    [
+     1644,
+     "general_dodonna"
+    ],
+    [
+     1764,
+     "general_dodonna"
+    ],
+    [
+     1973,
+     "general_dodonna"
+    ],
+    [
+     2014,
+     "general_dodonna"
+    ]
+   ],
+   "owen": [
+    36,
+    36
+   ],
+   "plot_impossible": {
+    "shots": 1520,
+    "names": 0,
+    "unlabelled_shots": 1204,
+    "names_on_unlabelled": 0,
+    "which_on_unlabelled": []
+   },
+   "unanswered": 0
+  },
+  "v2_b40_repeat": {
+   "fresh60": {
+    "exact": 54,
+    "n": 60,
+    "missing": 2,
+    "extra": 4,
+    "true_names": 55,
+    "not_exact": [
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "luke_skywalker"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1090,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "luke_skywalker"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1241,
+      "said": [
+       "c_3po",
+       "r2_d2",
+       "stormtrooper"
+      ],
+      "truth": [
+       "c_3po",
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 1260,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1348,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1622,
+      "said": [
+       "c_3po",
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     }
+    ]
+   },
+   "window0045": {
+    "exact": 36,
+    "n": 38,
+    "missing": 0,
+    "extra": 2,
+    "true_names": 70,
+    "not_exact": [
+     {
+      "shot": 1312,
+      "said": [
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     }
+    ]
+   },
+   "full_truth": {
+    "exact": 90,
+    "n": 98,
+    "missing": 2,
+    "extra": 6,
+    "true_names": 125,
+    "not_exact": [
+     {
+      "shot": 1312,
+      "said": [
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     },
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "luke_skywalker"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1090,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "luke_skywalker"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1241,
+      "said": [
+       "c_3po",
+       "r2_d2",
+       "stormtrooper"
+      ],
+      "truth": [
+       "c_3po",
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 1260,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1348,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1622,
+      "said": [
+       "c_3po",
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     }
+    ]
+   },
+   "wrong_names_said": [
+    0,
+    198
+   ],
+   "possible_nonpilot_kept": [
+    92,
+    108
+   ],
+   "possible_lost": [
+    [
+     578,
+     "grand_moff_tarkin"
+    ],
+    [
+     579,
+     "grand_moff_tarkin"
+    ],
+    [
+     580,
+     "grand_moff_tarkin"
+    ],
+    [
+     1592,
+     "general_dodonna"
+    ],
+    [
+     1594,
+     "general_dodonna"
+    ],
+    [
+     1597,
+     "general_dodonna"
+    ],
+    [
+     1598,
+     "general_dodonna"
+    ],
+    [
+     1604,
+     "general_dodonna"
+    ],
+    [
+     1607,
+     "general_dodonna"
+    ],
+    [
+     1608,
+     "general_dodonna"
+    ],
+    [
+     1634,
+     "general_dodonna"
+    ],
+    [
+     1643,
+     "general_dodonna"
+    ],
+    [
+     1644,
+     "general_dodonna"
+    ],
+    [
+     1764,
+     "general_dodonna"
+    ],
+    [
+     1973,
+     "general_dodonna"
+    ],
+    [
+     2014,
+     "general_dodonna"
+    ]
+   ],
+   "owen": [
+    36,
+    36
+   ],
+   "plot_impossible": {
+    "shots": 1520,
+    "names": 0,
+    "unlabelled_shots": 1204,
+    "names_on_unlabelled": 0,
+    "which_on_unlabelled": []
+   },
+   "unanswered": 0
+  },
+  "v2_b6": {
+   "fresh60": {
+    "exact": 57,
+    "n": 60,
+    "missing": 0,
+    "extra": 3,
+    "true_names": 55,
+    "not_exact": [
+     {
+      "shot": 1241,
+      "said": [
+       "c_3po",
+       "r2_d2",
+       "stormtrooper"
+      ],
+      "truth": [
+       "c_3po",
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 1260,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1348,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "stormtrooper"
+      ]
+     }
+    ]
+   },
+   "window0045": {
+    "exact": 36,
+    "n": 38,
+    "missing": 0,
+    "extra": 2,
+    "true_names": 70,
+    "not_exact": [
+     {
+      "shot": 1312,
+      "said": [
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     }
+    ]
+   },
+   "full_truth": {
+    "exact": 93,
+    "n": 98,
+    "missing": 0,
+    "extra": 5,
+    "true_names": 125,
+    "not_exact": [
+     {
+      "shot": 1312,
+      "said": [
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     },
+     {
+      "shot": 1241,
+      "said": [
+       "c_3po",
+       "r2_d2",
+       "stormtrooper"
+      ],
+      "truth": [
+       "c_3po",
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 1260,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1348,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "stormtrooper"
+      ]
+     }
+    ]
+   },
+   "wrong_names_said": [
+    0,
+    198
+   ],
+   "possible_nonpilot_kept": [
+    90,
+    108
+   ],
+   "possible_lost": [
+    [
+     288,
+     "uncle_owen"
+    ],
+    [
+     327,
+     "princess_leia_organa"
+    ],
+    [
+     578,
+     "grand_moff_tarkin"
+    ],
+    [
+     579,
+     "grand_moff_tarkin"
+    ],
+    [
+     580,
+     "grand_moff_tarkin"
+    ],
+    [
+     1592,
+     "general_dodonna"
+    ],
+    [
+     1594,
+     "general_dodonna"
+    ],
+    [
+     1597,
+     "general_dodonna"
+    ],
+    [
+     1598,
+     "general_dodonna"
+    ],
+    [
+     1604,
+     "general_dodonna"
+    ],
+    [
+     1607,
+     "general_dodonna"
+    ],
+    [
+     1608,
+     "general_dodonna"
+    ],
+    [
+     1634,
+     "general_dodonna"
+    ],
+    [
+     1643,
+     "general_dodonna"
+    ],
+    [
+     1644,
+     "general_dodonna"
+    ],
+    [
+     1764,
+     "general_dodonna"
+    ],
+    [
+     1973,
+     "general_dodonna"
+    ],
+    [
+     2014,
+     "general_dodonna"
+    ]
+   ],
+   "owen": [
+    34,
+    36
+   ],
+   "plot_impossible": {
+    "shots": 930,
+    "names": 0,
+    "unlabelled_shots": 614,
+    "names_on_unlabelled": 0,
+    "which_on_unlabelled": []
+   },
+   "unanswered": 0
+  },
+  "v1_b1": {
+   "fresh60": {
+    "exact": 57,
+    "n": 60,
+    "missing": 0,
+    "extra": 3,
+    "true_names": 55,
+    "not_exact": [
+     {
+      "shot": 1241,
+      "said": [
+       "c_3po",
+       "r2_d2",
+       "stormtrooper"
+      ],
+      "truth": [
+       "c_3po",
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 1260,
+      "said": [
+       "han_solo",
+       "princess_leia_organa"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1828,
+      "said": [
+       "general_taggi"
+      ],
+      "truth": []
+     }
+    ]
+   },
+   "window0045": {
+    "exact": 36,
+    "n": 38,
+    "missing": 0,
+    "extra": 2,
+    "true_names": 70,
+    "not_exact": [
+     {
+      "shot": 1312,
+      "said": [
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     }
+    ]
+   },
+   "full_truth": {
+    "exact": 93,
+    "n": 98,
+    "missing": 0,
+    "extra": 5,
+    "true_names": 125,
+    "not_exact": [
+     {
+      "shot": 1312,
+      "said": [
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     },
+     {
+      "shot": 1241,
+      "said": [
+       "c_3po",
+       "r2_d2",
+       "stormtrooper"
+      ],
+      "truth": [
+       "c_3po",
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 1260,
+      "said": [
+       "han_solo",
+       "princess_leia_organa"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1828,
+      "said": [
+       "general_taggi"
+      ],
+      "truth": []
+     }
+    ]
+   },
+   "wrong_names_said": [
+    1,
+    198
+   ],
+   "possible_nonpilot_kept": [
+    98,
+    108
+   ],
+   "possible_lost": [
+    [
+     408,
+     "c_3po"
+    ],
+    [
+     578,
+     "grand_moff_tarkin"
+    ],
+    [
+     579,
+     "grand_moff_tarkin"
+    ],
+    [
+     580,
+     "grand_moff_tarkin"
+    ],
+    [
+     1592,
+     "general_dodonna"
+    ],
+    [
+     1604,
+     "general_dodonna"
+    ],
+    [
+     1608,
+     "general_dodonna"
+    ],
+    [
+     1644,
+     "general_dodonna"
+    ],
+    [
+     1973,
+     "general_dodonna"
+    ],
+    [
+     2014,
+     "general_dodonna"
+    ]
+   ],
+   "owen": [
+    36,
+    36
+   ],
+   "plot_impossible": {
+    "shots": 376,
+    "names": 0,
+    "unlabelled_shots": 60,
+    "names_on_unlabelled": 0,
+    "which_on_unlabelled": []
+   },
+   "unanswered": 0
+  },
+  "v1_window": {
+   "window0045": {
+    "exact": 36,
+    "n": 38,
+    "missing": 0,
+    "extra": 2,
+    "true_names": 70,
+    "not_exact": [
+     {
+      "shot": 1312,
+      "said": [
+       "chewbacca",
+       "han_solo"
+      ],
+      "truth": [
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     }
+    ]
+   },
+   "plot_impossible": {
+    "shots": 38,
+    "names": 0,
+    "unlabelled_shots": 0,
+    "names_on_unlabelled": 0,
+    "which_on_unlabelled": []
+   },
+   "unanswered": 0
+  }
+ },
+ "gemini_same_shots": {
+  "v2_b40": {
+   "fresh60": {
+    "exact": 49,
+    "n": 60,
+    "missing": 2,
+    "extra": 11,
+    "true_names": 55,
+    "not_exact": [
+     {
+      "shot": 68,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 79,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 136,
+      "said": [
+       "general_motti"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 632,
+      "said": [
+       "chief_jawa",
+       "luke_skywalker",
+       "r2_d2"
+      ],
+      "truth": [
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 674,
+      "said": [
+       "obi_wan_ben_kenobi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "general_motti",
+       "stormtrooper"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1588,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "uncle_owen"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1678,
+      "said": [
+       "c_3po",
+       "princess_leia_organa",
+       "uncle_owen"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "c_3po"
+      ]
+     },
+     {
+      "shot": 1828,
+      "said": [
+       "general_taggi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1913,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     },
+     {
+      "shot": 1917,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     }
+    ]
+   },
+   "window0045": {
+    "exact": 35,
+    "n": 38,
+    "missing": 2,
+    "extra": 1,
+    "true_names": 70,
+    "not_exact": [
+     {
+      "shot": 1291,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "obi_wan_ben_kenobi",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1308,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "han_solo",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     }
+    ]
+   },
+   "full_truth": {
+    "exact": 84,
+    "n": 98,
+    "missing": 4,
+    "extra": 12,
+    "true_names": 125,
+    "not_exact": [
+     {
+      "shot": 1291,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "obi_wan_ben_kenobi",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1308,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "han_solo",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     },
+     {
+      "shot": 68,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 79,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 136,
+      "said": [
+       "general_motti"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 632,
+      "said": [
+       "chief_jawa",
+       "luke_skywalker",
+       "r2_d2"
+      ],
+      "truth": [
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 674,
+      "said": [
+       "obi_wan_ben_kenobi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "general_motti",
+       "stormtrooper"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1588,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "uncle_owen"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1678,
+      "said": [
+       "c_3po",
+       "princess_leia_organa",
+       "uncle_owen"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "c_3po"
+      ]
+     },
+     {
+      "shot": 1828,
+      "said": [
+       "general_taggi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1913,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     },
+     {
+      "shot": 1917,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     }
+    ]
+   },
+   "wrong_names_said": [
+    14,
+    198
+   ],
+   "possible_nonpilot_kept": [
+    85,
+    108
+   ],
+   "possible_lost": [
+    [
+     270,
+     "uncle_owen"
+    ],
+    [
+     282,
+     "uncle_owen"
+    ],
+    [
+     288,
+     "uncle_owen"
+    ],
+    [
+     291,
+     "chief_jawa"
+    ],
+    [
+     293,
+     "chief_jawa"
+    ],
+    [
+     313,
+     "chief_jawa"
+    ],
+    [
+     373,
+     "uncle_owen"
+    ],
+    [
+     375,
+     "uncle_owen"
+    ],
+    [
+     388,
+     "uncle_owen"
+    ],
+    [
+     390,
+     "uncle_owen"
+    ],
+    [
+     395,
+     "aunt_beru"
+    ],
+    [
+     398,
+     "uncle_owen"
+    ],
+    [
+     852,
+     "grand_moff_tarkin"
+    ],
+    [
+     854,
+     "grand_moff_tarkin"
+    ],
+    [
+     856,
+     "grand_moff_tarkin"
+    ],
+    [
+     862,
+     "grand_moff_tarkin"
+    ],
+    [
+     1107,
+     "grand_moff_tarkin"
+    ],
+    [
+     1592,
+     "general_dodonna"
+    ],
+    [
+     1608,
+     "general_dodonna"
+    ],
+    [
+     1634,
+     "general_dodonna"
+    ],
+    [
+     1644,
+     "general_dodonna"
+    ],
+    [
+     1973,
+     "general_dodonna"
+    ],
+    [
+     2014,
+     "general_dodonna"
+    ]
+   ],
+   "owen": [
+    20,
+    36
+   ],
+   "plot_impossible": {
+    "shots": 1520,
+    "names": 128,
+    "unlabelled_shots": 1204,
+    "names_on_unlabelled": 67,
+    "which_on_unlabelled": [
+     [
+      44,
+      "general_dodonna"
+     ],
+     [
+      48,
+      "red_leader"
+     ],
+     [
+      50,
+      "general_dodonna"
+     ],
+     [
+      53,
+      "general_dodonna"
+     ],
+     [
+      55,
+      "luke_skywalker"
+     ],
+     [
+      56,
+      "general_dodonna"
+     ],
+     [
+      62,
+      "general_dodonna"
+     ],
+     [
+      63,
+      "general_dodonna"
+     ],
+     [
+      65,
+      "general_dodonna"
+     ],
+     [
+      66,
+      "general_dodonna"
+     ],
+     [
+      67,
+      "general_dodonna"
+     ],
+     [
+      69,
+      "general_dodonna"
+     ],
+     [
+      84,
+      "chewbacca"
+     ],
+     [
+      99,
+      "uncle_owen"
+     ],
+     [
+      100,
+      "red_two_wedge_antilles"
+     ],
+     [
+      101,
+      "uncle_owen"
+     ],
+     [
+      102,
+      "uncle_owen"
+     ],
+     [
+      104,
+      "uncle_owen"
+     ],
+     [
+      106,
+      "red_two_wedge_antilles"
+     ],
+     [
+      107,
+      "uncle_owen"
+     ],
+     [
+      112,
+      "luke_skywalker"
+     ],
+     [
+      136,
+      "general_motti"
+     ],
+     [
+      139,
+      "general_motti"
+     ],
+     [
+      142,
+      "luke_skywalker"
+     ],
+     [
+      144,
+      "luke_skywalker"
+     ],
+     [
+      276,
+      "chewbacca"
+     ],
+     [
+      430,
+      "chewbacca"
+     ],
+     [
+      640,
+      "han_solo"
+     ],
+     [
+      662,
+      "chewbacca"
+     ],
+     [
+      663,
+      "chewbacca"
+     ],
+     [
+      664,
+      "chewbacca"
+     ],
+     [
+      666,
+      "uncle_owen"
+     ],
+     [
+      676,
+      "uncle_owen"
+     ],
+     [
+      677,
+      "aunt_beru"
+     ],
+     [
+      677,
+      "uncle_owen"
+     ],
+     [
+      682,
+      "uncle_owen"
+     ],
+     [
+      690,
+      "uncle_owen"
+     ],
+     [
+      691,
+      "uncle_owen"
+     ],
+     [
+      697,
+      "uncle_owen"
+     ],
+     [
+      699,
+      "uncle_owen"
+     ],
+     [
+      701,
+      "uncle_owen"
+     ],
+     [
+      704,
+      "uncle_owen"
+     ],
+     [
+      705,
+      "uncle_owen"
+     ],
+     [
+      712,
+      "uncle_owen"
+     ],
+     [
+      714,
+      "general_dodonna"
+     ],
+     [
+      714,
+      "red_leader"
+     ],
+     [
+      750,
+      "uncle_owen"
+     ],
+     [
+      752,
+      "uncle_owen"
+     ],
+     [
+      1256,
+      "red_two_wedge_antilles"
+     ],
+     [
+      1531,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1562,
+      "red_two"
+     ],
+     [
+      1588,
+      "uncle_owen"
+     ],
+     [
+      1647,
+      "uncle_owen"
+     ],
+     [
+      1650,
+      "uncle_owen"
+     ],
+     [
+      1678,
+      "uncle_owen"
+     ],
+     [
+      1711,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1742,
+      "uncle_owen"
+     ],
+     [
+      1773,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1790,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1790,
+      "uncle_owen"
+     ],
+     [
+      1793,
+      "uncle_owen"
+     ],
+     [
+      1803,
+      "uncle_owen"
+     ],
+     [
+      1842,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1908,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1908,
+      "uncle_owen"
+     ],
+     [
+      1937,
+      "uncle_owen"
+     ],
+     [
+      1972,
+      "uncle_owen"
+     ]
+    ]
+   }
+  },
+  "v2_b40_repeat": {
+   "fresh60": {
+    "exact": 49,
+    "n": 60,
+    "missing": 2,
+    "extra": 11,
+    "true_names": 55,
+    "not_exact": [
+     {
+      "shot": 68,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 79,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 136,
+      "said": [
+       "general_motti"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 632,
+      "said": [
+       "chief_jawa",
+       "luke_skywalker",
+       "r2_d2"
+      ],
+      "truth": [
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 674,
+      "said": [
+       "obi_wan_ben_kenobi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "general_motti",
+       "stormtrooper"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1588,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "uncle_owen"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1678,
+      "said": [
+       "c_3po",
+       "princess_leia_organa",
+       "uncle_owen"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "c_3po"
+      ]
+     },
+     {
+      "shot": 1828,
+      "said": [
+       "general_taggi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1913,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     },
+     {
+      "shot": 1917,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     }
+    ]
+   },
+   "window0045": {
+    "exact": 35,
+    "n": 38,
+    "missing": 2,
+    "extra": 1,
+    "true_names": 70,
+    "not_exact": [
+     {
+      "shot": 1291,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "obi_wan_ben_kenobi",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1308,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "han_solo",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     }
+    ]
+   },
+   "full_truth": {
+    "exact": 84,
+    "n": 98,
+    "missing": 4,
+    "extra": 12,
+    "true_names": 125,
+    "not_exact": [
+     {
+      "shot": 1291,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "obi_wan_ben_kenobi",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1308,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "han_solo",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     },
+     {
+      "shot": 68,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 79,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 136,
+      "said": [
+       "general_motti"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 632,
+      "said": [
+       "chief_jawa",
+       "luke_skywalker",
+       "r2_d2"
+      ],
+      "truth": [
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 674,
+      "said": [
+       "obi_wan_ben_kenobi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "general_motti",
+       "stormtrooper"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1588,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "uncle_owen"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1678,
+      "said": [
+       "c_3po",
+       "princess_leia_organa",
+       "uncle_owen"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "c_3po"
+      ]
+     },
+     {
+      "shot": 1828,
+      "said": [
+       "general_taggi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1913,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     },
+     {
+      "shot": 1917,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     }
+    ]
+   },
+   "wrong_names_said": [
+    14,
+    198
+   ],
+   "possible_nonpilot_kept": [
+    85,
+    108
+   ],
+   "possible_lost": [
+    [
+     270,
+     "uncle_owen"
+    ],
+    [
+     282,
+     "uncle_owen"
+    ],
+    [
+     288,
+     "uncle_owen"
+    ],
+    [
+     291,
+     "chief_jawa"
+    ],
+    [
+     293,
+     "chief_jawa"
+    ],
+    [
+     313,
+     "chief_jawa"
+    ],
+    [
+     373,
+     "uncle_owen"
+    ],
+    [
+     375,
+     "uncle_owen"
+    ],
+    [
+     388,
+     "uncle_owen"
+    ],
+    [
+     390,
+     "uncle_owen"
+    ],
+    [
+     395,
+     "aunt_beru"
+    ],
+    [
+     398,
+     "uncle_owen"
+    ],
+    [
+     852,
+     "grand_moff_tarkin"
+    ],
+    [
+     854,
+     "grand_moff_tarkin"
+    ],
+    [
+     856,
+     "grand_moff_tarkin"
+    ],
+    [
+     862,
+     "grand_moff_tarkin"
+    ],
+    [
+     1107,
+     "grand_moff_tarkin"
+    ],
+    [
+     1592,
+     "general_dodonna"
+    ],
+    [
+     1608,
+     "general_dodonna"
+    ],
+    [
+     1634,
+     "general_dodonna"
+    ],
+    [
+     1644,
+     "general_dodonna"
+    ],
+    [
+     1973,
+     "general_dodonna"
+    ],
+    [
+     2014,
+     "general_dodonna"
+    ]
+   ],
+   "owen": [
+    20,
+    36
+   ],
+   "plot_impossible": {
+    "shots": 1520,
+    "names": 128,
+    "unlabelled_shots": 1204,
+    "names_on_unlabelled": 67,
+    "which_on_unlabelled": [
+     [
+      44,
+      "general_dodonna"
+     ],
+     [
+      48,
+      "red_leader"
+     ],
+     [
+      50,
+      "general_dodonna"
+     ],
+     [
+      53,
+      "general_dodonna"
+     ],
+     [
+      55,
+      "luke_skywalker"
+     ],
+     [
+      56,
+      "general_dodonna"
+     ],
+     [
+      62,
+      "general_dodonna"
+     ],
+     [
+      63,
+      "general_dodonna"
+     ],
+     [
+      65,
+      "general_dodonna"
+     ],
+     [
+      66,
+      "general_dodonna"
+     ],
+     [
+      67,
+      "general_dodonna"
+     ],
+     [
+      69,
+      "general_dodonna"
+     ],
+     [
+      84,
+      "chewbacca"
+     ],
+     [
+      99,
+      "uncle_owen"
+     ],
+     [
+      100,
+      "red_two_wedge_antilles"
+     ],
+     [
+      101,
+      "uncle_owen"
+     ],
+     [
+      102,
+      "uncle_owen"
+     ],
+     [
+      104,
+      "uncle_owen"
+     ],
+     [
+      106,
+      "red_two_wedge_antilles"
+     ],
+     [
+      107,
+      "uncle_owen"
+     ],
+     [
+      112,
+      "luke_skywalker"
+     ],
+     [
+      136,
+      "general_motti"
+     ],
+     [
+      139,
+      "general_motti"
+     ],
+     [
+      142,
+      "luke_skywalker"
+     ],
+     [
+      144,
+      "luke_skywalker"
+     ],
+     [
+      276,
+      "chewbacca"
+     ],
+     [
+      430,
+      "chewbacca"
+     ],
+     [
+      640,
+      "han_solo"
+     ],
+     [
+      662,
+      "chewbacca"
+     ],
+     [
+      663,
+      "chewbacca"
+     ],
+     [
+      664,
+      "chewbacca"
+     ],
+     [
+      666,
+      "uncle_owen"
+     ],
+     [
+      676,
+      "uncle_owen"
+     ],
+     [
+      677,
+      "aunt_beru"
+     ],
+     [
+      677,
+      "uncle_owen"
+     ],
+     [
+      682,
+      "uncle_owen"
+     ],
+     [
+      690,
+      "uncle_owen"
+     ],
+     [
+      691,
+      "uncle_owen"
+     ],
+     [
+      697,
+      "uncle_owen"
+     ],
+     [
+      699,
+      "uncle_owen"
+     ],
+     [
+      701,
+      "uncle_owen"
+     ],
+     [
+      704,
+      "uncle_owen"
+     ],
+     [
+      705,
+      "uncle_owen"
+     ],
+     [
+      712,
+      "uncle_owen"
+     ],
+     [
+      714,
+      "general_dodonna"
+     ],
+     [
+      714,
+      "red_leader"
+     ],
+     [
+      750,
+      "uncle_owen"
+     ],
+     [
+      752,
+      "uncle_owen"
+     ],
+     [
+      1256,
+      "red_two_wedge_antilles"
+     ],
+     [
+      1531,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1562,
+      "red_two"
+     ],
+     [
+      1588,
+      "uncle_owen"
+     ],
+     [
+      1647,
+      "uncle_owen"
+     ],
+     [
+      1650,
+      "uncle_owen"
+     ],
+     [
+      1678,
+      "uncle_owen"
+     ],
+     [
+      1711,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1742,
+      "uncle_owen"
+     ],
+     [
+      1773,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1790,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1790,
+      "uncle_owen"
+     ],
+     [
+      1793,
+      "uncle_owen"
+     ],
+     [
+      1803,
+      "uncle_owen"
+     ],
+     [
+      1842,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1908,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1908,
+      "uncle_owen"
+     ],
+     [
+      1937,
+      "uncle_owen"
+     ],
+     [
+      1972,
+      "uncle_owen"
+     ]
+    ]
+   }
+  },
+  "v2_b6": {
+   "fresh60": {
+    "exact": 49,
+    "n": 60,
+    "missing": 2,
+    "extra": 11,
+    "true_names": 55,
+    "not_exact": [
+     {
+      "shot": 68,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 79,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 136,
+      "said": [
+       "general_motti"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 632,
+      "said": [
+       "chief_jawa",
+       "luke_skywalker",
+       "r2_d2"
+      ],
+      "truth": [
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 674,
+      "said": [
+       "obi_wan_ben_kenobi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "general_motti",
+       "stormtrooper"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1588,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "uncle_owen"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1678,
+      "said": [
+       "c_3po",
+       "princess_leia_organa",
+       "uncle_owen"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "c_3po"
+      ]
+     },
+     {
+      "shot": 1828,
+      "said": [
+       "general_taggi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1913,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     },
+     {
+      "shot": 1917,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     }
+    ]
+   },
+   "window0045": {
+    "exact": 35,
+    "n": 38,
+    "missing": 2,
+    "extra": 1,
+    "true_names": 70,
+    "not_exact": [
+     {
+      "shot": 1291,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "obi_wan_ben_kenobi",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1308,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "han_solo",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     }
+    ]
+   },
+   "full_truth": {
+    "exact": 84,
+    "n": 98,
+    "missing": 4,
+    "extra": 12,
+    "true_names": 125,
+    "not_exact": [
+     {
+      "shot": 1291,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "obi_wan_ben_kenobi",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1308,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "han_solo",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     },
+     {
+      "shot": 68,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 79,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 136,
+      "said": [
+       "general_motti"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 632,
+      "said": [
+       "chief_jawa",
+       "luke_skywalker",
+       "r2_d2"
+      ],
+      "truth": [
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 674,
+      "said": [
+       "obi_wan_ben_kenobi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "general_motti",
+       "stormtrooper"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1588,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "uncle_owen"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1678,
+      "said": [
+       "c_3po",
+       "princess_leia_organa",
+       "uncle_owen"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "c_3po"
+      ]
+     },
+     {
+      "shot": 1828,
+      "said": [
+       "general_taggi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1913,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     },
+     {
+      "shot": 1917,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     }
+    ]
+   },
+   "wrong_names_said": [
+    14,
+    198
+   ],
+   "possible_nonpilot_kept": [
+    85,
+    108
+   ],
+   "possible_lost": [
+    [
+     270,
+     "uncle_owen"
+    ],
+    [
+     282,
+     "uncle_owen"
+    ],
+    [
+     288,
+     "uncle_owen"
+    ],
+    [
+     291,
+     "chief_jawa"
+    ],
+    [
+     293,
+     "chief_jawa"
+    ],
+    [
+     313,
+     "chief_jawa"
+    ],
+    [
+     373,
+     "uncle_owen"
+    ],
+    [
+     375,
+     "uncle_owen"
+    ],
+    [
+     388,
+     "uncle_owen"
+    ],
+    [
+     390,
+     "uncle_owen"
+    ],
+    [
+     395,
+     "aunt_beru"
+    ],
+    [
+     398,
+     "uncle_owen"
+    ],
+    [
+     852,
+     "grand_moff_tarkin"
+    ],
+    [
+     854,
+     "grand_moff_tarkin"
+    ],
+    [
+     856,
+     "grand_moff_tarkin"
+    ],
+    [
+     862,
+     "grand_moff_tarkin"
+    ],
+    [
+     1107,
+     "grand_moff_tarkin"
+    ],
+    [
+     1592,
+     "general_dodonna"
+    ],
+    [
+     1608,
+     "general_dodonna"
+    ],
+    [
+     1634,
+     "general_dodonna"
+    ],
+    [
+     1644,
+     "general_dodonna"
+    ],
+    [
+     1973,
+     "general_dodonna"
+    ],
+    [
+     2014,
+     "general_dodonna"
+    ]
+   ],
+   "owen": [
+    20,
+    36
+   ],
+   "plot_impossible": {
+    "shots": 930,
+    "names": 97,
+    "unlabelled_shots": 614,
+    "names_on_unlabelled": 36,
+    "which_on_unlabelled": [
+     [
+      39,
+      "uncle_owen"
+     ],
+     [
+      48,
+      "red_leader"
+     ],
+     [
+      50,
+      "general_dodonna"
+     ],
+     [
+      53,
+      "general_dodonna"
+     ],
+     [
+      66,
+      "general_dodonna"
+     ],
+     [
+      67,
+      "general_dodonna"
+     ],
+     [
+      69,
+      "general_dodonna"
+     ],
+     [
+      84,
+      "chewbacca"
+     ],
+     [
+      136,
+      "general_motti"
+     ],
+     [
+      139,
+      "general_motti"
+     ],
+     [
+      142,
+      "luke_skywalker"
+     ],
+     [
+      144,
+      "luke_skywalker"
+     ],
+     [
+      276,
+      "chewbacca"
+     ],
+     [
+      640,
+      "han_solo"
+     ],
+     [
+      666,
+      "uncle_owen"
+     ],
+     [
+      676,
+      "uncle_owen"
+     ],
+     [
+      677,
+      "aunt_beru"
+     ],
+     [
+      677,
+      "uncle_owen"
+     ],
+     [
+      682,
+      "uncle_owen"
+     ],
+     [
+      712,
+      "uncle_owen"
+     ],
+     [
+      1562,
+      "red_two"
+     ],
+     [
+      1588,
+      "uncle_owen"
+     ],
+     [
+      1647,
+      "uncle_owen"
+     ],
+     [
+      1650,
+      "uncle_owen"
+     ],
+     [
+      1678,
+      "uncle_owen"
+     ],
+     [
+      1711,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1742,
+      "uncle_owen"
+     ],
+     [
+      1773,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1790,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1790,
+      "uncle_owen"
+     ],
+     [
+      1793,
+      "uncle_owen"
+     ],
+     [
+      1803,
+      "uncle_owen"
+     ],
+     [
+      1842,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1908,
+      "obi_wan_ben_kenobi"
+     ],
+     [
+      1908,
+      "uncle_owen"
+     ],
+     [
+      1972,
+      "uncle_owen"
+     ]
+    ]
+   }
+  },
+  "v1_b1": {
+   "fresh60": {
+    "exact": 49,
+    "n": 60,
+    "missing": 2,
+    "extra": 11,
+    "true_names": 55,
+    "not_exact": [
+     {
+      "shot": 68,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 79,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 136,
+      "said": [
+       "general_motti"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 632,
+      "said": [
+       "chief_jawa",
+       "luke_skywalker",
+       "r2_d2"
+      ],
+      "truth": [
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 674,
+      "said": [
+       "obi_wan_ben_kenobi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "general_motti",
+       "stormtrooper"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1588,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "uncle_owen"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1678,
+      "said": [
+       "c_3po",
+       "princess_leia_organa",
+       "uncle_owen"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "c_3po"
+      ]
+     },
+     {
+      "shot": 1828,
+      "said": [
+       "general_taggi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1913,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     },
+     {
+      "shot": 1917,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     }
+    ]
+   },
+   "window0045": {
+    "exact": 35,
+    "n": 38,
+    "missing": 2,
+    "extra": 1,
+    "true_names": 70,
+    "not_exact": [
+     {
+      "shot": 1291,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "obi_wan_ben_kenobi",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1308,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "han_solo",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     }
+    ]
+   },
+   "full_truth": {
+    "exact": 84,
+    "n": 98,
+    "missing": 4,
+    "extra": 12,
+    "true_names": 125,
+    "not_exact": [
+     {
+      "shot": 1291,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "obi_wan_ben_kenobi",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1308,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "han_solo",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1315,
+      "said": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa"
+      ]
+     },
+     {
+      "shot": 68,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 79,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 136,
+      "said": [
+       "general_motti"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 632,
+      "said": [
+       "chief_jawa",
+       "luke_skywalker",
+       "r2_d2"
+      ],
+      "truth": [
+       "r2_d2"
+      ]
+     },
+     {
+      "shot": 674,
+      "said": [
+       "obi_wan_ben_kenobi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1054,
+      "said": [
+       "chewbacca",
+       "general_motti",
+       "stormtrooper"
+      ],
+      "truth": [
+       "chewbacca",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1588,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "uncle_owen"
+      ],
+      "truth": [
+       "han_solo",
+       "chewbacca"
+      ]
+     },
+     {
+      "shot": 1678,
+      "said": [
+       "c_3po",
+       "princess_leia_organa",
+       "uncle_owen"
+      ],
+      "truth": [
+       "princess_leia_organa",
+       "c_3po"
+      ]
+     },
+     {
+      "shot": 1828,
+      "said": [
+       "general_taggi"
+      ],
+      "truth": []
+     },
+     {
+      "shot": 1913,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     },
+     {
+      "shot": 1917,
+      "said": [
+       "red_two_wedge_antilles"
+      ],
+      "truth": [
+       "luke_skywalker"
+      ]
+     }
+    ]
+   },
+   "wrong_names_said": [
+    14,
+    198
+   ],
+   "possible_nonpilot_kept": [
+    85,
+    108
+   ],
+   "possible_lost": [
+    [
+     270,
+     "uncle_owen"
+    ],
+    [
+     282,
+     "uncle_owen"
+    ],
+    [
+     288,
+     "uncle_owen"
+    ],
+    [
+     291,
+     "chief_jawa"
+    ],
+    [
+     293,
+     "chief_jawa"
+    ],
+    [
+     313,
+     "chief_jawa"
+    ],
+    [
+     373,
+     "uncle_owen"
+    ],
+    [
+     375,
+     "uncle_owen"
+    ],
+    [
+     388,
+     "uncle_owen"
+    ],
+    [
+     390,
+     "uncle_owen"
+    ],
+    [
+     395,
+     "aunt_beru"
+    ],
+    [
+     398,
+     "uncle_owen"
+    ],
+    [
+     852,
+     "grand_moff_tarkin"
+    ],
+    [
+     854,
+     "grand_moff_tarkin"
+    ],
+    [
+     856,
+     "grand_moff_tarkin"
+    ],
+    [
+     862,
+     "grand_moff_tarkin"
+    ],
+    [
+     1107,
+     "grand_moff_tarkin"
+    ],
+    [
+     1592,
+     "general_dodonna"
+    ],
+    [
+     1608,
+     "general_dodonna"
+    ],
+    [
+     1634,
+     "general_dodonna"
+    ],
+    [
+     1644,
+     "general_dodonna"
+    ],
+    [
+     1973,
+     "general_dodonna"
+    ],
+    [
+     2014,
+     "general_dodonna"
+    ]
+   ],
+   "owen": [
+    20,
+    36
+   ],
+   "plot_impossible": {
+    "shots": 376,
+    "names": 64,
+    "unlabelled_shots": 60,
+    "names_on_unlabelled": 3,
+    "which_on_unlabelled": [
+     [
+      136,
+      "general_motti"
+     ],
+     [
+      1588,
+      "uncle_owen"
+     ],
+     [
+      1678,
+      "uncle_owen"
+     ]
+    ]
+   }
+  },
+  "v1_window": {
+   "window0045": {
+    "exact": 34,
+    "n": 38,
+    "missing": 4,
+    "extra": 0,
+    "true_names": 70,
+    "not_exact": [
+     {
+      "shot": 1291,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "obi_wan_ben_kenobi",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1302,
+      "said": [
+       "chewbacca",
+       "han_solo",
+       "luke_skywalker",
+       "princess_leia_organa"
+      ],
+      "truth": [
+       "chewbacca",
+       "han_solo",
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1308,
+      "said": [
+       "stormtrooper"
+      ],
+      "truth": [
+       "han_solo",
+       "stormtrooper"
+      ]
+     },
+     {
+      "shot": 1316,
+      "said": [
+       "luke_skywalker",
+       "stormtrooper"
+      ],
+      "truth": [
+       "luke_skywalker",
+       "princess_leia_organa",
+       "stormtrooper"
+      ]
+     }
+    ]
+   },
+   "plot_impossible": {
+    "shots": 38,
+    "names": 0,
+    "unlabelled_shots": 0,
+    "names_on_unlabelled": 0,
+    "which_on_unlabelled": []
+   }
+  }
+ },
+ "tests": {
+  "v2_b40 vs gemini, exact": {
+   "only_first_right": 12,
+   "only_second_right": 6,
+   "p": 0.23788
+  },
+  "v2_b40_repeat vs gemini, exact": {
+   "only_first_right": 12,
+   "only_second_right": 6,
+   "p": 0.23788
+  },
+  "v2_b6 vs gemini, exact": {
+   "only_first_right": 13,
+   "only_second_right": 4,
+   "p": 0.04904
+  },
+  "v1_b1 vs gemini, exact": {
+   "only_first_right": 12,
+   "only_second_right": 3,
+   "p": 0.03516
+  },
+  "v1_window vs gemini, exact": {
+   "only_first_right": 4,
+   "only_second_right": 2,
+   "p": 0.6875
+  },
+  "v2_b40 vs v2_b40_repeat": {
+   "only_first_right": 0,
+   "only_second_right": 0,
+   "p": 1.0,
+   "same_cast": [
+    1487,
+    1520
+   ],
+   "differ": [
+    240,
+    291,
+    607,
+    611,
+    633,
+    641,
+    653,
+    704,
+    705,
+    710,
+    719,
+    814,
+    831,
+    941,
+    942,
+    944,
+    948,
+    950,
+    951,
+    952,
+    955,
+    956,
+    957,
+    994,
+    1066,
+    1256,
+    1583,
+    1604,
+    1666,
+    1893,
+    1896,
+    1905,
+    1909
+   ]
+  },
+  "v2_b40 vs v2_b6": {
+   "only_first_right": 0,
+   "only_second_right": 3,
+   "p": 0.25,
+   "same_cast": [
+    877,
+    916
+   ],
+   "differ": [
+    83,
+    288,
+    289,
+    291,
+    292,
+    296,
+    327,
+    352,
+    624,
+    641,
+    653,
+    853,
+    941,
+    994,
+    1001,
+    1050,
+    1052,
+    1053,
+    1054,
+    1055,
+    1088,
+    1089,
+    1090,
+    1586,
+    1589,
+    1601,
+    1604,
+    1608,
+    1616,
+    1622,
+    1624,
+    1666,
+    1741,
+    1751,
+    1765,
+    1905,
+    1909,
+    1925,
+    1952
+   ]
+  }
+ }
+}

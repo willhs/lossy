@@ -1,0 +1,294 @@
+{
+ "v1_b1": {
+  "fresh60": {
+   "only_first_right": 10,
+   "only_second_right": 2,
+   "p": 0.03857
+  },
+  "window0045": {
+   "only_first_right": 2,
+   "only_second_right": 1,
+   "p": 1.0
+  },
+  "maybe_refused_and_wrong_left_out": [],
+  "without_them": {
+   "only_first_right": 12,
+   "only_second_right": 3,
+   "p": 0.03516
+  }
+ },
+ "v2_b40": {
+  "fresh60": {
+   "only_first_right": 10,
+   "only_second_right": 5,
+   "p": 0.30176
+  },
+  "window0045": {
+   "only_first_right": 2,
+   "only_second_right": 1,
+   "p": 1.0
+  },
+  "maybe_refused_and_wrong_left_out": [],
+  "without_them": {
+   "only_first_right": 12,
+   "only_second_right": 6,
+   "p": 0.23788
+  }
+ },
+ "v2_b6": {
+  "fresh60": {
+   "only_first_right": 11,
+   "only_second_right": 3,
+   "p": 0.05737
+  },
+  "window0045": {
+   "only_first_right": 2,
+   "only_second_right": 1,
+   "p": 1.0
+  },
+  "maybe_refused_and_wrong_left_out": [],
+  "without_them": {
+   "only_first_right": 13,
+   "only_second_right": 4,
+   "p": 0.04904
+  }
+ },
+ "entries_by_character_1520_shots": {
+  "luke_skywalker": [
+   451,
+   457,
+   360
+  ],
+  "c_3po": [
+   227,
+   225,
+   226
+  ],
+  "stormtrooper": [
+   141,
+   140,
+   217
+  ],
+  "r2_d2": [
+   197,
+   193,
+   200
+  ],
+  "han_solo": [
+   218,
+   216,
+   188
+  ],
+  "princess_leia_organa": [
+   196,
+   194,
+   182
+  ],
+  "obi_wan_ben_kenobi": [
+   144,
+   146,
+   156
+  ],
+  "chewbacca": [
+   148,
+   149,
+   154
+  ],
+  "darth_vader": [
+   124,
+   124,
+   128
+  ],
+  "red_two_wedge_antilles": [
+   0,
+   0,
+   118
+  ],
+  "general_motti": [
+   15,
+   15,
+   67
+  ],
+  "uncle_owen": [
+   39,
+   39,
+   64
+  ],
+  "grand_moff_tarkin": [
+   54,
+   54,
+   59
+  ],
+  "chief_jawa": [
+   45,
+   49,
+   41
+  ],
+  "red_two": [
+   0,
+   0,
+   40
+  ],
+  "general_dodonna": [
+   0,
+   0,
+   34
+  ],
+  "red_leader": [
+   0,
+   0,
+   21
+  ],
+  "general_taggi": [
+   0,
+   0,
+   21
+  ],
+  "commander_1": [
+   0,
+   0,
+   20
+  ],
+  "aunt_beru": [
+   13,
+   13,
+   12
+  ],
+  "red_three": [
+   0,
+   0,
+   6
+  ],
+  "red_six": [
+   0,
+   0,
+   5
+  ],
+  "gold_leader": [
+   0,
+   0,
+   5
+  ],
+  "red_four": [
+   0,
+   0,
+   4
+  ],
+  "gold_two": [
+   0,
+   0,
+   3
+  ],
+  "gold_five": [
+   0,
+   0,
+   3
+  ]
+ },
+ "gemini_plot_impossible_by_character": [
+  [
+   "uncle_owen",
+   43
+  ],
+  [
+   "obi_wan_ben_kenobi",
+   30
+  ],
+  [
+   "general_dodonna",
+   16
+  ],
+  [
+   "general_motti",
+   9
+  ],
+  [
+   "chewbacca",
+   7
+  ],
+  [
+   "red_leader",
+   4
+  ],
+  [
+   "luke_skywalker",
+   4
+  ],
+  [
+   "han_solo",
+   4
+  ],
+  [
+   "red_two_wedge_antilles",
+   3
+  ],
+  [
+   "general_taggi",
+   2
+  ],
+  [
+   "red_two",
+   2
+  ],
+  [
+   "red_four",
+   1
+  ],
+  [
+   "aunt_beru",
+   1
+  ],
+  [
+   "red_three",
+   1
+  ],
+  [
+   "chief_jawa",
+   1
+  ]
+ ],
+ "gemini_plot_impossible_new_from_its_pass": 97,
+ "gemini_plot_impossible_in_shots_it_changed": 117,
+ "dodonna_or_tarkin_lost_by_v2_b40_gemini_kept": [
+  [
+   578,
+   "grand_moff_tarkin"
+  ],
+  [
+   579,
+   "grand_moff_tarkin"
+  ],
+  [
+   580,
+   "grand_moff_tarkin"
+  ],
+  [
+   1594,
+   "general_dodonna"
+  ],
+  [
+   1597,
+   "general_dodonna"
+  ],
+  [
+   1598,
+   "general_dodonna"
+  ],
+  [
+   1604,
+   "general_dodonna"
+  ],
+  [
+   1607,
+   "general_dodonna"
+  ],
+  [
+   1643,
+   "general_dodonna"
+  ],
+  [
+   1764,
+   "general_dodonna"
+  ]
+ ]
+}

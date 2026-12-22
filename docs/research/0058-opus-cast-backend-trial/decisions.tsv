@@ -5,3 +5,8 @@ registry	Use the Mac registry unedited, without 0056's added general_willard	tha
 fresh labels	Label 60 random unlabelled shots before any call	every existing label was already scored in 0056, and 0052's are picked from Gemini's mistakes	fresh_labels.json	labeller is the same model: stated weakness
 fresh labels	Add plot limits as a second fresh check	they do not depend on anyone's eyesight	PLOT in trial.py; boundary shots looked at	catches gross errors only
 smoke	One call each at batch 40, 6 and 1 on unlabelled shots (0-39, 170-175, 1000)	size limits and quota were unknown	160 frames in one call: 14 s, 28k tokens, no refusal	batch 40 is feasible
+run	Ran five arms; two hit the 5-hour subscription limit and were resumed after the reset	answers are saved per batch, so only batches in flight at the limit were re-asked, their first answers unseen	answers/*.json: 608 calls, 0 unanswered	complete
+score	Applied the committed rule unchanged	-	scores.json	L1-L5 hold at batch 40; batch 6 misses L3 by two names
+after the fact	Checked refusals, the fresh set alone, and entries per character	margins were thin and the rule leaves pilots out	checks.py, checks.json	refusals do not explain the gap; Dodonna and all pilots vanish on prompt v2
+after the fact	Looked at the frames behind Opus's misses; changed no label or score	changing labels after the run would break the pre-registration	evidence/dodonna, evidence/misses (outside git)	Dodonna is on screen in 9 of 13 dropped shots; his registry text has no beard
+verdict	Yes, opt-in only, with a warning not to use its SW4 cast until descriptions are fixed	the rule passed, but it did not look at the characters that were lost	README What it loses	recommendation
