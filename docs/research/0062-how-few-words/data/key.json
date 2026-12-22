@@ -1,0 +1,508 @@
+{
+ "star_wars_iv_v2_0": {
+  "scene": "Near the start of the film, Imperial forces have captured and boarded Princess Leia's ship above Tatooine. Just after Leia has hidden something in R2-D2, he opens a restricted escape pod and C-3PO reluctantly follows him in.",
+  "people": [
+   {
+    "name": "R2-D2",
+    "role": "the short, dome-headed white, silver and blue robot that beeps"
+   },
+   {
+    "name": "C-3PO",
+    "role": "the tall, golden, human-shaped robot who talks and worries a lot"
+   }
+  ],
+  "seen": [
+   "The short blue-and-white robot and the tall golden robot stand together in a ship's corridor by a round hatch",
+   "The small robot plugs a connector into a wall panel of buttons and lights",
+   "The golden robot bends down and climbs through the hatch after the small robot"
+  ],
+  "plot": "R2-D2 insists on leaving in an escape pod because he has a secret mission, and C-3PO goes along despite his fears, which gets Leia's hidden Death Star plans off the captured ship."
+ },
+ "star_wars_iv_v2_1": {
+  "scene": "Aboard the Death Star, Imperial commanders argue about whether the stolen plans make the station vulnerable. Tarkin arrives with Vader to announce that the Emperor has dissolved the Senate, and Vader then uses the Force to choke an officer who mocks his beliefs.",
+  "people": [
+   {
+    "name": "Darth Vader",
+    "role": "the tall figure in black armor, helmet and cape"
+   },
+   {
+    "name": "Grand Moff Tarkin",
+    "role": "the thin, older, grey-haired man in a grey uniform who is in charge of the meeting"
+   },
+   {
+    "name": "Admiral Motti",
+    "role": "the arrogant dark-haired officer who mocks the man in black and gets choked"
+   },
+   {
+    "name": "General Tagge",
+    "role": "the stern officer with sideburns who warns that the rebels are dangerous"
+   }
+  ],
+  "seen": [
+   "Uniformed officers sit around a large, dark, shiny round table in a grey conference room",
+   "An officer clutches his throat and struggles to breathe though nobody is touching him",
+   "The choking officer slumps forward onto the table when he is released"
+  ],
+  "plot": "The Empire now plans to rule through fear of the Death Star, but the stolen plans could reveal a weakness, so Vader must find the rebels' hidden fortress for them to destroy."
+ },
+ "star_wars_iv_v2_2": {
+  "scene": "In the Mos Eisley cantina on Tatooine, Ben Kenobi and Luke Skywalker meet smuggler Han Solo and his co-pilot Chewbacca. They negotiate a quiet trip to Alderaan with the two droids while avoiding the Empire.",
+  "people": [
+   {
+    "name": "Han Solo",
+    "role": "the cocky brown-haired pilot in a light shirt and dark vest"
+   },
+   {
+    "name": "Ben (Obi-Wan) Kenobi",
+    "role": "the calm old man with a white beard and brown robe"
+   },
+   {
+    "name": "Luke Skywalker",
+    "role": "the young blond man in a pale tunic"
+   },
+   {
+    "name": "Chewbacca",
+    "role": "the very tall, furry brown creature wearing a bandolier"
+   }
+  ],
+  "seen": [
+   "An old bearded man and a young blond man sit across a table from a man in a dark vest in a dim, crowded bar",
+   "A big furry creature with a bandolier sits beside the man in the vest",
+   "The young blond man reacts with surprise and annoyance while the old man stays calm"
+  ],
+  "plot": "Han agrees to fly Ben, Luke and the droids to Alderaan for 17,000, with no questions asked, leaving from Docking Bay 94."
+ },
+ "star_wars_iv_v2_3": {
+  "scene": "Aboard the Death Star, Luke and Han have put on stolen stormtrooper armor and are pretending Chewbacca is their prisoner so they can reach the detention block and rescue Princess Leia. Meanwhile, Obi-Wan Kenobi goes off alone to shut down the tractor beam.",
+  "people": [
+   {
+    "name": "Luke Skywalker",
+    "role": "the shorter young man disguised in white stormtrooper armor who complains about his helmet"
+   },
+   {
+    "name": "Han Solo",
+    "role": "the other man disguised in white stormtrooper armor, escorting the furry prisoner"
+   },
+   {
+    "name": "Chewbacca",
+    "role": "the tall, furry, brown creature with a bandolier, posing as a prisoner"
+   },
+   {
+    "name": "Obi-Wan Kenobi",
+    "role": "the elderly bearded man in a brown robe moving alone through the corridors"
+   }
+  ],
+  "seen": [
+   "Two figures in white stormtrooper armor walk a tall, furry Wookiee down a gleaming corridor",
+   "Imperial officers and marching stormtroopers pass through the corridors, and a small wheeled droid rolls along the floor",
+   "An old bearded man in a brown robe moves warily down a corridor alone"
+  ],
+  "plot": "Luke and Han are bluffing their way through the Death Star with Chewbacca as a fake prisoner, but the disguise is shaky: Luke can't see in his helmet and Han says the plan isn't going to work."
+ },
+ "star_wars_iv_v2_4": {
+  "scene": "Just after Obi-Wan's death in his duel with Darth Vader, Han and Chewbacca fly the Millennium Falcon out of the Death Star hangar with Luke, Leia and the droids aboard.",
+  "people": [
+   {
+    "name": "Han Solo",
+    "role": "the brown-haired pilot in a light shirt and dark vest"
+   },
+   {
+    "name": "Chewbacca",
+    "role": "the large, furry, brown co-pilot"
+   }
+  ],
+  "seen": [
+   "Han hurries into the cockpit beside Chewbacca, who is already seated at the controls",
+   "The Millennium Falcon shoots out of the hangar bay into space with its engines glowing blue",
+   "The small ship is seen in space against the enormous, round Death Star"
+  ],
+  "plot": "The escape depends on Obi-Wan having disabled the tractor beam, and the Falcon does get away from the Death Star."
+ },
+ "star_wars_iv_v2_5": {
+  "scene": "During the Rebel attack on the Death Star near Yavin, Imperial TIE fighters come out to meet the X-wings in a dogfight. One Rebel pilot is shot down, and Luke goes to help his old friend Biggs, who has an enemy on his tail.",
+  "people": [
+   {
+    "name": "Luke Skywalker",
+    "role": "the young, clean-shaven Rebel pilot in an orange flight suit who goes to help his friend"
+   },
+   {
+    "name": "Biggs Darklighter",
+    "role": "the dark-haired Rebel pilot with a mustache who can't shake the fighter chasing him"
+   },
+   {
+    "name": "Red Leader (Garven Dreis)",
+    "role": "the older Rebel squadron commander giving orders over the radio"
+   },
+   {
+    "name": "TIE fighter pilot",
+    "role": "the Imperial pilot in a black helmet and breathing mask"
+   }
+  ],
+  "seen": [
+   "TIE fighters swoop in and chase X-wings above the grey surface of the Death Star",
+   "An X-wing is hit and bursts into a fiery explosion",
+   "A TIE fighter is lined up on a green targeting screen, followed by a bright explosion in space"
+  ],
+  "plot": "Biggs can't shake the TIE fighter on his tail, so Luke comes to his rescue and destroys it, proving himself as a combat pilot."
+ },
+ "seinfeld_s01e03_0": {
+  "scene": "The episode opens with Jerry performing stand-up at a comedy club, before the story itself begins. The routine plays under the title and opening credits.",
+  "people": [
+   {
+    "name": "Jerry Seinfeld",
+    "role": "the dark-haired stand-up comedian in a patterned blazer and tie"
+   }
+  ],
+  "seen": [
+   "A comedian in a blazer and tie performs on stage with a microphone",
+   "Audience members at dimly lit tables laugh at his jokes",
+   "The Seinfeld title and credits appear on screen before the stage lights fade to black"
+  ],
+  "plot": "It establishes Jerry as a working stand-up comedian whose observations about everyday life frame the episode."
+ },
+ "seinfeld_s01e03_1": {
+  "scene": "Early in the episode, Jerry and his ex-girlfriend Elaine, now a friend, browse and joke together in a video rental store. They arrange for him to come with her to a friend's birthday party.",
+  "people": [
+   {
+    "name": "Jerry Seinfeld",
+    "role": "the dark-haired man in a black jacket over a grey t-shirt"
+   },
+   {
+    "name": "Elaine Benes",
+    "role": "the woman with dark curly hair in a tan blazer and white collared shirt"
+   }
+  ],
+  "seen": [
+   "Jerry and Elaine stand talking among the shelves of a video rental store",
+   "Elaine looks at a VHS tape and breaks into an amused smile",
+   "Elaine makes a surprised, then grimacing face while Jerry talks and gestures"
+  ],
+  "plot": "Jerry agrees to go with Elaine to her friend's birthday party, in exchange for her going with him to a family wedding."
+ },
+ "seinfeld_s01e03_2": {
+  "scene": "Jerry and Elaine ride home at night after the birthday party, where Jerry was attracted to another woman, Vanessa. The mood between the two exes is tense.",
+  "people": [
+   {
+    "name": "Jerry Seinfeld",
+    "role": "the man in a tan suede jacket and dark red shirt"
+   },
+   {
+    "name": "Elaine Benes",
+    "role": "the dark-haired woman in a light-colored blazer and gold earrings"
+   }
+  ],
+  "seen": [
+   "Jerry and Elaine sit side by side in the back seat of a car at night",
+   "Elaine talks and gestures animatedly, looking frustrated",
+   "Jerry sits with his arms crossed, listening and glancing at her, then talks with his hands"
+  ],
+  "plot": "Because he and Elaine used to date, Jerry cannot comfortably get the other woman's details from her, so he has to find another way to track the woman down."
+ },
+ "seinfeld_s01e03_3": {
+  "scene": "Jerry's parents are visiting New York and sleeping in his bed. After the dinner party he attended with Elaine, he tells them about the attractive lawyer he met there but couldn't pursue in front of Elaine.",
+  "people": [
+   {
+    "name": "Jerry Seinfeld",
+    "role": "the dark-haired man in the red button-down shirt and jeans, whose apartment it is"
+   },
+   {
+    "name": "Helen Seinfeld",
+    "role": "the older blonde woman in glasses and a floral nightgown, his mother"
+   },
+   {
+    "name": "Morty Seinfeld",
+    "role": "the older balding man in the maroon shirt in bed, his father"
+   }
+  ],
+  "seen": [
+   "An older couple sit side by side in bed, the man holding a magazine",
+   "Jerry sits in a chair by his desk, at one point with his feet up on the glass table, gesturing as he talks to them",
+   "The mother takes off her glasses and gestures as she talks from the bed"
+  ],
+  "plot": "Jerry knows only where the woman works, not how to reach her, so his father suggests staking out the lobby of her office building, which sets up the stakeout with George."
+ },
+ "seinfeld_s01e03_4": {
+  "scene": "During his parents' visit, Jerry plays Scrabble with his mother at his apartment table. Kramer wanders in with food and starts helping her with her turn.",
+  "people": [
+   {
+    "name": "Jerry Seinfeld",
+    "role": "the dark-haired man in the blue denim shirt playing the board game"
+   },
+   {
+    "name": "Helen Seinfeld",
+    "role": "the older blonde woman in glasses and a patterned blouse, his mother and opponent"
+   },
+   {
+    "name": "Kramer",
+    "role": "the curly-haired neighbor in the tan checkered short-sleeve shirt, holding food"
+   },
+   {
+    "name": "Morty Seinfeld",
+    "role": "the older man with thinning hair, Jerry's father"
+   }
+  ],
+  "seen": [
+   "Jerry and his mother play Scrabble across a glass table",
+   "Kramer stands behind the mother holding a plastic container of food and looks down at her tiles",
+   "Kramer leans forward and gestures as he argues his point while Jerry looks skeptical"
+  ],
+  "plot": "Kramer gets Jerry's mother to play the made-up word 'quone' and insists it is real, while Jerry challenges it."
+ },
+ "seinfeld_s01e03_5": {
+  "scene": "Jerry and his parents are dressed up for the family wedding when Elaine arrives at his apartment to go with them. Left alone, the two exes finally discuss the woman he pursued after the dinner party.",
+  "people": [
+   {
+    "name": "Jerry Seinfeld",
+    "role": "the dark-haired man in the dark suit and patterned tie"
+   },
+   {
+    "name": "Elaine Benes",
+    "role": "the woman with long curly brown hair in the light blue blazer, his ex-girlfriend and friend"
+   },
+   {
+    "name": "Morty Seinfeld",
+    "role": "the older man in the grey suit and tie, Jerry's father"
+   },
+   {
+    "name": "Helen Seinfeld",
+    "role": "the older woman with curly blonde hair, Jerry's mother"
+   }
+  ],
+  "seen": [
+   "Jerry's father, in a grey suit, talks and gestures to Jerry and his mother",
+   "The parents come into the living room and the father shakes hands with Elaine",
+   "Jerry and Elaine stand face to face talking, and she goes from arms crossed and annoyed to smiling and laughing"
+  ],
+  "plot": "Jerry and Elaine clear the air and agree that, to stay friends, they must be able to talk openly about the other people they are seeing."
+ },
+ "better_call_saul_s01e01_0": {
+  "scene": "In the black-and-white flash-forward that opens the series, after the events of Breaking Bad, Jimmy McGill is hiding out as 'Gene', the manager of a Cinnabon in an Omaha, Nebraska mall. While he works he notices a man staring at him and fears he has been recognised.",
+  "people": [
+   {
+    "name": "Jimmy McGill (Saul Goodman, living as Gene Takavic)",
+    "role": "the middle-aged man with a mustache and glasses in a Cinnabon visor and apron, working behind the counter"
+   },
+   {
+    "name": "The staring man (unnamed)",
+    "role": "the tough-looking man with a shaved head and dark jacket sitting alone at a food court table"
+   }
+  ],
+  "seen": [
+   "Gloved hands roll out dough, press cinnamon rolls into a tray and spread white frosting on them",
+   "A mustached man in a Cinnabon uniform works behind the counter of a mall food court",
+   "A bald man in a dark jacket sits alone at a table, staring straight ahead toward the counter"
+  ],
+  "plot": "The once-flashy lawyer now lives a drab, anonymous life under a false identity, in constant fear of being recognised, as the song 'Address Unknown' underlines."
+ },
+ "better_call_saul_s01e01_1": {
+  "scene": "In Albuquerque in 2002, years before he becomes Saul Goodman, a courtroom sits waiting in silence for the defense lawyer, Jimmy McGill, to appear for three teenage defendants. His voice is then heard rehearsing his argument elsewhere in the courthouse.",
+  "people": [
+   {
+    "name": "The judge",
+    "role": "the stern elderly man in glasses and a black robe sitting at the bench"
+   },
+   {
+    "name": "The prosecutor",
+    "role": "the older Black man in a suit writing on a yellow legal pad at the lawyers' table"
+   },
+   {
+    "name": "The bailiff",
+    "role": "the uniformed court officer in tan with a sidearm at his hip"
+   },
+   {
+    "name": "The three defendants",
+    "role": "the three 19-year-old young men on trial, waiting for their lawyer"
+   }
+  ],
+  "seen": [
+   "A bored-looking judge in a black robe waits at his bench with his chin on his hand",
+   "Someone doodles a muscular warrior riding a unicorn on a yellow legal pad",
+   "A woman in the courtroom sips from a large fast-food cup while everyone sits waiting"
+  ],
+  "plot": "The whole court is being kept waiting because the defense lawyer is missing; he is still practising his plea that people should not be held responsible for what they did at 19."
+ },
+ "better_call_saul_s01e01_2": {
+  "scene": "While the court waits for him, Jimmy McGill paces the courthouse restroom practising his closing argument for three 19-year-old defendants. A court officer comes to the door to fetch him, and he makes a last stop at the urinal.",
+  "people": [
+   {
+    "name": "Jimmy McGill",
+    "role": "the man in a dark suit rehearsing a speech to himself in the restroom"
+   },
+   {
+    "name": "The bailiff",
+    "role": "the weary-looking uniformed officer in tan standing in the restroom doorway"
+   }
+  ],
+  "seen": [
+   "A man's shadow gestures across the tiled wall above a row of urinals",
+   "A man in a dark suit talks and waves his hands in an empty restroom while a uniformed officer watches from the doorway",
+   "The man in the suit stands at a urinal and glances to his side"
+  ],
+  "plot": "Jimmy is a struggling small-time defense lawyer preparing to excuse his three clients as foolish 19-year-old kids, and he is called into court to deliver the speech."
+ },
+ "better_call_saul_s01e01_3": {
+  "scene": "In 2002 Albuquerque, after rehearsing alone in the courthouse men's room, struggling public defender Jimmy McGill finally enters the courtroom and gives his closing argument for three 19-year-olds. He plays their crime down as youthful foolishness, just before the prosecutor answers by simply showing the jury the video of what they did.",
+  "people": [
+   {
+    "name": "Jimmy McGill (later Saul Goodman)",
+    "role": "the fast-talking defense lawyer in the dark suit who addresses the jury"
+   },
+   {
+    "name": "The three defendants",
+    "role": "the three 19-year-old young men sitting together at the defense table"
+   },
+   {
+    "name": "The prosecutor",
+    "role": "the quiet, serious older Black man in a suit and glasses sitting at the other lawyers' table"
+   },
+   {
+    "name": "The judge",
+    "role": "the person in the black robe sitting behind the bench"
+   }
+  ],
+  "seen": [
+   "A lawyer in a dark suit walks up the center aisle of a wood-paneled courtroom and starts speaking to the jury",
+   "He gestures constantly with his hands and points out the three young men sitting at the defense table",
+   "The opposing lawyer, an older Black man in a suit, sits still at his table and listens with a serious face"
+  ],
+  "plot": "Jimmy admits his three young clients did a dumb thing but argues it was only a harmless teenage mistake and not really criminal trespass, while avoiding saying what they actually did."
+ },
+ "curb_s01e01_0": {
+  "scene": "At the start of the episode, Larry is lounging at home when he and Cheryl notice how his new trousers bunch up at the crotch. The talk moves into the kitchen around a phone call, before Larry's movie outing with Cheryl's friend Nancy.",
+  "people": [
+   {
+    "name": "Larry David",
+    "role": "the balding middle-aged man with glasses, in a grey polo shirt and tan trousers"
+   },
+   {
+    "name": "Cheryl David",
+    "role": "his wife, the woman with reddish-blonde hair in a light blue long-sleeved top, folding a cloth"
+   }
+  ],
+  "seen": [
+   "Larry lounges on a brown sofa with his feet up while Cheryl sits beside him folding a cloth",
+   "Cheryl reaches over and adjusts the bunched-up fabric near the zipper of Larry's trousers",
+   "In the kitchen, Larry and Cheryl pass a cordless phone back and forth"
+  ],
+  "plot": "Larry's trousers bunch up into a 'pants tent' that looks like an erection, which sets up the later misunderstanding with Cheryl's friend Nancy."
+ },
+ "curb_s01e01_1": {
+  "scene": "Driving through the city at night, Larry talks on his car phone with his manager Jeff. He jokingly refers to Cheryl as 'Hitler', not knowing that Jeff's parents can hear him on speakerphone.",
+  "people": [
+   {
+    "name": "Larry David",
+    "role": "the balding middle-aged man with glasses and a dark jacket, driving the car"
+   },
+   {
+    "name": "Jeff Greene",
+    "role": "Larry's manager and friend, the man on the other end of the car phone, whose name shows on its screen"
+   }
+  ],
+  "seen": [
+   "Larry drives through city streets at night",
+   "A hand presses buttons on a car phone mounted by the center console",
+   "The phone's glowing green screen shows the name 'JEFF' as Larry talks while driving"
+  ],
+  "plot": "Larry calls Cheryl 'Hitler' while on speakerphone, and Jeff's parents overhear and are offended, creating a problem he and Jeff will have to cover up."
+ },
+ "curb_s01e01_2": {
+  "scene": "At the movie theater with Cheryl's friend Nancy, Larry runs into his friend Richard Lewis and Richard's girlfriend. She turns out to be the woman Larry has just clashed with over getting past her to his seat.",
+  "people": [
+   {
+    "name": "Larry David",
+    "role": "the balding middle-aged man with glasses"
+   },
+   {
+    "name": "Richard Lewis",
+    "role": "Larry's comedian friend, the man with longish dark hair and dark clothes who gestures as he talks"
+   },
+   {
+    "name": "Richard Lewis's girlfriend",
+    "role": "the woman with long, dark, curly hair standing beside Richard"
+   },
+   {
+    "name": "Nancy",
+    "role": "Cheryl's friend, the woman with long dark hair standing next to Larry"
+   }
+  ],
+  "seen": [
+   "Two couples stand talking in a group outside the theater at night",
+   "People shake hands as introductions are made",
+   "Richard gestures with a raised finger while Larry and the dark-haired woman beside him look on"
+  ],
+  "plot": "Larry discovers that the woman he argued with in the theater is Richard Lewis's new girlfriend, which turns a petty seat dispute into a conflict with his friend."
+ },
+ "curb_s01e01_3": {
+  "scene": "Larry visits his manager Jeff at his office after their car phone call, in which Larry jokingly called his wife Cheryl \"Hitler\" without knowing he was on speakerphone. They discuss the fallout, because Jeff's parents were in the car and heard it.",
+  "people": [
+   {
+    "name": "Larry David",
+    "role": "the balding middle-aged man with glasses, in a dark jacket and brown shirt"
+   },
+   {
+    "name": "Jeff Greene",
+    "role": "the heavyset dark-haired man behind the desk, in a shirt, tie and purple suspenders"
+   }
+  ],
+  "seen": [
+   "Larry sits on a black leather couch with a telephone receiver to his ear",
+   "Jeff sits at his desk writing on papers in a tie and suspenders",
+   "Larry sits across from Jeff, talking and pointing a finger at him"
+  ],
+  "plot": "Larry learns that Jeff's parents heard his \"Hitler\" remark about Cheryl over the speakerphone and were offended, so he has to smooth things over with them."
+ },
+ "curb_s01e01_4": {
+  "scene": "Larry goes to Jeff's house to face Jeff's elderly parents, who were upset at overhearing him call Cheryl \"Hitler\" on the speakerphone. He tries to explain himself and make peace.",
+  "people": [
+   {
+    "name": "Larry David",
+    "role": "the balding man with glasses in a dark jacket"
+   },
+   {
+    "name": "Jeff Greene",
+    "role": "the dark-haired man in a light shirt and purple suspenders"
+   },
+   {
+    "name": "Jeff's father",
+    "role": "the elderly man in an orange blazer and blue shirt"
+   },
+   {
+    "name": "Jeff's mother",
+    "role": "the elderly woman in a dark patterned jacket and gold earrings"
+   }
+  ],
+  "seen": [
+   "Larry stands gesturing as he talks to an elderly couple seated on a black leather sofa",
+   "The elderly man in the orange blazer shakes hands with Larry",
+   "Larry and Jeff, in suspenders, talk by themselves in the modern house"
+  ],
+  "plot": "Larry apologizes to Jeff's parents for the \"Hitler\" remark and tries to convince them it was only a joke."
+ },
+ "curb_s01e01_5": {
+  "scene": "Larry and Cheryl have dinner at a restaurant with Jeff and his parents, the same couple who overheard Larry's \"Hitler\" remark about her. An encounter at the table adds to the awkwardness of an evening in which Larry has things he would rather Cheryl not hear.",
+  "people": [
+   {
+    "name": "Larry David",
+    "role": "the balding man with glasses in a black shirt"
+   },
+   {
+    "name": "Cheryl David",
+    "role": "Larry's wife, the woman with shoulder-length auburn hair in a black embroidered top"
+   },
+   {
+    "name": "Jeff Greene",
+    "role": "the heavyset dark-haired man in a suit, Larry's manager"
+   },
+   {
+    "name": "Jeff's parents",
+    "role": "the elderly couple, a woman in a colorful patterned blouse and a man in a blue pinstripe suit"
+   }
+  ],
+  "seen": [
+   "Five people sit around a restaurant table looking at menus",
+   "A person stands beside the table talking to the seated group",
+   "Larry looks down at the table while Cheryl stares at him intently"
+  ],
+  "plot": "Larry's attempts to keep embarrassing matters from Cheryl come under strain at the dinner, leaving him uncomfortable under her questioning look."
+ }
+}

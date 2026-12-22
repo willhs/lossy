@@ -1,0 +1,1000 @@
+{
+ "star_wars_iv_v2_0": {
+  "title": "star_wars_iv_v2",
+  "label": "R2-D2 and C-3PO argue and board an escape pod",
+  "first": 122,
+  "last": 133,
+  "shots": [
+   122,
+   123,
+   124,
+   125,
+   127,
+   128,
+   129,
+   131,
+   132,
+   133
+  ],
+  "held_out": [
+   126,
+   130
+  ],
+  "others": [
+   {
+    "label": "Stormtroopers find Leia hiding and stun her",
+    "shots": [
+     115,
+     118
+    ]
+   },
+   {
+    "label": "Escape pod ejects from the rebel ship",
+    "shots": [
+     134,
+     135
+    ]
+   },
+   {
+    "label": "Vader chokes the rebel captain, demanding the Death Star plans",
+    "shots": [
+     103,
+     107
+    ]
+   }
+  ]
+ },
+ "star_wars_iv_v2_1": {
+  "title": "star_wars_iv_v2",
+  "label": "Tarkin meets Imperial officers; Vader chokes a scoffing commander",
+  "first": 578,
+  "last": 606,
+  "shots": [
+   579,
+   581,
+   583,
+   585,
+   589,
+   591,
+   593,
+   595,
+   599,
+   601,
+   603,
+   605
+  ],
+  "held_out": [
+   587,
+   597
+  ],
+  "others": [
+   {
+    "label": "Star Destroyer approaches the Death Star",
+    "shots": [
+     577
+    ]
+   },
+   {
+    "label": "Luke and Ben find slaughtered Jawas; Luke races home",
+    "shots": [
+     609,
+     611
+    ]
+   },
+   {
+    "label": "Ben gives Luke the lightsaber and they watch Leia's message",
+    "shots": [
+     538,
+     557
+    ]
+   }
+  ]
+ },
+ "star_wars_iv_v2_2": {
+  "title": "star_wars_iv_v2",
+  "label": "Ben and Luke bargain with Han Solo for passage to Alderaan",
+  "first": 715,
+  "last": 755,
+  "shots": [
+   716,
+   719,
+   723,
+   726,
+   730,
+   733,
+   737,
+   740,
+   744,
+   747,
+   751,
+   754
+  ],
+  "held_out": [
+   728,
+   742
+  ],
+  "others": [
+   {
+    "label": "Ben introduces Chewbacca; C-3PO worries outside the cantina",
+    "shots": [
+     714
+    ]
+   },
+   {
+    "label": "Ben and Luke discuss selling the speeder in the street",
+    "shots": [
+     756
+    ]
+   },
+   {
+    "label": "Greedo confronts Han in the cantina and Han shoots him",
+    "shots": [
+     763,
+     769
+    ]
+   }
+  ]
+ },
+ "star_wars_iv_v2_3": {
+  "title": "star_wars_iv_v2",
+  "label": "Disguised Luke and Han escort Chewbacca through Death Star corridors",
+  "first": 1050,
+  "last": 1061,
+  "shots": [
+   1050,
+   1051,
+   1052,
+   1053,
+   1055,
+   1056,
+   1057,
+   1059,
+   1060,
+   1061
+  ],
+  "held_out": [
+   1054,
+   1058
+  ],
+  "others": [
+   {
+    "label": "Ben leaves for the tractor beam; Luke plans Leia's rescue",
+    "shots": [
+     1019,
+     1034
+    ]
+   },
+   {
+    "label": "Luke, Han and Chewbacca shoot up the detention block control room",
+    "shots": [
+     1072,
+     1083
+    ]
+   },
+   {
+    "label": "Disguised Han and Chewbacca storm the hangar control room",
+    "shots": [
+     998,
+     1001
+    ]
+   }
+  ]
+ },
+ "star_wars_iv_v2_4": {
+  "title": "star_wars_iv_v2",
+  "label": "Han and Chewbacca fly the Falcon out of the Death Star",
+  "first": 1456,
+  "last": 1463,
+  "shots": [
+   1456,
+   1457,
+   1459,
+   1460,
+   1462,
+   1463
+  ],
+  "held_out": [
+   1458,
+   1461
+  ],
+  "others": [
+   {
+    "label": "Anguished Luke fires on stormtroopers before running aboard the Falcon",
+    "shots": [
+     1442,
+     1449
+    ]
+   },
+   {
+    "label": "Luke mourns Ben as Leia comforts him",
+    "shots": [
+     1465,
+     1466
+    ]
+   },
+   {
+    "label": "Ben sees Luke, yields, and Vader strikes him down",
+    "shots": [
+     1430,
+     1433
+    ]
+   }
+  ]
+ },
+ "star_wars_iv_v2_5": {
+  "title": "star_wars_iv_v2",
+  "label": "X-wings dogfight TIE fighters; Luke saves Biggs",
+  "first": 1743,
+  "last": 1761,
+  "shots": [
+   1743,
+   1745,
+   1746,
+   1747,
+   1750,
+   1751,
+   1753,
+   1754,
+   1757,
+   1758,
+   1759,
+   1761
+  ],
+  "held_out": [
+   1749,
+   1755
+  ],
+  "others": [
+   {
+    "label": "Rebel controller warns of enemy fighters",
+    "shots": [
+     1742
+    ]
+   },
+   {
+    "label": "Vader summons two pilots to join him",
+    "shots": [
+     1762,
+     1763
+    ]
+   },
+   {
+    "label": "Leia and commanders follow the battle in the war room",
+    "shots": [
+     1764
+    ]
+   }
+  ]
+ },
+ "seinfeld_s01e03_0": {
+  "title": "seinfeld_s01e03",
+  "label": "Jerry performs opening stand-up routine to a club audience",
+  "first": 0,
+  "last": 10,
+  "shots": [
+   0,
+   1,
+   2,
+   4,
+   5,
+   6,
+   8,
+   9,
+   10
+  ],
+  "held_out": [
+   3,
+   7
+  ],
+  "others": [
+   {
+    "label": "Jerry and Elaine browse and talk in the video store",
+    "shots": [
+     22,
+     34
+    ]
+   },
+   {
+    "label": "Jerry chats with a woman at restaurant dinner party beside Elaine",
+    "shots": [
+     63,
+     80
+    ]
+   },
+   {
+    "label": "Jerry and Elaine ride home tensely in the back of a car",
+    "shots": [
+     102,
+     106
+    ]
+   }
+  ]
+ },
+ "seinfeld_s01e03_1": {
+  "title": "seinfeld_s01e03",
+  "label": "Jerry and Elaine browse and talk in the video store",
+  "first": 11,
+  "last": 45,
+  "shots": [
+   12,
+   15,
+   17,
+   20,
+   24,
+   27,
+   29,
+   32,
+   36,
+   39,
+   41,
+   44
+  ],
+  "held_out": [
+   22,
+   34
+  ],
+  "others": [
+   {
+    "label": "Jerry performs opening stand-up routine to a club audience",
+    "shots": [
+     3,
+     7
+    ]
+   },
+   {
+    "label": "Jerry chats with a woman at restaurant dinner party beside Elaine",
+    "shots": [
+     63,
+     80
+    ]
+   },
+   {
+    "label": "Jerry and Elaine ride home tensely in the back of a car",
+    "shots": [
+     102,
+     106
+    ]
+   }
+  ]
+ },
+ "seinfeld_s01e03_2": {
+  "title": "seinfeld_s01e03",
+  "label": "Jerry and Elaine ride home tensely in the back of a car",
+  "first": 98,
+  "last": 109,
+  "shots": [
+   98,
+   99,
+   100,
+   101,
+   103,
+   104,
+   105,
+   107,
+   108,
+   109
+  ],
+  "held_out": [
+   102,
+   106
+  ],
+  "others": [
+   {
+    "label": "Jerry chats with a woman at restaurant dinner party beside Elaine",
+    "shots": [
+     63,
+     80
+    ]
+   },
+   {
+    "label": "Jerry performs stand-up at the comedy club",
+    "shots": [
+     111,
+     113
+    ]
+   },
+   {
+    "label": "Jerry and Elaine browse and talk in the video store",
+    "shots": [
+     22,
+     34
+    ]
+   }
+  ]
+ },
+ "seinfeld_s01e03_3": {
+  "title": "seinfeld_s01e03",
+  "label": "Jerry talks with his parents, who are in bed at his apartment",
+  "first": 115,
+  "last": 176,
+  "shots": [
+   117,
+   122,
+   127,
+   132,
+   138,
+   143,
+   148,
+   153,
+   159,
+   164,
+   169,
+   174
+  ],
+  "held_out": [
+   135,
+   156
+  ],
+  "others": [
+   {
+    "label": "Jerry performs stand-up at the comedy club",
+    "shots": [
+     111,
+     113
+    ]
+   },
+   {
+    "label": "Jerry and George stake out office lobby and meet the woman",
+    "shots": [
+     195,
+     214
+    ]
+   },
+   {
+    "label": "Jerry and Elaine ride home tensely in the back of a car",
+    "shots": [
+     102,
+     106
+    ]
+   }
+  ]
+ },
+ "seinfeld_s01e03_4": {
+  "title": "seinfeld_s01e03",
+  "label": "Jerry plays Scrabble with his mother as Kramer and his father join",
+  "first": 233,
+  "last": 274,
+  "shots": [
+   234,
+   238,
+   241,
+   244,
+   249,
+   252,
+   255,
+   259,
+   263,
+   266,
+   270,
+   273
+  ],
+  "held_out": [
+   247,
+   261
+  ],
+  "others": [
+   {
+    "label": "Jerry and George stake out office lobby and meet the woman",
+    "shots": [
+     195,
+     214
+    ]
+   },
+   {
+    "label": "Jerry, dressed up with his parents, talks things over with Elaine",
+    "shots": [
+     292,
+     309
+    ]
+   },
+   {
+    "label": "Jerry talks with his parents, who are in bed at his apartment",
+    "shots": [
+     135,
+     156
+    ]
+   }
+  ]
+ },
+ "seinfeld_s01e03_5": {
+  "title": "seinfeld_s01e03",
+  "label": "Jerry, dressed up with his parents, talks things over with Elaine",
+  "first": 275,
+  "last": 325,
+  "shots": [
+   277,
+   281,
+   285,
+   289,
+   294,
+   298,
+   302,
+   306,
+   311,
+   315,
+   319,
+   323
+  ],
+  "held_out": [
+   292,
+   309
+  ],
+  "others": [
+   {
+    "label": "Jerry plays Scrabble with his mother as Kramer and his father join",
+    "shots": [
+     247,
+     261
+    ]
+   },
+   {
+    "label": "Jerry performs closing stand-up routine at the comedy club",
+    "shots": [
+     330,
+     334
+    ]
+   },
+   {
+    "label": "Jerry and George stake out office lobby and meet the woman",
+    "shots": [
+     195,
+     214
+    ]
+   }
+  ]
+ },
+ "better_call_saul_s01e01_0": {
+  "title": "better_call_saul_s01e01",
+  "label": "Jimmy, as Gene, works at the mall Cinnabon and fears a staring man",
+  "first": 0,
+  "last": 39,
+  "shots": [
+   1,
+   4,
+   7,
+   11,
+   15,
+   18,
+   21,
+   24,
+   28,
+   32,
+   35,
+   38
+  ],
+  "held_out": [
+   13,
+   26
+  ],
+  "others": [
+   {
+    "label": "Gene sits home alone at night, watching TV and old Saul Goodman ads",
+    "shots": [
+     40
+    ]
+   },
+   {
+    "label": "Judge, jury and three young defendants wait in court for their lawyer",
+    "shots": [
+     47,
+     50
+    ]
+   },
+   {
+    "label": "Jimmy rehearses his speech in the courthouse restroom until a guard summons him",
+    "shots": [
+     56,
+     59
+    ]
+   }
+  ]
+ },
+ "better_call_saul_s01e01_1": {
+  "title": "better_call_saul_s01e01",
+  "label": "Judge, jury and three young defendants wait in court for their lawyer",
+  "first": 44,
+  "last": 53,
+  "shots": [
+   44,
+   45,
+   46,
+   48,
+   49,
+   51,
+   52,
+   53
+  ],
+  "held_out": [
+   47,
+   50
+  ],
+  "others": [
+   {
+    "label": "Jimmy rehearses his speech in the courthouse restroom until a guard summons him",
+    "shots": [
+     56,
+     59
+    ]
+   },
+   {
+    "label": "Gene sits home alone at night, watching TV and old Saul Goodman ads",
+    "shots": [
+     40
+    ]
+   },
+   {
+    "label": "Jimmy, as Gene, works at the mall Cinnabon and fears a staring man",
+    "shots": [
+     13,
+     26
+    ]
+   }
+  ]
+ },
+ "better_call_saul_s01e01_2": {
+  "title": "better_call_saul_s01e01",
+  "label": "Jimmy rehearses his speech in the courthouse restroom until a guard summons him",
+  "first": 54,
+  "last": 61,
+  "shots": [
+   54,
+   55,
+   57,
+   58,
+   60,
+   61
+  ],
+  "held_out": [
+   56,
+   59
+  ],
+  "others": [
+   {
+    "label": "Judge, jury and three young defendants wait in court for their lawyer",
+    "shots": [
+     47,
+     50
+    ]
+   },
+   {
+    "label": "Jimmy gives the jury his closing argument defending the three 19-year-olds",
+    "shots": [
+     68,
+     74
+    ]
+   },
+   {
+    "label": "Gene sits home alone at night, watching TV and old Saul Goodman ads",
+    "shots": [
+     40
+    ]
+   }
+  ]
+ },
+ "better_call_saul_s01e01_3": {
+  "title": "better_call_saul_s01e01",
+  "label": "Jimmy gives the jury his closing argument defending the three 19-year-olds",
+  "first": 62,
+  "last": 80,
+  "shots": [
+   62,
+   64,
+   65,
+   66,
+   69,
+   70,
+   72,
+   73,
+   76,
+   77,
+   78,
+   80
+  ],
+  "held_out": [
+   68,
+   74
+  ],
+  "others": [
+   {
+    "label": "Jimmy rehearses his speech in the courthouse restroom until a guard summons him",
+    "shots": [
+     56,
+     59
+    ]
+   },
+   {
+    "label": "Gene sits home alone at night, watching TV and old Saul Goodman ads",
+    "shots": [
+     40
+    ]
+   },
+   {
+    "label": "Jimmy, as Gene, works at the mall Cinnabon and fears a staring man",
+    "shots": [
+     13,
+     26
+    ]
+   }
+  ]
+ },
+ "curb_s01e01_0": {
+  "title": "curb_s01e01",
+  "label": "Larry and Cheryl talk at home, moving from living room to kitchen",
+  "first": 2,
+  "last": 36,
+  "shots": [
+   3,
+   6,
+   8,
+   11,
+   15,
+   18,
+   20,
+   23,
+   27,
+   30,
+   32,
+   35
+  ],
+  "held_out": [
+   13,
+   25
+  ],
+  "others": [
+   {
+    "label": "Larry drives through the city at night, using the car phone",
+    "shots": [
+     42,
+     47
+    ]
+   },
+   {
+    "label": "Larry finds his seat beside his female companion in the movie theater",
+    "shots": [
+     57,
+     62
+    ]
+   },
+   {
+    "label": "Larry and his companion talk with Richard Lewis and a woman outside the theater",
+    "shots": [
+     85,
+     102
+    ]
+   }
+  ]
+ },
+ "curb_s01e01_1": {
+  "title": "curb_s01e01",
+  "label": "Larry drives through the city at night, using the car phone",
+  "first": 37,
+  "last": 51,
+  "shots": [
+   37,
+   38,
+   39,
+   40,
+   41,
+   43,
+   45,
+   46,
+   48,
+   49,
+   50,
+   51
+  ],
+  "held_out": [
+   42,
+   47
+  ],
+  "others": [
+   {
+    "label": "Larry and Cheryl talk at home, moving from living room to kitchen",
+    "shots": [
+     13,
+     25
+    ]
+   },
+   {
+    "label": "Larry finds his seat beside his female companion in the movie theater",
+    "shots": [
+     57,
+     62
+    ]
+   },
+   {
+    "label": "Larry and his companion talk with Richard Lewis and a woman outside the theater",
+    "shots": [
+     85,
+     102
+    ]
+   }
+  ]
+ },
+ "curb_s01e01_2": {
+  "title": "curb_s01e01",
+  "label": "Larry and his companion talk with Richard Lewis and a woman outside the theater",
+  "first": 68,
+  "last": 119,
+  "shots": [
+   70,
+   74,
+   78,
+   82,
+   87,
+   91,
+   96,
+   100,
+   105,
+   109,
+   113,
+   117
+  ],
+  "held_out": [
+   85,
+   102
+  ],
+  "others": [
+   {
+    "label": "Larry finds his seat beside his female companion in the movie theater",
+    "shots": [
+     57,
+     62
+    ]
+   },
+   {
+    "label": "Larry comes home and talks with Cheryl in bed",
+    "shots": [
+     134,
+     148
+    ]
+   },
+   {
+    "label": "Larry drives through the city at night, using the car phone",
+    "shots": [
+     42,
+     47
+    ]
+   }
+  ]
+ },
+ "curb_s01e01_3": {
+  "title": "curb_s01e01",
+  "label": "Larry meets Jeff, in suspenders, at Jeff's office",
+  "first": 162,
+  "last": 206,
+  "shots": [
+   163,
+   167,
+   170,
+   174,
+   179,
+   182,
+   186,
+   189,
+   194,
+   198,
+   201,
+   205
+  ],
+  "held_out": [
+   177,
+   192
+  ],
+  "others": [
+   {
+    "label": "Larry comes home and talks with Cheryl in bed",
+    "shots": [
+     134,
+     148
+    ]
+   },
+   {
+    "label": "Two men in dark suits walk down an office corridor",
+    "shots": [
+     207
+    ]
+   },
+   {
+    "label": "Larry and his companion talk with Richard Lewis and a woman outside the theater",
+    "shots": [
+     85,
+     102
+    ]
+   }
+  ]
+ },
+ "curb_s01e01_4": {
+  "title": "curb_s01e01",
+  "label": "Larry visits Jeff's house and speaks to Jeff's elderly parents",
+  "first": 243,
+  "last": 271,
+  "shots": [
+   244,
+   246,
+   248,
+   250,
+   254,
+   256,
+   258,
+   260,
+   264,
+   266,
+   268,
+   270
+  ],
+  "held_out": [
+   252,
+   262
+  ],
+  "others": [
+   {
+    "label": "Richard Lewis confronts Larry at Larry's office",
+    "shots": [
+     219,
+     231
+    ]
+   },
+   {
+    "label": "Larry and Cheryl talk with a dark-haired woman in a suburban living room",
+    "shots": [
+     282,
+     292
+    ]
+   },
+   {
+    "label": "Two men in dark suits walk down an office corridor",
+    "shots": [
+     207
+    ]
+   }
+  ]
+ },
+ "curb_s01e01_5": {
+  "title": "curb_s01e01",
+  "label": "Larry, Cheryl, Jeff and his parents dine; a curly-haired woman approaches the table",
+  "first": 352,
+  "last": 376,
+  "shots": [
+   352,
+   354,
+   356,
+   358,
+   361,
+   363,
+   365,
+   367,
+   370,
+   372,
+   374,
+   376
+  ],
+  "held_out": [
+   360,
+   368
+  ],
+  "others": [
+   {
+    "label": "Larry and Cheryl wait at restaurant bar with Jeff, his parents and the hostess",
+    "shots": [
+     319,
+     335
+    ]
+   },
+   {
+    "label": "Larry and Cheryl talk with a dark-haired woman in a suburban living room",
+    "shots": [
+     282,
+     292
+    ]
+   },
+   {
+    "label": "Larry visits Jeff's house and speaks to Jeff's elderly parents",
+    "shots": [
+     252,
+     262
+    ]
+   }
+  ]
+ }
+}

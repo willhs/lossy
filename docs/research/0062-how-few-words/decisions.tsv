@@ -1,0 +1,7 @@
+ts	phase	decision	why	evidence	result
+2026-12-22T23:15:40Z	frame	ran it as a test on saved text	the answer is observable, so run it	copies of output/TITLE/shots.json	26 finished encodes found, 4 used
+2026-12-22T23:15:41Z	design	4 titles, 22 scenes; Better Call Saul gets 4 scenes, not 6	its encode is ten minutes long and has only 4 scenes with 8+ shots	data/scenes.json	fixed before reading
+2026-12-22T23:15:41Z	design	matching options are held-out shots of the scene, not the scene's own text	word overlap would let the cut method win for free	squeeze.py match()	chance 25%, blank control added
+2026-12-22T23:15:41Z	design	separate mark for what the text still says and what the reader added	a famous film can be filled in from memory	squeeze.py survive()	used for the memory question
+2026-12-22T23:15:42Z	texts	made name stripping case-sensitive for TIE, Han and Solo	first pass turned 'suit and tie' into 'suit and spacecraft'	squeeze.py NAME_WORDS	fixed before any squeeze call
+2026-12-22T23:15:42Z	design	texts that contain dialogue stay out of git	the repo is public	scratch/named.json	only sizes and answers committed
