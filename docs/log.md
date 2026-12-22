@@ -92,3 +92,6 @@ Fixed four defects found in 0050 (`1dffb7a`: `ask_surviving` split-on-refusal so
 
 ## [2026-12-20] update | SW4 v7 speech inputs: split dialog, voices by sex, voice map (task `a769c595`)
 `voice_casting.py` now offers each character only voices of its sex (`VOICE_BANK`, `speaker_sex`). `budgie:~/lossy-runs/star_wars_iv_v7` was split (`encode.py split-dialog`, 1,298 -> 1,413 lines, fingerprint `fa5351e7cfe9`), re-voiced at $0 (identical to `sw4_v8`) and cast (`voice_map.json`, $0.002); the pre-split dir is `star_wars_iv_v7_presplit_20261220`. `check_ready.py` pins the new fingerprint.
+
+## [2026-12-22] research | 0059 film-wide SW4 speaker accuracy (task `7d9c888b`)
+`tools/speaker_score.py` aligns a public transcript and screenplay to the dialog lines as evaluation-only labels (1,220 of 1,413). The launch speakers (v8) are right on 65.7% (95% 56.7 to 73.9), v7 63.4%, v9 56.1%, text-only v4 64.2%. The largest cause is a speaker missing from the per-shot cast (197 of 419 errors). `research/0059-sw4-filmwide-speaker-accuracy/README.md`.

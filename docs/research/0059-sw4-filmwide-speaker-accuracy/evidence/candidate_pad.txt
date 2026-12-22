@@ -1,0 +1,5 @@
+pad 0 speaker_is_candidate 813 of 1220
+pad 2 speaker_is_candidate 927 of 1220
+pad 5 speaker_is_candidate 954 of 1220
+pad 10 speaker_is_candidate 987 of 1220
+pad 30 speaker_is_candidate 1056 of 1220

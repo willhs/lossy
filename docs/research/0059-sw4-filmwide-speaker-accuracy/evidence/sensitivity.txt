@@ -1,0 +1,8 @@
+labels                                     lines      v4      v7      v8      v9
+as reported (coverage 0.6, purity 0.75)     1220   64.2%   63.4%   65.7%   56.1%
+coverage 0.4                                1245   64.1%   63.3%   65.4%   55.8%
+coverage 0.9                                1017   64.3%   63.1%   64.9%   56.2%
+coverage 1.0, purity 1.0                     950   63.9%   62.7%   64.7%   56.1%
+no moved-passage pass                       1205   64.6%   63.9%   66.1%   56.4%
+transcript only                             1222   64.2%   63.4%   65.7%   56.1%
+screenplay only                             1101   66.1%   65.4%   67.8%   58.8%
