@@ -2097,10 +2097,13 @@ def run_stage4(args):
     traits = {c["name"]: speaker_voices.traits_of(c) for c in characters}
     scenes = speaker_voices.load_costume_scenes(output_dir)
     no_costumes = "" if scenes else (
-        f"WARNING: stage 4 is running without costume lines ({os.path.join(output_dir, 'costumes.json')} "
-        "is missing or has no scenes), so candidates cannot be told apart by what they wear. "
-        "Run `encode.py costumes` first, then stage4.")
+        f"stage 4 has no costume lines ({os.path.join(output_dir, 'costumes.json')} "
+        "is missing or has no scenes), so candidates cannot be told apart by what they wear.")
     if no_costumes:
+        if not getattr(args, "without_costumes", False):
+            sys.exit(f"Error: {no_costumes} Run `encode.py costumes {output_dir}` first, "
+                     "or pass --without-costumes to pay for attribution without them.")
+        no_costumes = f"WARNING: {no_costumes}"
         print(no_costumes, file=sys.stderr, flush=True)
 
     client = _require_gemini_client()
@@ -2315,6 +2318,8 @@ def main():
     s4.add_argument("--candidate-pad", type=int, default=0, metavar="N",
                     help="Also offer the characters of the N shots either side of a line's own shots "
                          "as its candidates (default 0; research 0050 addendum)")
+    s4.add_argument("--without-costumes", action="store_true",
+                    help="Run although costumes.json is missing or empty (default: refuse)")
     s4.set_defaults(func=run_stage4)
 
     import speaker_voices

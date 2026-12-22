@@ -17,7 +17,7 @@ lossy is a Python CLI pipeline that encodes films into text descriptions and dec
 
 One line each; flags, measurements and research pointers are in `docs/design/key-files.md` (read the entry before changing a module).
 
-- `encode.py` -- encoder CLI: stage1 shots+keyframes, stage2 prompts, stage3 character registry (`--tmdb-id` seeds it from TMDB), stage4 speaker attribution, `cast`, `identity`, `costumes`, `style`, `voices`, `sight`, `voice-embed`, `split-dialog`. Order: `stage1 -> stage2 -> stage3 --tmdb-id -> cast -> identity -> costumes -> stage4 -> style -> voice_casting.py`
+- `encode.py` -- encoder CLI: stage1 shots+keyframes, stage2 prompts, stage3 character registry (`--tmdb-id` seeds it from TMDB), stage4 speaker attribution, `cast`, `identity`, `costumes`, `style`, `voices`, `sight`, `voice-embed`, `split-dialog`. Order: `stage1 -> stage2 -> stage3 --tmdb-id -> cast -> identity -> costumes -> stage4 -> style -> voice_casting.py` (`stage4` refuses without `costumes.json`)
 - `encode_stages.py` -- the `identity`, `costumes` and `style` stages (ADR 0011, research 0050)
 - `voice_casting.py` -- per-character voice map (`voice_map.json`), used as written
 - `speaker_voices.py`, `speaker_sight.py`, `dialog_turns.py` -- speaker attribution from voice, sight and split turns (research 0050 addenda)
@@ -31,7 +31,7 @@ One line each; flags, measurements and research pointers are in `docs/design/key
 - `manifest.py` -- on-disk filename conventions, `shots.json` v2 schema, encode fingerprints
 - `pass_progress.py` -- resume state for generation passes (`PassProgress`, `FailureStop`)
 - `config.py` -- `.env` loading, Gemini model ids, strategy registries. `LOSSY_GEMINI_BACKEND=vertex` routes encode calls through Vertex AI (default `aistudio`). Build Gemini clients only with `config.gemini_client` (the spend cap wraps it)
-- `tools/capped_run.py` -- supervisor with a hard spend cap and pod sweep; use it for any long `decode.py` run (`--output-dir <decode output dir>`)
+- `tools/capped_run.py` -- supervisor with a hard spend cap and pod sweep; use it for any long `decode.py` run (`--output-dir <decode output dir>`, which also keeps the cap across relaunches)
 - `tools/` -- `pgs_to_srt.py` (bitmap subtitles to SRT), `fidelity.py`, `cast_check.py`, `speaker_score.py`, `seam_ratio.py`, `serve.py`
 - `stitch.py` (FFmpeg stitching), `eval.py` (evaluation CLI), `pipeline.py` (orchestrator)
 
@@ -71,7 +71,7 @@ Use `uv run` (or an activated `uv sync`'d venv): a bare system `python -m pytest
 - Respect human-owned files flagged in `docs/philosophy/`.
 - Keep generated content ASCII unless the project explicitly opts in.
 - Do not add new dependencies without discussion; when agreed, add them via `uv add` so `pyproject.toml` and `uv.lock` stay in sync.
-- Public repo: no footage, library titles or LAN addresses in committed files.
+- Public repo: `tools/public_repo_check.py` stops media files and LAN addresses. No library titles: nothing checks that.
 
 ## Secrets
 

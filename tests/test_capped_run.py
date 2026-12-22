@@ -211,6 +211,82 @@ class TestInterruptedSupervisor:
 
 # -- fail closed on a stale balance (research 0026 follow-up 3) ----------------
 
+class TestRelaunchKeepsTheCap:
+    """Research 0048 G3: a relaunch used to measure from today's balance, so $5 became $5 again."""
+
+    @pytest.fixture
+    def launch(self, run, monkeypatch, tmp_path):
+        """One capped_run launch in the same output dir, on an account holding `balance`. The cap
+        is $10, which the fixture's hour-long poll turns into a $6.98 stop line.
+
+        Returns (exit code, whether the command ran). The command sets the balance to `then`
+        (what the account holds once it has spent) and exits `code`.
+        """
+        out = tmp_path / "out"
+        out.mkdir()
+        marker = tmp_path / "ran"
+        monkeypatch.setattr(capped_run, "CHILD_GRACE_S", 1)
+
+        def go(balance, then=None, code=1, extra_args=()):
+            account = _Account()
+            account.balance = lambda: then if then is not None and marker.exists() else balance
+            marker.unlink(missing_ok=True)
+            run(account, [sys.executable, "-c", f"import sys; open({str(marker)!r}, 'w'); sys.exit({code})"],
+                extra_args=("--cap", "10", *extra_args), scope=("--output-dir", str(out)))
+            return capped_run.main(), marker.exists()
+
+        return go
+
+    def test_a_relaunch_counts_what_earlier_launches_spent(self, launch, capsys):
+        assert launch(20.0, then=17.0) == (4, True)    # spends $3 of $5, then fails
+
+        capsys.readouterr()
+        assert launch(17.0, then=15.0) == (4, True)    # spends $2 more
+        assert "FINAL rc=4 spent $5.0000" in capsys.readouterr().out
+
+    def test_a_used_up_cap_rents_nothing_on_relaunch(self, launch, capsys):
+        launch(20.0, then=12.0)
+
+        capsys.readouterr()
+        assert launch(12.0) == (capped_run.RC_CAP, False)
+        assert "STOP before launch: spend $8.00" in capsys.readouterr().out
+        assert launch(12.0) == (capped_run.RC_CAP, False)   # and again: the refusal keeps the record
+
+    def test_a_top_up_between_launches_does_not_loosen_the_cap(self, launch, capsys):
+        launch(20.0, then=17.0)
+
+        capsys.readouterr()
+        launch(117.0, then=116.0)                       # topped up $100, then spends $1
+        assert "FINAL rc=4 spent $4.0000" in capsys.readouterr().out
+
+    def test_a_top_up_during_a_launch_gives_the_next_one_no_money_back(self, launch):
+        launch(20.0, then=117.0)                        # topped up $100 while it ran
+        launch(117.0, then=110.0)                       # spends $7, over the stop line
+
+        assert launch(110.0) == (capped_run.RC_CAP, False)
+
+    def test_a_run_that_finished_leaves_the_next_one_a_fresh_cap(self, launch, capsys):
+        assert launch(20.0, then=15.5, code=0) == (0, True)
+
+        capsys.readouterr()
+        assert launch(15.5, then=14.5, code=0) == (0, True)
+        assert "FINAL rc=0 spent $1.0000" in capsys.readouterr().out
+
+    def test_baseline_flag_overrides_the_saved_one(self, launch):
+        launch(20.0, then=12.0)
+
+        assert launch(12.0, extra_args=("--baseline", "13"), code=0) == (0, True)
+
+    def test_an_unreadable_record_starts_nothing(self, launch, tmp_path, capsys):
+        launch(20.0, then=17.0)
+        (tmp_path / "out" / capped_run.BUDGET_FILE).write_text("{")
+
+        with pytest.raises(SystemExit):
+            launch(17.0)
+        assert "pass --baseline" in capsys.readouterr().err
+        assert not (tmp_path / "ran").exists()
+
+
 class TestSpendGuard:
     """Pure: the clock is a parameter. Spend we cannot see is assumed, never zero."""
 

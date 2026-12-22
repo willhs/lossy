@@ -5,6 +5,11 @@ dies, so an unattended run needs a supervisor. This one:
 
   * reads the RunPod balance before starting and treats `baseline - balance` as
     spend (ground truth, includes setup and idle time);
+  * keeps that baseline in `<output-dir>/capped_run_budget.json` until a run
+    exits 0, so relaunching an unfinished one carries on the same cap (a top-up
+    in between is added to the baseline) and rents nothing if it is used up.
+    Delete the file for a new budget; `--baseline` overrides it. Not kept with
+    --sweep-account, which has no output dir;
   * polls every --poll seconds and, once the cap is hit (or, after 10% of the
     shots are done, the projected total would cross it), stops the command at
     its next resume point and terminates the pods;
@@ -58,7 +63,7 @@ import subprocess
 import sys
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Callable
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -108,6 +113,8 @@ class SpendGuard:
         return cls(baseline, limit, burn_per_hr, max_stale_s, now, baseline - balance)
 
     def observe(self, balance: float, now: float) -> None:
+        # A balance that rose was topped up: move the baseline with it, or spend goes back down.
+        self.baseline += max(0.0, balance - (self.baseline - self.last_spent))
         self.last_ok, self.last_spent = now, self.baseline - balance
 
     def stale_s(self, now: float) -> float:
@@ -128,6 +135,39 @@ class SpendGuard:
             how = "reached" if stale == 0 else f"estimated ({stale:.0f}s since the last balance read) to have reached"
             return f"spend ${spent:.2f} {how} the ${self.limit:.2f} stop line", RC_CAP
         return None
+
+
+BUDGET_FILE = "capped_run_budget.json"   # in --output-dir, beside the pod journal
+
+
+@dataclass
+class Budget:
+    """What the cap is counted from, kept on disk until a run succeeds.
+
+    A relaunch (reboot, cap, Ctrl-C) used to take the balance of the moment as
+    its baseline, so the cap started again from zero (research 0048, G3).
+    `balance` is the last one read: a rise since then is a top-up, and the
+    baseline rises with it so a top-up does not loosen the cap.
+    """
+
+    baseline: float
+    balance: float
+
+    def relaunched(self, balance_now: float) -> "Budget":
+        return Budget(self.baseline + max(0.0, balance_now - self.balance), balance_now)
+
+    @classmethod
+    def load(cls, path: str) -> "Budget | None":
+        """None when there is no unfinished run; raises when there is one we cannot read."""
+        try:
+            with open(path) as f:
+                data = json.load(f)
+        except FileNotFoundError:
+            return None
+        return cls(float(data["baseline"]), float(data["balance"]))
+
+    def save(self, path: str) -> None:
+        manifest.write_json_atomic(path, asdict(self))
 
 
 def reserve_usd(margin: float, burn_per_hr: float, poll_s: float,
@@ -391,8 +431,8 @@ def main() -> int:
                     help="only stop on the spend line, never on a projection (the per-second "
                          "projection ignores fixed per-shot cost and over-estimates early on)")
     ap.add_argument("--baseline", type=float,
-                    help="balance the cap is measured from (default: the balance now); "
-                         "pass the original one when taking over a run that has already spent")
+                    help="balance the cap is measured from. Default: the one saved in --output-dir by "
+                         "an unfinished earlier launch (plus any top-up since), else the balance now")
     ap.add_argument("--attach-pid", type=int,
                     help="supervise an already-running first attempt (a process-group leader) "
                          "instead of starting one; `cmd` is then only used for retries")
@@ -407,8 +447,18 @@ def main() -> int:
               f"if the child writes its journal elsewhere its pods will NOT be swept", flush=True)
 
     baseline = balance0 = account.balance()
+    budget_path = os.path.join(a.output_dir, BUDGET_FILE) if a.output_dir else None
+    carried = False
     if a.baseline is not None:
         baseline = a.baseline
+    elif budget_path:
+        try:
+            saved = Budget.load(budget_path)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            ap.error(f"cannot read {budget_path} ({e!r}), so earlier spend is unknown: "
+                     f"pass --baseline <balance the cap is counted from>")
+        if saved:
+            baseline, carried = saved.relaunched(balance0).baseline, True
     if a.sweep_account:
         # An attached run owns any pod that exists now, so the final sweep ends it.
         scope = AccountScope([] if a.attach_pid else [p.id for p in account.list_pods()])
@@ -426,6 +476,18 @@ def main() -> int:
           f"{a.max_stale:.0f}s stops the run, spend meanwhile assumed ${a.burn_per_hr:.2f}/h", flush=True)
     print(f"[capped_run] sweep scope: {scope.describe()}", flush=True)
 
+    def save_budget(balance: float) -> None:
+        if budget_path:
+            Budget(guard.baseline, balance).save(budget_path)
+
+    if carried:
+        print(f"[capped_run] an earlier launch did not finish: the cap still counts from it "
+              f"(${baseline - balance0:.2f} already spent; delete {budget_path} for a new budget)",
+              flush=True)
+    if a.output_dir:
+        os.makedirs(a.output_dir, exist_ok=True)
+    save_budget(balance0)   # before anything can be rented; unwritable stops here
+
     total_s = 0.0
     if a.shots:
         with open(a.shots) as f:
@@ -439,7 +501,10 @@ def main() -> int:
                 time.sleep(a.poll)
                 now = time.monotonic()
                 try:
-                    guard.observe(account.balance(), now)
+                    balance = account.balance()
+                    guard.observe(balance, now)
+                    if run.reason is None:   # once stopping, the main thread owns the record
+                        save_budget(balance)
                 except Exception as e:
                     print(f"[capped_run] balance poll failed ({guard.stale_s(now):.0f}s since the "
                           f"last good read): {e}", flush=True)
@@ -477,6 +542,13 @@ def main() -> int:
     # Turn SIGTERM/SIGHUP into the same path as Ctrl-C: stop the child, sweep.
     for sig in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, _raise_interrupt)
+
+    # Earlier launches may already have used the cap: the first poll is --poll away, so ask now
+    # or a pod is rented first. (An --attach-pid child is already running; the watcher stops it.)
+    if guard.last_spent >= limit and not a.attach_pid:
+        reason = f"spend ${guard.last_spent:.2f} reached the ${limit:.2f} stop line"
+        print(f"[capped_run] STOP before launch: {reason}", flush=True)
+        run.stop(reason, RC_CAP)
 
     threading.Thread(target=watch, daemon=True).start()
 
@@ -559,9 +631,14 @@ def main() -> int:
                   f"verify in the RunPod console, then `python -m pod_journal list {a.output_dir}` "
                   f"and `python -m pod_journal forget {a.output_dir} <pod_id>`, then resume (ADR 0010)",
                   flush=True)
+    if rc == 0 and budget_path and os.path.exists(budget_path):
+        os.remove(budget_path)   # finished: the next run in this dir starts its own cap
     try:
         bal, pods = account.balance(), account.list_pods()
-        print(f"[capped_run] FINAL rc={rc} spent ${baseline - bal:.4f}, balance ${bal:.4f}, "
+        guard.observe(bal, time.monotonic())
+        if rc != 0:
+            save_budget(bal)
+        print(f"[capped_run] FINAL rc={rc} spent ${guard.last_spent:.4f}, balance ${bal:.4f}, "
               f"pods {[p.id for p in pods]}", flush=True)
     except Exception as e:
         print(f"[capped_run] FINAL rc={rc}; final balance unavailable ({e}); "

@@ -1,0 +1,5 @@
+# Manager per-project settings.
+
+# Run before a job lands. Needs only git and python3: no uv sync, keys or network.
+# The repo is public, so this stops footage and LAN addresses reaching main.
+check = "python3 tools/public_repo_check.py"

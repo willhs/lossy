@@ -1659,6 +1659,9 @@ class TestRunStage4:
         (tmp_path / "characters.json").write_text(
             json.dumps({"characters": CHARACTERS})
         )
+        (tmp_path / "costumes.json").write_text(json.dumps({"scenes": [
+            {"first_shot": 0, "last_shot": 2, "costumes": {"luke": "He wears a red coat."}}
+        ]}))
 
     def test_writes_speakers_json_gated_to_registry(self, tmp_path, monkeypatch):
         self._write_inputs(tmp_path)

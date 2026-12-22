@@ -164,9 +164,8 @@ checks `pgrep -af tools/capped_run.py` and `tail $RUN/capped_run.log`.
 
 **If it stops early.** capped_run's exit codes: 0 done, 3 cap, 4 no progress, 5 pod not confirmed
 gone (check the RunPod console first), 6 balance unreadable, 7 only shots that failed every try
-are left. After fixing the cause, paste A again with `BASELINE` set to the figure in the log's
-**first** `baseline $` line, plus any top-up since, so the cap keeps counting from the start.
-Finished clips and speech are skipped. If a check FAILs on pod journal claims (a reboot), confirm
+are left. After fixing the cause, paste A again: `capped_run` keeps the cap's baseline in `$RUN`
+(leave `BASELINE` unset). Finished clips and speech are skipped. If a check FAILs on pod journal claims (a reboot), confirm
 in the RunPod console that no pod is left, then see `uv run python -m pod_journal list $RUN`.
 
 **After C.** QC and wrong-person repair are in the [face-swap runbook](face-swap-runbook.md). The

@@ -91,7 +91,7 @@ uv run python encode.py stage3 output/film --tmdb-id 11   # your film's TMDB id 
 uv run python encode.py cast output/film
 uv run python encode.py identity output/film
 uv run python encode.py costumes output/film
-uv run python encode.py stage4 output/film --candidate-pad 2   # reads costumes.json
+uv run python encode.py stage4 output/film --candidate-pad 2   # refuses to run before costumes
 uv run python encode.py style output/film
 uv run python voice_casting.py output/film
 

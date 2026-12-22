@@ -66,6 +66,9 @@ def _film(tmp_path, lines=2):
     )
     manifest.write_json_atomic(manifest.characters_path(str(tmp_path)),
                                {"characters": [{"name": "luke", "description": "A real man.", "shots": [0]}]})
+    # stage 4 refuses to run before the costumes step
+    manifest.write_json_atomic(str(tmp_path / "costumes.json"), {"scenes": [
+        {"first_shot": 0, "last_shot": 0, "costumes": {"luke": "He wears a red coat."}}]})
 
 
 def _ledger(path):

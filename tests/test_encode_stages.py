@@ -2,6 +2,7 @@
 
 import json
 import re
+import sys
 
 import pytest
 
@@ -515,23 +516,57 @@ def test_costumes_does_not_save_a_file_it_rejects(tmp_path, monkeypatch):
     assert not list(tmp_path.glob("costumes.json*"))
 
 
-@pytest.mark.parametrize("dressed", [False, True])
-def test_stage4_says_when_it_runs_without_costumes(tmp_path, monkeypatch, capsys, dressed):
-    import types as pytypes
+class _Speakers:
+    """Gemini stand-in for stage 4; counts how many clients were built."""
 
-    _film(tmp_path, _luke())
-    if dressed:
-        manifest.write_json_atomic(str(tmp_path / "costumes.json"), {"scenes": [
-            {"first_shot": 0, "last_shot": 7, "costumes": {"luke": "He wears a red coat."}}]})
+    built = 0
 
-    class _Speakers:
-        def __init__(self):
-            self.models = self
+    def __init__(self):
+        type(self).built += 1
+        self.models = self
 
-        def generate_content(self, model, contents, config):
-            return _Resp(json.dumps({"assignments": [{"line": 0, "character": "luke"}]}))
+    def generate_content(self, model, contents, config):
+        return _Resp(json.dumps({"assignments": [{"line": 0, "character": "luke"}]}))
 
+
+def _stage4_cli(tmp_path, monkeypatch, *flags):
+    """`encode.py stage4 DIR`, through the real argument parser. Returns clients built."""
+    monkeypatch.setattr(_Speakers, "built", 0)
     monkeypatch.setattr(encode, "_require_gemini_client", _Speakers)
-    encode.run_stage4(pytypes.SimpleNamespace(output_dir=str(tmp_path), candidate_pad=0))
-    err = capsys.readouterr().err
-    assert ("without costume lines" in err) is (not dressed)
+    monkeypatch.setattr(encode, "load_env", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["encode.py", "stage4", str(tmp_path), *flags])
+    encode.main()
+    return _Speakers.built
+
+
+@pytest.mark.parametrize("costumes", [None, {"scenes": []}])
+def test_stage4_refuses_to_run_before_costumes_and_spends_nothing(tmp_path, monkeypatch, costumes):
+    _film(tmp_path, _luke())
+    if costumes is not None:
+        manifest.write_json_atomic(str(tmp_path / "costumes.json"), costumes)
+
+    with pytest.raises(SystemExit, match="Run `encode.py costumes"):
+        _stage4_cli(tmp_path, monkeypatch)
+
+    assert _Speakers.built == 0
+    assert not (tmp_path / "speakers.json").exists()
+
+
+def test_stage4_runs_after_costumes(tmp_path, monkeypatch, capsys):
+    _film(tmp_path, _luke())
+    manifest.write_json_atomic(str(tmp_path / "costumes.json"), {"scenes": [
+        {"first_shot": 0, "last_shot": 7, "costumes": {"luke": "He wears a red coat."}}]})
+
+    _stage4_cli(tmp_path, monkeypatch)
+
+    assert manifest.load_speakers(str(tmp_path))[0] == "luke"
+    assert "costume lines" not in capsys.readouterr().err
+
+
+def test_stage4_without_costumes_runs_only_when_asked_and_warns(tmp_path, monkeypatch, capsys):
+    _film(tmp_path, _luke())
+
+    _stage4_cli(tmp_path, monkeypatch, "--without-costumes")
+
+    assert manifest.load_speakers(str(tmp_path))[0] == "luke"
+    assert "WARNING: stage 4 has no costume lines" in capsys.readouterr().err

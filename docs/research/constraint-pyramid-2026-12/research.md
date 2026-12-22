@@ -41,6 +41,20 @@ runs no tests for lossy; a job's "tests pass" is the agent's own report. By the 
 | 4 | S | Every pod question goes through `runpod_account` (fixes the pod bugs) |
 | 5 | S | `decode.py` refuses a long RunPod render with no supervisor |
 
+## Since the audit (23 Dec)
+
+The tables below are as audited; these have changed:
+
+| Rule | Now |
+|---|---|
+| R3 (relaunch keeps its cap) | Guarded: `capped_run` saves the baseline under `--output-dir` |
+| R22, R23 (no footage, no LAN addresses) | Guarded: `tools/public_repo_check.py`, run by Manager (`check` in `.manager.toml`). The three contact sheets with source frames are still committed |
+| Stage 4 after costumes (not in the tables) | Guarded: `stage4` refuses without `costumes.json` |
+| Gemini spend (part of R10) | Already covered by one spending gate (commit `b8d05cd`); fal and Replicate video still have no cap |
+
+Still open and able to cost money: R5 (`pipeline.py --dry-run` can terminate a live pod), R6, R9.
+Tests still do not run by themselves (conversion #1): only the public-repo check does.
+
 ## How to read the tables
 
 **Layer now:** `runtime` = the code itself refuses (counts); `test` = a test catches a break, but

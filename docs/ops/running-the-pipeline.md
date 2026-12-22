@@ -46,7 +46,7 @@ uv run python encode.py cast output/film
 uv run python encode.py identity output/film
 uv run python encode.py costumes output/film
 
-# Stage 4: speaker attribution (dialog line -> character, speakers.json); reads costumes.json
+# Stage 4: speaker attribution (dialog line -> character, speakers.json); refuses to run before costumes
 uv run python encode.py stage4 output/film
 # Stopped part-way? Run it again: paid batches are kept in speakers_pass.json until all are answered.
 
