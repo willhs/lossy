@@ -44,5 +44,5 @@ The long form of `AGENTS.md`'s "Key Files" list, moved here to keep that file un
 - `tools/seam_ratio.py` -- measures I2V chaining seams (boundary frame delta / normal motion) in a clips dir, the research 0023 method
 - `stitch.py` -- FFmpeg stitching (video concat, audio/speech track building, muxing)
 - `eval.py` -- evaluation CLI (re-encodes output, compares to original, writes quality reports)
-- `pipeline.py` -- orchestrator (chains all stages via subprocess)
-- `tools/serve.py` -- dev server for compare tool
+- `pipeline.py` -- orchestrator (chains all stages via subprocess). Before the first stage it lists any missing key, FFmpeg or RunPod SSH key with a rough cost and stops (`preflight`)
+- `tools/serve.py` -- dev server for compare tool (listens on every interface, so it never serves dotfiles)

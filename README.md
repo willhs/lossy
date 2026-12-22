@@ -62,14 +62,16 @@ Dialogue is spoken from the film's subtitles at original timestamps via ElevenLa
 
 ```bash
 # Video only
-python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance
+uv run python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance
 
 # Video + audio
-python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance --audio-strategy elevenlabs
+uv run python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance --audio-strategy elevenlabs
 
 # Video + audio on one RunPod pod (cheapest)
-python pipeline.py media/film.mp4 -o output/film --strategy runpod-wan --audio-strategy runpod-mmaudio
+uv run python pipeline.py media/film.mp4 -o output/film --strategy runpod-wan --audio-strategy runpod-mmaudio
 ```
+
+`media/film.mp4` is your own video (see [Setup](#setup) first). Before the first stage the pipeline checks that the keys and tools this run needs are there, and stops with what is missing and roughly what it costs.
 
 Options:
 - `--skip encode1 encode2` -- skip stages (e.g. re-run decode+stitch only)
@@ -85,7 +87,7 @@ Options:
 # Encode (full ADR-0011 automated order)
 uv run python encode.py stage1 media/film.mp4 -o output/film
 uv run python encode.py stage2 output/film
-uv run python encode.py stage3 output/film --tmdb-id 11   # or omit --tmdb-id for unsupervised
+uv run python encode.py stage3 output/film --tmdb-id 11   # your film's TMDB id (11 is Star Wars IV); or omit for unsupervised
 uv run python encode.py cast output/film
 uv run python encode.py identity output/film
 uv run python encode.py costumes output/film
@@ -107,8 +109,8 @@ uv run python decode.py output/film --strategy fal-seedance --stitch --audio-str
 ### Compare
 
 ```bash
-python tools/serve.py
-# Open http://localhost:8080/tools/compare.html
+uv run python tools/serve.py   # optional port argument, default 8000
+# Open http://localhost:8000/tools/compare.html
 ```
 
 ### Authored manifests (no source film)
@@ -124,8 +126,8 @@ written from a screenplay rather than reconstructed from a source video (see
 mkdir -p output/my-film
 cp shots.json characters.json output/my-film/   # hand-authored, v2 format
 
-python decode.py output/my-film --strategy fal-seedance
-python decode.py output/my-film --strategy fal-seedance --stitch
+uv run python decode.py output/my-film --strategy fal-seedance
+uv run python decode.py output/my-film --strategy fal-seedance --stitch
 ```
 
 Minimum required per shot in `shots.json`: `index`, `start_s`, `end_s`,
@@ -149,20 +151,28 @@ A worked example lives at `tests/fixtures/authored_example/`.
 Requires Python 3.11+, FFmpeg, and [uv](https://docs.astral.sh/uv/).
 
 ```bash
+git clone https://github.com/willhs/lossy.git
+cd lossy
 uv sync          # install dependencies from pyproject.toml / uv.lock
 uv run python pipeline.py --help
 ```
 
 Prefix commands with `uv run` (or activate the venv it creates: `source .venv/bin/activate`).
 
-Environment variables live in 1Password (`proj-lossy`, referenced from `.env.tpl` and run via `op run --env-file .env.tpl -- ...`):
-- `GEMINI_API_KEY` -- Gemini API key (encode stages, `aistudio` default; or set `LOSSY_GEMINI_BACKEND=vertex` + `LOSSY_ENCODE_MODEL=gemini-3.1-flash-lite` to use Vertex AI)
+Set the variables you need in your shell, or as `KEY=value` lines in a `.env` file at the repo root (gitignored). The author keeps theirs in 1Password (`proj-lossy`, referenced from `.env.tpl` and run via `op run --env-file .env.tpl -- ...`).
+- `GEMINI_API_KEY` -- Gemini API key (encode stages, `aistudio` default; or use Vertex AI: run `gcloud auth application-default login` and export `LOSSY_GEMINI_BACKEND=vertex`, `LOSSY_VERTEX_PROJECT=<your GCP project>` and `LOSSY_ENCODE_MODEL=gemini-3.1-flash-lite` in the shell; `encode.py` reads these three before it loads `.env`)
 - `TMDB_API_KEY` -- TMDB API key (encode stage 3 with `--tmdb-id`; free at themoviedb.org/settings/api)
 - `REPLICATE_API_TOKEN` -- Replicate API token (`replicate-wan`, `musicgen`)
 - `FAL_KEY` -- fal.ai API key (`fal-seedance*`, `elevenlabs`, `mmaudio`, and `--keyframe-generator fal`)
-- `LOSSY_FACE_MODELS` -- directory with OpenCV-zoo `yunet.onnx` and `sface.onnx` (default `models/face`); `runpod-ltx25-keyframe`, `faces.py`, and `encode.py sight` use them
+- `LOSSY_FACE_MODELS` -- directory with OpenCV-zoo `yunet.onnx` and `sface.onnx` (default `models/face`); `runpod-ltx25-keyframe`, `faces.py`, and `encode.py sight` use them. To fetch them:
+  ```bash
+  mkdir -p models/face
+  zoo=https://github.com/opencv/opencv_zoo/raw/main/models
+  curl -L -o models/face/yunet.onnx $zoo/face_detection_yunet/face_detection_yunet_2023mar.onnx
+  curl -L -o models/face/sface.onnx $zoo/face_recognition_sface/face_recognition_sface_2021dec.onnx
+  ```
 - `LOSSY_FACE_SWAP_ENGINE` -- path to screenquote's `screenquote_web/face_swap_engine.py`, for `tools/face_swap.py` (run with screenquote's venv, which has onnxruntime)
-- `RUNPOD_API_KEY` -- RunPod API key (`runpod-*` strategies)
+- `RUNPOD_API_KEY` -- RunPod API key (`runpod-*` strategies). These also need a passphrase-less SSH key for the pod: `~/.ssh/id_ed25519` or `id_rsa` (`ssh-keygen -t ed25519`), or name one in `LOSSY_RUNPOD_SSH_KEY`
 - `HF_TOKEN` -- Hugging Face Read token (only `runpod-ltx25-ingredients`, whose adapter is gated; see research 0029)
 
 ## Tests

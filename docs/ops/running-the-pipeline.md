@@ -15,39 +15,39 @@ The command reference moved out of `AGENTS.md` to keep it under its 8 KB budget.
 ## Full pipeline and stages
 
 ```bash
-# Full pipeline
-python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance
+# Full pipeline (checks keys, FFmpeg and the RunPod SSH key before the first stage)
+uv run python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance
 
 # Dry run (preview commands)
-python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance --dry-run
+uv run python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance --dry-run
 
 # Skip encoding (re-run decode+stitch only)
-python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance --skip encode1 encode2
+uv run python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance --skip encode1 encode2
 ```
 
 ### Individual stages
 
 ```bash
 # Encode
-python encode.py stage1 media/film.mp4 -o output/film
-python encode.py stage2 output/film
+uv run python encode.py stage1 media/film.mp4 -o output/film
+uv run python encode.py stage2 output/film
 
 # Stage 3: character registry (unsupervised — no TMDB)
-python encode.py stage3 output/film
+uv run python encode.py stage3 output/film
 
 # Stage 3: TMDB-seeded (recommended for movies)
 # Requires TMDB_API_KEY (see "Secrets"). Get a free key at themoviedb.org/settings/api.
 # Find the TMDB ID on themoviedb.org (e.g. Star Wars IV = 11)
-python encode.py stage3 output/film --tmdb-id 11
-python encode.py stage3 output/film --tmdb-id 60059 --tmdb-type tv  # TV series
+uv run python encode.py stage3 output/film --tmdb-id 11
+uv run python encode.py stage3 output/film --tmdb-id 60059 --tmdb-type tv  # TV series
 
 # After stage 3, before stage 4 (ADR 0011): per-shot cast, identity blocks, costume lines
-python encode.py cast output/film
-python encode.py identity output/film
-python encode.py costumes output/film
+uv run python encode.py cast output/film
+uv run python encode.py identity output/film
+uv run python encode.py costumes output/film
 
 # Stage 4: speaker attribution (dialog line -> character, speakers.json); reads costumes.json
-python encode.py stage4 output/film
+uv run python encode.py stage4 output/film
 # Stopped part-way? Run it again: paid batches are kept in speakers_pass.json until all are answered.
 
 # Any encode step under a Gemini spend cap (holds each call's estimate, then books the real cost)
@@ -55,11 +55,11 @@ uv run python docs/research/0050-sw4-automated-name-free-encode/run_encode.py \
     --ledger output/film/ledger.jsonl --cap 10 -- encode.py stage4 output/film
 
 # Per-character voice map + short samples (used as written; re-cast by changing the step, ADR 0011)
-python voice_casting.py output/film --sample
+uv run python voice_casting.py output/film --sample
 
 # Decode (generate clips)
-python decode.py output/film --strategy fal-seedance
+uv run python decode.py output/film --strategy fal-seedance
 
 # Stitch (combine clips into final video)
-python decode.py output/film --strategy fal-seedance --stitch
+uv run python decode.py output/film --strategy fal-seedance --stitch
 ```

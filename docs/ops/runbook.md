@@ -29,8 +29,8 @@ pod lifecycle handling in `runpod_pod.RunPodSession`:
   change preference.
 - **Stray pods left running / pod ownership journal (ADR 0010)** — Active claims and late-create windows live in `<output_dir>/runpod_journal/` (`pod_journal.py`), checked against the RunPod account via `runpod_account.py` before every `create_pod` and on exit. Dead peers' pods are terminated and unconfirmed claims are adopted; if the account cannot be queried or an abandoned pod cannot be confirmed gone, `create_pod` raises `UnsafeToAllocateError` rather than double-renting. Inspect or clear a stalled claim after checking the RunPod console with:
   ```bash
-  python -m pod_journal list <output_dir>
-  python -m pod_journal forget <output_dir> <pod_id>
+  uv run python -m pod_journal list <output_dir>
+  uv run python -m pod_journal forget <output_dir> <pod_id>
   ```
   Pods without a journal entry are left alone unless `LOSSY_RUNPOD_SWEEP=1` is set (use with care: can kill another active run).
 - **Pod SSH failures (`pod_ssh.py`)** — Pods authenticate with a single passphrase-less key (`LOSSY_RUNPOD_SSH_KEY`, else `~/.ssh/id_ed25519` or `id_rsa`) using `-F /dev/null -o IdentitiesOnly=yes -o IdentityAgent=none` so SSH agents (e.g. 1Password) do not trigger "Too many authentication failures". Not-ready sshd retries with backoff; persistent `Permission denied` raises `PodSshAuthError`, terminates the pod, and stops without retrying.

@@ -107,6 +107,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=PROJECT_ROOT, **kwargs)
 
+    def translate_path(self, path):
+        # The server listens on every interface and the project root holds .env
+        # (API keys) and .git, so dotfiles are never served.
+        local = super().translate_path(path)
+        parts = os.path.relpath(local, self.directory).split(os.sep)
+        if any(part.startswith(".") and part not in (".", "..") for part in parts):
+            return os.path.join(self.directory, "_hidden_")
+        return local
+
     def _send_json(self, status, payload):
         body = json.dumps(payload).encode()
         self.send_response(status)

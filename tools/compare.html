@@ -850,12 +850,7 @@ function setActiveShot(idx) {
             : '';
   shotInfo.textContent = `Shot ${idx + 1}/${scenes.length}  |  ${s.start_timecode} \u2192 ${s.end_timecode}  |  ${s.duration_s.toFixed(2)}s${tag}`;
 
-  if (prompts.length > idx) {
-    const p = prompts[idx];
-    promptText.textContent = p.formatted_prompt || p.prompt || '(no prompt)';
-  } else {
-    promptText.textContent = '(no prompt data)';
-  }
+  promptText.textContent = prompts[idx] || '(no prompt data)';
   saveSettings();
 }
 
@@ -914,7 +909,7 @@ function buildShotList() {
       `;
     } else {
       const promptExcerpt = prompts[i]
-        ? (prompts[i].formatted_prompt || prompts[i].prompt || '').slice(0, 80) + '...'
+        ? prompts[i].slice(0, 80).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '...'
         : '';
       el.innerHTML = `
         <img src="${outputBase}/keyframes/${s.keyframes[0]}" loading="lazy" alt="Shot ${i+1}">
@@ -1019,13 +1014,17 @@ function init(originalSrc, base) {
   }).catch(() => { hasSpeech = false; });
 
   Promise.all([
-    fetch(`${base}/manifest.json`).then(r => r.json()),
-    fetch(`${base}/prompts.json`).then(r => r.json()).catch(() => []),
+    fetch(`${base}/shot_index.json`).then(r => r.json()),
+    fetch(`${base}/shots.json`).then(r => r.json()).catch(() => ({ shots: [] })),
     initPane(paneA, strategySelectA, labelA),
     initPane(paneB, strategySelectB, labelB),
-  ]).then(([manifest, promptData]) => {
-    scenes = manifest.scenes;
-    prompts = promptData;
+  ]).then(([shotIndex, encoded]) => {
+    scenes = shotIndex.scenes;
+    // One line of text per shot, keyed by shot index: its description fields.
+    prompts = [];
+    for (const shot of encoded.shots || []) {
+      prompts[shot.index] = Object.values(shot.description || {}).filter(Boolean).join(' | ');
+    }
 
     const decodedCount = new Set([...paneA.decodedShots, ...paneB.decodedShots]).size;
     shotCount.textContent = `${decodedCount}/${scenes.length}`;

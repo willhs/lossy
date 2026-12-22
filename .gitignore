@@ -47,6 +47,7 @@ scenes/**/*.mp3
 .worktrees/
 weights/
 ext_weights/
+models/face/
 
 # Agent/session workspaces
 .manager/

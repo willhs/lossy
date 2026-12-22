@@ -38,10 +38,10 @@ One line each; flags, measurements and research pointers are in `docs/design/key
 ## Running the Pipeline
 
 ```bash
-python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance            # full
-python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance --dry-run  # preview
-python encode.py stage3 output/film --tmdb-id 11   # one stage; needs TMDB_API_KEY
-python decode.py output/film --strategy fal-seedance --stitch
+uv run python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance            # full
+uv run python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance --dry-run  # preview
+uv run python encode.py stage3 output/film --tmdb-id 11   # one stage; needs TMDB_API_KEY
+uv run python decode.py output/film --strategy fal-seedance --stitch
 ```
 
 Every stage's command, and `--skip`: `docs/ops/running-the-pipeline.md`. API stages need keys: see "Secrets".

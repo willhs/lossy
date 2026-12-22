@@ -2,16 +2,101 @@
 """Pipeline orchestrator — chains encode → decode → stitch in one command."""
 
 import argparse
+import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
 
 import manifest
-from config import AUDIO_STRATEGIES, CONCURRENT_AUDIO_STRATEGIES, VIDEO_STRATEGY_NAMES as STRATEGIES
+import pod_ssh
+from config import AUDIO_STRATEGIES, CONCURRENT_AUDIO_STRATEGIES, VIDEO_STRATEGIES, load_env
 
 STAGES = ["encode1", "encode2", "encode3", "decode", "audio", "speech", "stitch"]
+
+# Strategies that only decode.py --ab-manifest can drive are not offered here.
+STRATEGIES = [name for name, spec in VIDEO_STRATEGIES.items() if not spec.ab_manifest_only]
+
+# What a stage needs before it can run: (environment variable, rough cost).
+_GPU_HOUR = "billed per GPU hour, about $0.33-0.63/hr on an A6000"
+VIDEO_NEEDS = {
+    "replicate-wan": ("REPLICATE_API_TOKEN", "about $0.05 per clip"),
+    "fal-seedance": ("FAL_KEY", "about $0.02 per second of video"),
+    "fal-seedance-pro": ("FAL_KEY", "about $0.05 per second of video"),
+    **{name: ("RUNPOD_API_KEY", _GPU_HOUR) for name in STRATEGIES if name.startswith("runpod-")},
+}
+AUDIO_NEEDS = {
+    "elevenlabs": ("FAL_KEY", "about $0.002 per second of audio"),
+    "mmaudio": ("FAL_KEY", "about $0.001 per second of audio"),
+    "runpod-mmaudio": ("RUNPOD_API_KEY", _GPU_HOUR),
+}
+
+
+def skipped_stages(args) -> set[str]:
+    """The stages this run leaves out: asked for, or not needed by the options."""
+    skip: set[str] = set(args.skip or [])
+    if not args.audio_strategy:
+        skip.add("audio")
+    # Skip separate audio stage when decode handles it concurrently
+    if args.strategy in CONCURRENT_AUDIO_STRATEGIES and args.audio_strategy == "runpod-mmaudio":
+        skip.add("audio")
+    if not args.speech_voice:
+        skip.add("speech")
+    # encode3 (character registry) is only needed for VACE
+    if args.strategy != "runpod-vace":
+        skip.add("encode3")
+    return skip
+
+
+def _has_key(name: str) -> bool:
+    if name == "GEMINI_API_KEY" and os.environ.get("LOSSY_GEMINI_BACKEND") == "vertex":
+        return True  # Vertex uses Google Application Default Credentials
+    if name == "FAL_KEY":
+        fal_home = os.environ.get("FAL_HOME_DIR") or os.path.expanduser("~/.fal")
+        return bool(os.environ.get("FAL_KEY")
+                    or (os.environ.get("FAL_KEY_ID") and os.environ.get("FAL_KEY_SECRET"))
+                    or os.path.exists(os.path.join(fal_home, "auth0_token")))
+    return bool(os.environ.get(name))
+
+
+def preflight(args) -> list[str]:
+    """What this run is missing, one line each. Empty means it can start.
+
+    Checked before the first stage, so a missing decode key is found before
+    the encode stages have been paid for.
+    """
+    run = set(STAGES) - skipped_stages(args)
+    needs = []  # (stage, what it does, (variable, cost))
+    if "encode2" in run:
+        needs.append(("encode2", "describe the shots with Gemini",
+                      ("GEMINI_API_KEY", "about $1 or less per feature film")))
+    if "encode3" in run:
+        needs.append(("encode3", "character registry with Gemini",
+                      ("GEMINI_API_KEY", "a few cents")))
+    if "decode" in run:
+        needs.append(("decode", f"video with {args.strategy}", VIDEO_NEEDS[args.strategy]))
+        # decode runs runpod-mmaudio itself when both share a pod
+        if args.audio_strategy == "runpod-mmaudio" and args.strategy in CONCURRENT_AUDIO_STRATEGIES:
+            needs.append(("decode", "audio on the same pod", AUDIO_NEEDS["runpod-mmaudio"]))
+    if "audio" in run:
+        needs.append(("audio", f"audio with {args.audio_strategy}", AUDIO_NEEDS[args.audio_strategy]))
+    if "speech" in run:
+        needs.append(("speech", "dialogue with ElevenLabs via fal",
+                      ("FAL_KEY", "about $0.05 per 1,000 characters")))
+
+    missing = [f"{key:<20} for {stage} ({what}): {cost}"
+               for stage, what, (key, cost) in needs if not _has_key(key)]
+    if run:
+        missing += [f"{tool:<20} not found on PATH: install FFmpeg"
+                    for tool in ("ffmpeg", "ffprobe") if not shutil.which(tool)]
+    if any(key == "RUNPOD_API_KEY" for _, _, (key, _) in needs):
+        try:
+            pod_ssh.resolve_ssh_identity()
+        except pod_ssh.SshKeyError as e:
+            missing.append(f"{'SSH key':<20} for RunPod pods: {e}")
+    return missing
 
 
 def build_commands(args):
@@ -83,17 +168,7 @@ def build_commands(args):
 
 def run_pipeline(args):
     """Run each stage in sequence, stopping on first failure."""
-    skip = set(args.skip) if args.skip else set()
-    if not args.audio_strategy:
-        skip.add("audio")
-    # Skip separate audio stage when decode handles it concurrently
-    if args.strategy in CONCURRENT_AUDIO_STRATEGIES and args.audio_strategy == "runpod-mmaudio":
-        skip.add("audio")
-    if not args.speech_voice:
-        skip.add("speech")
-    # encode3 (character registry) is only needed for VACE
-    if args.strategy != "runpod-vace":
-        skip.add("encode3")
+    skip = skipped_stages(args)
     commands = build_commands(args)
     timings = []
 
@@ -174,8 +249,7 @@ def aggregate_costs(output_dir, strategy, audio_strategy, timings):
         costs["total_cost_estimate"] += enc.get("cost_estimate", 0.0)
 
     # Decode (video) costs
-    strategy_name = strategy.replace("-", "_")
-    decode_progress_path = os.path.join(output_dir, f"decode_progress_{strategy_name}.json")
+    decode_progress_path = manifest.decode_progress_path(output_dir, strategy)
     if os.path.exists(decode_progress_path):
         with open(decode_progress_path) as f:
             dec = json.load(f)
@@ -190,7 +264,7 @@ def aggregate_costs(output_dir, strategy, audio_strategy, timings):
 
     # Audio costs
     if audio_strategy:
-        audio_progress_path = os.path.join(output_dir, f"audio_progress_{audio_strategy}.json")
+        audio_progress_path = manifest.audio_progress_path(output_dir, audio_strategy)
         if os.path.exists(audio_progress_path):
             with open(audio_progress_path) as f:
                 aud = json.load(f)
@@ -203,6 +277,19 @@ def aggregate_costs(output_dir, strategy, audio_strategy, timings):
                 "shots_failed": len(aud.get("failed", [])),
             }
             costs["total_cost_estimate"] += aud.get("total_cost_estimate", 0.0)
+
+    # Speech (dialogue TTS) costs
+    speech_progress_path = manifest.speech_progress_path(output_dir)
+    if os.path.exists(speech_progress_path):
+        with open(speech_progress_path) as f:
+            speech = json.load(f)
+        costs["stages"]["speech"] = {
+            "provider": "elevenlabs",
+            "cost_estimate": speech.get("total_cost_estimate", 0.0),
+            "wall_clock_s": round(timing_map.get("speech", 0.0), 1),
+            "lines_completed": len(speech.get("completed", [])),
+        }
+        costs["total_cost_estimate"] += speech.get("total_cost_estimate", 0.0)
 
     costs["total_cost_estimate"] = round(costs["total_cost_estimate"], 4)
     costs["total_wall_clock_s"] = round(sum(timing_map.values()), 1)
@@ -249,8 +336,11 @@ def print_summary(timings, args):
     # Print output paths
     print(f"\nOutput directory: {args.output}")
     print(f"Strategy: {args.strategy}")
-    reconstructed = manifest.reconstructed_path(args.output, args.strategy)
-    print(f"Reconstructed video: {reconstructed}")
+    reconstructed = manifest.reconstructed_path(args.output, args.strategy, args.audio_strategy)
+    if args.dry_run:
+        print(f"Would write: {reconstructed}")
+    elif os.path.exists(reconstructed):
+        print(f"Reconstructed video: {reconstructed}")
 
 
 def main():
@@ -288,6 +378,19 @@ def main():
                         help="Print commands without executing")
 
     args = parser.parse_args()
+    # Stages write straight to the terminal; keep our headers in order with them in a log.
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(line_buffering=True)
+    load_env()
+    if not args.dry_run:
+        missing = preflight(args)
+        if missing:
+            print("Error: this run can't start; nothing was spent. Missing:")
+            for line in missing:
+                print(f"  {line}")
+            print("Set keys in the environment or in a .env file at the repo root "
+                  "(README, \"Setup\"), or --skip the stages that need them.")
+            sys.exit(1)
     run_pipeline(args)
 
 

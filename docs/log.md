@@ -107,3 +107,6 @@ Report only, $0. Five ranked candidates: encode steps do not record their inputs
 
 ## [2026-12-23] research | 0061 every shot of sw4_v10 checked for cast errors (task `27823a78`)
 All 2,070 shots through `tools/cast_check.py` ($0). 369 shots have a confirmed main-character error; Han is missing from 153 of the 285 shots he is seen in, 47 of them cast as Uncle Owen. Recommendation: fix the cast step before the render (about $4 to $7 to re-run). `research/0061-sw4-v10-full-cast-check/README.md`.
+
+## [2026-12-23] code | README followed from a fresh clone at $0, first-run breakage fixed
+`pipeline.py` now lists missing keys, FFmpeg and the RunPod SSH key with a rough cost before the first stage, counts video and speech cost, and names the file stitch wrote. The compare page reads `shot_index.json` and `shots.json` (broken since the June rename), its server no longer serves dotfiles, and the README gained the clone, key, SSH key and face model steps.
