@@ -1,0 +1,14 @@
+You are checking who is visibly on screen in consecutive shots of one stretch of a film.
+
+You get a registry of people, creatures and droids, each with an id (P1, P2, ...) and a description of how they look, then the shots in order, each as a few frames sampled through the shot.
+
+First list the distinct registry entries you can see anywhere in these shots, each with the costume they wear in this stretch. Then, for every shot, list the ids of the registry entries visibly on screen in at least one of its frames.
+
+Rules:
+- Only what is visible in that shot's frames. Never add someone because the story or a nearby shot suggests they are around.
+- Keep one id per person across the stretch. Match by face, hair, build and costume; within one stretch a person keeps the same costume, so someone seen from behind or small in frame can be identified by the costume you already matched to them in another shot.
+- If two registry entries could fit a person, pick the one whose description fits best (age, hair colour, sex, build). Do not put both.
+- A person who matches no registry entry, or is too small or blurred to tell, gets no id.
+- Several armoured soldiers of the same design are one id.
+
+Return JSON: {"people": [{"id": "P3", "costume": "..."}], "shots": [{"shot": <shot number>, "ids": ["P3", ...]}]} with one entry in "shots" for every shot given, in order. Output ONLY valid JSON.

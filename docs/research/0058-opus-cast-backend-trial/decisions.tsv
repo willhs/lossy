@@ -1,0 +1,7 @@
+step	decision	why	evidence	result
+premise	0056's Gemini comparison was not clean, as task.md says; a cleaner stored run exists that it did not use	the 13 Dec film-wide pass used the Mac registry, 4 frames, one shot per call	0045 research.md; job d8659ee7 Manager archive, recheck_characters_current.json	matched arm v1_b1
+premise	The 20 Dec trial (only stored v2-prompt Gemini run) cannot be matched	its registry and raw replies are in another job's workspace, which is out of bounds	0052 addendum; no Manager archive for it	quoted only
+registry	Use the Mac registry unedited, without 0056's added general_willard	that is exactly what the stored Gemini runs were shown	registry equal to bf33b0b5 archive's mac_characters.json	Willard entries dropped
+fresh labels	Label 60 random unlabelled shots before any call	every existing label was already scored in 0056, and 0052's are picked from Gemini's mistakes	fresh_labels.json	labeller is the same model: stated weakness
+fresh labels	Add plot limits as a second fresh check	they do not depend on anyone's eyesight	PLOT in trial.py; boundary shots looked at	catches gross errors only
+smoke	One call each at batch 40, 6 and 1 on unlabelled shots (0-39, 170-175, 1000)	size limits and quota were unknown	160 frames in one call: 14 s, 28k tokens, no refusal	batch 40 is feasible

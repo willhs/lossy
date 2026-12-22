@@ -1,0 +1,423 @@
+{
+ "about": "Research 0058 blind labels: registry characters visible in the 4 keyframes the cast step shows, for 60 random shots (random.Random(57)) that no earlier label set covers. EVALUATION ONLY (ADR 0011). Made by the agent (Claude Opus 5.6, the model under test) before any model call on them and before reading any stored answer for them. 'unsure' names are not scored either way.",
+ "shots": {
+  "41": {
+   "cast": [],
+   "unsure": []
+  },
+  "68": {
+   "cast": [],
+   "unsure": []
+  },
+  "79": {
+   "cast": [],
+   "unsure": []
+  },
+  "81": {
+   "cast": [
+    "darth_vader",
+    "stormtrooper"
+   ],
+   "unsure": []
+  },
+  "82": {
+   "cast": [
+    "darth_vader",
+    "stormtrooper"
+   ],
+   "unsure": []
+  },
+  "83": {
+   "cast": [
+    "r2_d2"
+   ],
+   "unsure": [
+    "princess_leia_organa"
+   ]
+  },
+  "89": {
+   "cast": [
+    "r2_d2"
+   ],
+   "unsure": []
+  },
+  "130": {
+   "cast": [
+    "c_3po"
+   ],
+   "unsure": [
+    "r2_d2"
+   ]
+  },
+  "136": {
+   "cast": [],
+   "unsure": [
+    "commander_1"
+   ]
+  },
+  "156": {
+   "cast": [
+    "r2_d2",
+    "c_3po"
+   ],
+   "unsure": []
+  },
+  "413": {
+   "cast": [
+    "c_3po"
+   ],
+   "unsure": []
+  },
+  "632": {
+   "cast": [
+    "r2_d2"
+   ],
+   "unsure": [
+    "luke_skywalker",
+    "darth_vader",
+    "c_3po",
+    "obi_wan_ben_kenobi",
+    "commander_1",
+    "stormtrooper"
+   ]
+  },
+  "638": {
+   "cast": [],
+   "unsure": []
+  },
+  "674": {
+   "cast": [],
+   "unsure": []
+  },
+  "678": {
+   "cast": [
+    "luke_skywalker",
+    "c_3po",
+    "r2_d2"
+   ],
+   "unsure": []
+  },
+  "711": {
+   "cast": [
+    "luke_skywalker"
+   ],
+   "unsure": []
+  },
+  "740": {
+   "cast": [
+    "obi_wan_ben_kenobi",
+    "luke_skywalker"
+   ],
+   "unsure": [
+    "han_solo"
+   ]
+  },
+  "937": {
+   "cast": [
+    "chewbacca"
+   ],
+   "unsure": []
+  },
+  "942": {
+   "cast": [
+    "obi_wan_ben_kenobi",
+    "han_solo"
+   ],
+   "unsure": [
+    "luke_skywalker"
+   ]
+  },
+  "952": {
+   "cast": [
+    "chewbacca",
+    "luke_skywalker"
+   ],
+   "unsure": [
+    "obi_wan_ben_kenobi"
+   ]
+  },
+  "991": {
+   "cast": [
+    "luke_skywalker",
+    "han_solo",
+    "obi_wan_ben_kenobi",
+    "stormtrooper"
+   ],
+   "unsure": []
+  },
+  "1033": {
+   "cast": [
+    "r2_d2"
+   ],
+   "unsure": [
+    "stormtrooper",
+    "luke_skywalker",
+    "han_solo"
+   ]
+  },
+  "1054": {
+   "cast": [
+    "chewbacca",
+    "stormtrooper"
+   ],
+   "unsure": [
+    "luke_skywalker",
+    "han_solo",
+    "commander_1"
+   ]
+  },
+  "1090": {
+   "cast": [
+    "chewbacca",
+    "stormtrooper"
+   ],
+   "unsure": [
+    "luke_skywalker",
+    "han_solo"
+   ]
+  },
+  "1241": {
+   "cast": [
+    "c_3po",
+    "r2_d2"
+   ],
+   "unsure": []
+  },
+  "1260": {
+   "cast": [],
+   "unsure": [
+    "luke_skywalker",
+    "han_solo",
+    "stormtrooper"
+   ]
+  },
+  "1270": {
+   "cast": [
+    "c_3po",
+    "r2_d2"
+   ],
+   "unsure": []
+  },
+  "1348": {
+   "cast": [
+    "princess_leia_organa",
+    "stormtrooper"
+   ],
+   "unsure": []
+  },
+  "1447": {
+   "cast": [
+    "han_solo",
+    "luke_skywalker"
+   ],
+   "unsure": [
+    "princess_leia_organa",
+    "chewbacca"
+   ]
+  },
+  "1463": {
+   "cast": [],
+   "unsure": []
+  },
+  "1537": {
+   "cast": [],
+   "unsure": []
+  },
+  "1538": {
+   "cast": [
+    "luke_skywalker"
+   ],
+   "unsure": []
+  },
+  "1543": {
+   "cast": [
+    "luke_skywalker"
+   ],
+   "unsure": []
+  },
+  "1553": {
+   "cast": [],
+   "unsure": []
+  },
+  "1565": {
+   "cast": [
+    "luke_skywalker"
+   ],
+   "unsure": []
+  },
+  "1569": {
+   "cast": [
+    "luke_skywalker"
+   ],
+   "unsure": []
+  },
+  "1588": {
+   "cast": [
+    "han_solo",
+    "chewbacca"
+   ],
+   "unsure": [
+    "red_leader",
+    "red_two",
+    "red_three",
+    "red_four",
+    "red_six",
+    "gold_leader",
+    "gold_two",
+    "gold_five",
+    "red_two_wedge_antilles"
+   ]
+  },
+  "1616": {
+   "cast": [
+    "han_solo"
+   ],
+   "unsure": [
+    "chewbacca"
+   ]
+  },
+  "1622": {
+   "cast": [
+    "han_solo",
+    "chewbacca"
+   ],
+   "unsure": []
+  },
+  "1678": {
+   "cast": [
+    "princess_leia_organa",
+    "c_3po"
+   ],
+   "unsure": []
+  },
+  "1702": {
+   "cast": [],
+   "unsure": [
+    "red_leader",
+    "red_two",
+    "red_three",
+    "red_four",
+    "red_six",
+    "gold_leader",
+    "gold_two",
+    "gold_five",
+    "red_two_wedge_antilles"
+   ]
+  },
+  "1710": {
+   "cast": [],
+   "unsure": []
+  },
+  "1726": {
+   "cast": [],
+   "unsure": []
+  },
+  "1729": {
+   "cast": [],
+   "unsure": []
+  },
+  "1747": {
+   "cast": [],
+   "unsure": []
+  },
+  "1748": {
+   "cast": [],
+   "unsure": []
+  },
+  "1778": {
+   "cast": [],
+   "unsure": []
+  },
+  "1801": {
+   "cast": [],
+   "unsure": [
+    "red_leader",
+    "red_two",
+    "red_three",
+    "red_four",
+    "red_six",
+    "gold_leader",
+    "gold_two",
+    "gold_five",
+    "red_two_wedge_antilles"
+   ]
+  },
+  "1814": {
+   "cast": [],
+   "unsure": []
+  },
+  "1828": {
+   "cast": [],
+   "unsure": [
+    "red_leader",
+    "red_two",
+    "red_three",
+    "red_four",
+    "red_six",
+    "gold_leader",
+    "gold_two",
+    "gold_five",
+    "red_two_wedge_antilles"
+   ]
+  },
+  "1850": {
+   "cast": [],
+   "unsure": []
+  },
+  "1904": {
+   "cast": [],
+   "unsure": []
+  },
+  "1913": {
+   "cast": [
+    "luke_skywalker"
+   ],
+   "unsure": []
+  },
+  "1917": {
+   "cast": [
+    "luke_skywalker"
+   ],
+   "unsure": []
+  },
+  "1921": {
+   "cast": [],
+   "unsure": [
+    "red_leader",
+    "red_two",
+    "red_three",
+    "red_four",
+    "red_six",
+    "gold_leader",
+    "gold_two",
+    "gold_five",
+    "red_two_wedge_antilles"
+   ]
+  },
+  "1924": {
+   "cast": [],
+   "unsure": []
+  },
+  "1985": {
+   "cast": [
+    "princess_leia_organa",
+    "c_3po"
+   ],
+   "unsure": []
+  },
+  "1987": {
+   "cast": [],
+   "unsure": []
+  },
+  "2006": {
+   "cast": [],
+   "unsure": []
+  },
+  "2028": {
+   "cast": [
+    "darth_vader"
+   ],
+   "unsure": []
+  }
+ }
+}
