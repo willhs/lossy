@@ -117,7 +117,13 @@ is for batch 6 only.
 
 ## Result
 
-**Yes, as an optional backend at the step's own batch of 40.** Every line of the pre-registered rule
+> **Corrected by [0060](../0060-sceptical-check-cast-and-speakers/README.md) (22 Dec 2026).** The counts below
+> reproduce, but the lead is less certain than this note says. It comes from the 60 shots Opus labelled itself;
+> on the other 38 it is 36 against 35. On the script's speaker labels, at the window the speaker step uses,
+> Opus's casts are no better than Gemini's. **0060 advises not building the backend yet.** Changed lines are
+> marked "0060".
+
+**The pre-registered answer: yes, as an optional backend at the step's own batch of 40.** Every line of the pre-registered rule
 held. Shown exactly what Gemini was shown, Opus got 93 of 98 shots exactly right and Gemini 84.
 **But do not swap an Opus cast into SW4 as it stands:** on today's prompt it left out General Dodonna
 and every rebel pilot in all 1,520 shots asked (see "What it loses").
@@ -143,6 +149,10 @@ so they were asked again without their first answer being seen. Scores: `scores.
 | L4 exact count on a repeat | within 3 | 90 and 90 | held |
 | L5 unanswered | <= 1% | 0 | held |
 
+0060, on two L3 rows: 105 of the 198 wrong names and 17 of the 67 plot-impossible ones are Dodonna or pilots,
+whom Opus never names on this prompt, so it could not fail on them. On the rest it is 0 of 93 (Gemini 10), and
+0 against 43 plot-impossible names that Gemini's own pass added.
+
 ### Model effect: same prompt, registry text, frames and batch
 
 | | Opus | Gemini |
@@ -155,10 +165,12 @@ so they were asked again without their first answer being seen. Scores: `scores.
 | 38 shots per call, 0045 window: exact | 36 | 34 |
 
 - The fresh shots carry the result (10 shots only Opus got right, 2 only Gemini, p = 0.039). On the
-  0045 window the two are level.
+  0045 window the two are level. 0060: the gap over all 98 is 9.2 points, 95% interval 1.2 to 22.7 by 40-shot
+  stretch; three of the 10 (68, 79, 632) are arguable, and without them p = 0.18.
 - Gemini's typical mistake is putting a named person on a stranger: Owen on two Yavin extras (1588,
-  1678), Obi-Wan in a cantina crowd (674). Film-wide it put 43 Owens and 30 Obi-Wans outside the part
-  of the story they are in.
+  1678), Obi-Wan in a cantina crowd (674). On the 1,520 shots, 43 Owens and 30 Obi-Wans are outside the
+  part of the story they are in; its own pass added all 43 Owens but only 9 of the Obi-Wans (0060: this line said
+  "film-wide", where the counts are 49 and 38).
 - Of Gemini's 128 plot-impossible names on the 1,520 shots, 97 were added by its own pass and 31 were
   there before it.
 - Refusals do not explain the gap: none of the 14 shots Gemini got wrong still had its old cast,
@@ -221,10 +233,15 @@ This showed up only because I looked past the pass line: the rule left the four 
 - Some misses are probably my labels: a trooper is visible in the distance in 1241. I changed none.
 - The plot limits need no one's eyesight and point the same way, but catch only gross errors.
 - One film, which both models may know. The names were hidden; the faces were not.
-- The p-value behind L1 rests on 15 shots. It is a real but modest lead, not a landslide.
+- The p-value behind L1 rests on 15 shots. 0060: the direction is well supported, the size is not.
+- 0060: Owen's 36 shots and 49 of the 198 wrong names are in 269-425, where prompt v2 was tried, so v2 scores
+  there are not a fresh test for either model.
 - Effort was medium only.
 
 ## Recommendation
+
+> **Superseded by [0060](../0060-sceptical-check-cast-and-speakers/README.md):** keep Gemini, and
+> do not build this until a replay on sw4_v10's registry, scored on labels Opus did not make, brings Dodonna and the pilots back.
 
 **Yes: add it as an opt-in backend, default unchanged.** It is as good or better on the main cast, never
 refused a frame, and costs no API money. Before its output feeds a render:

@@ -1,0 +1,83 @@
+== 1. Exact casts, Opus against Gemini's 13 Dec pass ==
+all 98: Gemini 84/98 (77.4 to 91.3%)
+  v1_b1   93/98 (88.6 to 97.8%) gap +9.2 points; by shot 2.0 to 16.3%; by 40-shot stretch 1.2 to 22.7%; {'only_first_right': 12, 'only_second_right': 3, 'p': 0.03516}
+  v2_b40  90/98 (84.7 to 95.8%) gap +6.1 points; by shot -2.0 to 14.3%; by 40-shot stretch -3.9 to 18.8%; {'only_first_right': 12, 'only_second_right': 6, 'p': 0.23788}
+  v2_b6   93/98 (88.6 to 97.8%) gap +9.2 points; by shot 1.0 to 17.3%; by 40-shot stretch 0.8 to 23.3%; {'only_first_right': 13, 'only_second_right': 4, 'p': 0.04904}
+fresh 60: Gemini 49/60 (70.1 to 89.4%)
+  v1_b1   57/60 (86.3 to 98.3%) gap +13.3 points; by shot 3.3 to 25.0%; by 40-shot stretch 0.0 to 26.4%; {'only_first_right': 10, 'only_second_right': 2, 'p': 0.03857}
+  v2_b40  54/60 (79.9 to 95.3%) gap +8.3 points; by shot -3.3 to 21.7%; by 40-shot stretch -6.9 to 22.4%; {'only_first_right': 10, 'only_second_right': 5, 'p': 0.30176}
+  v2_b6   57/60 (86.3 to 98.3%) gap +13.3 points; by shot 1.7 to 25.0%; by 40-shot stretch 0.0 to 26.9%; {'only_first_right': 11, 'only_second_right': 3, 'p': 0.05737}
+0045 window 38: Gemini 35/38 (79.2 to 97.3%)
+  v1_b1   36/38 (82.7 to 98.5%) gap +2.6 points; by shot -5.3 to 10.5%; by 40-shot stretch 0.0 to 2.8%; {'only_first_right': 2, 'only_second_right': 1, 'p': 1.0}
+  v2_b40  36/38 (82.7 to 98.5%) gap +2.6 points; by shot -5.3 to 10.5%; by 40-shot stretch 0.0 to 2.8%; {'only_first_right': 2, 'only_second_right': 1, 'p': 1.0}
+  v2_b6   36/38 (82.7 to 98.5%) gap +2.6 points; by shot -5.3 to 10.5%; by 40-shot stretch 0.0 to 2.8%; {'only_first_right': 2, 'only_second_right': 1, 'p': 1.0}
+fresh shots that differ, v1_b1: [(68, 'opus'), (79, 'opus'), (136, 'opus'), (632, 'opus'), (674, 'opus'), (1054, 'opus'), (1241, 'gemini'), (1260, 'gemini'), (1588, 'opus'), (1678, 'opus'), (1913, 'opus'), (1917, 'opus')]
+a stretch of 40 with no fresh shot was never asked: [0, 160, 200, 440, 480, 520, 760, 880, 1120, 1160, 1200, 1360, 1480, 2040]
+without 68, 79, 632 (arguable Gemini misses), fresh: {'only_first_right': 7, 'only_second_right': 2, 'p': 0.17969}
+without 68, 79, 632 (arguable Gemini misses), all: {'only_first_right': 9, 'only_second_right': 3, 'p': 0.146}
+without those and 1241 (arguable Opus miss), fresh: {'only_first_right': 7, 'only_second_right': 1, 'p': 0.07031}
+without those and 1241 (arguable Opus miss), all: {'only_first_right': 9, 'only_second_right': 2, 'p': 0.06543}
+
+== 1b. The labels tilted against Gemini (0052 and its trial extras) ==
+198 wrong names: [('general_dodonna', 59), ('grand_moff_tarkin', 41), ('red_four', 29), ('obi_wan_ben_kenobi', 23), ('red_six', 14), ('han_solo', 13), ('r2_d2', 8), ('general_motti', 7), ('red_three', 2), ('red_leader', 1), ('luke_skywalker', 1)]
+  Dodonna or a pilot, names Opus v2 never says anywhere: 105
+  in 269-425, the stretch prompt v2 was tried on: 49 ; Owen's 36 shots there: 36
+  repeated, of the other 93 {'v1_b1': 0, 'v2_b40': 0, 'v2_b6': 0} Gemini 10
+  Dodonna and pilot entries said: {'v2_b40': (0, 0), 'v2_b40_repeat': (0, 0), 'v2_b6': (0, 0), 'v1_b1': (8, 28), 'v1_window': (0, 0)}
+
+== 2. Plot-impossible names on the unlabelled shots, by character ==
+Gemini: 67 [('uncle_owen', 30), ('general_dodonna', 11), ('chewbacca', 6), ('obi_wan_ben_kenobi', 6), ('luke_skywalker', 4), ('red_two_wedge_antilles', 3), ('red_leader', 2), ('general_motti', 2), ('han_solo', 1), ('aunt_beru', 1), ('red_two', 1)]
+  names Opus v2 never uses at all (Dodonna, pilots): 17
+  added by Gemini's own pass: 59 ; left when both are taken out: 43
+1,520 asked shots: 128; {'uncle_owen': '43, 43 added by its pass', 'obi_wan_ben_kenobi': '30, 9 added by its pass'}
+whole film: 151; {'uncle_owen': '49, 49 added by its pass', 'obi_wan_ben_kenobi': '38, 14 added by its pass'}
+
+== 3. Cast lists against the script's speakers (no labels made by a model) ==
+v2_b40 pad 0: speaker offered on 750/925 Opus, 709/925 Gemini; gap +4.4 (0.1 to 8.7%); names offered per line 2.35 / 2.53
+   opus/gemini/lines: {'luke': [206, 171, 220], 'han': [147, 135, 156], 'threepio': [114, 114, 129], 'ben': [64, 61, 71], 'leia': [51, 51, 55], 'vader': [51, 50, 53], 'tarkin': [49, 50, 53], 'red_leader': [0, 1, 35], 'owen': [31, 16, 33], 'stormtrooper': [22, 22, 23], 'dodonna': [0, 7, 21], 'wedge': [0, 10, 14], 'biggs': [0, 2, 13], 'motti': [9, 10, 11], 'gold_leader': [0, 0, 11], 'tagge': [0, 3, 10], 'beru': [6, 6, 8], 'gold_five': [0, 0, 6], 'gold_two': [0, 0, 2], 'porkins': [0, 0, 1]}
+   without Dodonna and pilots: 750 / 689 of 822, gap +7.4 (3.0 to 11.9%)
+v2_b40 pad 2: speaker offered on 791/914 Opus, 809/914 Gemini; gap -2.0 (-7.1 to 2.2%); names offered per line 3.76 / 4.70
+   opus/gemini/lines: {'luke': [219, 207, 219], 'han': [153, 148, 153], 'threepio': [124, 124, 125], 'ben': [65, 65, 71], 'leia': [55, 55, 55], 'vader': [53, 52, 53], 'tarkin': [52, 53, 53], 'red_leader': [0, 3, 35], 'owen': [33, 23, 33], 'dodonna': [0, 20, 21], 'stormtrooper': [20, 20, 20], 'wedge': [0, 14, 14], 'biggs': [0, 2, 13], 'motti': [10, 11, 11], 'gold_leader': [0, 0, 11], 'tagge': [0, 5, 10], 'beru': [7, 7, 8], 'gold_five': [0, 0, 6], 'gold_two': [0, 0, 2], 'porkins': [0, 0, 1]}
+   without Dodonna and pilots: 791 / 770 of 811, gap +2.6 (0.1 to 5.6%)
+v1_b1 pad 0: speaker offered on 226/272 Opus, 219/272 Gemini; gap +2.6 (-6.2 to 11.6%); names offered per line 2.44 / 2.75
+   opus/gemini/lines: {'luke': [44, 38, 45], 'tarkin': [43, 44, 45], 'vader': [28, 28, 28], 'owen': [27, 13, 27], 'han': [20, 20, 23], 'threepio': [17, 17, 19], 'ben': [13, 13, 14], 'leia': [11, 11, 12], 'tagge': [0, 3, 10], 'motti': [4, 9, 10], 'dodonna': [3, 5, 10], 'stormtrooper': [8, 8, 8], 'beru': [5, 5, 6], 'wedge': [1, 3, 5], 'biggs': [2, 2, 5], 'gold_leader': [0, 0, 3], 'red_leader': [0, 0, 1], 'gold_five': [0, 0, 1]}
+   without Dodonna and pilots: 220 / 209 of 247, gap +4.5 (-5.2 to 15.5%)
+v1_b1 pad 2: speaker offered on 50/54 Opus, 53/54 Gemini; gap -5.6 (-12.2 to 0.0%); names offered per line 4.70 / 5.17
+   opus/gemini/lines: {'tarkin': [11, 11, 11], 'luke': [6, 6, 6], 'leia': [6, 6, 6], 'han': [6, 6, 6], 'stormtrooper': [6, 6, 6], 'vader': [4, 4, 4], 'threepio': [4, 4, 4], 'tagge': [0, 3, 4], 'owen': [3, 3, 3], 'beru': [2, 2, 2], 'motti': [2, 2, 2]}
+   without Dodonna and pilots: 50 / 53 of 54, gap -5.6 (-12.2 to 0.0%)
+
+== 4. Speakers: what the interval means, and block length ==
+v8 on this film: 801 right, 419 wrong, 116 not labelled: between 60.0% and 68.6% of 1336 lines
+lines by unnamed voices, and who v8 gives them to: 77 [('stormtrooper', 20), ('darth_vader', 16), ('red_two', 9), ('c_3po', 6), ('obi_wan_ben_kenobi', 6), ('luke_skywalker', 4), ('red_four', 4), ('general_dodonna', 3)]
+blocks of 60 s (113): v8 59.2 to 71.6%; v7->v8 1.1 to 3.3%; v8->v9 -11.9 to -7.3%; v4->v8 -2.8 to 5.5%
+blocks of 180 s (39): v8 56.7 to 73.9%; v7->v8 1.0 to 3.4%; v8->v9 -12.4 to -6.6%; v4->v8 -3.5 to 5.9%
+blocks of 300 s (24): v8 55.7 to 74.6%; v7->v8 1.0 to 3.3%; v8->v9 -12.1 to -6.9%; v4->v8 -2.6 to 6.1%
+blocks of 600 s (12): v8 54.8 to 74.5%; v7->v8 0.9 to 3.3%; v8->v9 -12.3 to -6.9%; v4->v8 -2.3 to 5.9%
+
+== 5. Where v7 -> v8 comes from ==
+turns of split subtitles: 197 labelled, gained 40, lost 12
+other lines: 1023 labelled, gained 8, lost 9
+v7->v8 outside the two tuning windows (1159 lines): +2.3 (1.1 to 3.5%)
+v8->v9 outside the two tuning windows (1159 lines): -9.3 (-12.4 to -6.4%)
+v4->v8 outside the two tuning windows (1159 lines): +0.5 (-4.5 to 5.1%)
+
+== 6. v8 by speaker, 10 lines or more: right / lines; why the rest are wrong ==
+  luke           167/269  62%  {'swap': 30, 'not_cand': 72}
+  han            158/203  78%  {'swap': 22, 'not_cand': 23}
+  threepio       169/180  94%  {'not_cand': 8, 'swap': 3}
+  ben            126/143  88%  {'swap': 2, 'not_cand': 15}
+  leia            69/79   87%  {'not_cand': 1, 'swap': 9}
+  vader           42/61   69%  {'swap': 19}
+  tarkin          31/56   55%  {'swap': 11, 'not_cand': 14}
+  red_leader       1/35    3%  {'not_cand': 32, 'swap': 2}
+  owen             0/33    0%  {'roster': 33}
+  stormtrooper    25/30   83%  {'swap': 5}
+  dodonna          0/21    0%  {'swap': 18, 'not_cand': 3}
+  wedge            6/14   43%  {'not_cand': 4, 'swap': 4}
+  greedo           0/13    0%  {'roster': 13}
+  biggs            1/13    8%  {'not_cand': 10, 'swap': 2}
+  motti            0/11    0%  {'not_cand': 11}
+  gold_leader      0/11    0%  {'roster': 11}
+  tagge            0/10    0%  {'roster': 10}
+  jabba            0/10    0%  {'roster': 10}
+  shots each has in v8's registry, Dodonna and pilots: {'red_leader': 22, 'red_two': 170, 'general_dodonna': 71, 'red_three': 28, 'red_four': 52, 'red_six': 30}

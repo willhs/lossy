@@ -1,0 +1,9 @@
+step	decision	why	evidence	result
+premise	Both notes are on main and every input is reachable	the task asks for recomputing, not quoting	013c10d, c4cf9d7; run file sha1s match 0059 scores.json	go
+recompute	Re-ran both notes' own scorers on the saved inputs	arithmetic errors come first	scores.json identical for both; checks.json differs only in tie order	all headlines reproduce
+intervals	Resample 0058 by 40-shot stretch as well as by shot	neighbouring shots share people and mistakes	recheck.txt section 1	the lead is above zero on all 98, touches zero on the fresh 60
+labels	Judged the 12 disputed fresh shots by eye but changed no label	the checker is the same model as the labeller	recheck.txt section 1, sensitivity rows	p moves from 0.04 to 0.07-0.18
+labels	Scored the cast lists on 0059's script labels	the only cast evidence no model made	recheck.txt section 3	Opus ahead at pad 0, not at pad 2
+ruled out	No new model run or fresh labels	any labels made here would again be Opus's	task limits	filed as Steady 6adf4f3a
+speakers	Report bounds for this film beside the block interval	1,220 of 1,336 named lines are labelled, so it is nearly a full count	recheck.txt section 4	60.0% to 68.6%
+verdict	Cast: stay on Gemini, do not build the Opus option yet; speakers: keep v8	size of the lead unproven, and Opus loses characters	README	recommendation
