@@ -1,9 +1,11 @@
 """Research 0050: run an encode command with every Gemini call capped and booked in one ledger.
 
-Wraps the encoder's Gemini client (Vertex, Flex PayGo) so each call is estimated before it is
-sent, refused if it could take the ledger past --cap, and booked afterwards at its real token
-count (or the estimate when the reply has no usage, e.g. a blocked request). The encode code
-itself is unchanged; this only decides where the calls go and what they may spend.
+Wraps the encoder's Gemini client (Vertex, Flex PayGo) so each call's estimate is held in the
+ledger before it is sent, refused if the hold could take the ledger past --cap, and settled
+afterwards at its real token count (or the estimate when the reply has no usage, e.g. a blocked
+request). Every client is built by ``config.gemini_client``, which this replaces, so the cap
+reaches both backends. The encode code itself is unchanged; this only decides where the calls go
+and what they may spend.
 
     uv run python docs/research/0050-sw4-automated-name-free-encode/run_encode.py \\
         --ledger ENCODE_DIR/ledger.jsonl --cap 10 -- encode.py stage4 ENCODE_DIR
@@ -17,6 +19,7 @@ import json
 import os
 import runpy
 import sys
+import uuid
 
 os.environ.setdefault("LOSSY_GEMINI_BACKEND", "vertex")
 os.environ.setdefault("LOSSY_ENCODE_MODEL", "gemini-3.1-flash-lite")
@@ -42,6 +45,14 @@ AUDIO_BYTES_PER_TOKEN = 1000
 
 
 class Ledger:
+    """One JSON line per call, ``usd`` summing to what has been spent or may still be.
+
+    A line is either *held* (``held``: an id; ``usd`` is the estimate of a call not yet answered)
+    or *booked* (the same line rewritten in place at the call's cost). The cap is checked and the
+    hold written under one lock, so calls in flight cannot share the same dollars. A killed
+    process leaves its holds, which keep counting: those calls may still be billed.
+    """
+
     def __init__(self, path: str, cap: float):
         self.path, self.cap = path, cap
 
@@ -59,15 +70,29 @@ class Ledger:
     def total(self) -> float:
         return self._locked(self._total)
 
-    def reserve(self, usd: float) -> None:
-        total = self.total()
-        if total + usd > self.cap:
-            sys.exit(f"CAP: ledger at ${total:.4f}, next call up to ${usd:.4f}, cap ${self.cap:.2f}")
+    def reserve(self, usd: float, **fields) -> str:
+        """Hold ``usd`` for one call, or exit if the cap has no room. Returns the hold's id."""
+        hold = uuid.uuid4().hex
 
-    def add(self, usd: float, **fields) -> None:
         def write():
+            total = self._total()
+            if total + usd > self.cap:
+                sys.exit(f"CAP: ledger at ${total:.4f}, next call up to ${usd:.4f}, cap ${self.cap:.2f}")
             with open(self.path, "a") as f:
-                f.write(json.dumps({"usd": round(usd, 6), **fields}) + "\n")
+                f.write(json.dumps({"usd": round(usd, 6), **fields, "held": hold}) + "\n")
+        self._locked(write)
+        return hold
+
+    def settle(self, hold: str, usd: float, **fields) -> None:
+        """Turn the held line into the call's booked line."""
+        def write():
+            with open(self.path) as f:
+                rows = f.read().splitlines(keepends=True)
+            at = next(i for i, row in enumerate(rows) if f'"held": "{hold}"' in row)
+            rows[at] = json.dumps({"usd": round(usd, 6), **fields}) + "\n"
+            with open(self.path + ".tmp", "w") as f:
+                f.writelines(rows)
+            os.replace(self.path + ".tmp", self.path)
         self._locked(write)
 
 
@@ -111,15 +136,15 @@ class _Models:
     def generate_content(self, *, model, contents, config=None, **kw):
         from google.genai import types
 
-        est = estimate(contents)
-        self.ledger.reserve(est)
         config = config or types.GenerateContentConfig()
         config.http_options = types.HttpOptions(
             headers=FLEX_HEADERS if TIER == "flex" else None, timeout=600_000)
+        est = estimate(contents)
+        hold = self.ledger.reserve(est, label=self.label)
         try:
             response = self.inner.models.generate_content(model=model, contents=contents, config=config, **kw)
         except Exception as e:
-            self.ledger.add(est, label=self.label, error=type(e).__name__)
+            self.ledger.settle(hold, est, label=self.label, error=type(e).__name__)
             raise
         usage = getattr(response, "usage_metadata", None)
         tin = (usage and usage.prompt_token_count) or 0
@@ -134,8 +159,8 @@ class _Models:
         # full estimate including OUT_ESTIMATE output tokens.
         input_only = est - OUT_ESTIMATE * OUT_PRICE
         audio = audio_tokens_of(usage) if usage else 0
-        self.ledger.add(cost(tin, tout, audio) if tin else input_only, label=self.label,
-                        in_tokens=tin, audio_tokens=audio, out_tokens=tout, blocked=not text)
+        self.ledger.settle(hold, cost(tin, tout, audio) if tin else input_only, label=self.label,
+                           in_tokens=tin, audio_tokens=audio, out_tokens=tout, blocked=not text)
         return response
 
 

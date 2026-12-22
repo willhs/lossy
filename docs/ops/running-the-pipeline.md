@@ -48,6 +48,11 @@ python encode.py costumes output/film
 
 # Stage 4: speaker attribution (dialog line -> character, speakers.json); reads costumes.json
 python encode.py stage4 output/film
+# Stopped part-way? Run it again: paid batches are kept in speakers_pass.json until all are answered.
+
+# Any encode step under a Gemini spend cap (holds each call's estimate, then books the real cost)
+uv run python docs/research/0050-sw4-automated-name-free-encode/run_encode.py \
+    --ledger output/film/ledger.jsonl --cap 10 -- encode.py stage4 output/film
 
 # Per-character voice map + short samples (used as written; re-cast by changing the step, ADR 0011)
 python voice_casting.py output/film --sample

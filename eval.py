@@ -9,9 +9,9 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-import google.genai as genai
 from google.genai import types as genai_types
 
+import config
 import manifest
 from config import EVAL_MODEL, load_env
 from encode import (
@@ -104,7 +104,7 @@ def reencode_descriptions(
         print("Error: GEMINI_API_KEY not set")
         sys.exit(1)
 
-    client = genai.Client(api_key=api_key)
+    client = config.gemini_client()
     eval_prompts = []
     cost = {
         "total_input_tokens": 0,
@@ -326,7 +326,7 @@ def compare_all(
     Returns {"shots": [...], "aggregate": {...}}.
     """
     api_key = os.environ.get("GEMINI_API_KEY")
-    client = genai.Client(api_key=api_key) if api_key else None
+    client = config.gemini_client() if api_key else None
 
     shot_results = []
     for orig, evl in zip(original_prompts, eval_prompts):
@@ -525,7 +525,7 @@ def run_audio_clip_eval(
         print("Error: GEMINI_API_KEY not set")
         sys.exit(1)
 
-    client = genai.Client(api_key=api_key)
+    client = config.gemini_client()
     audio_dir = output_dir / "audio" / audio_strategy
 
     if not audio_dir.exists():

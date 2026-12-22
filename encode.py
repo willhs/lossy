@@ -22,9 +22,10 @@ import cv2
 import numpy as np
 from scenedetect import open_video, SceneManager, AdaptiveDetector, ContentDetector
 
+import config
 import dialog_turns
 import manifest
-from config import ENCODE_MODEL, GEMINI_BACKEND, gemini_client, load_env
+from config import ENCODE_MODEL, GEMINI_BACKEND, load_env
 from manifest import _run_ffmpeg
 
 # Gemini Flash Lite pricing (per token)
@@ -626,18 +627,14 @@ IDENTITY_DESCRIPTION_SPEC = (
 GEMINI_TIMEOUT_MS = 180_000
 
 
-def _gemini_client(api_key: str):
-    """Gemini client with a request deadline. Use instead of genai.Client."""
-    if GEMINI_BACKEND == "vertex":
-        return gemini_client(GEMINI_TIMEOUT_MS)
+def _gemini_client(api_key: str | None = None):
+    """Gemini client with a request deadline. Use instead of genai.Client.
 
-    from google import genai
-    from google.genai import types
-
-    return genai.Client(
-        api_key=api_key,
-        http_options=types.HttpOptions(timeout=GEMINI_TIMEOUT_MS),
-    )
+    ``config.gemini_client`` is looked up at call time, so a wrapper that replaces it (the spend
+    cap) reaches every encode call on either backend. ``api_key`` is unused, kept for old
+    callers: config reads the key from the environment.
+    """
+    return config.gemini_client(GEMINI_TIMEOUT_MS)
 
 
 def _require_gemini_client(hint: str | None = None):
@@ -2014,6 +2011,9 @@ Rules:
 Output ONLY valid JSON."""
 
 
+STAGE4_LOG = "speakers_pass.json"   # stage 4's paid replies while a run is unfinished
+
+
 def _build_shot_character_map(characters: list[dict]) -> dict[int, list[str]]:
     """Reverse characters.json's per-character shot lists into shot -> [names]."""
     shot_map: dict[int, list[str]] = {}
@@ -2104,9 +2104,19 @@ def run_stage4(args):
         print(no_costumes, file=sys.stderr, flush=True)
 
     client = _require_gemini_client()
+    from encode_stages import input_key
 
     BATCH_SIZE = 50
     assignments: dict[int, dict] = {}
+    # Paid replies, saved after each batch and keyed by what was asked, so a rerun after an error
+    # asks only the rest. Removed once every batch is answered; speakers.json is written whole.
+    log_path = os.path.join(output_dir, STAGE4_LOG)
+    replies: dict[str, str] = {}
+    if os.path.exists(log_path):
+        with open(log_path) as f:
+            replies = json.load(f)
+        print(f"  Resuming from {log_path}: {len(replies)} batches saved")
+    unreadable = 0
 
     print(f"Attributing {len(dialog)} dialog lines across {len(characters)} characters...")
 
@@ -2124,21 +2134,25 @@ def run_stage4(args):
 
         user_text = "Subtitle lines (in order):\n\n" + "\n".join(lines_text)
 
-        response = client.models.generate_content(
-            model=ENCODE_MODEL,
-            contents=[types.Content(role="user", parts=[types.Part.from_text(text=user_text)])],
-            config=types.GenerateContentConfig(
-                system_instruction=SPEAKER_ATTRIBUTION_SYSTEM_PROMPT,
-                temperature=0.2,
-                response_mime_type="application/json",
-            ),
-        )
+        key = input_key(ENCODE_MODEL, SPEAKER_ATTRIBUTION_SYSTEM_PROMPT, user_text)
+        reply = replies.get(key)
+        if reply is None:
+            reply = client.models.generate_content(
+                model=ENCODE_MODEL,
+                contents=[types.Content(role="user", parts=[types.Part.from_text(text=user_text)])],
+                config=types.GenerateContentConfig(
+                    system_instruction=SPEAKER_ATTRIBUTION_SYSTEM_PROMPT,
+                    temperature=0.2,
+                    response_mime_type="application/json",
+                ),
+            ).text
 
         try:
-            batch_data = json.loads(response.text.strip())
+            batch_data = json.loads(reply.strip())
         except (json.JSONDecodeError, AttributeError):
             batch_num = batch_start // BATCH_SIZE + 1
             print(f"  Warning: batch {batch_num} response not valid JSON, skipping")
+            unreadable += 1
             continue
 
         for entry in batch_data.get("assignments", []):
@@ -2155,18 +2169,27 @@ def run_stage4(args):
                 "confidence": entry.get("confidence", 0.0),
             }
 
+        # Saved only once it has been read: a reply that breaks this loop is not asked for again.
+        if key not in replies:
+            replies[key] = reply
+            manifest.write_json_atomic(log_path, replies)
+
     speakers_data = {
         "format": "v1",
         "model": ENCODE_MODEL,
         "assignments": {str(idx): val for idx, val in sorted(assignments.items())},
     }
     speakers_file = manifest.speakers_path(output_dir)
-    with open(speakers_file, "w") as f:
-        json.dump(speakers_data, f, indent=2)
+    manifest.write_json_atomic(speakers_file, speakers_data)
 
     unattributed = len(dialog) - len(assignments)
     print(f"\nSpeaker attribution saved to {speakers_file}")
     print(f"  {len(assignments)} lines attributed, {unattributed} unattributed (batch failures)")
+    if unreadable:
+        print(f"  {unreadable} batch(es) unreadable: rerun stage4 to ask only those "
+              f"(the rest are saved in {log_path})")
+    elif os.path.exists(log_path):
+        os.remove(log_path)
     if no_costumes:
         print(no_costumes, file=sys.stderr)   # again: the batch lines above scroll the first away
 

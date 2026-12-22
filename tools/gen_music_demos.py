@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from encode import MUSIC_SYSTEM_PROMPT, extract_shot_audio  # noqa: E402
 from strategies_video import FalSeedanceStrategy  # noqa: E402
 from strategies_audio import ReplicateMusicGenStrategy  # noqa: E402
-from config import ENCODE_MODEL, load_env  # noqa: E402
+from config import ENCODE_MODEL, gemini_client, load_env  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "output", "star_wars_iv_v2")
@@ -87,11 +87,10 @@ def mux(idx, clip_paths, music_wav, dur):
 
 def main():
     load_env()
-    from google import genai
     from google.genai import types
 
     indices = [int(x) for x in sys.argv[1:]] or [81, 405, 406, 670]
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    client = gemini_client()
     shots = {s["index"]: s for s in json.load(open(os.path.join(OUT, "shots.json")))["shots"]}
 
     vid = FalSeedanceStrategy()

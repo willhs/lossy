@@ -30,7 +30,7 @@ One line each; flags, measurements and research pointers are in `docs/design/key
 - `pod_ssh.py`, `runpod_account.py`, `pod_journal.py` -- pod ssh keys, the RunPod account queries (only place that asks), the pod ownership journal (ADR 0010)
 - `manifest.py` -- on-disk filename conventions, `shots.json` v2 schema, encode fingerprints
 - `pass_progress.py` -- resume state for generation passes (`PassProgress`, `FailureStop`)
-- `config.py` -- `.env` loading, Gemini model ids, strategy registries. `LOSSY_GEMINI_BACKEND=vertex` routes encode calls through Vertex AI (default `aistudio`)
+- `config.py` -- `.env` loading, Gemini model ids, strategy registries. `LOSSY_GEMINI_BACKEND=vertex` routes encode calls through Vertex AI (default `aistudio`). Build Gemini clients only with `config.gemini_client` (the spend cap wraps it)
 - `tools/capped_run.py` -- supervisor with a hard spend cap and pod sweep; use it for any long `decode.py` run (`--output-dir <decode output dir>`)
 - `tools/` -- `pgs_to_srt.py` (bitmap subtitles to SRT), `fidelity.py`, `cast_check.py`, `speaker_score.py`, `seam_ratio.py`, `serve.py`
 - `stitch.py` (FFmpeg stitching), `eval.py` (evaluation CLI), `pipeline.py` (orchestrator)

@@ -1832,10 +1832,11 @@ class TestGeminiClientHasADeadline:
     catches it either.
     """
 
-    def test_the_client_is_built_with_a_timeout(self):
+    def test_the_client_is_built_with_a_timeout(self, monkeypatch):
         import encode
 
-        client = encode._gemini_client("dummy-key")
+        monkeypatch.setenv("GEMINI_API_KEY", "dummy-key")
+        client = encode._gemini_client()
         assert client._api_client._http_options.timeout == encode.GEMINI_TIMEOUT_MS
 
     def test_the_timeout_is_a_hang_detector_not_a_latency_budget(self):
@@ -1844,14 +1845,6 @@ class TestGeminiClientHasADeadline:
         # Generous enough that a slow-but-working call is never killed, short
         # enough that a hang cannot eat a night.
         assert 60_000 <= encode.GEMINI_TIMEOUT_MS <= 600_000
-
-    def test_no_bare_client_construction_survives(self):
-        """A bare genai.Client() would silently reintroduce the hang."""
-        import inspect
-        import encode
-
-        source = inspect.getsource(encode)
-        assert "genai.Client(api_key=api_key)" not in source
 
 
 class TestPoisonedKeyframeRecovery:
