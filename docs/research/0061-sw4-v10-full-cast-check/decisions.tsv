@@ -2,3 +2,7 @@ ts	phase	decision	why	evidence	result
 2026-12-22T13:41:03Z	premise	encode finished, cast_pass.json complete=True; go ahead	task says stop if no finished cast step	0052 README addendum 22 Dec; cast_pass.json	ok
 2026-12-22T13:41:03Z	tool	no change to cast_check.py	pick_sample returns every shot when n >= shot count (2,070 of 2,070, no top-up)	tools/cast_check.py pick_sample	no code change
 2026-12-22T13:41:03Z	rules	wrote groups, frame-check rule and intervals before reading a flag	stops me choosing the split after seeing the result	README Rules	committed
+2026-12-22T13:56:33Z	run	all 2,070 shots asked in one run	a full count needs no sampling interval	docs/research/0061-sw4-v10-full-cast-check/answers.json; scores.json	345 calls, 0 refused, claude-opus-5-6 only
+2026-12-22T13:56:33Z	frames	a missing lead under a closed trooper helmet counts as false	the face is not on screen, so the frames cannot confirm the name	docs/research/0061-sw4-v10-full-cast-check/verdicts.json	main flags: 435 real, 8 false, 31 unclear of 474
+2026-12-22T13:56:33Z	causes	one cause per flag, first match wins	rows can be ranked by shots reached	docs/research/0061-sw4-v10-full-cast-check/causes.json	largest: unregistered people given a name, 135 shots
+2026-12-22T13:56:33Z	recommendation	fix the cast step before rendering	369 shots with a confirmed main error; re-run about 4 to 7 dollars against a 39 to 48 dollar render	docs/research/0061-sw4-v10-full-cast-check/README.md Answer	do not render v10; Steady 1492a5fc filed

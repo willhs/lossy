@@ -1,0 +1,243 @@
+{
+ "causes": {
+  "someone in no registry entry given a name": {
+   "real": 92,
+   "flags": 163,
+   "same error in stage 3": 45,
+   "not looked at": 58,
+   "unclear": 13,
+   "shots": 135,
+   "real_shots": 87
+  },
+  "missing; the step listed an unnamed person there": {
+   "not looked at": 29,
+   "flags": 111,
+   "same error in stage 3": 42,
+   "real": 81,
+   "unclear": 1,
+   "shots": 97,
+   "real_shots": 73
+  },
+  "one registered person named as another": {
+   "real": 91,
+   "flags": 154,
+   "same error in stage 3": 32,
+   "unclear": 2,
+   "not looked at": 61,
+   "shots": 86,
+   "real_shots": 82
+  },
+  "bare-faced lead in trooper armour": {
+   "not looked at": 32,
+   "flags": 131,
+   "same error in stage 3": 112,
+   "real": 88,
+   "false": 6,
+   "unclear": 5,
+   "shots": 86,
+   "real_shots": 69
+  },
+  "missing; not listed at all": {
+   "real": 59,
+   "flags": 76,
+   "same error in stage 3": 47,
+   "not looked at": 6,
+   "unclear": 9,
+   "false": 2,
+   "shots": 66,
+   "real_shots": 49
+  },
+  "name given, nobody fits it": {
+   "not looked at": 7,
+   "flags": 26,
+   "same error in stage 3": 14,
+   "real": 17,
+   "unclear": 2,
+   "shots": 26,
+   "real_shots": 17
+  },
+  "refused shot, kept stage 3's text cast": {
+   "not looked at": 6,
+   "flags": 27,
+   "same error in stage 3": 27,
+   "real": 21,
+   "shots": 12,
+   "real_shots": 12
+  }
+ },
+ "owen_id_given_to_han": [
+  {
+   "batch": [
+    720,
+    739
+   ],
+   "shots": [
+    726
+   ],
+   "looks": "Real man, 50 years old, sun-weathered tanned skin, short dark greying hair, short trimmed beard, square-shaped face, heavy brow.",
+   "words_also_in_owens_registry_text": 1.0
+  },
+  {
+   "batch": [
+    820,
+    839
+   ],
+   "shots": [
+    822,
+    823,
+    828,
+    830,
+    831,
+    832,
+    833,
+    834,
+    835
+   ],
+   "looks": "A real man, 50 years old, with a medium build and sun-weathered, tanned skin. He has short, dark, greying hair and a short, trimmed beard. His face is square-shaped with a heavy brow, deep-set eyes, a",
+   "words_also_in_owens_registry_text": 1.0
+  },
+  {
+   "batch": [
+    900,
+    919
+   ],
+   "shots": [
+    903,
+    906,
+    907,
+    909,
+    911,
+    913,
+    914,
+    917
+   ],
+   "looks": "A real man, 50 years old, medium build, sun-weathered skin, short dark greying hair, short trimmed beard.",
+   "words_also_in_owens_registry_text": 1.0
+  },
+  {
+   "batch": [
+    940,
+    959
+   ],
+   "shots": [
+    940,
+    942,
+    943,
+    944,
+    945,
+    946,
+    947,
+    948,
+    951,
+    953,
+    955,
+    957,
+    959
+   ],
+   "looks": "50 years old, medium build, sun-weathered skin, short dark greying hair, short trimmed beard.",
+   "words_also_in_owens_registry_text": 1.0
+  },
+  {
+   "batch": [
+    1040,
+    1059
+   ],
+   "shots": [
+    1042,
+    1044
+   ],
+   "looks": "A real man, 50 years old, sun-weathered tanned skin, short dark greying hair, short trimmed beard, square-shaped face.",
+   "words_also_in_owens_registry_text": 1.0
+  },
+  {
+   "batch": [
+    1040,
+    1059
+   ],
+   "shots": [
+    1046,
+    1048
+   ],
+   "looks": "Real man, 50 years old, sun-weathered, tanned skin, short, dark, greying hair, short, trimmed beard.",
+   "words_also_in_owens_registry_text": 1.0
+  },
+  {
+   "batch": [
+    1300,
+    1319
+   ],
+   "shots": [
+    1302,
+    1304,
+    1306,
+    1307,
+    1308,
+    1313,
+    1314
+   ],
+   "looks": "Man, 50 years old, tanned skin, short dark greying hair, short trimmed beard, square face.",
+   "words_also_in_owens_registry_text": 1.0
+  },
+  {
+   "batch": [
+    1500,
+    1519
+   ],
+   "shots": [
+    1501,
+    1504,
+    1505,
+    1509
+   ],
+   "looks": "A real man, 50 years old, with short, dark, greying hair and a short, trimmed beard.",
+   "words_also_in_owens_registry_text": 1.0
+  },
+  {
+   "batch": [
+    2040,
+    2059
+   ],
+   "shots": [
+    2049
+   ],
+   "looks": "A real man, 50 years old, with a medium build and sun-weathered, tanned skin, short, dark, greying hair and a short, trimmed beard.",
+   "words_also_in_owens_registry_text": 1.0
+  }
+ ],
+ "han_missing": {
+  "shots": 153,
+  "stage_3_had_him": 76,
+  "cast_as": {
+   "uncle_owen": 47,
+   "stormtrooper": 26,
+   "princess_leia_organa": 1,
+   "luke_skywalker": 10,
+   "general_motti": 8,
+   "c_3po": 1,
+   "grand_moff_tarkin": 1,
+   "obi_wan_ben_kenobi": 1
+  }
+ },
+ "owen_wrong": {
+  "shots": 72,
+  "han_is_there": 47,
+  "batches": [
+   580,
+   680,
+   720,
+   740,
+   820,
+   900,
+   940,
+   1040,
+   1300,
+   1500,
+   1580,
+   1760,
+   1780,
+   1840,
+   2040
+  ]
+ },
+ "shots_flagged": 483
+}

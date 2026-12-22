@@ -1,0 +1,740 @@
+{
+ "shots": 2070,
+ "answered": 2070,
+ "refused": [],
+ "observed_models": {
+  "claude-opus-5-6": {
+   "calls": 345,
+   "output_tokens": 244230
+  }
+ },
+ "film": {
+  "without_pilots": {
+   "wrong_entries": {
+    "k": 325,
+    "n": 2694,
+    "share": 0.121,
+    "spread_95": [
+     0.088,
+     0.155
+    ]
+   },
+   "missing_names": {
+    "k": 363,
+    "n": 2597,
+    "share": 0.14,
+    "spread_95": [
+     0.113,
+     0.168
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 483,
+    "n": 2070,
+    "share": 0.233,
+    "spread_95": [
+     0.193,
+     0.272
+    ]
+   }
+  },
+  "main": {
+   "wrong_entries": {
+    "k": 155,
+    "n": 2175,
+    "share": 0.071,
+    "spread_95": [
+     0.046,
+     0.1
+    ]
+   },
+   "missing_names": {
+    "k": 319,
+    "n": 2273,
+    "share": 0.14,
+    "spread_95": [
+     0.109,
+     0.173
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 396,
+    "n": 2070,
+    "share": 0.191,
+    "spread_95": [
+     0.155,
+     0.228
+    ]
+   }
+  },
+  "others": {
+   "wrong_entries": {
+    "k": 170,
+    "n": 519,
+    "share": 0.328,
+    "spread_95": [
+     0.221,
+     0.442
+    ]
+   },
+   "missing_names": {
+    "k": 44,
+    "n": 324,
+    "share": 0.136,
+    "spread_95": [
+     0.073,
+     0.214
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 199,
+    "n": 2070,
+    "share": 0.096,
+    "spread_95": [
+     0.068,
+     0.125
+    ]
+   }
+  },
+  "pilots": {
+   "wrong_entries": {
+    "k": 17,
+    "n": 26,
+    "share": 0.654,
+    "spread_95": [
+     0.0,
+     0.966
+    ]
+   },
+   "missing_names": {
+    "k": 51,
+    "n": 59,
+    "share": 0.864,
+    "spread_95": [
+     0.679,
+     1.0
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 57,
+    "n": 2070,
+    "share": 0.028,
+    "spread_95": [
+     0.011,
+     0.048
+    ]
+   }
+  }
+ },
+ "characters": {
+  "aunt_beru": {
+   "cast": 4,
+   "wrong": 1,
+   "unsure": 0,
+   "seen": 13,
+   "missing": 10
+  },
+  "c_3po": {
+   "cast": 296,
+   "wrong": 8,
+   "unsure": 4,
+   "seen": 305,
+   "missing": 21
+  },
+  "chewbacca": {
+   "cast": 205,
+   "wrong": 5,
+   "unsure": 11,
+   "seen": 199,
+   "missing": 10
+  },
+  "chief_jawa": {
+   "cast": 82,
+   "wrong": 15,
+   "unsure": 54,
+   "seen": 13,
+   "missing": 0
+  },
+  "darth_vader": {
+   "cast": 171,
+   "wrong": 19,
+   "unsure": 8,
+   "seen": 149,
+   "missing": 5
+  },
+  "general_motti": {
+   "cast": 19,
+   "wrong": 9,
+   "unsure": 0,
+   "seen": 18,
+   "missing": 8
+  },
+  "gold_five": {
+   "cast": 0,
+   "wrong": 0,
+   "unsure": 0,
+   "seen": 2,
+   "missing": 2
+  },
+  "gold_leader": {
+   "cast": 3,
+   "wrong": 3,
+   "unsure": 0,
+   "seen": 10,
+   "missing": 10
+  },
+  "grand_moff_tarkin": {
+   "cast": 65,
+   "wrong": 17,
+   "unsure": 1,
+   "seen": 54,
+   "missing": 7
+  },
+  "han_solo": {
+   "cast": 140,
+   "wrong": 5,
+   "unsure": 3,
+   "seen": 285,
+   "missing": 153
+  },
+  "luke_skywalker": {
+   "cast": 565,
+   "wrong": 56,
+   "unsure": 15,
+   "seen": 553,
+   "missing": 59
+  },
+  "obi_wan_ben_kenobi": {
+   "cast": 266,
+   "wrong": 51,
+   "unsure": 6,
+   "seen": 226,
+   "missing": 17
+  },
+  "princess_leia_organa": {
+   "cast": 258,
+   "wrong": 3,
+   "unsure": 12,
+   "seen": 257,
+   "missing": 14
+  },
+  "r2_d2": {
+   "cast": 274,
+   "wrong": 8,
+   "unsure": 7,
+   "seen": 299,
+   "missing": 40
+  },
+  "red_four": {
+   "cast": 3,
+   "wrong": 3,
+   "unsure": 0,
+   "seen": 1,
+   "missing": 1
+  },
+  "red_leader": {
+   "cast": 3,
+   "wrong": 3,
+   "unsure": 0,
+   "seen": 8,
+   "missing": 8
+  },
+  "red_six": {
+   "cast": 3,
+   "wrong": 0,
+   "unsure": 0,
+   "seen": 6,
+   "missing": 3
+  },
+  "red_three": {
+   "cast": 6,
+   "wrong": 1,
+   "unsure": 1,
+   "seen": 17,
+   "missing": 13
+  },
+  "red_two": {
+   "cast": 8,
+   "wrong": 7,
+   "unsure": 0,
+   "seen": 15,
+   "missing": 14
+  },
+  "stormtrooper": {
+   "cast": 243,
+   "wrong": 56,
+   "unsure": 14,
+   "seen": 187,
+   "missing": 14
+  },
+  "uncle_owen": {
+   "cast": 106,
+   "wrong": 72,
+   "unsure": 0,
+   "seen": 39,
+   "missing": 5
+  }
+ },
+ "stretches": {
+  "0-199": {
+   "wrong_entries": {
+    "k": 5,
+    "n": 183,
+    "share": 0.027,
+    "spread_95": [
+     0.0,
+     0.086
+    ]
+   },
+   "missing_names": {
+    "k": 11,
+    "n": 181,
+    "share": 0.061,
+    "spread_95": [
+     0.006,
+     0.139
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 13,
+    "n": 200,
+    "share": 0.065,
+    "spread_95": [
+     0.01,
+     0.135
+    ]
+   }
+  },
+  "200-399": {
+   "wrong_entries": {
+    "k": 5,
+    "n": 305,
+    "share": 0.016,
+    "spread_95": [
+     0.0,
+     0.048
+    ]
+   },
+   "missing_names": {
+    "k": 32,
+    "n": 282,
+    "share": 0.113,
+    "spread_95": [
+     0.03,
+     0.295
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 36,
+    "n": 200,
+    "share": 0.18,
+    "spread_95": [
+     0.055,
+     0.355
+    ]
+   }
+  },
+  "400-599": {
+   "wrong_entries": {
+    "k": 32,
+    "n": 289,
+    "share": 0.111,
+    "spread_95": [
+     0.014,
+     0.21
+    ]
+   },
+   "missing_names": {
+    "k": 20,
+    "n": 272,
+    "share": 0.074,
+    "spread_95": [
+     0.035,
+     0.117
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 40,
+    "n": 200,
+    "share": 0.2,
+    "spread_95": [
+     0.105,
+     0.3
+    ]
+   }
+  },
+  "600-799": {
+   "wrong_entries": {
+    "k": 28,
+    "n": 290,
+    "share": 0.097,
+    "spread_95": [
+     0.057,
+     0.176
+    ]
+   },
+   "missing_names": {
+    "k": 37,
+    "n": 280,
+    "share": 0.132,
+    "spread_95": [
+     0.108,
+     0.155
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 47,
+    "n": 200,
+    "share": 0.235,
+    "spread_95": [
+     0.155,
+     0.315
+    ]
+   }
+  },
+  "800-999": {
+   "wrong_entries": {
+    "k": 40,
+    "n": 322,
+    "share": 0.124,
+    "spread_95": [
+     0.057,
+     0.182
+    ]
+   },
+   "missing_names": {
+    "k": 49,
+    "n": 330,
+    "share": 0.148,
+    "spread_95": [
+     0.101,
+     0.199
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 49,
+    "n": 200,
+    "share": 0.245,
+    "spread_95": [
+     0.145,
+     0.335
+    ]
+   }
+  },
+  "1000-1199": {
+   "wrong_entries": {
+    "k": 49,
+    "n": 320,
+    "share": 0.153,
+    "spread_95": [
+     0.072,
+     0.234
+    ]
+   },
+   "missing_names": {
+    "k": 69,
+    "n": 322,
+    "share": 0.214,
+    "spread_95": [
+     0.154,
+     0.268
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 70,
+    "n": 200,
+    "share": 0.35,
+    "spread_95": [
+     0.225,
+     0.46
+    ]
+   }
+  },
+  "1200-1399": {
+   "wrong_entries": {
+    "k": 34,
+    "n": 325,
+    "share": 0.105,
+    "spread_95": [
+     0.036,
+     0.188
+    ]
+   },
+   "missing_names": {
+    "k": 59,
+    "n": 341,
+    "share": 0.173,
+    "spread_95": [
+     0.064,
+     0.299
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 61,
+    "n": 200,
+    "share": 0.305,
+    "spread_95": [
+     0.125,
+     0.495
+    ]
+   }
+  },
+  "1400-1599": {
+   "wrong_entries": {
+    "k": 42,
+    "n": 283,
+    "share": 0.148,
+    "spread_95": [
+     0.022,
+     0.312
+    ]
+   },
+   "missing_names": {
+    "k": 43,
+    "n": 273,
+    "share": 0.158,
+    "spread_95": [
+     0.106,
+     0.249
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 49,
+    "n": 200,
+    "share": 0.245,
+    "spread_95": [
+     0.15,
+     0.37
+    ]
+   }
+  },
+  "1600-1799": {
+   "wrong_entries": {
+    "k": 39,
+    "n": 162,
+    "share": 0.241,
+    "spread_95": [
+     0.152,
+     0.347
+    ]
+   },
+   "missing_names": {
+    "k": 22,
+    "n": 138,
+    "share": 0.159,
+    "spread_95": [
+     0.078,
+     0.243
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 52,
+    "n": 200,
+    "share": 0.26,
+    "spread_95": [
+     0.195,
+     0.325
+    ]
+   }
+  },
+  "1800-1999": {
+   "wrong_entries": {
+    "k": 41,
+    "n": 119,
+    "share": 0.345,
+    "spread_95": [
+     0.163,
+     0.542
+    ]
+   },
+   "missing_names": {
+    "k": 10,
+    "n": 82,
+    "share": 0.122,
+    "spread_95": [
+     0.072,
+     0.174
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 48,
+    "n": 200,
+    "share": 0.24,
+    "spread_95": [
+     0.16,
+     0.34
+    ]
+   }
+  },
+  "2000-2069": {
+   "wrong_entries": {
+    "k": 10,
+    "n": 96,
+    "share": 0.104,
+    "spread_95": [
+     0.095,
+     0.111
+    ]
+   },
+   "missing_names": {
+    "k": 11,
+    "n": 96,
+    "share": 0.115,
+    "spread_95": [
+     0.098,
+     0.127
+    ]
+   },
+   "shots_with_a_flag": {
+    "k": 18,
+    "n": 70,
+    "share": 0.257,
+    "spread_95": [
+     0.175,
+     0.367
+    ]
+   }
+  }
+ },
+ "v7_labels": {
+  "wrong_in_v7": 228,
+  "still_cast": [
+   [
+    400,
+    "obi_wan_ben_kenobi"
+   ],
+   [
+    402,
+    "obi_wan_ben_kenobi"
+   ],
+   [
+    424,
+    "obi_wan_ben_kenobi"
+   ],
+   [
+    425,
+    "obi_wan_ben_kenobi"
+   ],
+   [
+    581,
+    "red_four"
+   ],
+   [
+    588,
+    "red_four"
+   ],
+   [
+    1951,
+    "grand_moff_tarkin"
+   ]
+  ],
+  "owen_shots": 36,
+  "owen_cast": 32,
+  "owen_seen": 36,
+  "shots_wrong_in_v7": 201,
+  "of_those_v10_has_a_wrong_name_flag": 52,
+  "v10_shots_with_a_wrong_name_flag": 292
+ },
+ "shots_with_a_confirmed_main_error": 369,
+ "main_real_by_character": {
+  "c_3po": {
+   "missing real": 20,
+   "wrong real": 6,
+   "wrong unclear": 2,
+   "missing unclear": 1
+  },
+  "chewbacca": {
+   "missing real": 9,
+   "wrong real": 5,
+   "missing unclear": 1
+  },
+  "darth_vader": {
+   "missing real": 5,
+   "wrong real": 18,
+   "wrong unclear": 1
+  },
+  "han_solo": {
+   "missing real": 146,
+   "missing false": 3,
+   "missing unclear": 4,
+   "wrong unclear": 2,
+   "wrong real": 3
+  },
+  "luke_skywalker": {
+   "missing unclear": 1,
+   "missing real": 54,
+   "wrong unclear": 8,
+   "wrong real": 48,
+   "missing false": 4
+  },
+  "obi_wan_ben_kenobi": {
+   "wrong real": 50,
+   "missing real": 15,
+   "wrong unclear": 1,
+   "missing unclear": 2
+  },
+  "princess_leia_organa": {
+   "missing real": 14,
+   "wrong real": 3
+  },
+  "r2_d2": {
+   "missing real": 33,
+   "wrong real": 6,
+   "missing unclear": 6,
+   "wrong unclear": 2,
+   "missing false": 1
+  }
+ },
+ "frame_check": {
+  "random_40": {
+   "flags": 40,
+   "real": 33,
+   "false": 1,
+   "unclear": 6,
+   "real_95": [
+    0.68,
+    0.913
+   ]
+  },
+  "main_wrong": {
+   "flags": 155,
+   "real": 139,
+   "false": 0,
+   "unclear": 16,
+   "real_95": [
+    0.839,
+    0.935
+   ]
+  },
+  "main_missing": {
+   "flags": 319,
+   "real": 296,
+   "false": 8,
+   "unclear": 15,
+   "real_95": [
+    0.894,
+    0.951
+   ]
+  },
+  "random_40_without_pilots": {
+   "flags": 35,
+   "real": 32,
+   "false": 1,
+   "unclear": 2,
+   "real_95": [
+    0.776,
+    0.97
+   ]
+  },
+  "random_40_others_wrong": {
+   "flags": 14,
+   "real": 13,
+   "false": 0,
+   "unclear": 1,
+   "real_95": [
+    0.685,
+    0.987
+   ]
+  }
+ }
+}

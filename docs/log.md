@@ -104,3 +104,6 @@ Moved the long Key Files list to `design/key-files.md` and the command reference
 
 ## [2026-12-22] research | Architecture review of the encode and decode pipeline
 Report only, $0. Five ranked candidates: encode steps do not record their inputs, model calls have no single spend gate, per-film settings are kept by hand, the dry run rebuilds the strategy, and encode-dir readers are copied. Also found: the documented order runs `costumes` after stage 4, which reads `costumes.json`. `research/architecture-review-2026-12/research.md`.
+
+## [2026-12-23] research | 0061 every shot of sw4_v10 checked for cast errors (task `27823a78`)
+All 2,070 shots through `tools/cast_check.py` ($0). 369 shots have a confirmed main-character error; Han is missing from 153 of the 285 shots he is seen in, 47 of them cast as Uncle Owen. Recommendation: fix the cast step before the render (about $4 to $7 to re-run). `research/0061-sw4-v10-full-cast-check/README.md`.
