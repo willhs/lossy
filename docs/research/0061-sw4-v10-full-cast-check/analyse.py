@@ -229,6 +229,9 @@ def score(enc):
     unsure = Counter(n for s in shots for n in flag_shot(cast[s], answers[s]).unsure)
     out["characters"] = {n: {"cast": listed[n], "wrong": count["wrong"][n], "unsure": unsure[n],
                              "seen": seen[n], "missing": count["missing"][n]} for n in sorted(set(listed) | set(seen))}
+    for name, row in out["characters"].items():
+        r = rates(cast, answers, shots, lambda n, name=name: n == name)
+        row |= {"wrong_rate": r["wrong_entries"], "missing_rate": r["missing_names"]}
     out["stretches"] = {f"{a}-{min(a + STRETCH, len(cast)) - 1}": rates(
         cast, answers, [s for s in shots if a <= s < a + STRETCH], named["without_pilots"])
         for a in range(0, len(cast), STRETCH)}

@@ -132,147 +132,525 @@
    "wrong": 1,
    "unsure": 0,
    "seen": 13,
-   "missing": 10
+   "missing": 10,
+   "wrong_rate": {
+    "k": 1,
+    "n": 4,
+    "share": 0.25,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   },
+   "missing_rate": {
+    "k": 10,
+    "n": 13,
+    "share": 0.769,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   }
   },
   "c_3po": {
    "cast": 296,
    "wrong": 8,
    "unsure": 4,
    "seen": 305,
-   "missing": 21
+   "missing": 21,
+   "wrong_rate": {
+    "k": 8,
+    "n": 296,
+    "share": 0.027,
+    "spread_95": [
+     0.005,
+     0.06
+    ]
+   },
+   "missing_rate": {
+    "k": 21,
+    "n": 305,
+    "share": 0.069,
+    "spread_95": [
+     0.045,
+     0.097
+    ]
+   }
   },
   "chewbacca": {
    "cast": 205,
    "wrong": 5,
    "unsure": 11,
    "seen": 199,
-   "missing": 10
+   "missing": 10,
+   "wrong_rate": {
+    "k": 5,
+    "n": 205,
+    "share": 0.024,
+    "spread_95": [
+     0.005,
+     0.047
+    ]
+   },
+   "missing_rate": {
+    "k": 10,
+    "n": 199,
+    "share": 0.05,
+    "spread_95": [
+     0.023,
+     0.083
+    ]
+   }
   },
   "chief_jawa": {
    "cast": 82,
    "wrong": 15,
    "unsure": 54,
    "seen": 13,
-   "missing": 0
+   "missing": 0,
+   "wrong_rate": {
+    "k": 15,
+    "n": 82,
+    "share": 0.183,
+    "spread_95": [
+     0.013,
+     0.609
+    ]
+   },
+   "missing_rate": {
+    "k": 0,
+    "n": 13,
+    "share": 0.0,
+    "spread_95": [
+     0.0,
+     0.0
+    ]
+   }
   },
   "darth_vader": {
    "cast": 171,
    "wrong": 19,
    "unsure": 8,
    "seen": 149,
-   "missing": 5
+   "missing": 5,
+   "wrong_rate": {
+    "k": 19,
+    "n": 171,
+    "share": 0.111,
+    "spread_95": [
+     0.06,
+     0.184
+    ]
+   },
+   "missing_rate": {
+    "k": 5,
+    "n": 149,
+    "share": 0.034,
+    "spread_95": [
+     0.009,
+     0.067
+    ]
+   }
   },
   "general_motti": {
    "cast": 19,
    "wrong": 9,
    "unsure": 0,
    "seen": 18,
-   "missing": 8
+   "missing": 8,
+   "wrong_rate": {
+    "k": 9,
+    "n": 19,
+    "share": 0.474,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   },
+   "missing_rate": {
+    "k": 8,
+    "n": 18,
+    "share": 0.444,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   }
   },
   "gold_five": {
    "cast": 0,
    "wrong": 0,
    "unsure": 0,
    "seen": 2,
-   "missing": 2
+   "missing": 2,
+   "wrong_rate": {
+    "k": 0,
+    "n": 0,
+    "share": null,
+    "spread_95": [
+     0.0,
+     0.0
+    ]
+   },
+   "missing_rate": {
+    "k": 2,
+    "n": 2,
+    "share": 1.0,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   }
   },
   "gold_leader": {
    "cast": 3,
    "wrong": 3,
    "unsure": 0,
    "seen": 10,
-   "missing": 10
+   "missing": 10,
+   "wrong_rate": {
+    "k": 3,
+    "n": 3,
+    "share": 1.0,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   },
+   "missing_rate": {
+    "k": 10,
+    "n": 10,
+    "share": 1.0,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   }
   },
   "grand_moff_tarkin": {
    "cast": 65,
    "wrong": 17,
    "unsure": 1,
    "seen": 54,
-   "missing": 7
+   "missing": 7,
+   "wrong_rate": {
+    "k": 17,
+    "n": 65,
+    "share": 0.262,
+    "spread_95": [
+     0.043,
+     0.585
+    ]
+   },
+   "missing_rate": {
+    "k": 7,
+    "n": 54,
+    "share": 0.13,
+    "spread_95": [
+     0.0,
+     0.423
+    ]
+   }
   },
   "han_solo": {
    "cast": 140,
    "wrong": 5,
    "unsure": 3,
    "seen": 285,
-   "missing": 153
+   "missing": 153,
+   "wrong_rate": {
+    "k": 5,
+    "n": 140,
+    "share": 0.036,
+    "spread_95": [
+     0.0,
+     0.096
+    ]
+   },
+   "missing_rate": {
+    "k": 153,
+    "n": 285,
+    "share": 0.537,
+    "spread_95": [
+     0.424,
+     0.638
+    ]
+   }
   },
   "luke_skywalker": {
    "cast": 565,
    "wrong": 56,
    "unsure": 15,
    "seen": 553,
-   "missing": 59
+   "missing": 59,
+   "wrong_rate": {
+    "k": 56,
+    "n": 565,
+    "share": 0.099,
+    "spread_95": [
+     0.044,
+     0.165
+    ]
+   },
+   "missing_rate": {
+    "k": 59,
+    "n": 553,
+    "share": 0.107,
+    "spread_95": [
+     0.064,
+     0.159
+    ]
+   }
   },
   "obi_wan_ben_kenobi": {
    "cast": 266,
    "wrong": 51,
    "unsure": 6,
    "seen": 226,
-   "missing": 17
+   "missing": 17,
+   "wrong_rate": {
+    "k": 51,
+    "n": 266,
+    "share": 0.192,
+    "spread_95": [
+     0.1,
+     0.317
+    ]
+   },
+   "missing_rate": {
+    "k": 17,
+    "n": 226,
+    "share": 0.075,
+    "spread_95": [
+     0.035,
+     0.124
+    ]
+   }
   },
   "princess_leia_organa": {
    "cast": 258,
    "wrong": 3,
    "unsure": 12,
    "seen": 257,
-   "missing": 14
+   "missing": 14,
+   "wrong_rate": {
+    "k": 3,
+    "n": 258,
+    "share": 0.012,
+    "spread_95": [
+     0.0,
+     0.026
+    ]
+   },
+   "missing_rate": {
+    "k": 14,
+    "n": 257,
+    "share": 0.054,
+    "spread_95": [
+     0.025,
+     0.086
+    ]
+   }
   },
   "r2_d2": {
    "cast": 274,
    "wrong": 8,
    "unsure": 7,
    "seen": 299,
-   "missing": 40
+   "missing": 40,
+   "wrong_rate": {
+    "k": 8,
+    "n": 274,
+    "share": 0.029,
+    "spread_95": [
+     0.008,
+     0.057
+    ]
+   },
+   "missing_rate": {
+    "k": 40,
+    "n": 299,
+    "share": 0.134,
+    "spread_95": [
+     0.056,
+     0.256
+    ]
+   }
   },
   "red_four": {
    "cast": 3,
    "wrong": 3,
    "unsure": 0,
    "seen": 1,
-   "missing": 1
+   "missing": 1,
+   "wrong_rate": {
+    "k": 3,
+    "n": 3,
+    "share": 1.0,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   },
+   "missing_rate": {
+    "k": 1,
+    "n": 1,
+    "share": 1.0,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   }
   },
   "red_leader": {
    "cast": 3,
    "wrong": 3,
    "unsure": 0,
    "seen": 8,
-   "missing": 8
+   "missing": 8,
+   "wrong_rate": {
+    "k": 3,
+    "n": 3,
+    "share": 1.0,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   },
+   "missing_rate": {
+    "k": 8,
+    "n": 8,
+    "share": 1.0,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   }
   },
   "red_six": {
    "cast": 3,
    "wrong": 0,
    "unsure": 0,
    "seen": 6,
-   "missing": 3
+   "missing": 3,
+   "wrong_rate": {
+    "k": 0,
+    "n": 3,
+    "share": 0.0,
+    "spread_95": [
+     0.0,
+     0.0
+    ]
+   },
+   "missing_rate": {
+    "k": 3,
+    "n": 6,
+    "share": 0.5,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   }
   },
   "red_three": {
    "cast": 6,
    "wrong": 1,
    "unsure": 1,
    "seen": 17,
-   "missing": 13
+   "missing": 13,
+   "wrong_rate": {
+    "k": 1,
+    "n": 6,
+    "share": 0.167,
+    "spread_95": [
+     0.0,
+     0.5
+    ]
+   },
+   "missing_rate": {
+    "k": 13,
+    "n": 17,
+    "share": 0.765,
+    "spread_95": [
+     0.565,
+     1.0
+    ]
+   }
   },
   "red_two": {
    "cast": 8,
    "wrong": 7,
    "unsure": 0,
    "seen": 15,
-   "missing": 14
+   "missing": 14,
+   "wrong_rate": {
+    "k": 7,
+    "n": 8,
+    "share": 0.875,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   },
+   "missing_rate": {
+    "k": 14,
+    "n": 15,
+    "share": 0.933,
+    "spread_95": [
+     0.667,
+     1.0
+    ]
+   }
   },
   "stormtrooper": {
    "cast": 243,
    "wrong": 56,
    "unsure": 14,
    "seen": 187,
-   "missing": 14
+   "missing": 14,
+   "wrong_rate": {
+    "k": 56,
+    "n": 243,
+    "share": 0.23,
+    "spread_95": [
+     0.118,
+     0.362
+    ]
+   },
+   "missing_rate": {
+    "k": 14,
+    "n": 187,
+    "share": 0.075,
+    "spread_95": [
+     0.039,
+     0.118
+    ]
+   }
   },
   "uncle_owen": {
    "cast": 106,
    "wrong": 72,
    "unsure": 0,
    "seen": 39,
-   "missing": 5
+   "missing": 5,
+   "wrong_rate": {
+    "k": 72,
+    "n": 106,
+    "share": 0.679,
+    "spread_95": [
+     0.4,
+     1.0
+    ]
+   },
+   "missing_rate": {
+    "k": 5,
+    "n": 39,
+    "share": 0.128,
+    "spread_95": [
+     0.0,
+     1.0
+    ]
+   }
   }
  },
  "stretches": {
