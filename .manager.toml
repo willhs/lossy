@@ -3,3 +3,7 @@
 # Run before a job lands. Needs only git and python3: no uv sync, keys or network.
 # The repo is public, so this stops footage and LAN addresses reaching main.
 check = "python3 tools/public_repo_check.py"
+
+# Every pod question goes through runpod_account, which never reads "unknown" as "gone".
+# Also git and python3 only.
+check = "python3 tools/runpod_door_check.py"

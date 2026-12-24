@@ -819,21 +819,24 @@ class RunPodSession:
         self.pod_start_time = time.time()
         print(f"  Pod created: {self.pod_id}")
 
-        # Wait for runtime
+        # Wait for runtime. An error or a pod the API does not show yet is not
+        # an answer: keep asking until the deadline.
         print("  Waiting for pod to start...")
         start = time.time()
+        runtime = None
+        verdict = None
         while time.time() - start < POD_READY_TIMEOUT:
-            status = runpod.get_pod(self.pod_id)
-            if status is None:
-                time.sleep(5)
-                continue
-            self._mark_seen(self.pod_id)
-            runtime = status.get("runtime")
-            if runtime is not None and runtime.get("ports"):
-                break
+            verdict = runpod_account.lookup(self.pod_id)
+            if verdict.info is not None:
+                self._mark_seen(self.pod_id)
+                runtime = verdict.info.get("runtime")
+                if runtime and runtime.get("ports"):
+                    break
             time.sleep(5)
         else:
-            print(f"  Error: Pod did not start within {POD_READY_TIMEOUT}s")
+            why = (f"; the account's last answer was unknown ({verdict.error})"
+                   if verdict and verdict.presence is Presence.UNKNOWN else "")
+            print(f"  Error: Pod did not start within {POD_READY_TIMEOUT}s{why}")
             self.terminate()
             # Retryable: a host that never comes up is the same class of
             # problem as one whose CUDA fails -- a fresh pod usually works.
@@ -842,9 +845,11 @@ class RunPodSession:
         self.base_url = f"https://{self.pod_id}-{COMFYUI_PORT}.proxy.runpod.net"
         print(f"  Pod ready: {self.base_url}")
 
-        # Get SSH info
-        pod_info = runpod.get_pod(self.pod_id)
-        runtime = (pod_info or {}).get("runtime")
+        # Get SSH info. If the account cannot answer this time, the ports the
+        # ready wait saw stand.
+        again = runpod_account.lookup(self.pod_id)
+        if again.presence is not Presence.UNKNOWN:
+            runtime = (again.info or {}).get("runtime")
         if not runtime:
             # The API can report "runtime": null on this second read even after the
             # ready loop saw one (research 0034: AttributeError crashed the run). A pod
@@ -860,43 +865,60 @@ class RunPodSession:
         self.wait_for_ssh()
 
     def reconnect(self) -> bool:
-        """Reconnect to an existing pod via state file. Returns True if successful."""
-        if not self.read_state():
+        """Reconnect to an existing pod via state file.
+
+        False (provision a new one) only when there is no state file or the
+        account says the pod is gone. An unknown or half answer keeps the pod:
+        renting a second one on a guess is worse, and a pod that really is dead
+        fails setup, which replaces it through the usual terminate-then-create.
+        """
+        if not os.path.exists(self.state_path):
             return False
+        if not os.environ.get("RUNPOD_API_KEY"):
+            # Before anything holds the pod: exit cleanup would otherwise drop the state file.
+            print(f"Error: RUNPOD_API_KEY not set in .env or environment; the pod in "
+                  f"{self.state_path} is left as it is.")
+            sys.exit(1)
+        if not self.read_state() or not self.pod_id:
+            return False
+        pod_id = self.pod_id
 
         self._register_cleanup()
-        print(f"  Reconnecting to pod {self.pod_id}...")
-
-        # Verify pod is still running
-        import runpod
-        runpod.api_key = os.environ.get("RUNPOD_API_KEY")
-        if not runpod.api_key:
-            print("Error: RUNPOD_API_KEY not set in .env or environment.")
-            sys.exit(1)
+        print(f"  Reconnecting to pod {pod_id}...")
 
         # The state file's pod is the one we are here to adopt: never reap it.
         try:
-            self.reconcile_journals(spare={self.pod_id} if self.pod_id else frozenset())
+            self.reconcile_journals(spare={pod_id})
         except UnsafeToAllocateError as e:
             # Adopting a pod rents nothing, so this need not stop us; create_pod
             # retries the reconcile (it stays pending) before it ever allocates.
             print(f"  Reconcile deferred: {e}")
 
-        try:
-            status = runpod.get_pod(self.pod_id)
-            runtime = status.get("runtime")
-            if runtime is None or not runtime.get("ports"):
-                print(f"  Pod {self.pod_id} is no longer running.")
-                self.remove_state()
-                return False
-        except Exception as e:
-            print(f"  Failed to check pod {self.pod_id}: {e}")
+        # On record before asking, so no answer (or none) can leave it unowned.
+        self._own(pod_id)
+
+        attempt = 1
+        while True:
+            verdict = runpod_account.lookup(pod_id)
+            serving = bool(((verdict.info or {}).get("runtime") or {}).get("ports"))
+            if verdict.gone or serving or attempt >= TERMINATE_ATTEMPTS:
+                break
+            time.sleep(TERMINATE_BACKOFF_S * attempt)
+            attempt += 1
+
+        if verdict.gone:
+            print(f"  Pod {pod_id} is no longer running.")
+            self._journal_write(self._journal.drop_pod, pod_id)
+            self.pod_id = self.base_url = self.ssh_host = self.ssh_port = None
             self.remove_state()
             return False
 
-        print(f"  Reconnected: {self.base_url}")
-        if self.pod_id:
-            self._own(self.pod_id)
+        if serving:
+            print(f"  Reconnected: {self.base_url}")
+        else:
+            why = verdict.error or "the account shows it without ports"
+            print(f"  Could not confirm pod {pod_id} is serving ({why}). Keeping it, "
+                  f"not renting another: {self.base_url}")
         # This pod was left alive with a deadline armed; clear it so it does
         # not terminate underneath the run that just picked it up.
         self.disarm_self_destruct()

@@ -280,6 +280,7 @@ class Ownership:
 
     ids: set[str] = field(default_factory=set)
     names: set[str] = field(default_factory=set)
+    unseen: set[str] = field(default_factory=set)   # ids whose "not found" proves nothing yet
 
 
 def read_ownership(directory: str) -> Ownership:
@@ -306,6 +307,8 @@ def read_ownership(directory: str) -> Ownership:
             raise JournalUnreadable(f"{path}: {e}") from e
         owned.ids |= set(snap.claims)
         owned.names |= snap.names
+        owned.unseen |= {pid for pid, c in snap.claims.items()
+                         if c.unseen_until is not None and time.time() < c.unseen_until}
     return owned
 
 

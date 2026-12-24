@@ -12,6 +12,7 @@ import time
 
 import manifest
 import pod_ssh
+import runpod_account
 from config import AUDIO_STRATEGIES, CONCURRENT_AUDIO_STRATEGIES, VIDEO_STRATEGIES, load_env
 
 STAGES = ["encode1", "encode2", "encode3", "decode", "audio", "speech", "stitch"]
@@ -143,6 +144,9 @@ def build_commands(args):
         commands["audio"] += ["--start-index", str(args.start_index)]
     if args.limit:
         commands["audio"] += ["--limit", str(args.limit)]
+    if getattr(args, "unsupervised", False):
+        commands["decode"].append("--unsupervised")
+        commands["audio"].append("--unsupervised")
 
     commands["speech"] = [
         sys.executable, "decode.py", args.output,
@@ -207,24 +211,38 @@ def run_pipeline(args):
 
         timings.append((stage, elapsed, "ok"))
 
-    # Clean up RunPod pod state file (pod is terminated by the last stage that uses it)
-    pod_state = os.path.join(args.output, "runpod_pod.json")
-    if os.path.exists(pod_state):
-        # Pod wasn't cleaned up — terminate it as safety net
-        try:
-            with open(pod_state) as f:
-                state = json.load(f)
-            import runpod
-            runpod.api_key = os.environ.get("RUNPOD_API_KEY")
-            if runpod.api_key and state.get("pod_id"):
-                runpod.terminate_pod(state["pod_id"])
-                print(f"  Safety net: terminated pod {state['pod_id']}")
-            os.remove(pod_state)
-        except Exception as e:
-            print(f"  Warning: Could not clean up pod: {e}")
-            print("  Check https://www.runpod.io/console/pods")
+    if not args.dry_run:
+        end_leftover_pod(args.output)
 
     print_summary(timings, args)
+
+
+def end_leftover_pod(output_dir: str) -> None:
+    """Safety net: a pod still in the state file after the last stage is terminated.
+
+    The file is removed only when the account confirms the pod is gone; on any
+    doubt (no key, API error, half-written file) it stays, and we say so.
+    """
+    pod_state = os.path.join(output_dir, "runpod_pod.json")
+    if not os.path.exists(pod_state):
+        return
+    check = "Check https://www.runpod.io/console/pods"
+    try:
+        with open(pod_state) as f:
+            pod_id = str(json.load(f)["pod_id"])
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"  Warning: cannot read the pod id in {pod_state} ({e!r}); file kept. {check}")
+        return
+    verdict = runpod_account.terminate(pod_id)
+    if not verdict.gone:
+        print(f"  Warning: pod {pod_id} is not confirmed terminated ({verdict.error}); it may "
+              f"still be billing. Kept in {pod_state}. {check}")
+        return
+    print(f"  Safety net: pod {pod_id} is gone.")
+    try:
+        os.remove(pod_state)
+    except OSError as e:
+        print(f"  Warning: could not remove {pod_state} ({e})")
 
 
 def aggregate_costs(output_dir, strategy, audio_strategy, timings):
@@ -376,6 +394,9 @@ def main():
                         help="Stages to skip (e.g., --skip encode1 encode2)")
     parser.add_argument("--dry-run", action="store_true",
                         help="Print commands without executing")
+    parser.add_argument("--unsupervised", action="store_true",
+                        help="Let decode.py render a long RunPod job with no spend cap. Otherwise "
+                             "run this whole command under tools/capped_run.py.")
 
     args = parser.parse_args()
     # Stages write straight to the terminal; keep our headers in order with them in a log.

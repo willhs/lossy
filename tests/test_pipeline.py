@@ -21,6 +21,7 @@ def base_args():
         limit=None,
         skip=None,
         dry_run=False,
+        unsupervised=False,
     )
 
 

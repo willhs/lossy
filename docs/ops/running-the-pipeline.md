@@ -62,6 +62,10 @@ uv run python voice_casting.py output/film --sample
 # Decode (generate clips)
 uv run python decode.py output/film --strategy fal-seedance
 
+# A RunPod decode of more than 20 clips needs the spend cap (or --unsupervised)
+uv run python tools/capped_run.py --cap 5 --output-dir output/film -- \
+    uv run python decode.py output/film --strategy runpod-ltx25
+
 # Stitch (combine clips into final video)
 uv run python decode.py output/film --strategy fal-seedance --stitch
 ```

@@ -20,6 +20,7 @@ from ingredients import SheetPanel  # noqa: E402
 from keyframes import KeyframeSetupError, load_costumes  # noqa: E402
 from runpod_pod import GatedModelError, check_gated_access  # noqa: E402
 
+import config  # noqa: E402
 from config import (  # noqa: E402 -- re-export for backwards compat
     DECODE_AUDIO_STRATEGIES,
     EXIT_ONLY_EXHAUSTED_SHOTS,
@@ -776,6 +777,49 @@ from stitch import stitch_clips  # noqa: E402,F811 -- re-export for backwards co
 # ---------------------------------------------------------------------------
 
 
+# ---------------------------------------------------------------------------
+# No long RunPod render without a supervisor
+# ---------------------------------------------------------------------------
+
+
+def require_supervisor(args, clips: int) -> None:
+    """Exit, before anything is rented, if a long RunPod render has nobody capping its spend."""
+    if (clips <= config.UNSUPERVISED_MAX_CLIPS or args.unsupervised
+            or os.environ.get(config.SUPERVISED_ENV)):
+        return
+    sys.exit(
+        f"Error: {clips} clips to render on RunPod with no supervisor, and decode.py has no "
+        f"spend limit of its own (over {config.UNSUPERVISED_MAX_CLIPS} clips needs one). "
+        f"Nothing was rented. Run it under the spend cap:\n"
+        f"  uv run python tools/capped_run.py --cap <USD> --output-dir {args.output_dir} -- "
+        f"uv run python decode.py {args.output_dir} ...\n"
+        f"or pass --unsupervised to run it without one.")
+
+
+def _completed(progress_path: str) -> set:
+    """What a progress file says is done; empty when there is none yet."""
+    if not os.path.exists(progress_path):
+        return set()
+    with open(progress_path) as f:
+        return set(json.load(f).get("completed", []))
+
+
+def _video_clips_left(args, strategy_cls) -> int:
+    prompts, _ = _load_scoped_shots(args)
+    done = _completed(manifest.decode_progress_path(args.output_dir, strategy_cls.name))
+    probe = object.__new__(strategy_cls)   # the splitting rule is the class's; __init__ is skipped
+    return sum(probe.expected_part_count(p["duration_s"]) for p in prompts if p["index"] not in done)
+
+
+def _audio_clips_left(args, strategy_name: str) -> int:
+    """Shots still to generate: at least this many clips (a long shot is several)."""
+    prompts, _ = _load_scoped_shots(args)
+    done = _completed(manifest.audio_progress_path(args.output_dir, strategy_name))
+    field = "music" if "musicgen" in strategy_name else "sound"
+    return sum(1 for p in prompts if p["index"] not in done
+               and isinstance(p.get("description"), dict) and p["description"].get(field))
+
+
 def main():
     parser = argparse.ArgumentParser(description="lossy decoder: prompts -> video")
     parser.add_argument("output_dir", help="Output directory containing shots.json")
@@ -893,9 +937,16 @@ def main():
                              "only; one more klein image each. Not combinable with the keyframe anchors "
                              "or ingredients. Not recommended: on SW4 it damaged 8 of 14 keyframe shots "
                              "(research 0042).")
+    parser.add_argument("--unsupervised", action="store_true",
+                        help=f"Render more than {config.UNSUPERVISED_MAX_CLIPS} clips on RunPod "
+                             "without tools/capped_run.py, so with no spend limit.")
     args = parser.parse_args()
 
     load_env()
+
+    if args.dry_run and (args.audio or args.speech):
+        sys.exit("--dry-run covers video decodes only; with --audio or --speech it would "
+                 "start a real, paid run.")
 
     if args.stitch:
         stitch_clips(args)
@@ -910,6 +961,8 @@ def main():
         audio_name = args.audio_strategy or "elevenlabs"
         if audio_name not in audio_strategies:
             sys.exit(f"--audio-strategy {audio_name} is stitch-only: it reuses the clips' own audio.")
+        if audio_name.startswith("runpod-"):
+            require_supervisor(args, _audio_clips_left(args, audio_name))
         audio_strategy = audio_strategies[audio_name]()
         outcome = run_audio(args, audio_strategy)
         if outcome.exit_code:
@@ -961,6 +1014,8 @@ def main():
                 sys.exit("--dry-run needs --ab-manifest or an LTX strategy "
                          "(it would otherwise start a real decode).")
             return
+        if args.strategy.startswith("runpod-"):
+            require_supervisor(args, _video_clips_left(args, VIDEO_STRATEGIES[args.strategy].cls))
         strategy = strategies[args.strategy]()
         try:
             outcome = run_decode(args, strategy)
@@ -1129,6 +1184,8 @@ def _run_ab(args, strategies: dict):
     if args.dry_run:
         dry_run_ab(strategy_cls, jobs)
         return
+    done = _completed(manifest.ab_progress_path(args.output_dir, strategy_cls.name))
+    require_supervisor(args, sum(1 for job in jobs if ab_job_key(job) not in done))
     try:   # a gate failure is raised before any pod exists (strategy init) or ends the pod it hit
         run_ab_manifest(args, strategies[args.strategy](), jobs)
     except GatedModelError as e:

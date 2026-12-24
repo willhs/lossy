@@ -71,6 +71,13 @@ uv run python pipeline.py media/film.mp4 -o output/film --strategy fal-seedance 
 uv run python pipeline.py media/film.mp4 -o output/film --strategy runpod-wan --audio-strategy runpod-mmaudio
 ```
 
+A RunPod render of more than 20 clips needs a spend cap: run the command under it, or pass `--unsupervised` to render with no limit.
+
+```bash
+uv run python tools/capped_run.py --cap 10 --output-dir output/film -- \
+    uv run python pipeline.py media/film.mp4 -o output/film --strategy runpod-wan
+```
+
 `media/film.mp4` is your own video (see [Setup](#setup) first). Before the first stage the pipeline checks that the keys and tools this run needs are there, and stops with what is missing and roughly what it costs.
 
 Options:

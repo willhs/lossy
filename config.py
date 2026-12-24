@@ -145,6 +145,13 @@ CONCURRENT_AUDIO_STRATEGIES = frozenset(
 # still means "stopped early with untried shots left, resume me".
 EXIT_ONLY_EXHAUSTED_SHOTS = 7
 
+# decode.py has no spend limit, so it refuses a RunPod render of more than
+# UNSUPERVISED_MAX_CLIPS clips unless tools/capped_run.py started it (it sets
+# SUPERVISED_ENV for the command it runs) or --unsupervised is given. 20 clips is
+# about half an hour of pod time, under $1: enough for a smoke test.
+SUPERVISED_ENV = "LOSSY_CAPPED_RUN"
+UNSUPERVISED_MAX_CLIPS = 20
+
 AUDIO_STRATEGIES = ["elevenlabs", "mmaudio", "runpod-mmaudio"]
 MUSIC_STRATEGIES = ["musicgen", "runpod-musicgen"]
 DECODE_AUDIO_STRATEGIES = AUDIO_STRATEGIES + MUSIC_STRATEGIES

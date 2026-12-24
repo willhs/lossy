@@ -1,7 +1,8 @@
 """Run a lossy command under a hard RunPod spend cap, with retries and a pod sweep.
 
 decode.py has no spend limit and exits (rather than re-provisioning) when a pod
-dies, so an unattended run needs a supervisor. This one:
+dies, so an unattended run needs a supervisor (decode.py refuses a long RunPod
+render without one; the command run from here is marked as supervised). This one:
 
   * reads the RunPod balance before starting and treats `baseline - balance` as
     spend (ground truth, includes setup and idle time);
@@ -200,6 +201,9 @@ class AccountScope:
     def claimed(self) -> list[str]:
         return []   # ownership here is "whatever the listing shows"; no id outlives it
 
+    def unseen(self) -> set[str]:
+        return set()
+
 
 class JournalScope:
     """A pod is ours iff a journal in the run's output dir claims its id or its name."""
@@ -217,6 +221,10 @@ class JournalScope:
     def claimed(self) -> list[str]:
         """Pod ids a journal claims, whether or not the listing shows them (it lags)."""
         return sorted(pod_journal.read_ownership(self.journal_dir).ids)
+
+    def unseen(self) -> set[str]:
+        """Claimed pods too new for the API's "not found" to mean gone (ADR 0010)."""
+        return pod_journal.read_ownership(self.journal_dir).unseen
 
 
 SWEEP_ATTEMPTS = 5
@@ -236,12 +244,17 @@ def _unconfirmed(scope, pods: list[Pod]) -> list[str]:
 
     The listing says who is up; it does not say who is down, because it lags:
     a claimed pod the listing omits is asked for by id, and only a GONE answer
-    clears it. UNKNOWN keeps it, so an unreachable API never reads as clean.
+    clears it. UNKNOWN keeps it, so an unreachable API never reads as clean, and
+    so does "not found" for a pod the API has never shown anyone.
     """
     listed = {p.id for p in pods}
     pending = scope.owned(pods)
+    unseen = scope.unseen()
     for pid in scope.claimed():
-        if pid not in listed and account.lookup(pid).presence is not Presence.GONE:
+        if pid in listed:
+            continue
+        verdict = account.lookup(pid)
+        if verdict.presence is not Presence.GONE or (verdict.absent and pid in unseen):
             pending.append(pid)
     return pending
 
@@ -580,7 +593,8 @@ def main() -> int:
                     code = 0
             else:
                 print(f"[capped_run] attempt {attempt}: {' '.join(cmd)}", flush=True)
-                child = run.launch(lambda: subprocess.Popen(cmd, start_new_session=True))
+                child = run.launch(lambda: subprocess.Popen(
+                    cmd, start_new_session=True, env={**os.environ, config.SUPERVISED_ENV: "1"}))
                 code = child.wait() if child else 1
             if run.reason:
                 rc = run.rc

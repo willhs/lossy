@@ -36,7 +36,10 @@ def repo(tmp_path):
 
 def _run_declared_check(root) -> tuple[int, str]:
     """Run the `check` command from .manager.toml, as Manager does, in `root`."""
-    command = shlex.split(tomllib.loads((REPO / ".manager.toml").read_text())["check"])
+    # Manager takes `check` once per command, which strict TOML does not: read line by line.
+    declared = [tomllib.loads(line)["check"] for line in (REPO / ".manager.toml").read_text().splitlines()
+                if line.startswith("check")]
+    command = shlex.split(next(c for c in declared if "public_repo_check" in c))
     done = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)
     return done.returncode, done.stdout + done.stderr
 

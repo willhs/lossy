@@ -38,8 +38,8 @@ runs no tests for lossy; a job's "tests pass" is the agent's own report. By the 
 | 1 | XS | Declare the test gate in `.manager.toml` |
 | 2 | XS | Tests get no keys and no network |
 | 3 | XS | `capped_run` remembers its baseline across relaunches |
-| 4 | S | Every pod question goes through `runpod_account` (fixes the pod bugs) |
-| 5 | S | `decode.py` refuses a long RunPod render with no supervisor |
+| 4 | S | **Done 24 Dec.** Every pod question goes through `runpod_account` (fixes the pod bugs) |
+| 5 | S | **Done 24 Dec.** `decode.py` refuses a long RunPod render with no supervisor |
 
 ## Since the audit (23 Dec)
 
@@ -52,8 +52,19 @@ The tables below are as audited; these have changed:
 | Stage 4 after costumes (not in the tables) | Guarded: `stage4` refuses without `costumes.json` |
 | Gemini spend (part of R10) | Already covered by one spending gate (commit `b8d05cd`); fal and Replicate video still have no cap |
 
-Still open and able to cost money: R5 (`pipeline.py --dry-run` can terminate a live pod), R6, R9.
-Tests still do not run by themselves (conversion #1): only the public-repo check does.
+### 24 Dec: conversions #4 and #5 are done
+
+| Rule | Now |
+|---|---|
+| R5 (a dry run has no side effects) | Guarded: `pipeline.py`'s safety net does nothing on a dry run, terminates through `runpod_account`, and keeps the state file unless the pod is confirmed gone. `decode.py` refuses `--dry-run` with `--audio` or `--speech`, which used to start a real run |
+| R6 (unknown is never gone) | Guarded: `reconnect` and the create path ask through `runpod_account`; an error or half answer keeps the pod. Two more cases found and fixed: a listing answer with no list read as an empty account, and `capped_run`'s sweep read "not found" for a just-created pod as gone |
+| R7, R8 (one door, one creator) | Guarded: `tools/runpod_door_check.py`, run by Manager (`check` in `.manager.toml`) |
+| R9 (no long render unsupervised) | Guarded: `decode.py` refuses a RunPod render over 20 clips unless `capped_run` started it or `--unsupervised` is given; dry runs are exempt. The SW4 launch block passes: it runs `decode.py` under `capped_run`. Other tools that rent pods (`tools/gen_segments.py`, `tools/model_pilot/`) are not gated |
+
+The three `R` reproductions in `plant_violations.py` now fail. Tests:
+`tests/test_pod_door.py`, `tests/test_supervisor_gate.py`.
+
+Tests still do not run by themselves (conversion #1): only the public-repo and door checks do.
 
 ## How to read the tables
 
@@ -199,13 +210,13 @@ that deletes the `.env.tpl` names and refuses non-loopback sockets; move `config
 `--output-dir` on first start, reuse it, print which it used; `--baseline` overrides (needed
 after a top-up). Done when a relaunch test shows the cap still counting from the first start.
 
-**4. S: One door to the RunPod account** (R5, R6, R7, R8). `pipeline.py` safety net: nothing on
+**4. S: One door to the RunPod account** (R5, R6, R7, R8). **Done 24 Dec.** `pipeline.py` safety net: nothing on
 dry run, terminate through `runpod_account`, keep the state file unless GONE. `reconnect`: use
 `lookup`, keep the pod on UNKNOWN. Add the source-scan test. The dry-run fix alone is XS. Done
 when the three `R` tests in `plant_violations.py` fail and the planted `get_pods` call is
 caught.
 
-**5. S: `decode.py` needs a supervisor for long RunPod renders** (R9). Refuse over N clips unless
+**5. S: `decode.py` needs a supervisor for long RunPod renders** (R9). **Done 24 Dec.** Refuse over N clips unless
 `capped_run` set its marker or `--unsupervised` is given; dry runs exempt. Done when
 `pipeline.py` on a long film stops before renting.
 

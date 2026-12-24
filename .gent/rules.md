@@ -28,11 +28,11 @@ One line each; flags, measurements and research pointers are in `docs/design/key
 - `faces.py` -- the one place "which face in this frame is this character" is decided; `tools/face_swap.py` is its post-pass
 - `prompt_format.py` -- prompt formatting (CAMERA_TERMS, model variants)
 - `runpod_pod.py` -- shared RunPod pod lifecycle (`RunPodSession`). Invariant: every path that abandons a pod terminates it; a timed-out ComfyUI job is cancelled; `_owned_pod_ids` is append-only. Every RunPod strategy builds on it
-- `pod_ssh.py`, `runpod_account.py`, `pod_journal.py` -- pod ssh keys, the RunPod account queries (only place that asks), the pod ownership journal (ADR 0010)
+- `pod_ssh.py`, `runpod_account.py`, `pod_journal.py` -- pod ssh keys, the RunPod account queries (only place that asks; `tools/runpod_door_check.py` enforces it; unknown is never "gone"), the pod ownership journal (ADR 0010)
 - `manifest.py` -- on-disk filename conventions, `shots.json` v2 schema, encode fingerprints
 - `pass_progress.py` -- resume state for generation passes (`PassProgress`, `FailureStop`)
 - `config.py` -- `.env` loading, Gemini model ids, strategy registries. `LOSSY_GEMINI_BACKEND=vertex` routes encode calls through Vertex AI (default `aistudio`). Build Gemini clients only with `config.gemini_client` (the spend cap wraps it)
-- `tools/capped_run.py` -- supervisor with a hard spend cap and pod sweep; use it for any long `decode.py` run (`--output-dir <decode output dir>`, which also keeps the cap across relaunches)
+- `tools/capped_run.py` -- supervisor with a hard spend cap and pod sweep; use it for any long `decode.py` run (`--output-dir <decode output dir>`, which also keeps the cap across relaunches); `decode.py` refuses a RunPod render over 20 clips without it or `--unsupervised`
 - `tools/` -- `pgs_to_srt.py` (bitmap subtitles to SRT), `fidelity.py`, `cast_check.py`, `speaker_score.py`, `seam_ratio.py`, `serve.py`
 - `stitch.py` (FFmpeg stitching), `eval.py` (evaluation CLI), `pipeline.py` (orchestrator)
 

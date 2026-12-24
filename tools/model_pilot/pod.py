@@ -30,6 +30,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 import config  # noqa: E402
+import runpod_account  # noqa: E402
 import runpod_pod  # noqa: E402
 
 PILOT_START_BALANCE = 17.6500742468  # read 2026-11-07 before any pilot spend
@@ -40,18 +41,9 @@ TTL_MIN = 45      # self-destruct armed after every command
 LEDGER = os.path.join(os.path.dirname(__file__), "..", "..", "..", "evidence", "spend_ledger.jsonl")
 
 
-def _runpod():
-    import runpod
-    config.load_env()
-    runpod.api_key = os.environ["RUNPOD_API_KEY"]
-    return runpod
-
-
 def balance() -> float:
-    from runpod.api.graphql import run_graphql_query
-    _runpod()
-    r = run_graphql_query("query { myself { clientBalance currentSpendPerHr } }")
-    return float(r["data"]["myself"]["clientBalance"])
+    config.load_env()
+    return runpod_account.balance()
 
 
 def spent() -> float:
@@ -128,15 +120,18 @@ def cmd_spend(a):
 
 
 def cmd_down(a):
-    rp = _runpod()
     s = session(a.dir)
     if s.read_state() and s.pod_id:
         s._owned_pod_ids.add(s.pod_id)
         s.terminate()
         s.remove_state()
     s.sweep_stray_pods()
-    pods = rp.get_pods()
-    log("pod_down", remaining_pods=[(p["id"], p["name"]) for p in pods], spent=round(spent(), 4))
+    try:
+        pods = runpod_account.list_pods()
+    except Exception as e:
+        sys.exit(f"WARNING: could not list pods ({e}): whether any are left is UNKNOWN. "
+                 f"Check https://www.runpod.io/console/pods")
+    log("pod_down", remaining_pods=[(p.id, p.name) for p in pods], spent=round(spent(), 4))
     if pods:
         sys.exit(f"WARNING: {len(pods)} pod(s) still exist")
 

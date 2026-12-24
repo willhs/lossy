@@ -2909,7 +2909,8 @@ def test_resume_adopting_clip_on_disk_clears_stale_failure(tmp_path, monkeypatch
 def test_main_exit_status_follows_run_decode(monkeypatch, tmp_path, incomplete, stopped_early, code):
     import decode
     monkeypatch.setattr(decode, "run_decode", lambda a, s: decode.DecodeOutcome(incomplete, stopped_early))
-    monkeypatch.setattr(decode, "RunPodWanStrategy", lambda **kw: MagicMock())
+    monkeypatch.setattr(decode, "RunPodWanStrategy", MagicMock(name="runpod-wan"))
+    monkeypatch.setattr(decode.manifest, "load_shots", lambda _: ([], []))   # nothing long to supervise
     monkeypatch.setattr("sys.argv", ["decode.py", str(tmp_path), "--strategy", "runpod-wan"])
     if code is None:
         decode.main()

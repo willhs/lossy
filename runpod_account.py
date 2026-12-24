@@ -10,11 +10,13 @@ only the session encoded ADR 0010's evidence rules; the supervisor's
 The data shape is three states, `Presence`:
 
     GONE     the account gave evidence the pod does not run: a terminate that
-             succeeded, an API "not found" (or an empty answer for the id),
+             succeeded, an API "not found" (or a null answer for the id),
              or desiredStatus EXITED
     RUNNING  the account shows the pod and it is not EXITED
-    UNKNOWN  no evidence either way: a timeout, a 5xx, a failed listing, no
-             API key. Never read as GONE; callers keep their claim
+    UNKNOWN  no evidence either way: a timeout, a 5xx, a half answer, a failed
+             listing, no API key. Never read as GONE; callers keep their record
+
+tools/runpod_door_check.py fails any other file that talks to RunPod itself.
 
 Absence from the pod LISTING is not evidence (it lags): `list_pods` returns
 what the account shows and callers ask `lookup` for the pod by id before
@@ -111,8 +113,11 @@ def _sdk():
 
 def list_pods() -> list[AccountPod]:
     """Every pod the account shows. Raises if it cannot say (that is UNKNOWN, not empty)."""
+    pods = _sdk().get_pods()
+    if pods is None:   # an answer with the list missing is not an empty account
+        raise RuntimeError("RunPod answered without a pod list")
     return [AccountPod(str(p["id"]), p.get("name") or "", p.get("desiredStatus") or "RUNNING")
-            for p in (_sdk().get_pods() or []) if p.get("id")]
+            for p in pods if p.get("id")]
 
 
 def lookup(pod_id: str) -> Verdict:
@@ -123,8 +128,10 @@ def lookup(pod_id: str) -> Verdict:
         if is_not_found(e):
             return Verdict(Presence.GONE, e, absent=True)
         return Verdict(Presence.UNKNOWN, e)
-    if not info:
+    if info is None:
         return Verdict(Presence.GONE, absent=True)
+    if not isinstance(info, dict) or not info:   # a half answer says nothing either way
+        return Verdict(Presence.UNKNOWN, RuntimeError(f"RunPod answered {info!r} for pod {pod_id}"))
     if info.get("desiredStatus") == "EXITED":
         return Verdict(Presence.GONE, info=info)
     return Verdict(Presence.RUNNING, info=info)
