@@ -4,6 +4,7 @@
     uv run python $T plan  ENCODE_DIR                          # the shots, no call
     uv run python $T ask   ENCODE_DIR ARM RUN [--batch 1240]   # ARM one_call | two_call; resumes
     uv run python $T score ENCODE_DIR                          # answers/ -> scores.json, no call
+    ... run_encode.py ... -- $T ask ENCODE_DIR ARM RUN --model gemini   # PAID: the README's last section
 
 `ask` runs encode.py's own cast code with a stand-in Gemini client that passes each request to
 `claude -p` on the subscription, so what is tested is the code that would run. ENCODE_DIR is only
@@ -28,6 +29,7 @@ R61 = os.path.join(RESEARCH, "0061-sw4-v10-full-cast-check")
 sys.path[:0] = [ROOT, R61]
 import analyse  # noqa: E402
 import cast_match  # noqa: E402
+import config  # noqa: E402
 import encode  # noqa: E402
 import manifest  # noqa: E402
 from tools import cast_check  # noqa: E402
@@ -35,6 +37,7 @@ from tools import cast_check  # noqa: E402
 RAW = os.path.join(ROOT, "..", "evidence", "raw")
 ARMS = {"one_call": encode._cast_batch, "two_call": encode._cast_batch_describe_first}
 RUNS = ("run1", "run2")
+MODELS = ("claude", "gemini")
 WORST_SHOTS, CLEAN_BATCHES, SEED = 100, 3, 63
 MAIN = analyse.MAIN
 read = analyse.read
@@ -112,17 +115,27 @@ class ClaudeClient:
         return SimpleNamespace(text=text[text.find("{"):text.rfind("}") + 1], usage_metadata=None)
 
 
-def ask(enc, d, arm, run, workers, only):
+def answers_path(model, arm, run):
+    return os.path.join(HERE, "answers", f"{'' if model == 'claude' else model + '_'}{arm}_{run}.json")
+
+
+def ask(enc, d, model, arm, run, workers, only):
+    """Every trial batch through encode.py's cast code. `gemini` spends money: run it only under
+    0050's run_encode.py, whose capped client replaces config.gemini_client."""
     from google.genai import types
-    out = os.path.join(HERE, "answers", f"{arm}_{run}.json")
+    gemini = config.gemini_client() if model == "gemini" else None
+    if gemini is not None and not hasattr(gemini.models, "ledger"):
+        raise SystemExit("--model gemini runs only under run_encode.py, which holds the spend cap")
+    out = answers_path(model, arm, run)
     batches = plan(d)["batches"]
     if only is not None:
         batches = [b for b in d.batches if b[0] == only]
         assert not set(batches[0]) & {s for b in plan(d)["batches"] for s in b}, "a smoke test must be off the trial"
-        out = os.path.join(RAW, f"smoke_{arm}_{only}.json")
+        out = os.path.join(RAW, f"smoke_{model}_{arm}_{only}.json")
     os.makedirs(RAW, exist_ok=True)
     scenes = {s["index"]: s for s in read(os.path.join(enc, "manifest.json"))["scenes"]}
-    log = {"arm": arm, "run": run, "model": cast_check.MODEL, "effort": cast_check.EFFORT,
+    log = {"arm": arm, "run": run,
+           **({"model": encode.ENCODE_MODEL} if gemini else {"model": cast_check.MODEL, "effort": cast_check.EFFORT}),
            "prompt": cast_match.VERSION if arm == "two_call" else encode.CAST_PROMPT_VERSION,
            "registry": encode.cast_registry_key(d.chars), "calls": [], "batches": [], "cast": {}}
     if os.path.exists(out) and only is None:
@@ -130,10 +143,10 @@ def ask(enc, d, arm, run, workers, only):
     done = {b["asked"][0] for b in log["batches"]}
 
     def one(batch):
-        client = ClaudeClient()
+        client = gemini or ClaudeClient()
         got, text, _ = encode._cast_batch_with_retry(
             client, types, d.chars, enc, scenes, batch, encode.CAST_FRAMES_PER_SHOT, ask=ARMS[arm])
-        return got, text, client.calls
+        return got, text, getattr(client, "calls", [])   # the ledger holds gemini's
 
     pool = ThreadPoolExecutor(workers)
     futures = {pool.submit(one, b): b for b in batches if b[0] not in done}
@@ -152,7 +165,8 @@ def ask(enc, d, arm, run, workers, only):
             print(f"{arm} {run}: batch {batch[0]}, {len(got)}/{len(batch)} shots, {len(calls)} calls", flush=True)
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
-    print(f"list price of the calls: ${sum(c['usage'].get('costUSD', 0) for c in log['calls']):.2f}")
+    if not gemini:
+        print(f"list price of the calls: ${sum(c['usage'].get('costUSD', 0) for c in log['calls']):.2f}")
 
 
 # -- scoring ------------------------------------------------------------------------------------
@@ -193,7 +207,7 @@ def copied(batches, chars):
     return [sum(analyse.words(p["looks"]) <= text[p["id"]] for p in people), len(people)]
 
 
-def score(enc, d):
+def score(enc, d, model):
     sets = plan(d)
     batches = sets.pop("batches")
     sets["all_right_in_v10"] = sets["neighbours"] + sets["clean"]
@@ -203,15 +217,22 @@ def score(enc, d):
     for f in analyse.flag_list(d.v10, d.answers):
         if f[2] in MAIN and d.verdicts.get("{} {} {}".format(*f)) == "real":
             cause.setdefault(f[0], analyse.cause(f, d.v10, d.answers, d.log, people))
-    casts, logs = {("v10", "gemini"): d.v10}, {}
+    # A refused shot keeps stage 3's cast, as in the step.
+    stage3 = cast_check.film_cast(enc, d.chars["characters"])
+    casts, logs = {("v10", "as_shipped"): d.v10}, {}
     for arm in ARMS:
         for run in RUNS:
-            path = os.path.join(HERE, "answers", f"{arm}_{run}.json")
+            path = answers_path(model, arm, run)
             if os.path.exists(path):
                 logs[arm, run] = read(path)
-                casts[arm, run] = {int(s): n for s, n in logs[arm, run]["cast"].items()}
+                casts[arm, run] = stage3 | {int(s): n for s, n in logs[arm, run]["cast"].items()}
     out = {"sets": {k: len(v) for k, v in sets.items()}, "batches": [[b[0], len(b)] for b in batches],
            "arms": {}, "paired": {}, "same_arm_twice": {}}
+    v10_people = [{"asked": b["asked"], "people": [p for r in analyse.replies(b["raw"]) for p in r.get("people", [])]}
+                  for b in d.log["batches"]]
+    out["v10_looks_copied_from_the_entry"] = {   # not in the rules: added after the arms were scored
+        "these_batches": copied([b for b in v10_people if b["asked"] in batches], d.chars),
+        "film": copied(v10_people, d.chars)}
     bad = {}
     for (arm, run), cast in casts.items():
         row = out["arms"][f"{arm}_{run}"] = {}
@@ -255,7 +276,7 @@ def score(enc, d):
             a, b = (casts[arm, r] for r in RUNS)
             shots = [s for x in batches for s in x]
             out["same_arm_twice"][arm] = [sum(set(a.get(s, ())) == set(b.get(s, ())) for s in shots), len(shots)]
-    with open(os.path.join(HERE, "scores.json"), "w") as f:
+    with open(os.path.join(HERE, "scores.json" if model == "claude" else f"scores_{model}.json"), "w") as f:
         json.dump(out, f, indent=1)
         f.write("\n")
     print(json.dumps(out, indent=1))
@@ -269,14 +290,15 @@ def main():
     ap.add_argument("run", nargs="?", choices=RUNS)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--batch", type=int, help="format test on v10's batch starting here (not a trial batch)")
+    ap.add_argument("--model", choices=MODELS, default="claude")
     a = ap.parse_args()
     d = setup(a.encode_dir)
     if a.step == "plan":
         print(json.dumps(plan(d)))
     elif a.step == "ask":
-        ask(a.encode_dir, d, a.arm, a.run, a.workers, a.batch)
+        ask(a.encode_dir, d, a.model, a.arm, a.run, a.workers, a.batch)
     else:
-        score(a.encode_dir, d)
+        score(a.encode_dir, d, a.model)
 
 
 if __name__ == "__main__":

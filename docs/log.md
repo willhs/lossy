@@ -113,3 +113,6 @@ All 2,070 shots through `tools/cast_check.py` ($0). 369 shots have a confirmed m
 
 ## [2026-12-23] research | 0062 how few words can a scene lose (task `ed1133b3`)
 22 scenes from four finished encodes, squeezed three ways and read by fresh Claude sessions ($0, 289 calls). Without names or dialogue, scene recognition falls from 77% at 1,300 words to 50% at 127, 36% at 66 and 23% on one line. Telling the reader the title lifts 66 words to 86%, so the film is lost before the scene. Rewriting across shots keeps 77% of visible events at 5%, cutting by rule keeps 8%. `research/0062-how-few-words/README.md`.
+
+## [2026-12-24] research | 0063 describe-first cast step, tried free on Claude (task `dd70b4e4`)
+`encode.py cast --describe-first` (off by default) describes people without the registry, then matches them. On v10's 101 worst shots Claude made 0 main-character errors with today's one call and 2 to 3 with two, so the trial had no room to show a benefit. Gemini copied the registry's words for 74 of the 76 people it named there, Claude for 9 of 62. The paid trial (`1492a5fc`, about $0.90) needs both arms on Gemini. `research/0063-describe-first-cast-trial/README.md`.

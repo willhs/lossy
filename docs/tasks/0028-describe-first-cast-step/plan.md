@@ -58,26 +58,26 @@ The match call gets text only. Frames would let it look again with the registry 
 
 ## Phase 1: the step
 
-- [ ] Create `cast_match.py`: `DESCRIBE_PROMPT`, `MATCH_PROMPT`, `VERSION`, `parse_described`, `match_request`, `join`
-- [ ] `encode.py`: shared `_cast_call`, `_cast_shot_parts`, `_cast_retrying`; new `_cast_batch_describe_first`; `--describe-first`; resume key uses `cast_match.VERSION`
-- [ ] Create `tests/test_cast_describe_first.py` (fake model) and add the cap test to `tests/test_spending_gate.py`
-- [ ] Run: `uv run python -m pytest -q tests/test_cast_describe_first.py tests/test_cast_pass.py tests/test_encode_stages.py tests/test_spending_gate.py` passes
-- [ ] Commit
+- [x] Create `cast_match.py`: `DESCRIBE_PROMPT`, `MATCH_PROMPT`, `VERSION`, `parse_described`, `match_request`, `join`
+- [x] `encode.py`: shared `_cast_call`, `_cast_shot_parts`, `_cast_retrying`; new `_cast_batch_describe_first`; `--describe-first`; resume key uses `cast_match.VERSION`
+- [x] Create `tests/test_cast_describe_first.py` (fake model) and add the cap test to `tests/test_spending_gate.py`
+- [x] Run: `uv run python -m pytest -q tests/test_cast_describe_first.py tests/test_cast_pass.py tests/test_encode_stages.py tests/test_spending_gate.py` passes
+- [x] Commit
 
 ## Phase 2: the trial's rules
 
-- [ ] Create `docs/research/0063-describe-first-cast-trial/trial.py` (`plan`, `ask`, `score`)
-- [ ] Smoke-test the format on a batch outside the trial
-- [ ] Write the rules in the note and commit, before any trial answer
+- [x] Create `docs/research/0063-describe-first-cast-trial/trial.py` (`plan`, `ask`, `score`)
+- [x] Smoke-test the format on a batch outside the trial
+- [x] Write the rules in the note and commit, before any trial answer
 
 ## Phase 3: ask and score
 
-- [ ] `trial.py ask` for both arms, then the repeat of each
-- [ ] `trial.py score` writes `scores.json`
-- [ ] Check a sample of the disagreements against the frames
+- [x] `trial.py ask` for both arms, then the repeat of each
+- [x] `trial.py score` writes `scores.json`
+- [x] Check a sample of the disagreements against the frames
 
 ## Phase 4: note and wrap
 
-- [ ] Research note: answer, tables, limits, paid command and cost
-- [ ] Docs: `key-files.md`, `running-the-pipeline.md`, `docs/log.md`, AGENTS.md line
-- [ ] Full test suite, `tools/docs_lint.py`, `manager test`; commit
+- [x] Research note: answer, tables, limits, paid command and cost
+- [x] Docs: `key-files.md`, `running-the-pipeline.md`, `docs/log.md`, AGENTS.md line
+- [x] Full test suite, `tools/docs_lint.py`, `manager test`; commit

@@ -40,11 +40,11 @@ Won't do:
 
 ## Success Criteria
 
-- [ ] `encode.py cast --describe-first` makes the two calls; without it the step behaves as before.
-- [ ] Tests with a fake model cover: registry absent from call 1, rejection, the bare-face rule, refusal, retry, resume, and the cap stopping the second call.
-- [ ] The trial's rules are committed before any answer.
-- [ ] The note gives both arms' scores with intervals, and new errors on the clean shots.
-- [ ] The note ends with the exact command and expected cost of the paid trial.
+- [x] `encode.py cast --describe-first` makes the two calls; without it the step behaves as before.
+- [x] Tests with a fake model cover: registry absent from call 1, rejection, the bare-face rule, refusal, retry, resume, and the cap stopping the second call.
+- [x] The trial's rules are committed before any answer.
+- [x] The note gives both arms' scores with intervals, and new errors on the clean shots.
+- [x] The note ends with the exact command and expected cost of the paid trial.
 
 ## References
 
