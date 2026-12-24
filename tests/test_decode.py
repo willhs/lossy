@@ -2065,6 +2065,15 @@ class TestHeadTrimMustNotBreakChaining:
         assert RunPodLtx2Strategy.SEAM_TRIM_TAIL == 0
 
 
+def fake_ffmpeg(seen):
+    """Stand in for ``stitch._run_ffmpeg``: record the command and leave the output it names."""
+    def run(cmd, label):
+        seen.setdefault("cmd", cmd)
+        with open(cmd[-1], "wb") as f:
+            f.write(b"x")
+    return run
+
+
 class TestCrossfadeJoins:
     """Chained parts are dissolved together so the join stops reading as a hitch.
 
@@ -2091,10 +2100,7 @@ class TestCrossfadeJoins:
         import stitch
         seen = {}
         monkeypatch.setattr(stitch, "_probe_duration", lambda p: 4.0)
-        monkeypatch.setattr(stitch, "_run_ffmpeg",
-                            lambda cmd, label: seen.setdefault("cmd", cmd))
-        monkeypatch.setattr(stitch.os.path, "exists", lambda p: True)
-        monkeypatch.setattr(stitch.os.path, "getsize", lambda p: 100)
+        monkeypatch.setattr(stitch, "_run_ffmpeg", fake_ffmpeg(seen))
         stitch._crossfade_parts(["a.mp4", "b.mp4", "c.mp4"], str(tmp_path / "m.mp4"), 0.24)
         fc = seen["cmd"][seen["cmd"].index("-filter_complex") + 1]
         assert fc.count(f"fps={stitch.XFADE_FPS}") == 3, "every part must be normalised"
@@ -2104,10 +2110,7 @@ class TestCrossfadeJoins:
         import stitch
         seen = {}
         monkeypatch.setattr(stitch, "_probe_duration", lambda p: 4.0)
-        monkeypatch.setattr(stitch, "_run_ffmpeg",
-                            lambda cmd, label: seen.setdefault("cmd", cmd))
-        monkeypatch.setattr(stitch.os.path, "exists", lambda p: True)
-        monkeypatch.setattr(stitch.os.path, "getsize", lambda p: 100)
+        monkeypatch.setattr(stitch, "_run_ffmpeg", fake_ffmpeg(seen))
         stitch._crossfade_parts(["a.mp4", "b.mp4", "c.mp4"], str(tmp_path / "m.mp4"), 0.5)
         fc = seen["cmd"][seen["cmd"].index("-filter_complex") + 1]
         # first join at 4.0 - 0.5; second at (4.0 + 4.0 - 0.5) - 0.5
@@ -2982,7 +2985,7 @@ def test_stitch_concatenates_out_of_order_shots_in_film_order(tmp_path, monkeypa
 
     monkeypatch.setattr(stitch, "_retime_shot_clips", lambda paths, dur, adj: paths)
     monkeypatch.setattr(stitch, "_probe_duration", lambda p: 2.0)
-    monkeypatch.setattr(stitch, "_run_ffmpeg", lambda *a, **kw: None)
+    monkeypatch.setattr(stitch, "_run_ffmpeg", fake_ffmpeg({}))
     monkeypatch.setattr(stitch, "_mux_audio", lambda *a, **kw: None)
 
     stitch.stitch_clips(SimpleNamespace(output_dir=str(tmp_path), strategy="fake"))

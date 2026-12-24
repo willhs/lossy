@@ -4,7 +4,6 @@
 import argparse
 import json
 import os
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -74,7 +73,7 @@ def extract_eval_keyframes(video_path: str, scenes: list[dict], output_dir: str)
             if os.path.exists(out_path):
                 continue
 
-            subprocess.run(
+            manifest.ffmpeg_to(
                 [
                     "ffmpeg", "-ss", f"{timestamp:.3f}",
                     "-i", video_path,
@@ -82,7 +81,8 @@ def extract_eval_keyframes(video_path: str, scenes: list[dict], output_dir: str)
                     "-vf", "scale='if(gt(iw,ih),512,-2)':'if(gt(ih,iw),512,-2)'",
                     "-q:v", "2", "-y", out_path,
                 ],
-                capture_output=True,
+                f"eval keyframe for shot {idx + 1} frame {j + 1}",
+                may_write_nothing=True,
             )
 
 
@@ -451,7 +451,8 @@ def generate_report(
             lines.append(f"| {s['index']} | {s.get('overall', 0):.3f} | {s.get('video_avg', 0):.3f} | {s.get('audio_avg', 0):.3f} |")
     lines.append("")
 
-    report_path.write_text("\n".join(lines))
+    with manifest.writing(str(report_path)) as part, open(part, "w") as f:
+        f.write("\n".join(lines))
     return str(report_path)
 
 
@@ -636,16 +637,15 @@ def run_audio_clip_eval(
     # Save JSON results
     eval_dir = output_dir / "eval" / audio_strategy
     eval_dir.mkdir(parents=True, exist_ok=True)
-    with open(eval_dir / "audio_clip_eval.json", "w") as f:
-        json.dump({
-            "audio_strategy": audio_strategy,
-            "timestamp": datetime.now().isoformat(),
-            "clips_evaluated": len(scored),
-            "avg_quality": avg_quality,
-            "avg_relevance": avg_relevance,
-            "buckets": buckets,
-            "results": results,
-        }, f, indent=2)
+    manifest.write_json_atomic(str(eval_dir / "audio_clip_eval.json"), {
+        "audio_strategy": audio_strategy,
+        "timestamp": datetime.now().isoformat(),
+        "clips_evaluated": len(scored),
+        "avg_quality": avg_quality,
+        "avg_relevance": avg_relevance,
+        "buckets": buckets,
+        "results": results,
+    })
 
     print(f"\nReport written to: {report_path}")
 
@@ -741,7 +741,8 @@ def _write_audio_clip_report(
     lines.append(f"- **Low relevance (<0.4)**: {len(low_relevance)} clips ({len(low_relevance)/len(scored)*100:.0f}%)")
     lines.append("")
 
-    report_path.write_text("\n".join(lines))
+    with manifest.writing(str(report_path)) as part, open(part, "w") as f:
+        f.write("\n".join(lines))
     return str(report_path)
 
 
@@ -840,8 +841,7 @@ def main():
         "eval_audio_labels": eval_audio_labels,
         "results": results,
     }
-    with open(eval_dir / "eval_results.json", "w") as f:
-        json.dump(eval_results, f, indent=2)
+    manifest.write_json_atomic(str(eval_dir / "eval_results.json"), eval_results)
 
     # Phase 4: Report
     report_path = generate_report(

@@ -539,8 +539,8 @@ def run_sight(args) -> None:
                     x, y, w, h = found[k][bi].box
                     m = h // 3
                     crop = frames[k][max(y - m, 0):y + h + m, max(x - m, 0):x + w + m]
-                    cv2.imwrite(os.path.join(crops_dir, f"{i:04d}_{len(tracks)}.png"),
-                                cv2.resize(crop, (128, int(128 * crop.shape[0] / max(crop.shape[1], 1)))))
+                    with manifest.writing(os.path.join(crops_dir, f"{i:04d}_{len(tracks)}.png")) as part:
+                        cv2.imwrite(part, cv2.resize(crop, (128, int(128 * crop.shape[0] / max(crop.shape[1], 1)))))
                 tracks.append(track)
             done.add(i)
             if n % 50 == 0 or n == len(todo) - 1:

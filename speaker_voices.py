@@ -526,7 +526,8 @@ def run_voices(args) -> None:
         with open(speakers) as f:
             fresh = "voices" not in json.load(f)    # no "voices" key: stage4 wrote it, (re)keep it
         if fresh:
-            shutil.copyfile(speakers, text_path)
+            with manifest.writing(text_path) as part:
+                shutil.copyfile(speakers, part)
     if not os.path.exists(text_path):
         sys.exit("Error: speakers.json not found. Run stage4 first.")
     with open(text_path) as f:

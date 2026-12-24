@@ -366,7 +366,7 @@ def main():
     wanted = set(even) | set(topup)
     with open(answers_path) as f:
         text = report(cast, {s: x for s, x in answers.items() if s in wanted}, even, topup, json.load(f))
-    with open(os.path.join(out, "report.md"), "w") as f:
+    with manifest.writing(os.path.join(out, "report.md")) as part, open(part, "w") as f:
         f.write(text)
     print(f"wrote {os.path.join(out, 'report.md')}")
 

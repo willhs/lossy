@@ -21,12 +21,35 @@ decode side. Encode stage 2 has emitted v2 since the format was introduced,
 so the only places v1 still lives are stage 3's fixture tests.
 """
 
+import contextlib
 import json
 import os
 import subprocess
 
 
 PROMPTS_FORMAT_VERSION = "v2"
+
+
+@contextlib.contextmanager
+def writing(path: str, may_write_nothing: bool = False):
+    """A name beside ``path`` to write to, which becomes ``path`` when the block ends cleanly.
+
+    A kill mid-write then leaves ``path`` as it was (usually absent), never half a new file that
+    a resume takes for a finished one. ``tools/rules_check.py`` fails a write that goes round it.
+    The name keeps the extension, which ffmpeg and numpy read. A block that writes nothing
+    raises, unless ``may_write_nothing``.
+    """
+    root, ext = os.path.splitext(path)
+    part = f"{root}.part{ext}"
+    try:
+        yield part
+    except BaseException:
+        if os.path.exists(part):
+            os.remove(part)
+        raise
+    if may_write_nothing and not os.path.exists(part):
+        return
+    os.replace(part, path)
 
 
 def write_json_atomic(path: str, payload) -> None:
@@ -170,6 +193,16 @@ def _run_ffmpeg(cmd: list[str], context: str) -> subprocess.CompletedProcess:
     if result.returncode != 0:
         raise RuntimeError(f"{context} failed: {result.stderr.strip()}")
     return result
+
+
+def ffmpeg_to(cmd: list[str], context: str, may_write_nothing: bool = False) -> None:
+    """Run an ffmpeg command whose last argument is its output file, which appears only once whole.
+
+    A stitch takes hours, and one stopped half way used to leave a cut-off file that the next
+    either choked on or took for the whole thing (research 0064).
+    """
+    with writing(cmd[-1], may_write_nothing) as part:
+        _run_ffmpeg([*cmd[:-1], part], context)
 
 
 def probe_duration(path: str) -> float:
@@ -321,8 +354,7 @@ def save_shots(output_dir: str, shots: list[dict], dialog: list[dict]) -> str:
     prefix = load_style_prefix(output_dir)
     if prefix:
         data["style_prefix"] = prefix
-    with open(path, "w") as f:
-        json.dump(data, f, indent=2)
+    write_json_atomic(path, data)
     return path
 
 

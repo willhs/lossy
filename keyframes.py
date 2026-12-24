@@ -357,10 +357,9 @@ class DiskCache:
 
     def save(self, stem: str, key: str, png: bytes, **meta) -> None:
         os.makedirs(self.dir, exist_ok=True)
-        with open(self.path(stem), "wb") as f:
+        with manifest.writing(self.path(stem)) as part, open(part, "wb") as f:
             f.write(png)
-        with open(os.path.join(self.dir, f"{stem}.json"), "w") as f:
-            json.dump({"key": key, **meta}, f, indent=1)
+        manifest.write_json_atomic(os.path.join(self.dir, f"{stem}.json"), {"key": key, **meta})
 
 
 def make_sheets(names: list[str], descriptions: dict[str, str], generator: KeyframeGenerator,

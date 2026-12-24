@@ -66,6 +66,56 @@ The three `R` reproductions in `plant_violations.py` now fail. Tests:
 
 Tests still do not run by themselves (conversion #1): only the public-repo and door checks do.
 
+### 25 Dec: the repeated mistakes are now checks
+
+| Cause | Times it happened | Sites found today | Check (`tools/rules_check.py`) | Proof: fires on the old code |
+|---|---|---|---|---|
+| A saved result reused after its inputs changed | 9: `d0a7102`, `bd629e5` (2), `17aebfc` (2), 0064 #5 and #8; open: 0064 #12, #13 | 17 kept (14 open, 3 intended); 11 more compare their inputs and must keep doing so | `reuse` | `d0a7102`, `17aebfc` (2), `bd629e5` (cast log), 0064 #5 |
+| A cut-off file taken as finished | 3: 0030 progress file, 0064 #6 and #10 | 51 fixed, 7 kept (temp frame and report tools) | `cut-off`; write with `manifest.writing`, `write_json_atomic` or `ffmpeg_to` | all 3 |
+| Exit 0 after a failure | 5: `d506278`, 0047 G5, 0064 #4, #7, #11 | 6 fixed (5 passes in two tools, 1 ffmpeg in `eval.py`); 1 kept open | `lost-output`, `dropped-outcome`, `unchecked-run` | `d506278`, 0064 #11, G5's fix undone, and two tools that were still doing it |
+| Spending outside the one gate | 3: own Gemini clients (`b8d05cd`), 0064 #2 and #3 | 8 paid fal/Replicate calls listed with their bound; 5 have none | `own-client`, `paid-call` | `b8d05cd`; `paid-call` on a planted call only |
+
+`prove_past_mistakes.py` (this folder) re-runs the proof on the real commits. Manager runs the check
+before landing (`check` in `.manager.toml`). Everything the check finds today is either fixed or
+listed with a reason in its `KEPT` table, which may only shrink. `python3 tools/check.py` runs
+every lint and test.
+
+**Not caught.** 0064 #4, #7 (a missing unit that raises nothing), #8 and #12 (compared in memory),
+the stale `characters.pre_cast.json` of `bd629e5` (same shape as its fix), and #2 and #3 (run-time
+rules, held by tests). A reuse listed in `KEYED` only has to keep calling its comparison, not
+compare the right things. 0047 G5 as first written (a pass that returned nothing) would not be
+seen either: `dropped-outcome` only holds once a pass says it returns a `DecodeOutcome`.
+
+**Dropped for false alarms.** A rule on any `except` that prints and goes on fired on deliberate
+best-effort cleanup, so it now applies only to steps that make a file or buy something
+(`lost-output`). The reuse rule also no longer fires on "did the write work?" tests. It still
+cannot judge a reason: 3 intended reuses are listed in `KEPT`.
+
+**Open, to fix after the Star Wars IV run** (each would change what a resume re-renders, the pinned
+fingerprint or `check_ready.py`):
+
+- 0064 #12 and #13: keep a hash of each clip's prompt and encode beside it, and adopt only a match.
+- `check_ready.py` sees neither leftover clips nor a decode running without `capped_run`.
+- Fal and Replicate video, ambience and music calls have no spend cap (R10).
+
+**Open, not pinned, found by reading** (the check cannot see these): encode stage 2 stops after more
+than 50 errors and exits 0; stage 3 and stage 4 skip an unreadable batch and exit 0.
+
+**What the run picks up.** The launch page pulls main, so the run gets the new writers: each clip,
+speech line and stitch file is written beside its name and renamed. `check_ready.py` and
+`decode.py --dry-run` give the same output before and after on a real encode. No paid path was run.
+
+**Prose that could now go** (nothing deleted):
+
+| Where | Text | Now held by |
+|---|---|---|
+| `.gent/rules.md`, `config.py` entry | "Build Gemini clients only with `config.gemini_client` (the spend cap wraps it)" | `own-client` |
+| `.gent/rules.md`, `runpod_pod.py` entry | "(only place that asks; `tools/runpod_door_check.py` enforces it...)", the "only place that asks" half | the door check |
+| `.gent/rules.md`, "Running Tests" | `uv run python -m pytest -v` | `tools/check.py` |
+
+**Layer gaps left:** the tests still do not run by themselves (no CI, and only the three
+standard-library checks are in `.manager.toml`); ruff runs only through `tools/check.py`.
+
 ## How to read the tables
 
 **Layer now:** `runtime` = the code itself refuses (counts); `test` = a test catches a break, but

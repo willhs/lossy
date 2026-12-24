@@ -10,7 +10,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../../../tools"))
-import cast_check as cc
+import cast_check as cc  # noqa: E402
 
 FULL = os.path.join(HERE, "../0061-sw4-v10-full-cast-check/answers.json")
 

@@ -119,3 +119,6 @@ All 2,070 shots through `tools/cast_check.py` ($0). 369 shots have a confirmed m
 
 ## [2026-12-25] code | 0064 bug hunt in decode, stitching and resume (task `7e00581c`)
 Eleven bugs fixed before the full run, each with a test that failed on main. The worst: the stitch could not mix the film's 1,413 speech lines at Linux's usual open-file limit, a decode outlived a killed `capped_run` with no cap, and missing shots were stitched over with exit 0. A recast voice now replaces finished lines (P10). Three proven bugs stay open as strict xfails. Includes a "before the full run, do these" list. `research/0064-decode-stitch-resume-bug-hunt/README.md`.
+
+## [2026-12-25] code | Repeated mistakes turned into checks (task `ca8f3608`)
+`tools/rules_check.py` fails a result reused by name, a file written under its final name, a swallowed failure or an unlisted paid call; Manager runs it. It found 57 live sites, now fixed. `manifest.writing` is the shared writer; `python3 tools/check.py` runs every lint and test. Proof on the real past commits and the open list: `research/constraint-pyramid-2026-12/research.md`.

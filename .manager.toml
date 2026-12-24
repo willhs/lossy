@@ -7,3 +7,7 @@ check = "python3 tools/public_repo_check.py"
 # Every pod question goes through runpod_account, which never reads "unknown" as "gone".
 # Also git and python3 only.
 check = "python3 tools/runpod_door_check.py"
+
+# No new saved result reused by name alone, half-written file, swallowed failure or unlisted paid
+# call. Also git and python3 only.
+check = "python3 tools/rules_check.py"

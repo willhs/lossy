@@ -170,7 +170,11 @@ def run_inference(
 
     # Save as FLAC
     audio = audios.float().cpu()[0]
-    torchaudio.save(output_path, audio, seq_cfg.sampling_rate)
+    # Inline, not manifest.writing: this file runs alone on the pod.
+    root, ext = os.path.splitext(output_path)
+    part = f"{root}.part{ext}"
+    torchaudio.save(part, audio, seq_cfg.sampling_rate)
+    os.replace(part, output_path)
     print(f"Saved: {output_path} (sample rate: {seq_cfg.sampling_rate})")
 
     # Cleanup

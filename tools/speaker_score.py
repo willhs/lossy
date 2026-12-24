@@ -314,7 +314,10 @@ def subtitles(dialog: list[dict]) -> list[list[int]]:
 def project(reference: Run, run: Run) -> list[int]:
     """For each reference dialog line, the run's dialog line that covers it."""
     ref, own = subtitles(reference.dialog), subtitles(run.dialog)
-    said = lambda d, ids: [w for i in ids for w in words(d[i]["text"])]
+
+    def said(d, ids):
+        return [w for i in ids for w in words(d[i]["text"])]
+
     if len(ref) != len(own) or any(said(reference.dialog, a) != said(run.dialog, b) for a, b in zip(ref, own)):
         raise SystemExit(f"run {run.name}: its subtitles differ from run {reference.name}'s; score it on its own")
     out = []
@@ -551,7 +554,10 @@ def score(sources: list[dict], transcripts: list[list[tuple[str, str]]], people:
 
 
 def summary(report: dict) -> str:
-    pct = lambda pair: f"{100 * pair[0]:.1f} to {100 * pair[1]:.1f}"
+
+    def pct(pair):
+        return f"{100 * pair[0]:.1f} to {100 * pair[1]:.1f}"
+
     rows = [f"{report['lines']} dialog lines, {len(report['scored_line_ids'])} labelled; {report['label_status']}",
             f"{'run':<10} {'right':>11} {'%':>6}  {'95% (blocks of film)':<22} {'in roster':>9}"]
     for name, r in report["runs"].items():

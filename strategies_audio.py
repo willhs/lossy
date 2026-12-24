@@ -234,7 +234,7 @@ class ElevenLabsStrategy(AudioStrategy):
                 audio_url = result["audio"]["url"]
                 resp = httpx.get(audio_url, follow_redirects=True)
                 resp.raise_for_status()
-                with open(clip_path, "wb") as f:
+                with manifest.writing(clip_path) as part, open(part, "wb") as f:
                     f.write(resp.content)
 
                 cost = duration * self.COST_PER_SECOND
@@ -311,7 +311,7 @@ class MMAudioStrategy(AudioStrategy):
                 audio_url = result["audio"]["url"]
                 resp = httpx.get(audio_url, follow_redirects=True)
                 resp.raise_for_status()
-                with open(clip_path, "wb") as f:
+                with manifest.writing(clip_path) as part, open(part, "wb") as f:
                     f.write(resp.content)
 
                 cost = duration * self.COST_PER_SECOND
@@ -603,7 +603,7 @@ class RunPodMMAudioStrategy(WedgedPodReplacementMixin, AudioStrategy):
                 if not data:
                     return []
 
-                with open(clip_path, "wb") as f:
+                with manifest.writing(clip_path) as part, open(part, "wb") as f:
                     f.write(data)
 
                 # Cost is ~$0 marginal (pod time already paid by video stage)
@@ -665,7 +665,7 @@ class ReplicateMusicGenStrategy(AudioStrategy):
             )
             resp = httpx.get(str(output), follow_redirects=True)
             resp.raise_for_status()
-            with open(clip_path, "wb") as f:
+            with manifest.writing(clip_path) as part, open(part, "wb") as f:
                 f.write(resp.content)
             return [AudioClipResult(
                 path=clip_path,
@@ -854,7 +854,7 @@ class RunPodMusicGenStrategy(WedgedPodReplacementMixin, AudioStrategy):
                 if not data:
                     return []
 
-                with open(clip_path, "wb") as f:
+                with manifest.writing(clip_path) as part, open(part, "wb") as f:
                     f.write(data)
 
                 results.append(AudioClipResult(
@@ -914,7 +914,7 @@ class SpeechStrategy:
             audio_url = result["audio"]["url"]
             resp = httpx.get(audio_url, follow_redirects=True)
             resp.raise_for_status()
-            with open(clip_path, "wb") as f:
+            with manifest.writing(clip_path) as part, open(part, "wb") as f:
                 f.write(resp.content)
 
             # Get actual duration via ffprobe

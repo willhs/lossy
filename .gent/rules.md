@@ -34,6 +34,7 @@ One line each; flags, measurements and research pointers are in `docs/design/key
 - `config.py` -- `.env` loading, Gemini model ids, strategy registries. `LOSSY_GEMINI_BACKEND=vertex` routes encode calls through Vertex AI (default `aistudio`). Build Gemini clients only with `config.gemini_client` (the spend cap wraps it)
 - `tools/capped_run.py` -- supervisor with a hard spend cap and pod sweep; use it for any long `decode.py` run (`--output-dir <decode output dir>`, which also keeps the cap across relaunches); `decode.py` refuses a RunPod render over 20 clips without it or `--unsupervised`
 - `tools/` -- `pgs_to_srt.py` (bitmap subtitles to SRT), `fidelity.py`, `cast_check.py`, `speaker_score.py`, `seam_ratio.py`, `serve.py`
+- `tools/rules_check.py` -- fails a saved result reused by name, a half-written file, a swallowed failure or an unlisted paid call; write files with `manifest.writing`. Manager runs it
 - `stitch.py` (FFmpeg stitching), `eval.py` (evaluation CLI), `pipeline.py` (orchestrator)
 
 ## Running the Pipeline
@@ -58,7 +59,7 @@ Use `uv run` (or an activated `uv sync`'d venv): a bare system `python -m pytest
 ## Workflow
 
 - Prefer worktrees or task-specific branches for multi-file edits.
-- Run tests and linters before handing work back.
+- Run tests and linters before handing work back: `python3 tools/check.py` runs them all.
 
 ## Documentation
 

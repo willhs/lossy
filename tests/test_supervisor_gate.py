@@ -123,7 +123,7 @@ def test_a_long_ab_manifest_is_refused(film, started, monkeypatch, tmp_path):
     assert "with no supervisor" in message and started == []
 
 
-def test_the_command_capped_run_starts_passes_the_gate(run, tmp_path):
+def test_the_command_capped_run_starts_passes_the_gate(run, tmp_path):  # noqa: F811
     """The real supervisor, a real child process, the real check: what the full run does."""
     child = ("import argparse, decode; decode.require_supervisor("
              "argparse.Namespace(unsupervised=False, output_dir='x'), 2070)")

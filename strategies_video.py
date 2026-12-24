@@ -268,7 +268,7 @@ class ReplicateWanStrategy(GenerationStrategy):
 
             resp = httpx.get(url, follow_redirects=True)
             resp.raise_for_status()
-            with open(clip_path, "wb") as f:
+            with manifest.writing(clip_path) as part, open(part, "wb") as f:
                 f.write(resp.content)
 
             return [ClipResult(path=clip_path, actual_duration_s=manifest.probe_duration(clip_path), cost=0.05)]
@@ -366,7 +366,7 @@ class FalSeedanceStrategy(GenerationStrategy):
                 video_url = result["video"]["url"]
                 resp = httpx.get(video_url, follow_redirects=True)
                 resp.raise_for_status()
-                with open(clip_path, "wb") as f:
+                with manifest.writing(clip_path) as part, open(part, "wb") as f:
                     f.write(resp.content)
 
                 cost = duration * self.COST_PER_SECOND_480P
@@ -686,7 +686,7 @@ class RunPodWanStrategy(GenerationStrategy):
                 print(f"  [audio] Download failed for shot {shot_index}")
                 return []
 
-            with open(local_path, "wb") as f:
+            with manifest.writing(local_path) as part, open(part, "wb") as f:
                 f.write(dl.stdout)
 
             # Clean up remote file
@@ -2152,7 +2152,8 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
         out_dir = os.path.join(self._output_dir, "ingredient_sheets")
         os.makedirs(out_dir, exist_ok=True)
         local = os.path.join(out_dir, f"ing_{shot_index:04d}.png")
-        cv2.imwrite(local, compose_sheet(panels, self.WIDTH, self.HEIGHT))
+        with manifest.writing(local) as part:
+            cv2.imwrite(part, compose_sheet(panels, self.WIDTH, self.HEIGHT))
         remote = self._upload_image(local)
         if remote is None:
             raise RuntimeError(f"shot {shot_index}: reference sheet upload failed")

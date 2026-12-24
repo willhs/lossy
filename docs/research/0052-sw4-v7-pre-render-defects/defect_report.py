@@ -23,12 +23,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, REPO)
 
-import decode
-import dialog_turns
-import encode
-import manifest
-import strategies_video
-import voice_casting
+import decode  # noqa: E402
+import dialog_turns  # noqa: E402
+import encode  # noqa: E402
+import manifest  # noqa: E402
+import strategies_video  # noqa: E402
+import voice_casting  # noqa: E402
 
 PERSON_WORDS = re.compile(
     r"\b(man|men|woman|women|person|people|figures?|soldiers?|officers?|pilots?|troopers?|"

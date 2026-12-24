@@ -28,6 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 
+import manifest  # noqa: E402
 from decode import (  # noqa: E402
     load_env, run_decode, run_audio, run_speech, stitch_clips,
     _create_wan22_strategy,
@@ -83,7 +84,8 @@ def ensure_shared_pod(clips):
     master.write_state()
     for c in clips[1:]:
         os.makedirs(f"output/{c}", exist_ok=True)
-        shutil.copy(master.state_path, f"output/{c}/runpod_pod.json")
+        with manifest.writing(f"output/{c}/runpod_pod.json") as part:
+            shutil.copy(master.state_path, part)
     print(f"  Shared pod {master.pod_id} ready: {master.base_url}")
     return master
 
@@ -92,8 +94,9 @@ def stage_video(clip):
     args = mkargs(clip)
     strat = _create_wan22_strategy(args)
     keep(strat._session)
-    run_decode(args, strat)
+    outcome = run_decode(args, strat)
     keep(strat._session)
+    return outcome
 
 
 def stage_audio(clip):
@@ -101,8 +104,9 @@ def stage_audio(clip):
     strat = RunPodMMAudioStrategy(output_dir=args.output_dir)
     keep(strat._session)
     skip_setup_if_loaded(strat, "MMAudioModelLoader")
-    run_audio(args, strat)
+    outcome = run_audio(args, strat)
     keep(strat._session)
+    return outcome
 
 
 def stage_music(clip):
@@ -110,14 +114,15 @@ def stage_music(clip):
     strat = RunPodMusicGenStrategy(output_dir=args.output_dir)
     keep(strat._session)
     skip_setup_if_loaded(strat, "MusicGenNode")
-    run_audio(args, strat)
+    outcome = run_audio(args, strat)
     keep(strat._session)
+    return outcome
 
 
 def stage_speech(clip):
     from strategies_audio import SpeechStrategy
     args = mkargs(clip)
-    run_speech(args, SpeechStrategy(voice=args.speech_voice))
+    return run_speech(args, SpeechStrategy(voice=args.speech_voice))
 
 
 def stage_stitch(clip):
@@ -141,6 +146,7 @@ def main():
 
     needs_pod = any(s in POD_STAGES for s in args.stages)
     master = ensure_shared_pod(args.clips) if needs_pod else None
+    exit_code = 0
 
     try:
         # Run stage-major, clip-minor so a model loads once then sweeps all clips.
@@ -148,7 +154,8 @@ def main():
             fn = POD_STAGES.get(stage) or LOCAL_STAGES[stage]
             for clip in args.clips:
                 print(f"\n===== {stage.upper()} :: {clip} =====")
-                fn(clip)
+                outcome = fn(clip)
+                exit_code = exit_code or (outcome.exit_code if outcome else 0)
     finally:
         if args.terminate and master is not None:
             print("\n  Tearing down shared pod...")
@@ -161,6 +168,7 @@ def main():
         elif master is not None:
             master.write_state()
             print(f"\n  Pod {master.pod_id} left alive. Re-run with --terminate to stop it.")
+    sys.exit(exit_code)
 
 
 if __name__ == "__main__":

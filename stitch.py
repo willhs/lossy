@@ -18,17 +18,10 @@ from manifest import _run_ffmpeg
 
 
 def _ffmpeg_to(cmd: list[str], context: str) -> None:
-    """Run an ffmpeg command whose last argument is a file a later stitch may reuse.
-
-    Written beside it and renamed once whole: a stitch takes hours, and one stopped half
-    way used to leave a cut-off file that the next either choked on or took for the whole
-    thing (research 0064).
-    """
-    out = cmd[-1]
-    root, ext = os.path.splitext(out)
-    part = f"{root}.part{ext}"
-    _run_ffmpeg([*cmd[:-1], part], context)
-    os.replace(part, out)
+    """``manifest.ffmpeg_to`` through this module's ``_run_ffmpeg``: the output (the last
+    argument) appears only once whole."""
+    with manifest.writing(cmd[-1]) as part:
+        _run_ffmpeg([*cmd[:-1], part], context)
 
 
 def _copy_to(src: str, out: str) -> None:
@@ -59,8 +52,8 @@ def _premix_speech(clips: list[tuple[str, int]], work_dir: str) -> list[tuple[st
         start = batch[0][1]
         track = os.path.join(work_dir, f"speech_{n:05d}.wav")
         inputs = [arg for path, _ in batch for arg in ("-i", path)]
-        _run_ffmpeg(["ffmpeg", "-y", *inputs, "-filter_complex", _mix_filter([ms - start for _, ms in batch]),
-                     "-c:a", "pcm_f32le", track], f"speech mix of lines {n}-{n + len(batch) - 1}")
+        _ffmpeg_to(["ffmpeg", "-y", *inputs, "-filter_complex", _mix_filter([ms - start for _, ms in batch]),
+                    "-c:a", "pcm_f32le", track], f"speech mix of lines {n}-{n + len(batch) - 1}")
         tracks.append((track, start))
     return tracks
 
@@ -188,12 +181,12 @@ def _stitch_audio(output_dir: str, audio_strategy: str, prompts: list[dict],
 
     # Concatenate all adjusted audio into one track
     concat_file = os.path.join(output_dir, f"audio_concat_{audio_strategy}.txt")
-    with open(concat_file, "w") as f:
+    with manifest.writing(concat_file) as part, open(part, "w") as f:
         for path in audio_entries:
             f.write(f"file '{os.path.abspath(path)}'\n")
 
     audio_track_path = os.path.join(output_dir, f"audio_track_{audio_strategy}.wav")
-    _run_ffmpeg(
+    _ffmpeg_to(
         ["ffmpeg", "-y", "-f", "concat", "-safe", "0",
          "-i", concat_file, "-c", "copy",
          audio_track_path],
@@ -266,7 +259,7 @@ def _stitch_speech_global(shots: list[dict], speech_dir: str, output_dir: str,
     speech_track_path = os.path.join(output_dir, "speech_track.wav")
 
     if not active_clips:
-        _run_ffmpeg(
+        _ffmpeg_to(
             ["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
              "-t", str(total_duration), speech_track_path],
             "speech track silence generation",
@@ -276,7 +269,7 @@ def _stitch_speech_global(shots: list[dict], speech_dir: str, output_dir: str,
 
     if len(active_clips) == 1:
         clip_path, delay_ms = active_clips[0]
-        _run_ffmpeg(
+        _ffmpeg_to(
             ["ffmpeg", "-y", "-i", clip_path,
              "-af", (f"adelay={delay_ms}|{delay_ms},"
                      f"apad=whole_dur={total_duration},"
@@ -290,7 +283,7 @@ def _stitch_speech_global(shots: list[dict], speech_dir: str, output_dir: str,
             if len(active_clips) > SPEECH_MIX_BATCH:
                 active_clips = _premix_speech(active_clips, work_dir)
             inputs = [arg for path, _ in active_clips for arg in ("-i", path)]
-            _run_ffmpeg(
+            _ffmpeg_to(
                 ["ffmpeg", "-y", *inputs,
                  "-filter_complex", (f"{_mix_filter([ms for _, ms in active_clips])},"
                                      f"apad=whole_dur={total_duration},atrim=0:{total_duration}[out]"),
@@ -534,7 +527,7 @@ def _crossfade_parts(part_paths: list[str], out_path: str, fade_s: float) -> str
         running += durations[i] - fade_s
         label = out_label
 
-    _run_ffmpeg(
+    _ffmpeg_to(
         ["ffmpeg", *inputs, "-filter_complex", ";".join(filters),
          "-map", f"[{label}]", "-an", "-y", out_path],
         f"crossfade join for {os.path.basename(out_path)}",
@@ -792,7 +785,7 @@ def _stitch_range(output_dir: str, strategy_name: str, prompts_full: list[dict],
     if start_index is not None or end_index is not None:
         range_suffix = f"_{start_index or 'start'}-{end_index or 'end'}"
     concat_file = os.path.join(output_dir, f"concat_{strategy_name}{range_suffix}.txt")
-    with open(concat_file, "w") as f:
+    with manifest.writing(concat_file) as part, open(part, "w") as f:
         for path in concat_list:
             f.write(f"file '{os.path.abspath(path)}'\n")
 
@@ -805,7 +798,7 @@ def _stitch_range(output_dir: str, strategy_name: str, prompts_full: list[dict],
     # monotonically increasing dts" and the result plays choppy with black
     # flashes at shot boundaries. One uniform encode costs a couple of minutes
     # of local CPU and no GPU time.
-    _run_ffmpeg(
+    _ffmpeg_to(
         [
             "ffmpeg", "-f", "concat", "-safe", "0",
             "-i", concat_file,
@@ -1017,7 +1010,7 @@ def _mux_audio(output_dir: str, video_path: str, concat_list: list[str],
         inputs = []
         for t, _vol in sfx_tracks:
             inputs.extend(["-i", t])
-        _run_ffmpeg(
+        _ffmpeg_to(
             ["ffmpeg", "-y"] + inputs +
             ["-filter_complex", _mix_filter_complex([v for _t, v in sfx_tracks]),
              "-map", "[out]",
@@ -1028,7 +1021,7 @@ def _mux_audio(output_dir: str, video_path: str, concat_list: list[str],
     elif len(sfx_tracks) == 1:
         track, vol = sfx_tracks[0]
         filtered_path = os.path.join(output_dir, "single_audio_filtered.wav")
-        _run_ffmpeg(
+        _ffmpeg_to(
             ["ffmpeg", "-y", "-i", track, "-af", _single_track_filter(vol), filtered_path],
             "single audio track volume filter",
         )

@@ -113,14 +113,14 @@ def main():
     backup = args.backup_dir or os.path.join(
         args.output_dir, "characters.pre-photo-" + datetime.date.today().strftime("%Y%m%d"))
     os.makedirs(backup, exist_ok=True)
-    shutil.copy2(chars_path, os.path.join(backup, os.path.basename(chars_path)))
+    with manifest.writing(os.path.join(backup, os.path.basename(chars_path))) as part:
+        shutil.copy2(chars_path, part)
     print(f"Backed up {chars_path} -> {backup}")
 
     print(f"Regenerating {len(data['characters'])} descriptions with {encode.ENCODE_MODEL}")
     new = regenerate(client, types, encode.ENCODE_MODEL, data, subjects,
                      encode.IDENTITY_DESCRIPTION_SPEC)
-    with open(chars_path, "w") as f:
-        json.dump(new, f, indent=2)
+    manifest.write_json_atomic(chars_path, new)
     print(f"Wrote {chars_path}")
 
 

@@ -35,9 +35,12 @@ def main():
     else:
         strat = LocalMusicGenStrategy()
 
+    exit_code = 0
     for clip in args.clips:
         print(f"\n===== {args.kind.upper()} :: {clip} =====", flush=True)
-        run_audio(ns(clip), strat)
+        outcome = run_audio(ns(clip), strat)
+        exit_code = exit_code or outcome.exit_code
+    sys.exit(exit_code)
 
 
 if __name__ == "__main__":

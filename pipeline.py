@@ -319,8 +319,7 @@ def aggregate_costs(output_dir, strategy, audio_strategy, timings):
 
     costs_path = os.path.join(output_dir, "costs.json")
     os.makedirs(output_dir, exist_ok=True)
-    with open(costs_path, "w") as f:
-        json.dump(costs, f, indent=2)
+    manifest.write_json_atomic(costs_path, costs)
 
     return costs
 

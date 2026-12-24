@@ -18,6 +18,7 @@ import torch  # noqa: E402
 # no_grad gives the same speed without the inference-tensor restriction.
 torch.inference_mode = torch.no_grad
 
+import manifest  # noqa: E402
 from strategies_audio import AudioStrategy, _split_duration, filter_speech_from_sound, AudioClipResult  # noqa: E402
 
 
@@ -104,7 +105,8 @@ class LocalMMAudioStrategy(AudioStrategy):
                     cfg_strength=self.CFG,
                 )
                 audio = audios.float().cpu()[0]
-                torchaudio.save(clip_path, audio, self.seq_cfg.sampling_rate)
+                with manifest.writing(clip_path) as partial:
+                    torchaudio.save(partial, audio, self.seq_cfg.sampling_rate)
                 results.append(AudioClipResult(path=clip_path, actual_duration_s=duration, cost=0.0))
                 print(f"  Shot {shot_index} part {part_idx+1}/{len(durations)} -> {clip_name} ({duration}s)")
             except Exception as e:
@@ -165,7 +167,8 @@ class LocalMusicGenStrategy(AudioStrategy):
                 audio = wav[0].float().cpu()  # (channels, samples)
                 if audio.dim() == 1:
                     audio = audio.unsqueeze(0)
-                torchaudio.save(clip_path, audio, self.sr)
+                with manifest.writing(clip_path) as partial:
+                    torchaudio.save(partial, audio, self.sr)
                 results.append(AudioClipResult(path=clip_path, actual_duration_s=duration, cost=0.0))
                 print(f"  Shot {shot_index} part {part_idx+1}/{len(durations)} -> {clip_name} ({duration}s)")
             except Exception as e:

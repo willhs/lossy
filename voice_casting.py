@@ -237,13 +237,12 @@ def main():
     voice_map["narrator"] = narrator["voice"]
 
     voice_map_file = manifest.voice_map_path(output_dir)
-    with open(voice_map_file, "w") as f:
-        json.dump(voice_map, f, indent=2)
+    manifest.write_json_atomic(voice_map_file, voice_map)
     print(f"\nProposed voice map saved to {voice_map_file} "
           f"(the decoder reads it as written; ADR 0011)")
 
     casting_md_path = os.path.join(output_dir, "voice_casting.md")
-    with open(casting_md_path, "w") as f:
+    with manifest.writing(casting_md_path) as part, open(part, "w") as f:
         f.write("# Voice casting (encode step, ADR 0011; reasons only, voice_map.json is the output)\n\n")
         for char in characters:
             if char["name"] in silent:

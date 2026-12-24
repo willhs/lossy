@@ -129,7 +129,7 @@ def generate_portraits(characters_path: str, output_dir: str) -> dict:
             image_url = result["images"][0]["url"]
             resp = httpx.get(image_url, follow_redirects=True)
             resp.raise_for_status()
-            with open(portrait_path, "wb") as f:
+            with manifest.writing(portrait_path) as part, open(part, "wb") as f:
                 f.write(resp.content)
 
             portraits[name] = portrait_path

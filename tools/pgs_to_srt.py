@@ -14,6 +14,7 @@ Timing resolution is 1/--fps seconds.
 
 import argparse
 import hashlib
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -98,9 +99,11 @@ def pgs_to_srt(video: str, out_path: str, stream: int, fps: float) -> int:
     proc.wait()
 
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
+    part = f"{out_path}.part"   # a cut-off SRT must not pass for the film's subtitles
+    with open(part, "w", encoding="utf-8") as f:
         for n, (a, b, t) in enumerate(cues, 1):
             f.write(f"{n}\n{_srt_time(a)} --> {_srt_time(b)}\n{t}\n\n")
+    os.replace(part, out_path)
     return len(cues)
 
 

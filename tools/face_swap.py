@@ -408,7 +408,7 @@ def assemble(work, video, out, plan, casts):
     if None in done:
         raise SystemExit(f"{done.count(None)} parts are not rendered; run the same command again")
     listing = os.path.join(work, "parts.txt")
-    with open(listing, "w") as f:
+    with manifest.writing(listing) as part, open(part, "w") as f:
         f.writelines(f"file '{os.path.abspath(_part_files(work, k)[0])}'\n" for k in range(len(done)))
     tmp = out + ".tmp.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing, "-i", video,

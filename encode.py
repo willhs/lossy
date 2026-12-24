@@ -27,7 +27,6 @@ import config
 import dialog_turns
 import manifest
 from config import ENCODE_MODEL, GEMINI_BACKEND, load_env
-from manifest import _run_ffmpeg
 
 # Gemini Flash Lite pricing (per token)
 GEMINI_INPUT_COST = 0.075 / 1_000_000   # $0.075 per 1M input tokens
@@ -96,7 +95,7 @@ def extract_keyframes(video_path: str, scenes: list, output_dir: str):
             out_path = os.path.join(keyframes_dir, f"{i + 1:04d}-{j + 1:02d}.jpg")
             if os.path.exists(out_path):
                 continue
-            _run_ffmpeg(
+            manifest.ffmpeg_to(
                 [
                     "ffmpeg", "-ss", f"{ts:.3f}", "-i", video_path,
                     "-vframes", "1",
@@ -104,6 +103,7 @@ def extract_keyframes(video_path: str, scenes: list, output_dir: str):
                     "-q:v", "2", "-y", out_path,
                 ],
                 f"keyframe extraction for shot {i + 1} frame {j + 1}",
+                may_write_nothing=True,   # a seek past the last frame yields none
             )
 
         if (i + 1) % 100 == 0 or i + 1 == total:
@@ -164,7 +164,7 @@ def extract_subtitles(video_path: str, output_dir: str) -> str | None:
         return None
 
     # Extract first subtitle stream
-    _run_ffmpeg(
+    manifest.ffmpeg_to(
         ["ffmpeg", "-i", video_path, "-map", "0:s:0", "-y", srt_path],
         "subtitle extraction",
     )
@@ -323,8 +323,7 @@ def detect_camera_motion(video_path: str, scenes: list[dict], output_dir: str) -
 
     cap.release()
 
-    with open(motion_path, "w") as f:
-        json.dump(motion_labels, f, indent=2)
+    manifest.write_json_atomic(motion_path, motion_labels)
     print(f"Camera motion saved to {motion_path}")
 
     return motion_labels
@@ -437,17 +436,18 @@ def extract_audio(video_path: str, output_dir: str) -> str:
         return wav_path
 
     print("Extracting audio track...")
-    result = subprocess.run(
-        [
-            "ffmpeg", "-i", video_path,
-            "-ac", "1", "-ar", "16000", "-vn",
-            "-y", wav_path,
-        ],
-        capture_output=True, text=True,
-    )
-    if result.returncode != 0:
-        print(f"Error extracting audio: {result.stderr}")
-        sys.exit(1)
+    with manifest.writing(wav_path) as part:
+        result = subprocess.run(
+            [
+                "ffmpeg", "-i", video_path,
+                "-ac", "1", "-ar", "16000", "-vn",
+                "-y", part,
+            ],
+            capture_output=True, text=True,
+        )
+        if result.returncode != 0:
+            print(f"Error extracting audio: {result.stderr}")
+            sys.exit(1)
 
     print(f"Audio extracted to {wav_path}")
     return wav_path
@@ -501,7 +501,8 @@ def run_yamnet(audio_path: str, output_dir: str) -> tuple[np.ndarray, list[str]]
     print(f"  Classified {len(scores)} frames in {elapsed:.1f}s")
 
     # Cache scores
-    np.savez_compressed(scores_path, scores=scores)
+    with manifest.writing(scores_path) as part:
+        np.savez_compressed(part, scores=scores)
     print(f"  Scores cached to {scores_path}")
 
     return scores, class_names
@@ -534,8 +535,7 @@ def detect_audio_labels(
         if (i + 1) % 100 == 0 or i + 1 == total:
             print(f"  Audio labels: {i + 1}/{total} shots")
 
-    with open(labels_path, "w") as f:
-        json.dump(audio_labels, f, indent=2)
+    manifest.write_json_atomic(labels_path, audio_labels)
     print(f"Audio labels saved to {labels_path}")
 
     return audio_labels
@@ -1021,8 +1021,7 @@ def generate_prompts(
 
     # Write encode cost data
     encode_costs["cost_estimate"] = round(encode_costs["cost_estimate"], 6)
-    with open(costs_path, "w") as f:
-        json.dump(encode_costs, f, indent=2)
+    manifest.write_json_atomic(costs_path, encode_costs)
     if encode_costs["per_shot"]:
         print(f"  Encode cost: ${encode_costs['cost_estimate']:.4f} "
               f"({encode_costs['total_input_tokens']} in / {encode_costs['total_output_tokens']} out tokens)")
@@ -1632,8 +1631,7 @@ def run_stage3(args):
 
     characters_path = manifest.characters_path(output_dir)
     _preserve_curated_fields(characters_path, characters_data)
-    with open(characters_path, "w") as f:
-        json.dump(characters_data, f, indent=2)
+    manifest.write_json_atomic(characters_path, characters_data)
     # `cast` keeps stage 3's registry as characters.pre_cast.json the first time it runs,
     # and `identity` trusts it as stage 3's read. One from an earlier stage 3 is stale.
     stale = os.path.join(output_dir, "characters.pre_cast.json")
@@ -1715,7 +1713,9 @@ def shot_keyframes(output_dir: str, scenes_by_index: dict, idx: int, limit: int)
     names = (scenes_by_index.get(idx) or {}).get("keyframes")
     if not names:
         prefix = f"{idx + 1:04d}-"
-        names = sorted(f for f in os.listdir(kdir) if f.startswith(prefix)) if os.path.isdir(kdir) else []
+        names = sorted(f for f in os.listdir(kdir)
+                       if f.startswith(prefix) and ".part." not in f   # left by a killed ffmpeg
+                       ) if os.path.isdir(kdir) else []
     if len(names) > limit:
         step = len(names) / limit
         names = [names[int(step * k + step / 2)] for k in range(limit)]
@@ -2268,8 +2268,7 @@ def run_stage1(args):
 
     shot_manifest = build_manifest(scenes, args.video)
     shot_index_path = manifest.shot_index_path(args.output)
-    with open(shot_index_path, "w") as f:
-        json.dump(shot_manifest, f, indent=2)
+    manifest.write_json_atomic(shot_index_path, shot_manifest)
 
     print(f"\nShot index saved to {shot_index_path}")
     print(f"  {shot_manifest['shot_count']} shots detected")
