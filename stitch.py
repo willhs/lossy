@@ -11,9 +11,58 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 import manifest
 from manifest import _run_ffmpeg
+
+
+def _ffmpeg_to(cmd: list[str], context: str) -> None:
+    """Run an ffmpeg command whose last argument is a file a later stitch may reuse.
+
+    Written beside it and renamed once whole: a stitch takes hours, and one stopped half
+    way used to leave a cut-off file that the next either choked on or took for the whole
+    thing (research 0064).
+    """
+    out = cmd[-1]
+    root, ext = os.path.splitext(out)
+    part = f"{root}.part{ext}"
+    _run_ffmpeg([*cmd[:-1], part], context)
+    os.replace(part, out)
+
+
+def _copy_to(src: str, out: str) -> None:
+    part = out + ".part"
+    shutil.copy(src, part)
+    os.replace(part, out)
+
+
+# Speech lines one ffmpeg mixes at once. It opens them all, and Linux's usual limit is 1,024
+# open files; it also makes silence for each from the start of its track up to the line, so
+# one mix of a whole film's lines costs lines x film length.
+SPEECH_MIX_BATCH = 100
+
+
+def _mix_filter(delays_ms: list[int]) -> str:
+    """-filter_complex that starts each input at its delay and sums them at full level."""
+    delayed = [f"[{i}]adelay={ms}|{ms}[d{i}]" for i, ms in enumerate(delays_ms)]
+    joined = "".join(f"[d{i}]" for i in range(len(delays_ms)))
+    return ";".join(delayed) + f";{joined}amix=inputs={len(delays_ms)}:duration=longest:normalize=0"
+
+
+def _premix_speech(clips: list[tuple[str, int]], work_dir: str) -> list[tuple[str, int]]:
+    """Mix each run of SPEECH_MIX_BATCH lines into one float track; returns (track, delay_ms) like the input."""
+    clips = sorted(clips, key=lambda c: c[1])
+    tracks = []
+    for n in range(0, len(clips), SPEECH_MIX_BATCH):
+        batch = clips[n:n + SPEECH_MIX_BATCH]
+        start = batch[0][1]
+        track = os.path.join(work_dir, f"speech_{n:05d}.wav")
+        inputs = [arg for path, _ in batch for arg in ("-i", path)]
+        _run_ffmpeg(["ffmpeg", "-y", *inputs, "-filter_complex", _mix_filter([ms - start for _, ms in batch]),
+                     "-c:a", "pcm_f32le", track], f"speech mix of lines {n}-{n + len(batch) - 1}")
+        tracks.append((track, start))
+    return tracks
 
 
 def _stale_for_target(adjusted_path: str, target_duration: float) -> bool:
@@ -78,7 +127,7 @@ def _stitch_audio(output_dir: str, audio_strategy: str, prompts: list[dict],
             # Generate silence for this shot
             silence_path = os.path.join(adjusted_dir, manifest.clip_filename(idx, None, ".wav"))
             if _stale_for_target(silence_path, target_duration):
-                _run_ffmpeg(
+                _ffmpeg_to(
                     ["ffmpeg", "-y", "-f", "lavfi", "-i",
                      "anullsrc=r=44100:cl=stereo",
                      "-t", str(target_duration),
@@ -98,7 +147,7 @@ def _stitch_audio(output_dir: str, audio_strategy: str, prompts: list[dict],
                 os.path.exists(adjusted_path)
                 and os.path.getmtime(clip_path) > os.path.getmtime(adjusted_path))
             if needs_regen:
-                _run_ffmpeg(
+                _ffmpeg_to(
                     ["ffmpeg", "-y", "-i", clip_path,
                      "-af", f"apad=whole_dur={target_duration},atrim=0:{target_duration}",
                      "-ar", "44100", "-ac", "2",
@@ -122,7 +171,7 @@ def _stitch_audio(output_dir: str, audio_strategy: str, prompts: list[dict],
                 for i in range(len(clips))
             )
             streams += "".join(f"[a{i}]" for i in range(len(clips)))
-            _run_ffmpeg(
+            _ffmpeg_to(
                 ["ffmpeg", "-y"] + inputs +
                 ["-filter_complex",
                  f"{streams}concat=n={len(clips)}:v=0:a=1,"
@@ -237,25 +286,19 @@ def _stitch_speech_global(shots: list[dict], speech_dir: str, output_dir: str,
             "speech track single-clip build",
         )
     else:
-        inputs = []
-        filters = []
-        for i, (clip_path, delay_ms) in enumerate(active_clips):
-            inputs.extend(["-i", clip_path])
-            filters.append(f"[{i}]adelay={delay_ms}|{delay_ms}[d{i}]")
-        mix_inputs = "".join(f"[d{i}]" for i in range(len(active_clips)))
-        filters.append(
-            f"{mix_inputs}amix=inputs={len(active_clips)}:duration=longest:normalize=0,"
-            f"apad=whole_dur={total_duration},"
-            f"atrim=0:{total_duration}[out]"
-        )
-        _run_ffmpeg(
-            ["ffmpeg", "-y"] + inputs +
-            ["-filter_complex", ";".join(filters),
-             "-map", "[out]",
-             "-ar", "44100", "-ac", "2", "-t", str(total_duration),
-             speech_track_path],
-            "speech track mix",
-        )
+        with tempfile.TemporaryDirectory(dir=output_dir, prefix="speech_mix_") as work_dir:
+            if len(active_clips) > SPEECH_MIX_BATCH:
+                active_clips = _premix_speech(active_clips, work_dir)
+            inputs = [arg for path, _ in active_clips for arg in ("-i", path)]
+            _run_ffmpeg(
+                ["ffmpeg", "-y", *inputs,
+                 "-filter_complex", (f"{_mix_filter([ms for _, ms in active_clips])},"
+                                     f"apad=whole_dur={total_duration},atrim=0:{total_duration}[out]"),
+                 "-map", "[out]",
+                 "-ar", "44100", "-ac", "2", "-t", str(total_duration),
+                 speech_track_path],
+                "speech track mix",
+            )
 
     print(f"  Speech track: {speech_track_path}")
     return speech_track_path
@@ -282,12 +325,12 @@ def _retime_clip(clip_path: str, adjusted_path: str, target_duration: float,
     # frame instead so every shot lands as close to its target as ffmpeg's
     # own frame-boundary trim precision allows.
     if abs(target_duration - actual_duration) < 1 / 24:
-        shutil.copy(clip_path, adjusted_path)
+        _copy_to(clip_path, adjusted_path)
     elif speed_factor < 1.0:
         # Clip is longer than the target. Trim (cut off the tail) instead of
         # speeding it up -- avoids the fast-motion "squeeze" artifact on short
         # shots. Same output duration as the speed-up would give.
-        _run_ffmpeg(
+        _ffmpeg_to(
             ["ffmpeg", "-i", clip_path, "-t", f"{target_duration}",
              "-an", "-y", adjusted_path],
             f"trim adjust for {clip_path}",
@@ -295,7 +338,7 @@ def _retime_clip(clip_path: str, adjusted_path: str, target_duration: float,
     else:
         # Clip is shorter than the target: slow it down to fill the shot
         # (trimming can't lengthen a clip).
-        _run_ffmpeg(
+        _ffmpeg_to(
             ["ffmpeg", "-i", clip_path, "-filter:v", f"setpts={speed_factor}*PTS",
              "-an", "-y", adjusted_path],
             f"setpts adjust for {clip_path}",
@@ -405,7 +448,7 @@ def _strip_letterbox(clip_path: str, out_path: str,
     )
     width, height = (int(v) for v in probe.stdout.strip().split("x")[:2])
 
-    _run_ffmpeg(
+    _ffmpeg_to(
         ["ffmpeg", "-i", clip_path,
          "-vf", f"crop={cw}:{ch}:{cx}:{cy},scale={width}:{height}:flags=lanczos",
          "-an", "-y", out_path],
@@ -562,7 +605,7 @@ def _retime_shot_clips(clip_paths: list[str], original_duration: float,
         # Degenerate case -- no sane factor to compute. Copy parts through
         # unchanged rather than produce zero/negative-length clips.
         for clip_path, adjusted_path in zip(clip_paths, adjusted_paths):
-            shutil.copy(clip_path, adjusted_path)
+            _copy_to(clip_path, adjusted_path)
         return adjusted_paths
 
     uniform_factor = original_duration / raw_total
@@ -573,9 +616,9 @@ def _retime_shot_clips(clip_paths: list[str], original_duration: float,
     ):
         part_target = raw_duration * uniform_factor
         if abs(part_target - raw_duration) < 1 / 24:
-            shutil.copy(clip_path, adjusted_path)
+            _copy_to(clip_path, adjusted_path)
         else:
-            _run_ffmpeg(
+            _ffmpeg_to(
                 ["ffmpeg", "-i", clip_path, "-filter:v", f"setpts={uniform_factor}*PTS",
                  "-an", "-y", adjusted_path],
                 f"split-shot setpts adjust for {clip_path}",
@@ -593,7 +636,7 @@ def _retime_shot_clips(clip_paths: list[str], original_duration: float,
         # Earlier parts alone already meet/exceed the shot's budget -- no
         # room left to give the last part. Copy it through unchanged rather
         # than produce a zero/negative-length clip.
-        shutil.copy(last_clip_path, last_adjusted_path)
+        _copy_to(last_clip_path, last_adjusted_path)
     else:
         last_actual = raw_durations[-1]
         _retime_clip(last_clip_path, last_adjusted_path, remaining_budget, last_actual)
@@ -642,8 +685,8 @@ def extract_native_audio(output_dir: str, shot_groups: list[tuple[dict, list[str
                 if not _has_audio_stream(clip_path):
                     parts = []
                     break
-                _run_ffmpeg(["ffmpeg", "-y", "-i", clip_path, "-vn", "-c:a", "flac", out],
-                            f"native audio extract for {os.path.basename(clip_path)}")
+                _ffmpeg_to(["ffmpeg", "-y", "-i", clip_path, "-vn", "-c:a", "flac", out],
+                           f"native audio extract for {os.path.basename(clip_path)}")
             parts.append({"path": name, "duration_s": _probe_duration(out)})
         if parts:
             clips[str(idx)] = parts
@@ -1016,16 +1059,39 @@ def _mux_audio(output_dir: str, video_path: str, concat_list: list[str],
                  muxed_path],
                 "final audio/video mux",
             )
-        except RuntimeError as e:
-            print(f"  Warning: audio mux failed, silent video preserved ({e})")
+        except RuntimeError:
+            # The picture took hours, so it is kept; but a silent film is not a finished one.
+            print(f"  Error: audio mux failed; {video_path} is kept, without sound")
             if os.path.exists(muxed_path):
                 os.remove(muxed_path)
+            raise
         else:
             os.replace(muxed_path, video_path)
             labels = [s for s in strategies if any(s in t for t in audio_tracks)]
             if speech_track and os.path.exists(speech_track):
                 labels.append("speech")
             print(f"  {'+'.join(labels)} muxed into {video_path}")
+
+
+def _refuse_other_encode(progress: dict, output_dir: str, label: str) -> None:
+    """Exit if a progress file is stamped with another encode: its numbers name other shots or lines."""
+    stored = progress.get("encode_fingerprint")
+    current = manifest.encode_fingerprint(output_dir)
+    if stored is not None and stored != current:
+        sys.exit(f"Error: the {label} in {output_dir} were made from another encode ({stored} != {current}). "
+                 f"Archive or delete them, then make them again. Nothing was stitched.")
+
+
+def _shots_missing_clips(prompts: list[dict], clips_meta: dict, clips_dir: str) -> list[int]:
+    """Shots with no clip on disk, or with fewer parts than were rendered."""
+    missing = []
+    for p in prompts:
+        listed = clips_meta.get(str(p["index"]))
+        paths = ([os.path.join(clips_dir, c["path"]) for c in listed] if listed is not None
+                 else [manifest.clip_path(clips_dir, p["index"])])
+        if not paths or not all(os.path.exists(path) for path in paths):
+            missing.append(p["index"])
+    return missing
 
 
 def stitch_clips(args):
@@ -1064,6 +1130,7 @@ def stitch_clips(args):
     if os.path.exists(progress_path):
         with open(progress_path) as f:
             progress = json.load(f)
+        _refuse_other_encode(progress, output_dir, "clips")
         clips_meta = progress.get("clips", {})
 
     adjusted_dir = os.path.join(output_dir, "adjusted", strategy_name)
@@ -1084,11 +1151,29 @@ def stitch_clips(args):
         if in_range:
             end_index = in_range[:limit][-1]["index"]
 
+    # Before the hours of encoding. A shot with no clip used to be left out, the next one
+    # slowed down to cover it, and the exit code was 0 (research 0064).
+    in_scope = [p for p in prompts_full if (start_index is None or p["index"] >= start_index)
+                and (end_index is None or p["index"] <= end_index)]
+    missing = _shots_missing_clips(in_scope, clips_meta, clips_dir)
+    if missing and len(missing) < len(in_scope):   # none at all is reported below
+        what = (f"{len(missing)} of {len(in_scope)} shots have no clip, or lack a part: "
+                f"{missing[:20]}{' ...' if len(missing) > 20 else ''}")
+        if not getattr(args, "allow_missing", False):
+            sys.exit(f"Error: {what}. Nothing was stitched. Render them (run decode again), pick a finished "
+                     f"stretch with --start-index/--limit, or pass --allow-missing.")
+        print(f"  Warning: {what}")
+
     # Auto-detect speech if speech_progress.json exists
     if not speech_voice:
         speech_progress = manifest.speech_progress_path(output_dir)
         if os.path.exists(speech_progress):
             speech_voice = "auto"
+
+    speech_path = manifest.speech_progress_path(output_dir)
+    if speech_voice and os.path.exists(speech_path):
+        with open(speech_path) as f:
+            _refuse_other_encode(json.load(f), output_dir, "speech clips")
 
     # Build output filename
     output_path = manifest.reconstructed_path(output_dir, strategy_name, audio_strategy)

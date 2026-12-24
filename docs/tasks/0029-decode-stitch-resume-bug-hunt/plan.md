@@ -28,23 +28,23 @@ instead of making a film with a hole in it.
 
 ## Phase 1: reproduce (tests first)
 
-- [ ] `tests/test_bug_hunt_0029.py`: one test per finding, run on main's code, output kept
-- [ ] Commit the red tests' output as evidence in the note
+- [x] `tests/test_bug_hunt_0029.py`: one test per finding, run on main's code, output kept
+- [x] Red tests' output kept as job evidence and summarised in the note
 
 ## Phase 2: fixes
 
-- [ ] Speech: re-make a finished line when its voice or words changed (`decode.py`, `pass_progress.py`)
-- [ ] Clips land whole (`strategies_video.py`); so do the stitch's cached files (`stitch.py`)
-- [ ] A finished shot whose clip is gone is rendered again (`decode.py`)
-- [ ] The stitch refuses missing shots or parts (`--allow-missing` to override) and clips or speech of another encode
-- [ ] The stitch raises the open-file limit for the speech mix; a failed sound mux is an error
-- [ ] A decode stops when its supervisor dies; a second decode of the same pass is refused
+- [x] Speech: re-make a finished line when its voice or words changed (`decode.py`, `pass_progress.py`)
+- [x] Clips land whole (`strategies_video.py`); so do the stitch's cached files (`stitch.py`)
+- [x] A finished shot whose clip is gone is rendered again (`decode.py`)
+- [x] The stitch refuses missing shots or parts (`--allow-missing` to override) and clips or speech of another encode
+- [x] The stitch mixes speech in batches, under the open-file limit (raising the limit worked but one mix of 1,413 lines was too slow); a failed sound mux is an error
+- [x] A decode stops when its supervisor dies; a second decode of the same pass is refused
 
 ## Phase 3: note and wrap
 
-- [ ] `docs/research/0064-decode-stitch-resume-bug-hunt/README.md`
-- [ ] `docs/design/key-files.md`, `docs/ops/running-the-pipeline.md`, `docs/log.md`
-- [ ] Full suite, front matter lint, `manager test`
+- [x] `docs/research/0064-decode-stitch-resume-bug-hunt/README.md`
+- [x] `docs/design/key-files.md`, `docs/ops/running-the-pipeline.md`, `docs/log.md`
+- [x] Full suite, front matter lint, `manager test`
 
 ## Assumptions
 

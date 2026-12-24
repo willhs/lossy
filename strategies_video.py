@@ -1049,18 +1049,23 @@ class RunPodWanStrategy(GenerationStrategy):
             with open(raw_path, "wb") as f:
                 f.write(data)
 
+            # Written beside the clip and renamed once whole: a resume takes any file at
+            # clip_path for a finished clip, and ffmpeg closes a playable short one when
+            # the run is stopped mid-convert (research 0064).
+            part_path = clip_path[:-len(".mp4")] + ".part.mp4"
             result = subprocess.run(
                 ["ffmpeg", "-y", "-i", raw_path,
                  "-c:v", "libx264", "-pix_fmt", "yuv420p",
-                 clip_path],
+                 part_path],
                 capture_output=True,
             )
-            if result.returncode == 0 and os.path.exists(clip_path) and os.path.getsize(clip_path) > 0:
+            if result.returncode == 0 and os.path.exists(part_path) and os.path.getsize(part_path) > 0:
+                os.replace(part_path, clip_path)
                 os.remove(raw_path)
             else:
-                if os.path.exists(clip_path):
-                    os.remove(clip_path)
-                os.rename(raw_path, clip_path)
+                if os.path.exists(part_path):
+                    os.remove(part_path)
+                os.replace(raw_path, clip_path)
 
             # Cost based on wall-clock time
             elapsed_h = (time.time() - self._session.pod_start_time) / 3600 if self._session.pod_start_time else 0

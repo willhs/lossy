@@ -16,6 +16,7 @@ encode), adopting, succeeding and failing units, and saving it atomically.
 from __future__ import annotations
 
 import copy
+import fcntl
 import json
 import os
 import sys
@@ -25,6 +26,30 @@ import manifest
 
 # A dead pod fails every shot; a blip fails one. Stop on this many exhausted units in a row.
 MAX_CONSECUTIVE_FAILURES = 8
+
+
+_locks: dict[str, int] = {}   # progress path -> open lock file, held until this process ends
+
+
+def _claim(path: str, label: str) -> None:
+    """Refuse to run a pass another process is running (exit 1).
+
+    Two at once pay for the same units twice and overwrite each other's file. The
+    kernel frees the lock when its holder dies by any means, so a crash leaves nothing
+    to clear by hand; the empty ``<path>.lock`` stays and means nothing on its own.
+    """
+    key = os.path.realpath(path)
+    if key in _locks:
+        return
+    fd = os.open(key + ".lock", os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(fd)
+        print(f"  Error: another process is already running this pass ({label}; {path}). "
+              f"Wait for it, or stop it first.")
+        sys.exit(1)
+    _locks[key] = fd
 
 
 class PassProgress:
@@ -50,8 +75,9 @@ class PassProgress:
         A file from a different encode is refused (exit 1): its indices name other
         footage. ``accept`` may reject a file in an older layout, which is then
         ignored and the pass starts fresh. Keys in ``fresh`` missing from an older
-        file are filled in.
+        file are filled in. Only one process at a time may hold a pass (``_claim``).
         """
+        _claim(path, label)
         data = None
         if os.path.exists(path):
             with open(path) as f:
@@ -64,6 +90,7 @@ class PassProgress:
                 data = loaded
         if data is None:
             data = {}
+            manifest.check_encode_fingerprint(data, output_dir, label)   # stamps it
         for key, value in fresh.items():
             data.setdefault(key, copy.deepcopy(value))
         return cls(path, data)
@@ -91,6 +118,12 @@ class PassProgress:
                    for r in results],
             cost=sum(r.cost for r in results),
         )
+
+    def forget(self, idx: int) -> None:
+        """Undo ``complete``: the unit's file is gone, or was made from inputs that have changed."""
+        self.done.discard(idx)
+        self.data["completed"] = [i for i in self.data["completed"] if i != idx]
+        self.data["clips"].pop(str(idx), None)
 
     def fail(self, idx: int) -> None:
         """List ``idx`` as failed, once (a resume re-fails a unit already listed)."""

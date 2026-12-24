@@ -1638,7 +1638,7 @@ class TestRunSpeechV2:
             json.dumps(self._make_prompts_v2(dialog))
         )
 
-        mock_strategy = MagicMock()
+        mock_strategy = MagicMock(voice="Roger")
         mock_strategy.generate.side_effect = [
             MagicMock(path=str(tmp_path / "speech" / "0000-00.mp3"),
                       duration_s=1.5, offset_s=1.0, cost=0.001),
@@ -1664,7 +1664,7 @@ class TestRunSpeechV2:
         )
         (tmp_path / "speech").mkdir()
 
-        mock_strategy = MagicMock()
+        mock_strategy = MagicMock(voice="Roger")
         mock_strategy.generate.return_value = MagicMock(
             path=str(tmp_path / "speech" / "0000-00.mp3"),
             duration_s=1.0, offset_s=0.5, cost=0.001,
@@ -1699,8 +1699,9 @@ class TestRunSpeechV2:
             },
         }))
         (tmp_path / "speech").mkdir()
+        (tmp_path / "speech" / "0000-00.mp3").write_bytes(b"mp3")
 
-        mock_strategy = MagicMock()
+        mock_strategy = MagicMock(voice="Roger")
         mock_strategy.generate.return_value = MagicMock(
             path=str(tmp_path / "speech" / "0001-00.mp3"),
             duration_s=1.0, offset_s=3.0, cost=0.001,

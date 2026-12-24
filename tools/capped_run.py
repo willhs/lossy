@@ -594,7 +594,7 @@ def main() -> int:
             else:
                 print(f"[capped_run] attempt {attempt}: {' '.join(cmd)}", flush=True)
                 child = run.launch(lambda: subprocess.Popen(
-                    cmd, start_new_session=True, env={**os.environ, config.SUPERVISED_ENV: "1"}))
+                    cmd, start_new_session=True, env={**os.environ, config.SUPERVISED_ENV: str(os.getpid())}))
                 code = child.wait() if child else 1
             if run.reason:
                 rc = run.rc

@@ -31,9 +31,9 @@ Won't do:
 
 ## Success Criteria
 
-- [ ] A ranked findings note: fixed, proven and open, suspected, and "before the full run, do these".
-- [ ] Every "fixed" and "proven" finding names its test, and each was seen to fail on main.
-- [ ] The full test suite passes.
+- [x] A ranked findings note: fixed, proven and open, suspected, and "before the full run, do these".
+- [x] Every "fixed" and "proven" finding names its test, and each was seen to fail on main.
+- [x] The full test suite passes.
 
 ## References
 

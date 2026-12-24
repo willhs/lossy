@@ -157,7 +157,7 @@ class TestSpeechClearsEarlierFailures:
                        "total_cost_estimate": 0.0, "clips": {},
                        "encode_fingerprint": manifest.encode_fingerprint(str(tmp_path))}, f)
 
-        strategy = MagicMock()
+        strategy = MagicMock(voice="Roger")
         strategy.last_rejected_by_policy = False
         strategy.generate.return_value = MagicMock(
             path=str(tmp_path / "speech" / "0000-00.mp3"), cost=0.001)
@@ -174,7 +174,7 @@ class TestSpeechClearsEarlierFailures:
         dialog = [{"text": "Hello", "start_s": 1.0, "end_s": 2.0}]
         _write_shots(tmp_path, [_shot(0)], dialog)
         (tmp_path / "speech").mkdir()
-        strategy = MagicMock()
+        strategy = MagicMock(voice="Roger")
         strategy.last_rejected_by_policy = False
         strategy.generate.return_value = None
 

@@ -66,6 +66,6 @@ uv run python decode.py output/film --strategy fal-seedance
 uv run python tools/capped_run.py --cap 5 --output-dir output/film -- \
     uv run python decode.py output/film --strategy runpod-ltx25
 
-# Stitch (combine clips into final video)
+# Stitch (combine clips into final video). Stops if a shot has no clip; --allow-missing makes the film anyway
 uv run python decode.py output/film --strategy fal-seedance --stitch
 ```

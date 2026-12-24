@@ -85,6 +85,13 @@ class TestBuildCommands:
         assert "--limit" in cmds["decode"]
         assert "10" in cmds["decode"]
 
+    def test_the_stitch_covers_the_shots_decode_was_asked_for(self, base_args):
+        """It refuses a scope with clips missing, so it must not be given a wider one (research 0064)."""
+        base_args.start_index, base_args.limit = 5, 10
+        cmds = build_commands(base_args)
+        for stage in ("decode", "stitch"):
+            assert " ".join(cmds[stage]).endswith("--start-index 5 --limit 10")
+
     def test_optional_start_index(self, base_args):
         base_args.start_index = 5
         cmds = build_commands(base_args)

@@ -11,7 +11,9 @@ Usage:
 import argparse
 import json
 import os
+import signal
 import sys
+import threading
 import time
 from dataclasses import dataclass
 
@@ -191,6 +193,14 @@ def _load_characters(
     return characters_data, build_character_shot_map(characters_data)
 
 
+def _lost_clips(output_dir: str, strategy_name: str, progress: dict) -> set[int]:
+    """Shots a decode progress file calls finished whose recorded clip files are not all on disk."""
+    clips_dir = manifest.clips_dir(output_dir, strategy_name)
+    clips = progress.get("clips", {})
+    return {idx for idx in progress.get("completed", [])
+            if any(not os.path.exists(os.path.join(clips_dir, c["path"])) for c in clips.get(str(idx), []))}
+
+
 def _record_success(progress: dict, completed_set: set, idx: int, results: list) -> None:
     """Record a successful generation in a bare progress dict (kept for callers that
     hold one; the run loops use ``PassProgress.succeed``)."""
@@ -264,6 +274,13 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
         f"decode progress for {strategy.name}",
         fresh={"completed": [], "failed": [], "total_cost_estimate": 0.0, "clips": {}})
     progress, completed_set = run.data, run.done
+    lost = _lost_clips(output_dir, strategy.name, progress) & {p["index"] for p in prompts}
+    if lost:
+        # Skipping them left a hole the stitch could not fill (research 0064).
+        print(f"{len(lost)} finished shot(s) have no clip on disk any more and are rendered again: "
+              f"{sorted(lost)[:20]}{' ...' if len(lost) > 20 else ''}")
+        for idx in lost:
+            run.forget(idx)
     total = len(prompts)
     generated = 0
 
@@ -644,6 +661,10 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
     generates TTS for each line at its original SRT timestamp, so lines
     that span shot boundaries are spoken exactly once.
 
+    A finished line is kept only while its recorded ``voice`` and ``text`` are the ones
+    this run would send; otherwise it is made again (research 0064). A line recorded
+    before voices were is kept and reported.
+
     If ``speakers.json``/``voice_map.json`` exist (see ``encode.py stage4``
     and ``voice_casting.py``), each line is voiced by its attributed
     character's mapped voice; otherwise every line falls back to
@@ -680,9 +701,12 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
         print(f"Non-speaking characters ({', '.join(silent)}): {n} attributed lines "
               f"use the fallback voice {strategy.voice}")
 
-    def strategy_for_line(line_idx: int) -> "SpeechStrategy | KokoroSpeechStrategy":
+    def voice_for_line(line_idx: int) -> str:
         character = speakers.get(line_idx)
-        voice = (voice_map.get(character) or strategy.voice) if character else strategy.voice
+        return (voice_map.get(character) or strategy.voice) if character else strategy.voice
+
+    def strategy_for_line(line_idx: int) -> "SpeechStrategy | KokoroSpeechStrategy":
+        voice = voice_for_line(line_idx)
         if voice not in strategies_by_voice:
             strategies_by_voice[voice] = type(strategy)(voice=voice)
         return strategies_by_voice[voice]
@@ -704,6 +728,32 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
     rejected_this_run: list[int] = []
     overrides = manifest.load_speech_overrides(output_dir)
 
+    def made_from(line_idx: int) -> dict:
+        return {"voice": voice_for_line(line_idx),
+                "text": overrides.get(line_idx, dialog[line_idx]["text"])}
+
+    changed, lost, unknown = [], [], []
+    for i in line_indices:
+        if i not in completed_set:
+            continue
+        clip = progress["clips"].get(str(i), {})
+        if clip and not os.path.exists(os.path.join(speech_dir, clip["path"])):
+            lost.append(i)
+        elif "voice" not in clip:
+            unknown.append(i)
+        elif {k: clip.get(k) for k in ("voice", "text")} != made_from(i):
+            changed.append(i)
+    # Forgotten before any is made again: a line that then fails is missing, not in the old voice.
+    for i in changed + lost:
+        run.forget(i)
+    if changed or lost:
+        run.save()
+        print(f"{len(changed)} finished line(s) changed voice or words, {len(lost)} lost their file: "
+              f"making them again")
+    if unknown:
+        print(f"Warning: {len(unknown)} finished line(s) do not record their voice and are kept as they are. "
+              f"If the voice map changed since, delete {speech_dir} and {run.path}")
+
     print(f"Generating speech for {len(line_indices)} dialog lines via ElevenLabs TTS "
           f"({len(completed_set)} done)...")
 
@@ -712,26 +762,17 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
         if i in completed_set:
             continue
 
-        expected_path = manifest.speech_clip_path(speech_dir, i)
-        if os.path.exists(expected_path):
-            run.complete(i, clips={
-                "path": os.path.basename(expected_path),
-                "start_s": line["start_s"],
-                "end_s": line["end_s"],
-            })
-            generated += 1
-            run.save()
-            continue
-
+        # A file already there with no record is overwritten: nothing says whose voice it is.
         line_strategy = strategy_for_line(i)
-        spoken = overrides.get(i, line["text"])
-        result = line_strategy.generate(spoken, speech_dir, i, 0, line["start_s"])
+        inputs = made_from(i)
+        result = line_strategy.generate(inputs["text"], speech_dir, i, 0, line["start_s"])
         should_stop = False
         if result:
             clip = {
                 "path": os.path.basename(result.path),
                 "start_s": line["start_s"],
                 "end_s": line["end_s"],
+                **inputs,
             }
             if i in overrides:
                 clip["spoken_from_override"] = True
@@ -796,6 +837,39 @@ def require_supervisor(args, clips: int) -> None:
         f"or pass --unsupervised to run it without one.")
 
 
+SUPERVISOR_POLL_S = 10
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:   # it exists and is not ours
+        pass
+    return True
+
+
+def follow_supervisor() -> None:
+    """Stop this process, pod included, soon after the capped_run that started it dies.
+
+    capped_run runs its command in a session of its own, so one that is killed outright
+    (out of memory, kill -9) leaves the command renting with nobody enforcing the cap.
+    SIGTERM is the way capped_run itself stops it: the pod session's handler ends the pod.
+    """
+    pid = os.environ.get(config.SUPERVISED_ENV, "")
+    if not pid.isdigit():
+        return
+
+    def watch():
+        while _alive(int(pid)):
+            time.sleep(SUPERVISOR_POLL_S)
+        print(f"The supervisor (pid {pid}) is gone, so nothing enforces the spend cap: stopping.", flush=True)
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    threading.Thread(target=watch, daemon=True).start()
+
+
 def _completed(progress_path: str) -> set:
     """What a progress file says is done; empty when there is none yet."""
     if not os.path.exists(progress_path):
@@ -804,9 +878,19 @@ def _completed(progress_path: str) -> set:
         return set(json.load(f).get("completed", []))
 
 
+def _finished_shots(output_dir: str, strategy_name: str) -> set:
+    """The shots a decode would skip: recorded as done, with their clips still on disk."""
+    path = manifest.decode_progress_path(output_dir, strategy_name)
+    if not os.path.exists(path):
+        return set()
+    with open(path) as f:
+        progress = json.load(f)
+    return set(progress.get("completed", [])) - _lost_clips(output_dir, strategy_name, progress)
+
+
 def _video_clips_left(args, strategy_cls) -> int:
     prompts, _ = _load_scoped_shots(args)
-    done = _completed(manifest.decode_progress_path(args.output_dir, strategy_cls.name))
+    done = _finished_shots(args.output_dir, strategy_cls.name)
     probe = object.__new__(strategy_cls)   # the splitting rule is the class's; __init__ is skipped
     return sum(probe.expected_part_count(p["duration_s"]) for p in prompts if p["index"] not in done)
 
@@ -897,6 +981,10 @@ def main():
                         help="LTX-2.5 strategies: stage 1 only at 640x352, no latent upsample or refine "
                              "(research 0025's cheapest acceptable config). Use a separate output dir: "
                              "clips are keyed by strategy name, not resolution.")
+    parser.add_argument("--allow-missing", action="store_true",
+                        help="With --stitch: make the film although some shots have no clip (or lack a "
+                             "part). The next shot is slowed to cover each hole. Without it, a missing "
+                             "clip stops the stitch before it starts.")
     parser.add_argument("--scale", default=None, metavar="WxH",
                         help="With --stitch: Lanczos-scale every clip to WxH (e.g. 1280x704 for "
                              "--ltx-one-stage clips).")
@@ -943,6 +1031,7 @@ def main():
     args = parser.parse_args()
 
     load_env()
+    follow_supervisor()
 
     if args.dry_run and (args.audio or args.speech):
         sys.exit("--dry-run covers video decodes only; with --audio or --speech it would "
@@ -1101,11 +1190,7 @@ def _print_shot_plan(args, probe, prompts: list[dict], characters_data: dict, st
     name) and sets any per-shot state the probe's graph builder reads.
     ``editor_prompt(entry)`` returns the shot's keyframe prompt, if it gets one.
     """
-    done = set()
-    progress_path = manifest.decode_progress_path(args.output_dir, probe.name)
-    if os.path.exists(progress_path):
-        with open(progress_path) as f:
-            done = set(json.load(f).get("completed", []))
+    done = _finished_shots(args.output_dir, probe.name)
     todo = [p for p in prompts if p["index"] not in done]
     parts = frames = 0
     reach = _CostumeReach(probe)

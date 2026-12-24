@@ -162,6 +162,11 @@ def build_commands(args):
         "--strategy", args.strategy,
         "--stitch",
     ]
+    # The shots decode was asked for; the stitch refuses a scope with clips missing.
+    if args.start_index is not None:
+        commands["stitch"] += ["--start-index", str(args.start_index)]
+    if args.limit:
+        commands["stitch"] += ["--limit", str(args.limit)]
     if args.audio_strategy:
         commands["stitch"] += ["--audio-strategy", args.audio_strategy]
     if args.speech_voice:
