@@ -1,0 +1,5 @@
+ts	phase	decision	why	evidence	result
+2026-12-24T10:06:28Z	premise	premise holds; build it	0061's counts match its data files; no two-call code on main	docs/research/0061-sw4-v10-full-cast-check/scores.json; git grep describe_first	ok
+2026-12-24T10:06:28Z	plan	join the two replies into the one-call reply shape	parser, stranger log and cast_pass.json readers keep one path	docs/tasks/0028-describe-first-cast-step/plan.md Designs weighed	design A
+2026-12-24T10:06:28Z	plan	match call gets text only, no frames	frames would put the registry back in view, the suspected cause, and double the cost	plan.md Designs weighed	chosen
+2026-12-24T10:06:28Z	plan	trial uses characters.pre_cast.json	the registry key in v10's cast log is that file's; characters.json was rewritten later by identity	cast_pass.json registry 5201a8f4dd27	chosen
