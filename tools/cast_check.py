@@ -176,8 +176,8 @@ def build_message(characters: list[dict], named: bool, frames: dict[int, list[st
     return {"type": "user", "message": {"role": "user", "content": content}}
 
 
-def call_claude(message: dict) -> tuple[str, dict]:
-    """One `claude -p` call -> (reply text, modelUsage).
+def call_claude(message: dict, system_prompt: str | None = None) -> tuple[str, dict]:
+    """One `claude -p` call -> (reply text, modelUsage). The check's own prompt unless one is given.
 
     Blind by construction: no tools, no settings, no MCP servers, and an empty working directory, so
     neither the repo's labels nor its CLAUDE.md can reach the model. API keys are dropped so the call
@@ -186,7 +186,7 @@ def call_claude(message: dict) -> tuple[str, dict]:
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("ANTHROPIC_", "CLAUDE")) or k in ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN")}
     cmd = ["claude", "-p", "--model", MODEL, "--effort", EFFORT, "--tools", "", "--setting-sources", "",
-           "--strict-mcp-config", "--no-session-persistence", "--system-prompt", SYSTEM_PROMPT,
+           "--strict-mcp-config", "--no-session-persistence", "--system-prompt", system_prompt or SYSTEM_PROMPT,
            "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
     with tempfile.TemporaryDirectory(prefix="cast_check_") as cwd:
         try:

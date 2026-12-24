@@ -3,3 +3,8 @@ ts	phase	decision	why	evidence	result
 2026-12-24T10:06:28Z	plan	join the two replies into the one-call reply shape	parser, stranger log and cast_pass.json readers keep one path	docs/tasks/0028-describe-first-cast-step/plan.md Designs weighed	design A
 2026-12-24T10:06:28Z	plan	match call gets text only, no frames	frames would put the registry back in view, the suspected cause, and double the cost	plan.md Designs weighed	chosen
 2026-12-24T10:06:28Z	plan	trial uses characters.pre_cast.json	the registry key in v10's cast log is that file's; characters.json was rewritten later by identity	cast_pass.json registry 5201a8f4dd27	chosen
+2026-12-24T10:09:47Z	phase-1	two-call step built behind --describe-first	code enforces the rejection, so a model that flags a mismatch but still picks the entry is overruled	tests/test_cast_describe_first.py; commit 70263a8	117 related tests green
+2026-12-24T10:09:47Z	phase-2	trial runs encode.py's own cast code through a stand-in client	tests the code that would run, not a copy of its request	docs/research/0063-describe-first-cast-trial/trial.py ClaudeClient	format test ok on batch 1240, off the trial
+2026-12-24T10:09:47Z	phase-2	whole v10 batches, 9 worst and 3 clean, instead of 150 scattered shots	the step judges a person across a batch; scattered shots would need nearly every batch	trial.py plan	101 worst, 60 clean, 93 neighbours
+2026-12-24T10:09:48Z	phase-2	reuse 0061's checker answers as the reference	they are blind to any cast list; asking again would add noise and quota	0061 answers.json	chosen
+2026-12-24T10:09:48Z	phase-2	added a no-headroom rule before any trial answer	on the format test Claude's one-call arm already named the leads in armour	README Rules	committed
