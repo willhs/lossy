@@ -1,0 +1,5 @@
+ts	phase	decision	why	evidence	result
+2026-12-24T11:17:22Z	premise	P10 still holds on main; the full run is still on hold	decode.py skips any completed line without looking at its voice	decode.py:711; Steady 0725e309 HOLD notes	go ahead
+2026-12-24T11:17:23Z	diagnose	audio drift from picture: refuted	60 made-up clips with sound longer than picture, some split; cuts within 0.104 s, last 0.013 s	job evidence/probe/drift_probe.py	no bug
+2026-12-24T11:17:23Z	diagnose	speech mix opens every line at once	1,413 inputs fail at an open-file limit of 1024 and pass at 4096	job evidence/probe/fd_probe.py	bug, fix
+2026-12-24T11:17:24Z	plan	treat only encode_fingerprint, check_ready.py and run-dir files as pinned	the launch page pulls main, so decoder fixes reach the run; the task asks for fixes there	docs/research/0048-sw4-dress-rehearsal/README.md part A	decided
