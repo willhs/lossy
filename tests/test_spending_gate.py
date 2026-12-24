@@ -100,6 +100,37 @@ def test_the_cap_reaches_encode_calls_on_either_backend(tmp_path, monkeypatch, r
     assert [row["label"] for row in _ledger(ledger)] == ["encode.py stage4"]
 
 
+def test_the_cap_covers_both_calls_of_a_describe_first_cast(tmp_path, monkeypatch, run_encode):
+    """Task 0028: the second call goes through the same gate, so a full ledger stops it."""
+    _film(tmp_path)
+    (tmp_path / "keyframes").mkdir()
+    (tmp_path / "keyframes" / "0001-01.jpg").write_bytes(b"\xff\xd8jpeg")
+
+    def answer(text):
+        if text.startswith("Registry:"):
+            return json.dumps({"matches": [{"id": "N1", "match": "P1"}]})
+        return json.dumps({"people": [{"id": "N1"}], "shots": [{"shot": 0, "ids": ["N1"]}]})
+
+    def cast(name, cap):
+        fake = _Fake(answer)
+        ledger = run_encode.Ledger(str(tmp_path / name), cap=cap)
+        monkeypatch.setattr(config, "gemini_client", lambda timeout_ms=None: _capped(run_encode, ledger, fake))
+        monkeypatch.setattr(sys, "argv", ["encode.py", "cast", str(tmp_path), "--describe-first",
+                                          "--out", str(tmp_path / f"out_{name}")])
+        monkeypatch.setattr(encode, "load_env", lambda: None)
+        monkeypatch.setenv("GEMINI_API_KEY", "k")
+        encode.main()
+        return fake, ledger
+
+    fake, ledger = cast("roomy", 1.0)
+    assert len(fake.asked) == len(_ledger(ledger.path)) == 2
+    first_only = _ledger(ledger.path)[0]["usd"] + run_encode.OUT_ESTIMATE * run_encode.OUT_PRICE + 1e-6
+
+    with pytest.raises(SystemExit, match="CAP:"):
+        cast("tight", first_only)
+    assert len(_ledger(tmp_path / "tight")) == 1
+
+
 @pytest.mark.parametrize("backend", ["aistudio", "vertex"])
 def test_encode_client_has_the_same_settings_on_either_backend(monkeypatch, backend):
     built = []

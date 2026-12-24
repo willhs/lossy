@@ -22,6 +22,7 @@ import cv2
 import numpy as np
 from scenedetect import open_video, SceneManager, AdaptiveDetector, ContentDetector
 
+import cast_match
 import config
 import dialog_turns
 import manifest
@@ -1786,18 +1787,23 @@ def apply_cast(characters_data: dict, cast: dict[int, list[str]]) -> dict:
     return out
 
 
-def _cast_batch(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot):
-    """One Gemini call for a run of consecutive shots -> (cast, raw text, usage)."""
-    parts = [types.Part.from_text(text="Registry:\n" + cast_registry_text(characters_data))]
+def _cast_shot_parts(types, output_dir, scenes_by_index, batch, frames_per_shot) -> list:
+    """Each shot of the batch as its number line, then its frames."""
+    parts = []
     for idx in batch:
         frames = shot_keyframes(output_dir, scenes_by_index, idx, frames_per_shot)
         parts.append(types.Part.from_text(text=f"Shot {idx} ({len(frames)} frames):"))
         parts.extend(_jpeg_parts(frames, types))
+    return parts
+
+
+def _cast_call(client, types, system_prompt, parts, batch) -> tuple[str, tuple[int, int]]:
+    """One Gemini call about `batch` -> (reply text, (input, output) tokens); GeminiRefused if empty."""
     response = client.models.generate_content(
         model=ENCODE_MODEL,
         contents=[types.Content(role="user", parts=parts)],
         config=types.GenerateContentConfig(
-            system_instruction=CAST_SYSTEM_PROMPT,
+            system_instruction=system_prompt,
             temperature=0.0,
             response_mime_type="application/json",
         ),
@@ -1807,7 +1813,44 @@ def _cast_batch(client, types, characters_data, output_dir, scenes_by_index, bat
     tokens = (getattr(usage, "prompt_token_count", 0) or 0, getattr(usage, "candidates_token_count", 0) or 0)
     if not text.strip():
         raise GeminiRefused(f"shots {batch[0]}-{batch[-1]}: empty reply (blocked or refused)")
-    return parse_cast_response(text, cast_registry_ids(characters_data), batch), text, tokens
+    return text, tokens
+
+
+def _cast_batch(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot):
+    """The one-call cast for a run of consecutive shots -> (cast, raw text, usage)."""
+    parts = [types.Part.from_text(text="Registry:\n" + cast_registry_text(characters_data)),
+             *_cast_shot_parts(types, output_dir, scenes_by_index, batch, frames_per_shot)]
+
+    def ask():
+        text, tokens = _cast_call(client, types, CAST_SYSTEM_PROMPT, parts, batch)
+        return parse_cast_response(text, cast_registry_ids(characters_data), batch), text, tokens
+    return _cast_retrying(batch, ask)
+
+
+def _cast_batch_describe_first(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot):
+    """The two-call cast (`cast_match`): frames without the registry, then the registry without the
+    frames. Same return as _cast_batch. Each call retries alone, so a failed match does not pay for
+    the frames again."""
+    ids = cast_registry_ids(characters_data)
+
+    def describe():
+        text, tokens = _cast_call(client, types, cast_match.DESCRIBE_PROMPT, _cast_shot_parts(
+            types, output_dir, scenes_by_index, batch, frames_per_shot), batch)
+        return cast_match.parse_described(text), tokens
+
+    def match():
+        request = cast_match.match_request(cast_registry_text(characters_data), described)
+        text, tokens = _cast_call(client, types, cast_match.MATCH_PROMPT, [types.Part.from_text(text=request)], batch)
+        return cast_match.join(described, text, ids), tokens
+
+    described, used = _cast_retrying(batch, describe)
+    if described["people"]:
+        joined, more = _cast_retrying(batch, match)
+        used = (used[0] + more[0], used[1] + more[1])
+    else:
+        joined = cast_match.join(described, None, ids)
+    text = json.dumps(joined, ensure_ascii=False)
+    return parse_cast_response(text, ids, batch), text, used
 
 
 def run_cast(args):
@@ -1821,7 +1864,8 @@ def run_cast(args):
     cast_pass.json is saved after every batch and marked complete at the
     end; a rerun after a failure resumes from an unfinished one and only
     asks about shots it has no answer for. Each call is retried
-    CAST_CALL_ATTEMPTS times before the run gives up.
+    CAST_CALL_ATTEMPTS times before the run gives up. --describe-first asks
+    in two calls per batch (`cast_match`).
     """
     from google.genai import types
 
@@ -1854,7 +1898,9 @@ def run_cast(args):
         print(f"  Warning: {len(no_frames)} shots have no keyframes and keep their cast: {no_frames[:10]}")
 
     log_path = os.path.join(out_dir, "cast_pass.json")
-    log = _resume_cast_log(log_path, args.frames_per_shot, cast_registry_key(characters_data))
+    describe_first = getattr(args, "describe_first", False)
+    log = _resume_cast_log(log_path, args.frames_per_shot, cast_registry_key(characters_data),
+                           cast_match.VERSION if describe_first else CAST_PROMPT_VERSION)
     cast: dict[int, list[str]] = {int(k): v for k, v in log["cast"].items()}
     done = set(cast) | {i for b in log["batches"] for i in b.get("asked", [])}
     if done:
@@ -1866,7 +1912,8 @@ def run_cast(args):
 
     def ask(batch):
         return _cast_batch_with_retry(
-            client, types, characters_data, src, scenes_by_index, batch, args.frames_per_shot)
+            client, types, characters_data, src, scenes_by_index, batch, args.frames_per_shot,
+            ask=_cast_batch_describe_first if describe_first else _cast_batch)
 
     # Batches are independent (each carries its own frames and the whole registry), so
     # --workers asks several at once; answers are still logged in film order.
@@ -1913,14 +1960,15 @@ class GeminiRefused(Exception):
     violent frames). Asking again gets the same answer, so a caller narrows the request."""
 
 
-def _cast_batch_with_retry(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot):
-    """_cast_batch, retried CAST_CALL_ATTEMPTS times on any error (429, truncated or non-JSON reply).
+def _cast_batch_with_retry(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot,
+                           ask=_cast_batch):
+    """`ask` (_cast_batch or _cast_batch_describe_first) for a batch, narrowed when it is refused.
 
     A refused batch is split in halves and each half asked; a refused single shot is
     left unanswered (it keeps its stage-3 cast). Unattended runs must not crash on a
     deterministic refusal (research 0045 hit 97 of them film-wide)."""
     try:
-        return _cast_batch_retrying(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot)
+        return ask(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot)
     except GeminiRefused:
         if len(batch) == 1:
             print(f"  Shot {batch[0]}: refused; keeps its existing cast")
@@ -1929,17 +1977,18 @@ def _cast_batch_with_retry(client, types, characters_data, output_dir, scenes_by
         got, texts, tok_in, tok_out = {}, [], 0, 0
         for part in (batch[:half], batch[half:]):
             g, t, (i, o) = _cast_batch_with_retry(
-                client, types, characters_data, output_dir, scenes_by_index, part, frames_per_shot)
+                client, types, characters_data, output_dir, scenes_by_index, part, frames_per_shot, ask)
             got.update(g)
             texts.append(t)
             tok_in, tok_out = tok_in + i, tok_out + o
         return got, "\n".join(texts), (tok_in, tok_out)
 
 
-def _cast_batch_retrying(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot):
+def _cast_retrying(batch, call):
+    """call(), tried CAST_CALL_ATTEMPTS times on any error (429, truncated or non-JSON reply) but a refusal."""
     for attempt in range(1, CAST_CALL_ATTEMPTS + 1):
         try:
-            return _cast_batch(client, types, characters_data, output_dir, scenes_by_index, batch, frames_per_shot)
+            return call()
         except GeminiRefused:
             raise
         except Exception as e:
@@ -1958,7 +2007,7 @@ def cast_registry_key(characters_data: dict) -> str:
     return hashlib.sha1(text.encode()).hexdigest()[:12]
 
 
-def _resume_cast_log(log_path: str, frames_per_shot: int, registry: str) -> dict:
+def _resume_cast_log(log_path: str, frames_per_shot: int, registry: str, prompt: int | str) -> dict:
     """The unfinished cast_pass.json at log_path to resume, else a fresh log.
 
     A finished log or one from another model, prompt version, frame count or registry
@@ -1966,7 +2015,7 @@ def _resume_cast_log(log_path: str, frames_per_shot: int, registry: str) -> dict
     stage 3 re-run between an interrupted cast and its resume changes the registry: the old
     answers were picked from other entries (research 0055).
     """
-    fresh = {"model": ENCODE_MODEL, "prompt": CAST_PROMPT_VERSION, "frames_per_shot": frames_per_shot,
+    fresh = {"model": ENCODE_MODEL, "prompt": prompt, "frames_per_shot": frames_per_shot,
              "registry": registry, "batches": [],
              "input_tokens": 0, "output_tokens": 0, "cast": {}, "complete": False}
     if not os.path.exists(log_path):
@@ -1975,7 +2024,7 @@ def _resume_cast_log(log_path: str, frames_per_shot: int, registry: str) -> dict
         prev = json.load(f)
     # Only a log this code marked unfinished resumes; older logs have no "complete" key.
     if (prev.get("complete") is not False or prev.get("model") != ENCODE_MODEL
-            or prev.get("prompt") != CAST_PROMPT_VERSION or prev.get("frames_per_shot") != frames_per_shot
+            or prev.get("prompt") != prompt or prev.get("frames_per_shot") != frames_per_shot
             or prev.get("registry") != registry):
         return fresh
     prev.setdefault("cast", {})
@@ -2379,6 +2428,8 @@ def main():
     sc.add_argument("--frames-per-shot", type=int, default=CAST_FRAMES_PER_SHOT)
     sc.add_argument("--batch", type=int, default=CAST_BATCH, help="Consecutive shots per Gemini call")
     sc.add_argument("--workers", type=int, default=1, help="Batches asked at once")
+    sc.add_argument("--describe-first", action="store_true",
+                    help="Two calls per batch: describe the people without the registry, then match them to it")
     sc.set_defaults(func=run_cast)
 
     # Stages that replace hand-made decoder inputs (ADR 0011, research 0050).
