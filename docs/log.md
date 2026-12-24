@@ -122,3 +122,6 @@ Eleven bugs fixed before the full run, each with a test that failed on main. The
 
 ## [2026-12-25] code | Repeated mistakes turned into checks (task `ca8f3608`)
 `tools/rules_check.py` fails a result reused by name, a file written under its final name, a swallowed failure or an unlisted paid call; Manager runs it. It found 57 live sites, now fixed. `manifest.writing` is the shared writer; `python3 tools/check.py` runs every lint and test. Proof on the real past commits and the open list: `research/constraint-pyramid-2026-12/research.md`.
+
+## [2026-12-25] decision needed | SW4 launch page: no encode is cleared to render (task `e3534b11`)
+The one launch block still runs v7, which 0052 says not to render; v10 is encoded but 0061 says fix the cast step first; nothing newer exists. The choice for Will (recommended: the $2-cap cast trial `1492a5fc`) is at the top of `research/0048-sw4-dress-rehearsal/README.md`. `check_ready.py` cannot tell v7 from v10, and FAILs v10 on `gold_five`. The block, its counts and `check_ready.py` are unchanged.

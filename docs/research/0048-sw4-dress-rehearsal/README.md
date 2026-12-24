@@ -15,6 +15,48 @@ related:
 
 Vision alignment: Have an online presence (goal: complete a movie or TV show reconstruction, Star Wars IV)
 
+## Do not launch yet: the encode is not chosen (25 Dec 2026)
+
+**What only Will can do:**
+
+1. **Pick A or B below.** For A, OK up to $2 of Gemini on task `1492a5fc`.
+2. Later: approve a new render budget. The [money sheet](../0054-sw4-money-sheet/research.md#recommendations)
+   says the $50-60 total ceiling is too low and recommends a $50 RunPod cap.
+3. Later: top up RunPod to $52 and fal to $3, auto-reload off, and run no other paid RunPod job.
+4. Later: the GO, then move job `08db840b`.
+
+| Choice | Paid before the render | What the film gets |
+|---|---|---|
+| **A. Fix the cast step first (recommended)** | Trial about $0.90 ($2 cap). If it wins, about $4 to $7 to encode again | Not known until the trial. The full re-check is $0 |
+| B. Render v10 as it is | $0 | A confirmed main-character error in 369 of 2,070 shots (17.8%); Han missing from 153 of the 285 shots he is in |
+
+**Why A:** at most $2 tests a fix before a render of about $39 to $48 with speech. If the trial does
+not clearly win, the next fix is reference pictures (0061, fix 2); weigh that against B then. B also
+needs a $0 code fix first, for the `gold_five` FAIL below.
+
+**Why no encode is chosen.** The block further down still launches v7. No newer encode is cleared:
+
+| Encode | State | What the notes say |
+|---|---|---|
+| v7, in the block below | complete, on budgie | [0052](../0052-sw4-v7-pre-render-defects/README.md): do not render it as it is (wrong people in 201+ shots) |
+| v10 | every encode step run, in `~/lossy-encode/sw4_v10` on the Mac. Speakers not scored; copy to budgie still on 0052's to-do list | [0061](../0061-sw4-v10-full-cast-check/README.md): **do not render, fix the cast step first**. [0060](../0060-sceptical-check-cast-and-speakers/README.md): score its speakers before they replace v8's, which the v7 dir holds |
+| Next one, with the two-call cast | does not exist | [0063](../0063-describe-first-cast-trial/README.md): code built, off by default; paid trial not run |
+
+**`check_ready.py --before-speech` on a copy of v10** (25 Dec, $0, on the Mac): 4 FAIL, 3 WARN, 11 PASS.
+
+- The encode's own FAIL: `gold_five` has no design flag (it got no shots). 0055 expected v10 to pass
+  unchanged; it does not.
+- The other 3 FAILs are about this run of the check: no face models and 13 GB free on the Mac, and the
+  pod ssh key was deliberately not opened.
+- WARNs: no speech yet (1,413 lines, about $2.66) and the two keys unset.
+- Its dry run: 2,070 shots, 2,687 clips, 623 keyframe shots, at most 656 klein images (v7: 703 and 745).
+- **It cannot tell v7 from v10.** Both have fingerprint `fa5351e7cfe9`, 2,070 shots and 2,687 clips, so
+  those constants need no change, and a PASS says nothing about which cast is in the run dir.
+
+The page's commands, counts, cost and time are still v7's. Update them once the encode is chosen.
+
+## Dress rehearsal record
+
 Steady task `e184fdd9`. **$0**: no pod, no RunPod/fal/Gemini call. budgie's checkout and run dir
 were only read. Every dry run used a copy in a scratch dir on budgie (`/tmp`, deleted afterwards).
 Confidence tags: **observed** (run here), **source** (read in code or docs), **inferred**
@@ -22,9 +64,10 @@ Confidence tags: **observed** (run here), **source** (read in code or docs), **i
 
 ## Answer
 
-> **To launch, use only [The run as it will be launched](#the-run-as-it-will-be-launched)**
-> (updated 20 Dec). Everything else here is the dated record of 9-13 Dec: its run dirs, flags,
-> costs and dates are out of date.
+> **Do not launch yet: see [the open choice](#do-not-launch-yet-the-encode-is-not-chosen-25-dec-2026)
+> at the top.** The only command block to use after that is
+> [The run as it will be launched](#the-run-as-it-will-be-launched) (20 Dec, still v7). Everything
+> else below is the dated record of 9-13 Dec: its run dirs, flags, costs and dates are out of date.
 
 > **Update, 10 Dec:** see "Go/no-go, 10 Dec 2026" near the end. It is NO-GO until the pre-spawn
 > secrets template is settled (G1, task `1c0df348`). Everything else checks out.
