@@ -159,32 +159,68 @@ uv run python $T ask $ENC one_call run1      # and run2, and two_call; answers/ 
 uv run python $T score $ENC                  # scores.json, no call
 ```
 
-## The paid trial (Steady `1492a5fc`): needs Will's OK
+## Paid trial on Gemini: rules (committed before any Gemini answer)
 
-The same 12 batches (260 shots) on `gemini-3.1-flash-lite`, both arms through the same code, one ledger:
+Steady `1492a5fc`. Will approved **up to $2 of Gemini** on 25 Dec 2026, retries included, not the
+full re-run and no render. It replaces the earlier `gemini-3.1-flash-lite` plan: the question is now
+**which current model, with which call shape, should cast the film**.
+
+### Models
+
+Flex, Vertex `global`, $ per 1M tokens in / out (thinking is billed as output). Read from Google's
+pricing, models and Flex PayGo pages on 26 Dec 2026.
+
+| Model | Price | In the trial |
+|---|---|---|
+| `gemini-3.5-flash-lite` | $0.15 / $1.25 | yes, the default candidate |
+| `gemini-3.8-flash` | $0.375 / $1.875; **double from 1 Jan 2027** | yes, the stronger candidate |
+| `gemini-helium` | $0.75 / $3.75 on the Gemini API | **no**: Vertex lists no Flex rate and it is not on the Flex PayGo list, so the ledger refuses it; $2 would not cover it anyway |
+| `gemini-3.1-flash-lite` | $0.125 / $0.75 | no: v10's own answers show what it does; shuts down May 2027 |
+| `claude-opus-5-6` | $0 | the answers above, reused as a reference only (0060: Claude made the labels) |
+
+### Arms, batches, money
+
+- `one_call` and `two_call` as above, **one run each** (the money does not buy two). "Both runs" in
+  the rules above becomes that one run.
+- Frozen: both prompts, the 12 batches, the scoring. Call settings are the step's own (temperature 0,
+  default thinking and media resolution). The spend gate adds `max_output_tokens` 32768, so that a
+  call's hold is a true upper bound.
+- Batches are asked in `trial.py plan`'s `order`, worst batches by rank with a clean one after every
+  third: 200, 940, 1120, **1540**, 1220, 580, 1580, **1960**, 1860, 820, 900, **960** (bold: clean; 200
+  is 40 shots, the rest 20).
+- One ledger, `$HOME/lossy-encode/0063_ledger.jsonl`, `--cap 2`. Spent before the first call: $0 (no
+  such file).
+- Order of spending: (1) batch 200, `one_call`, on each model, to measure its cost (kept as part of
+  the run); (2) `gemini-3.5-flash-lite`, both arms, all 12; (3) `gemini-3.8-flash`, `one_call` then
+  `two_call`. If the money left cannot cover all 12 in both of its arms, both get the first N of
+  `order`, N fixed from the measured cost before any answer is scored, and the models are compared on
+  those N only.
+- If the cap stops a run, it stops there.
+
+### Judging
+
+- **Does two calls help, per model:** "What counts as an answer" above, unchanged.
+- **Projected film-wide error share** = 0.178 x (error share on the worst shots) + 0.822 x (error
+  share on the shots v10 had right). 0.178 is 369 of 2,070, v10's shots with a confirmed main-character
+  error.
+- **Ready bars (0061):** (a) that projected share under 5%; (b) Han missing from under 10% of the
+  scored shots he is seen in; (c) no main character with over 10% wrong names, among those cast 20
+  times or more in the scored shots. The arms' flags are not checked on frames, so the checker's own
+  false flags count against them.
+- **Recommendation:** the model and shape with the lowest projected full-film cost that clears all
+  three bars, or "none does".
+
+### Command
 
 ```bash
 T=docs/research/0063-describe-first-cast-trial/trial.py
 ENC=$HOME/lossy-encode/sw4_v10
-for ARM in one_call two_call; do
-  uv run python docs/research/0050-sw4-automated-name-free-encode/run_encode.py \
-      --tier flex --cap 2 --ledger $HOME/lossy-encode/0063_ledger.jsonl -- \
-      $T ask $ENC $ARM run1 --model gemini
-done
-uv run python $T score $ENC --model gemini   # scores_gemini.json, no call
+M=gemini-3.5-flash-lite   # or gemini-3.8-flash
+uv run python docs/research/0050-sw4-automated-name-free-encode/run_encode.py \
+    --tier flex --cap 2 --ledger $HOME/lossy-encode/0063_ledger.jsonl --label "$M one_call" -- \
+    $T ask $ENC one_call run1 --model $M [--first N] --workers 2
+uv run python $T score $ENC --model $M [--first N] --ledger $HOME/lossy-encode/0063_ledger.jsonl   # no call
 ```
 
-**Expected cost: about $0.90, hard cap $2.** [Inferred]
-
-- v10's cast step was booked at $3.41 for 2,070 shots on Flex, refusals and retries included. That is about $0.43
-  for 260 shots, for each arm.
-- The second call sends text only, so it adds a few cents, not a second set of frames. 0061 allowed for
-  double. A full two-call re-cast should be nearer $3.60 than $7.
-- Flex can queue for minutes. `--tier standard` costs twice as much and could reach the cap.
-- It uses Vertex and Google default credentials, so it needs no key. Outside `run_encode.py`, `--model gemini` refuses to run.
-
-I ran this exact loop with a fake Google client: 36 calls, all in one ledger, and a low cap stopped it.
-
-**What would count as a yes**: on the 101 worst shots, `two_call` has clearly fewer errors than the fresh
-`one_call` (an interval all below zero), and adds no more than 3 new errors on the 153. If the copying
-stops but the errors do not fall, the next fix in 0061's list is reference pictures.
+It uses Google default credentials, so it needs no key. Outside `run_encode.py` a Gemini `--model`
+refuses to run.

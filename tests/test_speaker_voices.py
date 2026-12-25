@@ -381,15 +381,18 @@ def test_ledger_prices_audio_tokens_apart(run_encode):
     usage = SimpleNamespace(prompt_tokens_details=[SimpleNamespace(modality="TEXT", token_count=1000),
                                                    SimpleNamespace(modality="MediaModality.AUDIO", token_count=4000)])
     assert run_encode.audio_tokens_of(usage) == 4000
-    assert run_encode.cost(5000, 100, 4000) == pytest.approx(1000 * 0.25e-6 + 4000 * 0.50e-6 + 100 * 1.50e-6)
+    price = run_encode.price_of("gemini-3.1-flash-lite", "standard")
+    assert run_encode.cost(price, 5000, 100, 4000) == pytest.approx(1000 * 0.25e-6 + 4000 * 0.50e-6 + 100 * 1.50e-6)
 
 
 def test_estimate_counts_audio_by_bytes(run_encode):
     from google.genai import types
 
     part = types.Part.from_bytes(data=b"\0" * 320_000, mime_type="audio/wav")     # 10 s
-    est = run_encode.estimate([types.Content(role="user", parts=[part])])
-    assert est == pytest.approx(run_encode.TOKENS_BASE * 0.25e-6 + 321 * 0.50e-6 + 4000 * 1.50e-6)
+    price = run_encode.price_of("gemini-3.1-flash-lite", "standard")
+    est = run_encode.estimate([types.Content(role="user", parts=[part])], price)
+    assert est == pytest.approx(run_encode.TOKENS_BASE * 0.25e-6 + 321 * 0.50e-6
+                                + run_encode.OUT_CEILING * 1.50e-6)
 
 
 def test_run_voices_no_ask_repicks_from_saved_reads_and_embeddings(tmp_path, monkeypatch):

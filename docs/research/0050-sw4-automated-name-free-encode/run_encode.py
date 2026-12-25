@@ -14,12 +14,14 @@ and what they may spend.
 Several runs may share one ledger (flock).
 """
 import argparse
+import datetime
 import fcntl
 import json
 import os
 import runpy
 import sys
 import uuid
+from typing import NamedTuple
 
 os.environ.setdefault("LOSSY_GEMINI_BACKEND", "vertex")
 os.environ.setdefault("LOSSY_ENCODE_MODEL", "gemini-3.1-flash-lite")
@@ -29,19 +31,45 @@ sys.path.insert(0, REPO)
 
 import config  # noqa: E402
 
-# gemini-3.1-flash-lite, $ per token: standard $0.25 / $1.50 per M; Flex PayGo half that (research 0045).
-# Flex queued each call for minutes on 17 Dec, so the default is standard.
-PRICES = {"standard": (0.25e-6, 1.50e-6), "flex": (0.125e-6, 0.75e-6)}
-IN_PRICE, OUT_PRICE = PRICES["standard"]
+# $ per million tokens: (input, audio input, output with thinking). Vertex global, read 26 Dec 2026
+# from the pricing page; Flex PayGo is half of standard. A model or tier not listed is refused, never
+# booked as $0. gemini-helium is left out on purpose: Vertex lists no Flex rate for it and it is
+# not on the Flex PayGo model list (research 0063).
+# Flex queued each call for minutes on 17 Dec, so the default tier is standard.
+PRICES = {
+    "gemini-3.1-flash-lite": {"standard": (0.25, 0.50, 1.50), "flex": (0.125, 0.25, 0.75)},
+    "gemini-3.5-flash-lite": {"standard": (0.30, 0.30, 2.50), "flex": (0.15, 0.15, 1.25)},
+    "gemini-3.8-flash": {"standard": (0.75, 0.75, 3.75), "flex": (0.375, 0.375, 1.875)},
+}
+# Announced rises: model -> (first day of the new price, factor on every rate).
+PRICE_RISES = {"gemini-3.8-flash": (datetime.date(2027, 1, 1), 2)}
+TIERS = ("flex", "standard")
 TIER = "standard"
 FLEX_HEADERS = {"X-Vertex-AI-LLM-Request-Type": "shared", "X-Vertex-AI-LLM-Shared-Request-Type": "flex"}
-TOKENS_PER_IMAGE, TOKENS_BASE, OUT_ESTIMATE = 1100, 500, 4000
-# Audio input is priced above text: $0.50 per M on Vertex global for flash-lite (pricing page via
-# search, 19 Dec; task 0021), flex assumed half. 16 kHz 16-bit mono WAV is 32 kB/s and Gemini counts
-# 32 tokens/s, so an audio part is about bytes / 1000 tokens.
-AUDIO_PRICES = {"standard": 0.50e-6, "flex": 0.25e-6}
-AUDIO_PRICE = AUDIO_PRICES["standard"]
+# Gemini 3's default media resolution is 1,120 tokens an image.
+TOKENS_PER_IMAGE, TOKENS_BASE = 1120, 500
+# Sent as max_output_tokens (thinking included), so the output part of a hold is a true upper bound.
+OUT_CEILING = 32768
+# 16 kHz 16-bit mono WAV is 32 kB/s and Gemini counts 32 tokens/s: an audio part is about
+# bytes / 1000 tokens.
 AUDIO_BYTES_PER_TOKEN = 1000
+
+
+class Price(NamedTuple):
+    """$ per token."""
+    input: float
+    audio: float
+    output: float
+
+
+def price_of(model: str, tier: str, today: datetime.date | None = None) -> Price:
+    """The rate `model` is billed at on `tier`; exits when none is listed."""
+    if tier not in PRICES.get(model, {}):
+        sys.exit(f"NO PRICE: {model!r} has no listed {tier} price; add it to PRICES before calling it")
+    since, factor = PRICE_RISES.get(model, (datetime.date.max, 1))
+    if (today or datetime.date.today()) < since:
+        factor = 1
+    return Price(*(rate * factor / 1e6 for rate in PRICES[model][tier]))
 
 
 class Ledger:
@@ -96,7 +124,7 @@ class Ledger:
         self._locked(write)
 
 
-def estimate(contents) -> float:
+def estimate(contents, price: Price, out_limit: int = OUT_CEILING) -> float:
     """Upper-bound dollars for one call, before it is sent."""
     images, chars, audio_tokens = 0, 0, 0
     items = contents if isinstance(contents, list) else [contents]
@@ -113,7 +141,7 @@ def estimate(contents) -> float:
             elif getattr(p, "text", None):
                 chars += len(p.text)
     tokens = images * TOKENS_PER_IMAGE + chars // 3 + TOKENS_BASE
-    return tokens * IN_PRICE + audio_tokens * AUDIO_PRICE + OUT_ESTIMATE * OUT_PRICE
+    return tokens * price.input + audio_tokens * price.audio + out_limit * price.output
 
 
 def audio_tokens_of(usage) -> int:
@@ -124,9 +152,9 @@ def audio_tokens_of(usage) -> int:
     return 0
 
 
-def cost(tin: int, tout: int, audio: int = 0) -> float:
+def cost(price: Price, tin: int, tout: int, audio: int = 0) -> float:
     """Dollars for one reply: audio input at the audio price, the rest of the input at text price."""
-    return (tin - audio) * IN_PRICE + audio * AUDIO_PRICE + tout * OUT_PRICE
+    return (tin - audio) * price.input + audio * price.audio + tout * price.output
 
 
 class _Models:
@@ -134,21 +162,31 @@ class _Models:
         self.inner, self.ledger, self.label = inner, ledger, label
 
     def generate_content(self, *, model, contents, config=None, **kw):
-        from google.genai import types
+        from google.genai import errors, types
 
+        price = price_of(model, TIER)   # before anything is held or sent
         config = config or types.GenerateContentConfig()
         config.http_options = types.HttpOptions(
             headers=FLEX_HEADERS if TIER == "flex" else None, timeout=600_000)
-        est = estimate(contents)
-        hold = self.ledger.reserve(est, label=self.label)
+        out_limit = config.max_output_tokens = config.max_output_tokens or OUT_CEILING
+        est = estimate(contents, price, out_limit)
+        row = {"label": self.label, "model": model}
+        hold = self.ledger.reserve(est, **row)
         try:
             response = self.inner.models.generate_content(model=model, contents=contents, config=config, **kw)
         except Exception as e:
-            self.ledger.settle(hold, est, label=self.label, error=type(e).__name__)
+            # Vertex pricing: only a 200 is charged. Anything else that raises (a timeout) may be.
+            unbilled = isinstance(e, errors.APIError) and 400 <= (e.code or 0) < 600
+            self.ledger.settle(hold, 0.0 if unbilled else est, **row, error=type(e).__name__)
             raise
         usage = getattr(response, "usage_metadata", None)
         tin = (usage and usage.prompt_token_count) or 0
-        tout = ((usage and usage.candidates_token_count) or 0) + ((usage and usage.thoughts_token_count) or 0)
+        thought = (usage and usage.thoughts_token_count) or 0
+        tout = ((usage and usage.candidates_token_count) or 0) + thought
+        traffic = getattr(usage, "traffic_type", None)
+        traffic = str(getattr(traffic, "value", traffic)) if traffic else None
+        if TIER == "flex" and traffic and "FLEX" not in traffic:
+            price = price_of(model, "standard")   # served outside Flex: billed at the full rate
         text = None
         try:
             text = response.text
@@ -156,11 +194,12 @@ class _Models:
             pass
         # A blocked prompt reports no usage and produces no output: book its input estimate
         # (an upper bound on what it could cost). Before 20:25 on 17 Dec these were booked at the
-        # full estimate including OUT_ESTIMATE output tokens.
-        input_only = est - OUT_ESTIMATE * OUT_PRICE
+        # full estimate including the output tokens.
+        input_only = est - out_limit * price.output
         audio = audio_tokens_of(usage) if usage else 0
-        self.ledger.settle(hold, cost(tin, tout, audio) if tin else input_only, label=self.label,
-                           in_tokens=tin, audio_tokens=audio, out_tokens=tout, blocked=not text)
+        self.ledger.settle(hold, cost(price, tin, tout, audio) if tin else input_only, **row,
+                           in_tokens=tin, audio_tokens=audio, out_tokens=tout, thought_tokens=thought,
+                           traffic=traffic, blocked=not text)
         return response
 
 
@@ -174,15 +213,13 @@ def main() -> None:
     ap.add_argument("--ledger", required=True)
     ap.add_argument("--cap", type=float, default=10.0)
     ap.add_argument("--label", default="")
-    ap.add_argument("--tier", choices=sorted(PRICES), default="standard")
+    ap.add_argument("--tier", choices=TIERS, default="standard")
     ap.add_argument("script", help="encode.py or voice_casting.py")
     ap.add_argument("args", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     args = [x for x in a.args if x != "--"] if a.args[:1] == ["--"] else a.args
-    global IN_PRICE, OUT_PRICE, TIER, AUDIO_PRICE
+    global TIER
     TIER = a.tier
-    IN_PRICE, OUT_PRICE = PRICES[a.tier]
-    AUDIO_PRICE = AUDIO_PRICES[a.tier]
     ledger = Ledger(os.path.abspath(a.ledger), a.cap)
     label = a.label or " ".join([os.path.basename(a.script)] + args[:1])
     real = config.gemini_client

@@ -4,6 +4,7 @@ Fake clients only: no network, no key, no spend.
 """
 
 import ast
+import datetime
 import importlib.util
 import json
 import sys
@@ -18,13 +19,17 @@ import manifest
 
 REPO = Path(__file__).resolve().parent.parent
 RUN_ENCODE = REPO / "docs/research/0050-sw4-automated-name-free-encode/run_encode.py"
+MODEL = "gemini-3.1-flash-lite"
 
 
 @pytest.fixture
 def run_encode(monkeypatch):
     """A fresh copy of the capped runner; whatever it sets on import or in main() is undone."""
     monkeypatch.setenv("LOSSY_GEMINI_BACKEND", "aistudio")
-    monkeypatch.setenv("LOSSY_ENCODE_MODEL", config.ENCODE_MODEL)
+    # A priced model: the gate refuses any other, and the default pinned one is AI Studio only.
+    monkeypatch.setenv("LOSSY_ENCODE_MODEL", MODEL)
+    monkeypatch.setattr(config, "ENCODE_MODEL", MODEL)
+    monkeypatch.setattr(encode, "ENCODE_MODEL", MODEL)
     spec = importlib.util.spec_from_file_location("run_encode_gate", RUN_ENCODE)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -124,7 +129,8 @@ def test_the_cap_covers_both_calls_of_a_describe_first_cast(tmp_path, monkeypatc
 
     fake, ledger = cast("roomy", 1.0)
     assert len(fake.asked) == len(_ledger(ledger.path)) == 2
-    first_only = _ledger(ledger.path)[0]["usd"] + run_encode.OUT_ESTIMATE * run_encode.OUT_PRICE + 1e-6
+    rate = run_encode.price_of(MODEL, "standard")
+    first_only = _ledger(ledger.path)[0]["usd"] + run_encode.OUT_CEILING * rate.output + 1e-6
 
     with pytest.raises(SystemExit, match="CAP:"):
         cast("tight", first_only)
@@ -176,9 +182,13 @@ def _capped(run_encode, ledger, inner):
     return run_encode.CappedClient(inner, ledger, "test")
 
 
+def _estimate(run_encode):
+    return run_encode.estimate(PROMPT, run_encode.price_of(MODEL, "standard"))
+
+
 def test_parallel_calls_cannot_all_pass_on_the_same_dollars(tmp_path, run_encode):
     """P5: six calls with room for two all passed, because a check booked nothing."""
-    est = run_encode.estimate(PROMPT)
+    est = _estimate(run_encode)
     ledger = run_encode.Ledger(str(tmp_path / "ledger.jsonl"), cap=2.5 * est)
     release, settled = threading.Event(), threading.Semaphore(0)
     sent, refused = [], []
@@ -197,7 +207,7 @@ def test_parallel_calls_cannot_all_pass_on_the_same_dollars(tmp_path, run_encode
 
     def call():
         try:
-            client.models.generate_content(model="m", contents=PROMPT)
+            client.models.generate_content(model=MODEL, contents=PROMPT)
         except SystemExit as e:
             refused.append(str(e))
             settled.release()
@@ -217,7 +227,7 @@ def test_parallel_calls_cannot_all_pass_on_the_same_dollars(tmp_path, run_encode
 
 
 def test_a_settled_call_frees_what_it_did_not_use(tmp_path, run_encode):
-    est = run_encode.estimate(PROMPT)
+    est = _estimate(run_encode)
     ledger = run_encode.Ledger(str(tmp_path / "ledger.jsonl"), cap=1.5 * est)
     usage = type("U", (), {"prompt_token_count": 10, "candidates_token_count": 10,
                            "thoughts_token_count": 0})()
@@ -231,17 +241,17 @@ def test_a_settled_call_frees_what_it_did_not_use(tmp_path, run_encode):
 
     client = _capped(run_encode, ledger, _Cheap())
     for _ in range(3):   # three holds of 1 estimate each would not fit under 1.5
-        client.models.generate_content(model="m", contents=PROMPT)
+        client.models.generate_content(model=MODEL, contents=PROMPT)
 
-    assert ledger.total() == pytest.approx(3 * round(run_encode.cost(10, 10), 6))
-    assert [sorted(row) for row in _ledger(ledger.path)] == [
-        ["audio_tokens", "blocked", "in_tokens", "label", "out_tokens", "usd"]] * 3
+    booked = run_encode.cost(run_encode.price_of(MODEL, "standard"), 10, 10)
+    assert ledger.total() == pytest.approx(3 * round(booked, 6))
+    assert not any("held" in row for row in _ledger(ledger.path))
 
 
 @pytest.mark.parametrize("error", [RuntimeError, KeyboardInterrupt])
 def test_a_call_that_never_answers_still_counts(tmp_path, run_encode, error):
     """An error is booked at the estimate; a killed call's hold stays, since it may be billed."""
-    est = run_encode.estimate(PROMPT)
+    est = _estimate(run_encode)
     ledger = run_encode.Ledger(str(tmp_path / "ledger.jsonl"), cap=1.0)
 
     class _Dies:
@@ -252,9 +262,83 @@ def test_a_call_that_never_answers_still_counts(tmp_path, run_encode, error):
             raise error()
 
     with pytest.raises(error):
-        _capped(run_encode, ledger, _Dies()).models.generate_content(model="m", contents=PROMPT)
+        _capped(run_encode, ledger, _Dies()).models.generate_content(model=MODEL, contents=PROMPT)
 
     assert ledger.total() == pytest.approx(est, abs=1e-6)
+
+
+# --- every model at its own price -----------------------------------------------------------
+
+def _answering(run_encode, tmp_path, traffic=None, error=None):
+    """A capped client whose one reply used 1M input, 1,000 answer and 2,000 thinking tokens."""
+    usage = type("U", (), {"prompt_token_count": 1_000_000, "candidates_token_count": 1000,
+                           "thoughts_token_count": 2000, "traffic_type": traffic})()
+    sent = []
+
+    class _Inner:
+        def __init__(self):
+            self.models = self
+
+        def generate_content(self, **kwargs):
+            sent.append(kwargs)
+            if error:
+                raise error
+            return _Reply("{}", usage)
+
+    ledger = run_encode.Ledger(str(tmp_path / "ledger.jsonl"), cap=10.0)
+    return _capped(run_encode, ledger, _Inner()), ledger, sent
+
+
+@pytest.mark.parametrize("model, usd", [
+    ("gemini-3.1-flash-lite", 0.125 + 3000 * 0.75e-6),
+    ("gemini-3.5-flash-lite", 0.15 + 3000 * 1.25e-6),
+])
+def test_a_flex_call_is_booked_at_its_models_price_with_thinking(tmp_path, monkeypatch, run_encode, model, usd):
+    monkeypatch.setattr(run_encode, "TIER", "flex")
+    client, ledger, sent = _answering(run_encode, tmp_path, traffic="ON_DEMAND_FLEX")
+
+    client.models.generate_content(model=model, contents=PROMPT)
+
+    assert ledger.total() == pytest.approx(usd, abs=1e-6)
+    assert sent[0]["config"].max_output_tokens == run_encode.OUT_CEILING   # so the hold bounds it
+
+
+def test_a_flex_call_served_outside_flex_is_booked_at_the_standard_price(tmp_path, monkeypatch, run_encode):
+    monkeypatch.setattr(run_encode, "TIER", "flex")
+    client, ledger, _ = _answering(run_encode, tmp_path, traffic="ON_DEMAND")
+
+    client.models.generate_content(model="gemini-3.5-flash-lite", contents=PROMPT)
+
+    assert ledger.total() == pytest.approx(0.30 + 3000 * 2.50e-6, abs=1e-6)
+
+
+@pytest.mark.parametrize("model, tier", [("gemini-helium", "flex"), ("some-new-model", "standard")])
+def test_a_model_with_no_price_is_refused_before_the_call(tmp_path, monkeypatch, run_encode, model, tier):
+    monkeypatch.setattr(run_encode, "TIER", tier)
+    client, ledger, sent = _answering(run_encode, tmp_path)
+
+    with pytest.raises(SystemExit, match="NO PRICE"):
+        client.models.generate_content(model=model, contents=PROMPT)
+
+    assert not sent and ledger.total() == 0
+
+
+def test_an_announced_price_rise_applies_from_its_day(run_encode):
+    before, after = (run_encode.price_of("gemini-3.8-flash", "flex", day) for day in
+                     (datetime.date(2026, 12, 31), datetime.date(2027, 1, 1)))
+    assert before.output == pytest.approx(1.875e-6) and after.output == pytest.approx(3.75e-6)
+    assert after.input == pytest.approx(2 * before.input)
+
+
+def test_a_call_the_api_rejects_costs_nothing(tmp_path, run_encode):
+    """Vertex charges only for a 200; booking each 429 in full would use up the cap."""
+    from google.genai import errors
+    client, ledger, _ = _answering(run_encode, tmp_path, error=errors.ClientError(429, {}))
+
+    with pytest.raises(errors.ClientError):
+        client.models.generate_content(model=MODEL, contents=PROMPT)
+
+    assert ledger.total() == 0
 
 
 # --- stage 4 saves as it goes --------------------------------------------------------------
