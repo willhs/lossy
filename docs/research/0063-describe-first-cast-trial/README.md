@@ -1,7 +1,7 @@
 ---
 id: 0063-describe-first-cast-trial
 type: note
-purpose: "Does describing people before showing the registry help the cast step? Claude with today's one-call prompt against Claude with the two-call shape, on the same 101 bad and 153 good shots of sw4_v10. Rules set first, $0."
+purpose: "Which model and call shape should cast the film? Gemini 3.5 Flash-Lite and 3.8 Flash, today's one call against describe-then-match, on 101 bad and 153 good shots of sw4_v10 ($1.63), after a free trial on Claude. Rules set first."
 scope: ["research", "encode", "cast", "star-wars"]
 tags: ["research", "cast", "characters", "opus", "no-manual-tweaks", "star-wars"]
 related:
@@ -12,14 +12,118 @@ related:
   - "design/adr/0011-no-manual-tweaks.md"
 ---
 
-# Describe first, match second: a free trial on Claude
+# Describe first, match second: which model and call shape should cast the film
 
 Vision alignment: Have an online presence (goal: complete a movie or TV show reconstruction, Star Wars IV)
 
-Steady task `dd70b4e4`. Limits: **$0**, no Gemini, RunPod or fal call, no key read, no render, no
-frame committed. Claude runs through `claude -p` on the subscription.
+Two trials on the same shots: a free one on Claude (task `dd70b4e4`, 24 Dec 2026) and the paid one on
+Gemini (task `1492a5fc`, 26 Dec). No render, and no frame committed.
 
 ## Answer
+
+**Cast the film with `gemini-3.8-flash` and today's one call. Leave `--describe-first` off.**
+[Direct for these 260 shots: `report.json`; Inferred for the whole film]
+
+- On the 101 worst shots, 3.8 Flash with one call had a main-character error on **3** (3.5
+  Flash-Lite: **68**). On the 153 shots v10 had right it made 4. Han was missing from **0 of 66** (v10: 49).
+- **Two calls helped neither model.** They made 3.5 Flash-Lite much worse on shots that were right.
+- **By the letter of the bars, no Gemini option clears all three.** 3.8 Flash with one call misses
+  one: Darth Vader is wrong on 3 of the 20 shots it is cast in (15%, bar 10%). Those three are
+  one dark shape at a frame edge that I had already called arguable in the Claude trial. That was a
+  look after scoring, so the rule's answer stays "none does". I would still pay for the re-run.
+- **Full re-run of the cast step: about $4.60 to $13 up to 31 Dec, double from 1 Jan 2027.** It needs
+  Will's OK and has not been started.
+- Trial spend: **$1.63 of $2** (81 ledger rows, all served as Flex).
+
+### Results
+
+One run each. "Worst" and "right" count shots with at least one main-character error. `trial.py report` makes the table's numbers (`report.json`);
+`scores_gemini-*.json` holds the detail and the ledger totals per arm.
+
+| Model, shape | Worst (of 101) | Right in v10 (of 153) | Projected share of the film | Han missing (of 66) | Main names over 10% wrong | These 260 shots | All 2,070, straight-line |
+|---|---|---|---|---|---|---|---|
+| v10 as shipped (3.1 Flash-Lite, one) | 101* | 0* | 17.8% | 49 | Luke, Obi-Wan | - | booked $3.41 |
+| 3.5 Flash-Lite, one call | 68 | 10 | 17.4% | 43 | Han, Luke, Obi-Wan, Leia | $0.18 | $1.47 |
+| 3.5 Flash-Lite, two calls | 54 | 41 | 31.6% | 54 | Han, Obi-Wan | $0.23 | $1.86 |
+| **3.8 Flash, one call** | **3** | **4** | **2.7%** | **0** | Vader (3 of 20) | $0.58 | $4.62 ($9.24 from 1 Jan) |
+| 3.8 Flash, two calls | 7 | 4 | 3.4% | 0 | Vader (3 of 20), Obi-Wan (6 of 42) | $0.64 | $5.06 ($10.12) |
+| Claude Opus, one call ($0) | 0, 0 | 3, 3 | 1.6% | 0 | Vader (3 of 20) | - | - |
+| Claude Opus, two calls ($0) | 3, 2 | 1, 0 | 1.1%, 0.4% | 0 | none | - | - |
+
+\* v10's shots were chosen by its own result, so these two are not a measurement.
+
+95% intervals (Wilson) for 3.8 Flash with one call: worst 3.0% [1.0-8.4], right 2.6% [1.0-6.5].
+
+### Does the second call help?
+
+Two calls minus one on the worst shots, by the rules below:
+
+| Model | Difference | 95% interval | New errors on the 153 | By the rules |
+|---|---|---|---|---|
+| 3.5 Flash-Lite | -13.9 points | -40.2 to +8.7 | 10 to 41 | **does not help** (new errors up by more than 3) |
+| 3.8 Flash | +4.0 points | -5.7 to +18.6 | 4 to 4 | **does not help** (favours one call) |
+
+- **3.5 Flash-Lite copies, and stopping the copying did not fix it.** With one call its "looks" held only
+  the entry's own words for 63 of 70 people; with two calls for 1 of 71. But the matcher, working
+  from text alone, then gave Han to X-wing pilot entries (in 41 of the 54 shots that missed him), and
+  all 18 bare-faced-lead-in-armour shots were wrong (14 with one call). The bare-face rule did
+  nothing for it.
+- **3.8 Flash barely copies with one call** (11 of 66), so there is little for the second call to fix.
+  On the bare-faced shots two calls got 18 of 18 and one call 16. But two calls called General
+  Dodonna "Obi-Wan" in six shots of one batch, which one call did not.
+
+### What 3.8 Flash got wrong
+
+I looked at the frames after scoring. [Inferred: my eye. This changes no score]
+
+| Shots | One call | Two calls | My reading |
+|---|---|---|---|
+| 582, 584, 586 | adds Vader | the same | arguable: a dark shape at the frame edge |
+| 236 | adds C-3PO and R2-D2 | the same | arguable: near-black machinery |
+| 1128 | adds Leia | the same | a real error |
+| 1234, 1238 | adds Chewbacca | right | a real error |
+| 1235 | adds Luke | the same | cannot tell who it is |
+| 1586-1598 (6 shots) | right | adds Obi-Wan | a real error: it is Dodonna |
+
+Under "every name but pilots", one call also misses Motti in 10 shots, the registry fault found before.
+
+### The full re-run
+
+- **Cost.** $4.62 is a straight line from 260 shots, so it is a floor. v10's cast was booked at $3.41,
+  about 2.9 times a straight line on its own tokens: 28 of its 90 batches had refusals and were asked
+  again in parts, against 1 of the 12 batches here. The same factor gives about $13, much of it holds
+  for refused calls that may not be billed. **A $14 cap before 1 Jan covers it.** After that 3.8 Flash
+  costs double: about $9 to $26.
+- **Refused shots** keep stage 3's text cast. v10 had 73. None of the trial's 260 shots went
+  unanswered, so the projected 2.7% leaves them out. 0061 found errors in 12 of them (0.6%).
+- **Then** run the steps that read the cast again (identity, costumes, stage 4, style, voices; about
+  $0.40 for v10) and the full check, `tools/cast_check.py`, which is $0. The bars are judged on that.
+- The cast step itself, on a copy of v10 with stage 3's registry. The pieces ran in this trial; this
+  exact command has not been run:
+
+```bash
+cp -R $HOME/lossy-encode/sw4_v10 $HOME/lossy-encode/sw4_v11
+cp $HOME/lossy-encode/sw4_v11/characters.pre_cast.json $HOME/lossy-encode/sw4_v11/characters.json
+LOSSY_ENCODE_MODEL=gemini-3.8-flash uv run python docs/research/0050-sw4-automated-name-free-encode/run_encode.py \
+    --tier flex --cap 14 --ledger $HOME/lossy-encode/sw4_v11/cast_ledger.jsonl -- \
+    encode.py cast $HOME/lossy-encode/sw4_v11 --batch 20 --workers 4
+```
+
+### Limits
+
+- One run per arm. Gemini can answer differently the second time.
+- The reference answers are Claude's (0060). That a different model family agrees on 98 of the 101
+  worst shots makes them more believable, but an error both share is still invisible.
+- The trial's flags were not confirmed on frames the way v10's were.
+- 260 shots of one film, chosen where v10 failed. The projection weighs them back to the whole film,
+  and the hard scenes it did not sample are unmeasured.
+- No fresh 3.1 Flash-Lite arm. 3.5 Flash-Lite still errs on 68 of the same shots, so the gain is the
+  model and not a second roll of the dice.
+
+## The free trial on Claude (24 Dec, $0)
+
+Limits: **$0**, no Gemini, RunPod or fal call, no key read. Claude runs through `claude -p` on the
+subscription.
 
 **This trial does not show that two calls help.** By the rules set in advance: on Claude there was **no room to
 show it**, and the difference on the worst shots favoured one call, which the rules call **"does not help"**.
@@ -31,10 +135,10 @@ show it**, and the difference on the worst shots favoured one call, which the ru
 - **Claude hardly makes the mistake this fix is for.** In these same batches, Gemini's "looks" held only words
   from the registry entry for **74 of 76** people it named. Claude's did for 9 of 62, and with two calls 0 of 62.
 
-So the shape works and does no clear harm, but whether it helps Gemini is still unknown. Only the paid
-trial can say. The flag stays off. I did not tune the prompts after seeing this.
+So the shape works on Claude and does no clear harm there. Whether it helps Gemini was left to the
+paid trial above. I did not tune the prompts after seeing this.
 
-## Scores
+### Scores
 
 Shots with at least one main-character error. Brackets are 95% intervals (Wilson).
 
@@ -75,7 +179,7 @@ I looked at the frames after scoring. [Inferred: my eye, and I am the same model
 So only one of these is clearly wrong, and it is a two-call error. The gap between the arms is
 no bigger than the doubt in the reference.
 
-## What this does and does not mean
+### What this does and does not mean
 
 - **Do not read 0 of 101 as "use Claude".** The reference is Claude's too, so the arms agree with it by
   nature. 0060's advice stands.
@@ -148,7 +252,7 @@ Each arm runs twice. Prompts are frozen: no wording changes after this commit.
 - Two things change at once: the call order and the bare-face rule. Errors by cause show them apart only roughly.
 - I made one format test per arm on a batch outside the trial (1240-1259). Both arms named the leads in armour there.
 
-## Run on Claude
+### Run on Claude
 
 72 calls, all `claude-opus-5-6`, none refused, no shot unanswered. $6.07 at list price, $0 paid.
 

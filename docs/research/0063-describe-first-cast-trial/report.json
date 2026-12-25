@@ -1,0 +1,516 @@
+{
+  "shots": 260,
+  "film_shots": 2070,
+  "ledger_total_usd": 1.6334,
+  "rows": {
+    "v10 (gemini-3.1-flash-lite, one_call)": {
+      "worst": [
+        101,
+        101
+      ],
+      "all_right_in_v10": [
+        0,
+        153
+      ],
+      "projected_film_share": 0.1783,
+      "han_missing": [
+        49,
+        66
+      ],
+      "main_wrong_of_cast": {
+        "obi_wan_ben_kenobi": [
+          16,
+          50
+        ],
+        "chewbacca": [
+          1,
+          35
+        ],
+        "luke_skywalker": [
+          10,
+          64
+        ],
+        "princess_leia_organa": [
+          2,
+          33
+        ],
+        "han_solo": [
+          1,
+          20
+        ]
+      },
+      "names_over_10pct": [
+        "luke_skywalker",
+        "obi_wan_ben_kenobi"
+      ],
+      "clears": {
+        "share_under_5pct": false,
+        "han_under_10pct": false,
+        "no_name_over_10pct": false
+      }
+    },
+    "gemini-3.5-flash-lite_one_call_run1": {
+      "worst": [
+        68,
+        101
+      ],
+      "all_right_in_v10": [
+        10,
+        153
+      ],
+      "projected_film_share": 0.1737,
+      "han_missing": [
+        43,
+        66
+      ],
+      "main_wrong_of_cast": {
+        "r2_d2": [
+          1,
+          31
+        ],
+        "obi_wan_ben_kenobi": [
+          10,
+          45
+        ],
+        "luke_skywalker": [
+          14,
+          69
+        ],
+        "chewbacca": [
+          2,
+          38
+        ],
+        "princess_leia_organa": [
+          4,
+          32
+        ],
+        "han_solo": [
+          3,
+          28
+        ]
+      },
+      "names_over_10pct": [
+        "han_solo",
+        "luke_skywalker",
+        "obi_wan_ben_kenobi",
+        "princess_leia_organa"
+      ],
+      "clears": {
+        "share_under_5pct": false,
+        "han_under_10pct": false,
+        "no_name_over_10pct": false
+      },
+      "unanswered": 0,
+      "cost": {
+        "usd": 0.1848,
+        "in_tokens": 1113558,
+        "out_tokens": 14240,
+        "thought_tokens": 0,
+        "calls": 12,
+        "blocked": 0,
+        "errors": 0,
+        "outside_flex": 0,
+        "film_usd": 1.47
+      }
+    },
+    "gemini-3.5-flash-lite_two_call_run1": {
+      "worst": [
+        54,
+        101
+      ],
+      "all_right_in_v10": [
+        41,
+        153
+      ],
+      "projected_film_share": 0.3155,
+      "han_missing": [
+        54,
+        66
+      ],
+      "main_wrong_of_cast": {
+        "r2_d2": [
+          3,
+          30
+        ],
+        "han_solo": [
+          6,
+          20
+        ],
+        "chewbacca": [
+          1,
+          36
+        ],
+        "luke_skywalker": [
+          1,
+          35
+        ],
+        "obi_wan_ben_kenobi": [
+          6,
+          25
+        ],
+        "princess_leia_organa": [
+          1,
+          31
+        ]
+      },
+      "names_over_10pct": [
+        "han_solo",
+        "obi_wan_ben_kenobi"
+      ],
+      "clears": {
+        "share_under_5pct": false,
+        "han_under_10pct": false,
+        "no_name_over_10pct": false
+      },
+      "unanswered": 0,
+      "cost": {
+        "usd": 0.2333,
+        "in_tokens": 1218496,
+        "out_tokens": 24977,
+        "thought_tokens": 0,
+        "calls": 31,
+        "blocked": 2,
+        "errors": 0,
+        "outside_flex": 0,
+        "film_usd": 1.86
+      }
+    },
+    "gemini-3.8-flash_one_call_run1": {
+      "worst": [
+        3,
+        101
+      ],
+      "all_right_in_v10": [
+        4,
+        153
+      ],
+      "projected_film_share": 0.0268,
+      "han_missing": [
+        0,
+        66
+      ],
+      "main_wrong_of_cast": {
+        "r2_d2": [
+          1,
+          33
+        ],
+        "darth_vader": [
+          3,
+          20
+        ],
+        "luke_skywalker": [
+          1,
+          61
+        ],
+        "han_solo": [
+          0,
+          66
+        ],
+        "obi_wan_ben_kenobi": [
+          0,
+          35
+        ],
+        "chewbacca": [
+          2,
+          38
+        ],
+        "princess_leia_organa": [
+          1,
+          32
+        ]
+      },
+      "names_over_10pct": [
+        "darth_vader"
+      ],
+      "clears": {
+        "share_under_5pct": true,
+        "han_under_10pct": true,
+        "no_name_over_10pct": false
+      },
+      "unanswered": 0,
+      "cost": {
+        "usd": 0.5801,
+        "in_tokens": 1115650,
+        "out_tokens": 69126,
+        "thought_tokens": 54709,
+        "calls": 14,
+        "blocked": 1,
+        "errors": 0,
+        "outside_flex": 0,
+        "film_usd": 4.62,
+        "film_usd_from_2027": 9.24
+      }
+    },
+    "gemini-3.8-flash_two_call_run1": {
+      "worst": [
+        7,
+        101
+      ],
+      "all_right_in_v10": [
+        4,
+        153
+      ],
+      "projected_film_share": 0.0338,
+      "han_missing": [
+        0,
+        66
+      ],
+      "main_wrong_of_cast": {
+        "r2_d2": [
+          1,
+          34
+        ],
+        "darth_vader": [
+          3,
+          20
+        ],
+        "luke_skywalker": [
+          1,
+          60
+        ],
+        "han_solo": [
+          0,
+          66
+        ],
+        "obi_wan_ben_kenobi": [
+          6,
+          42
+        ],
+        "chewbacca": [
+          0,
+          36
+        ],
+        "princess_leia_organa": [
+          1,
+          32
+        ]
+      },
+      "names_over_10pct": [
+        "darth_vader",
+        "obi_wan_ben_kenobi"
+      ],
+      "clears": {
+        "share_under_5pct": true,
+        "han_under_10pct": true,
+        "no_name_over_10pct": false
+      },
+      "unanswered": 0,
+      "cost": {
+        "usd": 0.6352,
+        "in_tokens": 1129448,
+        "out_tokens": 112898,
+        "thought_tokens": 87438,
+        "calls": 24,
+        "blocked": 0,
+        "errors": 0,
+        "outside_flex": 0,
+        "film_usd": 5.06,
+        "film_usd_from_2027": 10.12
+      }
+    },
+    "claude_one_call_run1": {
+      "worst": [
+        0,
+        101
+      ],
+      "all_right_in_v10": [
+        3,
+        153
+      ],
+      "projected_film_share": 0.0161,
+      "han_missing": [
+        0,
+        66
+      ],
+      "main_wrong_of_cast": {
+        "r2_d2": [
+          0,
+          31
+        ],
+        "darth_vader": [
+          3,
+          20
+        ],
+        "luke_skywalker": [
+          1,
+          61
+        ],
+        "han_solo": [
+          0,
+          66
+        ],
+        "obi_wan_ben_kenobi": [
+          0,
+          36
+        ],
+        "chewbacca": [
+          0,
+          36
+        ],
+        "princess_leia_organa": [
+          0,
+          31
+        ]
+      },
+      "names_over_10pct": [
+        "darth_vader"
+      ],
+      "clears": {
+        "share_under_5pct": true,
+        "han_under_10pct": true,
+        "no_name_over_10pct": false
+      },
+      "unanswered": 0
+    },
+    "claude_one_call_run2": {
+      "worst": [
+        0,
+        101
+      ],
+      "all_right_in_v10": [
+        3,
+        153
+      ],
+      "projected_film_share": 0.0161,
+      "han_missing": [
+        0,
+        66
+      ],
+      "main_wrong_of_cast": {
+        "r2_d2": [
+          0,
+          32
+        ],
+        "darth_vader": [
+          3,
+          20
+        ],
+        "luke_skywalker": [
+          1,
+          61
+        ],
+        "han_solo": [
+          0,
+          66
+        ],
+        "obi_wan_ben_kenobi": [
+          0,
+          35
+        ],
+        "chewbacca": [
+          0,
+          36
+        ],
+        "princess_leia_organa": [
+          0,
+          31
+        ]
+      },
+      "names_over_10pct": [
+        "darth_vader"
+      ],
+      "clears": {
+        "share_under_5pct": true,
+        "han_under_10pct": true,
+        "no_name_over_10pct": false
+      },
+      "unanswered": 0
+    },
+    "claude_two_call_run1": {
+      "worst": [
+        3,
+        101
+      ],
+      "all_right_in_v10": [
+        1,
+        153
+      ],
+      "projected_film_share": 0.0107,
+      "han_missing": [
+        0,
+        66
+      ],
+      "main_wrong_of_cast": {
+        "r2_d2": [
+          1,
+          32
+        ],
+        "luke_skywalker": [
+          1,
+          61
+        ],
+        "han_solo": [
+          0,
+          66
+        ],
+        "obi_wan_ben_kenobi": [
+          0,
+          36
+        ],
+        "chewbacca": [
+          1,
+          37
+        ],
+        "princess_leia_organa": [
+          1,
+          32
+        ]
+      },
+      "names_over_10pct": [],
+      "clears": {
+        "share_under_5pct": true,
+        "han_under_10pct": true,
+        "no_name_over_10pct": true
+      },
+      "unanswered": 0
+    },
+    "claude_two_call_run2": {
+      "worst": [
+        2,
+        101
+      ],
+      "all_right_in_v10": [
+        0,
+        153
+      ],
+      "projected_film_share": 0.0035,
+      "han_missing": [
+        0,
+        66
+      ],
+      "main_wrong_of_cast": {
+        "r2_d2": [
+          0,
+          31
+        ],
+        "luke_skywalker": [
+          1,
+          61
+        ],
+        "han_solo": [
+          0,
+          66
+        ],
+        "obi_wan_ben_kenobi": [
+          0,
+          36
+        ],
+        "chewbacca": [
+          0,
+          37
+        ],
+        "princess_leia_organa": [
+          1,
+          32
+        ]
+      },
+      "names_over_10pct": [],
+      "clears": {
+        "share_under_5pct": true,
+        "han_under_10pct": true,
+        "no_name_over_10pct": true
+      },
+      "unanswered": 0
+    }
+  }
+}

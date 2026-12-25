@@ -15,11 +15,12 @@ related:
 
 Vision alignment: Have an online presence (goal: complete a movie or TV show reconstruction, Star Wars IV)
 
-## Do not launch yet: the encode is not chosen (25 Dec 2026)
+## Do not launch yet: the encode is not chosen (26 Dec 2026)
 
 **What only Will can do:**
 
-1. **Pick A or B below.** For A, OK up to $2 of Gemini on task `1492a5fc`.
+1. **Pick A or B below.** For A, OK up to $14 of Gemini to run the cast step again, before 31 Dec
+   (double the price from 1 Jan).
 2. Later: approve a new render budget. The [money sheet](../0054-sw4-money-sheet/research.md#recommendations)
    says the $50-60 total ceiling is too low and recommends a $50 RunPod cap.
 3. Later: top up RunPod to $52 and fal to $3, auto-reload off, and run no other paid RunPod job.
@@ -27,12 +28,12 @@ Vision alignment: Have an online presence (goal: complete a movie or TV show rec
 
 | Choice | Paid before the render | What the film gets |
 |---|---|---|
-| **A. Fix the cast step first (recommended)** | Trial about $0.90 ($2 cap). If it wins, about $4 to $7 to encode again | Not known until the trial. The full re-check is $0 |
+| **A. Cast again with 3.8 Flash (recommended)** | About $4.60 to $13 ($14 cap), plus about $0.40 for the later steps | [0063](../0063-describe-first-cast-trial/README.md), 26 Dec: a projected 2.7% of shots with a main-character error, Han never missing on 260 trial shots. The full re-check is $0 |
 | B. Render v10 as it is | $0 | A confirmed main-character error in 369 of 2,070 shots (17.8%); Han missing from 153 of the 285 shots he is in |
 
-**Why A:** at most $2 tests a fix before a render of about $39 to $48 with speech. If the trial does
-not clearly win, the next fix is reference pictures (0061, fix 2); weigh that against B then. B also
-needs a $0 code fix first, for the `gold_five` FAIL below.
+**Why A:** the trial cost $1.63 and showed a far better cast before a render of about $39 to $48 with
+speech. By the letter of 0061's bars it still misses one (Vader wrong on 3 of 20, all arguable), so
+the full re-check decides. B also needs a $0 code fix first, for the `gold_five` FAIL below.
 
 **Why no encode is chosen.** The block further down still launches v7. No newer encode is cleared:
 
@@ -40,7 +41,7 @@ needs a $0 code fix first, for the `gold_five` FAIL below.
 |---|---|---|
 | v7, in the block below | complete, on budgie | [0052](../0052-sw4-v7-pre-render-defects/README.md): do not render it as it is (wrong people in 201+ shots) |
 | v10 | every encode step run, in `~/lossy-encode/sw4_v10` on the Mac. Speakers not scored; copy to budgie still on 0052's to-do list | [0061](../0061-sw4-v10-full-cast-check/README.md): **do not render, fix the cast step first**. [0060](../0060-sceptical-check-cast-and-speakers/README.md): score its speakers before they replace v8's, which the v7 dir holds |
-| Next one, with the two-call cast | does not exist | [0063](../0063-describe-first-cast-trial/README.md): code built, off by default; paid trial not run |
+| Next one, cast by 3.8 Flash in one call | does not exist | [0063](../0063-describe-first-cast-trial/README.md): trialled; the two-call cast did not help |
 
 **`check_ready.py --before-speech` on a copy of v10** (25 Dec, $0, on the Mac): 4 FAIL, 3 WARN, 11 PASS.
 

@@ -1,0 +1,3286 @@
+{
+  "arm": "two_call",
+  "run": "run1",
+  "model": "gemini-3.8-flash",
+  "prompt": "describe-first-1",
+  "registry": "5201a8f4dd27",
+  "calls": [],
+  "batches": [
+    {
+      "asked": [
+        940,
+        941,
+        942,
+        943,
+        944,
+        945,
+        946,
+        947,
+        948,
+        949,
+        950,
+        951,
+        952,
+        953,
+        954,
+        955,
+        956,
+        957,
+        958,
+        959
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P10",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-40",
+          "hair": "brown, medium-length and wavy",
+          "beard": "clean-shaven",
+          "build": "average",
+          "looks": "He has a rugged, expressive face with defined cheekbones, a straight nose, and dark brown eyes.",
+          "costume": "A light cream-coloured long-sleeved shirt unbuttoned at the collar beneath a black vest.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The age, brown layered hair, clean-shaven face, and rugged expressive facial features match Han Solo in P10.",
+            "match": "P10"
+          }
+        },
+        {
+          "id": "P6",
+          "face": "visible",
+          "sex": "male",
+          "age": "60-70",
+          "hair": "white, short",
+          "beard": "full white beard and moustache",
+          "build": "average",
+          "looks": "He has a weathered, elderly face with thoughtful eyes and wrinkles across his forehead and around his eyes.",
+          "costume": "A light beige hooded robe over a dark brown inner tunic.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The elderly age around 60, white hair, full white beard, and weathered wrinkled face match Obi-Wan Kenobi in P6.",
+            "match": "P6"
+          }
+        },
+        {
+          "id": "P12",
+          "face": "visible",
+          "sex": "cannot tell",
+          "age": "cannot tell",
+          "hair": "none",
+          "beard": "none",
+          "build": "large",
+          "looks": "A tall bipedal creature entirely covered in thick brown fur with dark eyes, a rounded black nose, and a thin headset with a microphone piece.",
+          "costume": "A dark leather bandolier worn diagonally across his chest with metallic cartridges.",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "A tall bipedal creature covered in thick dark brown fur wearing a leather bandolier matches Chewbacca in P12.",
+            "match": "P12"
+          }
+        },
+        {
+          "id": "P5",
+          "face": "visible",
+          "sex": "male",
+          "age": "18-25",
+          "hair": "sandy brown, collar-length with bangs",
+          "beard": "clean-shaven",
+          "build": "slim",
+          "looks": "He has youthful features with fair skin, wide blue eyes, and a slight cleft in his chin.",
+          "costume": "A plain off-white or cream-coloured long-sleeved tunic.",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The youthful age, fair complexion, light/sandy hair, light eyes, and clean-shaven face match Luke Skywalker in P5.",
+            "match": "P5"
+          }
+        }
+      ],
+      "strangers": {}
+    },
+    {
+      "asked": [
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P2",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "short",
+          "looks": "A cylindrical astromech droid with a domed silver-and-blue head featuring a dark lens eye and light indicators.",
+          "costume": "none",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "A cylindrical astromech droid with a domed silver and blue head matches P2 perfectly.",
+            "match": "P2"
+          }
+        },
+        {
+          "id": "P4",
+          "face": "covered",
+          "sex": "cannot tell",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "short",
+          "looks": "Small figures whose faces are concealed in deep shadow within pointed hoods, occasionally revealing glowing round yellow eyes.",
+          "costume": "Rough, dark brown hooded robes with crossed leather bandoliers.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "A short figure in a dark hooded robe with glowing eyes and bandoliers across the chest matches P4.",
+            "match": "P4"
+          }
+        },
+        {
+          "id": "N3",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "slender",
+          "looks": "A humanoid droid with a shiny, dark chrome finish and large bulbous insect-like eye receptors.",
+          "costume": "none",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "A humanoid droid with dark chrome finish and bulbous eyes does not match P1's gleaming gold plating.",
+            "match": null
+          }
+        },
+        {
+          "id": "N4",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "stocky",
+          "looks": "A boxy, industrial power droid walking on two thick mechanical legs.",
+          "costume": "none",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "A boxy industrial power droid on two mechanical legs is not listed in the registry.",
+            "match": null
+          }
+        },
+        {
+          "id": "N5",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "short",
+          "looks": "An astromech droid with a flat-topped conical white head decorated with red stripes and sensor knobs.",
+          "costume": "none",
+          "described_as": "N5",
+          "match": {
+            "id": "N5",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "An astromech droid with a conical red-and-white head does not match P2, which has a domed blue-and-silver head.",
+            "match": null
+          }
+        },
+        {
+          "id": "N6",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "slender",
+          "looks": "A mechanical droid scanner consisting of dual rectangular binocular lenses on a slender swiveling neck.",
+          "costume": "none",
+          "described_as": "N6",
+          "match": {
+            "id": "N6",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "A mechanical scanner with dual rectangular lenses is not listed in the registry.",
+            "match": null
+          }
+        },
+        {
+          "id": "P1",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "slender",
+          "looks": "A humanoid robot covered in tarnished golden plating with circular glowing eyes and a sculpted metallic face.",
+          "costume": "none",
+          "described_as": "N7",
+          "match": {
+            "id": "N7",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "A slender humanoid robot in golden plating with circular glowing eyes matches P1.",
+            "match": "P1"
+          }
+        }
+      ],
+      "strangers": {
+        "223": [
+          "N3"
+        ],
+        "225": [
+          "N3"
+        ],
+        "226": [
+          "N4"
+        ],
+        "227": [
+          "N5"
+        ],
+        "229": [
+          "N3"
+        ],
+        "231": [
+          "N5"
+        ],
+        "233": [
+          "N6"
+        ],
+        "235": [
+          "N4"
+        ]
+      }
+    },
+    {
+      "asked": [
+        1120,
+        1121,
+        1122,
+        1123,
+        1124,
+        1125,
+        1126,
+        1127,
+        1128,
+        1129,
+        1130,
+        1131,
+        1132,
+        1133,
+        1134,
+        1135,
+        1136,
+        1137,
+        1138,
+        1139
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P10",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-40",
+          "hair": "brown, medium-length",
+          "beard": "clean-shaven",
+          "build": "average",
+          "looks": "Caucasian man with wavy brown hair, a square jaw, and an intense expression.",
+          "costume": "White stormtrooper armor over a black body glove, without a helmet.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Age, brown hair, clean-shaven appearance, and square jaw match P10.",
+            "match": "P10"
+          }
+        },
+        {
+          "id": "P12",
+          "face": "visible",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "brown, full-body fur",
+          "beard": "none",
+          "build": "tall, broad",
+          "looks": "Tall bipedal creature completely covered in shaggy brown fur with dark eyes and a black nose.",
+          "costume": "A dark bandolier strap worn diagonally across the torso.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "unknown",
+            "hair": "agree",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Tall creature completely covered in shaggy dark brown fur with a bandolier perfectly matches P12.",
+            "match": "P12"
+          }
+        },
+        {
+          "id": "P14",
+          "face": "covered",
+          "sex": "cannot tell",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "average",
+          "looks": "Glossy white helmet with a dark brow line, black tinted eye lenses, and a black mouth grille.",
+          "costume": "Full white stormtrooper body armor over a black bodysuit, with white utility belts.",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Full white stormtrooper helmet and segmented armor match P14.",
+            "match": "P14"
+          }
+        },
+        {
+          "id": "P5",
+          "face": "visible",
+          "sex": "male",
+          "age": "18-25",
+          "hair": "blond, collar-length",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "Young Caucasian man with shaggy blond hair parted to the side and youthful facial features.",
+          "costume": "White stormtrooper armor worn without a helmet, with a black ribbed collar.",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Youthful male in his late teens or early 20s with shaggy blond hair and clean-shaven face matches P5.",
+            "match": "P5"
+          }
+        },
+        {
+          "id": "P3",
+          "face": "visible",
+          "sex": "female",
+          "age": "18-25",
+          "hair": "dark brown, styled in side buns",
+          "beard": "none",
+          "build": "slender",
+          "looks": "Young Caucasian woman with dark brown hair coiled in large buns over her ears.",
+          "costume": "A full-length white long-sleeved gown with a high neckline.",
+          "described_as": "N5",
+          "match": {
+            "id": "N5",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Young slender woman with dark brown hair styled into large buns over her ears matches P3.",
+            "match": "P3"
+          }
+        },
+        {
+          "id": "P1",
+          "face": "visible",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "slender",
+          "looks": "Humanoid protocol droid plated in reflective gold metal with round glowing eyes and an open rectangular mouth slot.",
+          "costume": "None; metallic gold plating with exposed midsection wires.",
+          "described_as": "N6",
+          "match": {
+            "id": "N6",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Slender humanoid droid with reflective gold plating, circular glowing eyes, and exposed midsection wires matches P1.",
+            "match": "P1"
+          }
+        },
+        {
+          "id": "P2",
+          "face": "visible",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "short, barrel-shaped",
+          "looks": "Short cylindrical astromech droid with a domed silver head featuring blue panels and a circular dark photoreceptor.",
+          "costume": "None; white and blue painted metal body.",
+          "described_as": "N7",
+          "match": {
+            "id": "N7",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Small cylindrical astromech droid with a domed head, white and blue panels, and silver detailing matches P2.",
+            "match": "P2"
+          }
+        }
+      ],
+      "strangers": {}
+    },
+    {
+      "asked": [
+        1540,
+        1541,
+        1542,
+        1543,
+        1544,
+        1545,
+        1546,
+        1547,
+        1548,
+        1549,
+        1550,
+        1551,
+        1552,
+        1553,
+        1554,
+        1555,
+        1556,
+        1557,
+        1558,
+        1559
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P10",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-35",
+          "hair": "brown, medium-length",
+          "beard": "clean-shaven",
+          "build": "medium",
+          "looks": "He has sharp, handsome features with expressive eyebrows and an easy grin.",
+          "costume": "A cream long-sleeved shirt with an open collar under a black utility vest, wearing a headset with a thin boom mic.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The age, brown hair, clean-shaven face, handsome features, and expressive eyebrows match P10.",
+            "match": "P10"
+          }
+        },
+        {
+          "id": "P3",
+          "face": "visible",
+          "sex": "female",
+          "age": "18-25",
+          "hair": "dark brown, parted in the center and styled into two large round buns over her ears",
+          "beard": "none",
+          "build": "slender",
+          "looks": "She has large brown eyes, pale skin with rosy cheeks, and defined features.",
+          "costume": "A high-necked white long-sleeved hooded gown or tunic.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The age, pale complexion, and distinctive dark brown hair styled into two large buns over the ears perfectly match P3.",
+            "match": "P3"
+          }
+        },
+        {
+          "id": "P5",
+          "face": "visible",
+          "sex": "male",
+          "age": "18-25",
+          "hair": "sandy blond, floppy and shoulder-length",
+          "beard": "clean-shaven",
+          "build": "medium",
+          "looks": "He has a youthful face with bright eyes and an exuberant, broad smile.",
+          "costume": "An off-white long-sleeved tunic shirt with a V-neck opening.",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The youthful age, blond hair, clean-shaven face, and youthful appearance match P5.",
+            "match": "P5"
+          }
+        },
+        {
+          "id": "P12",
+          "face": "visible",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "covered in long brown fur over whole body",
+          "beard": "none",
+          "build": "tall and large",
+          "looks": "A tall humanoid creature covered entirely in shaggy brown fur with dark eyes and a muzzle.",
+          "costume": "A metallic bandolier sash slung diagonally across his chest and shoulder.",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "The tall non-human creature completely covered in shaggy dark brown fur with a bandolier across the chest matches P12.",
+            "match": "P12"
+          }
+        },
+        {
+          "id": "P1",
+          "face": "visible",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "medium",
+          "looks": "A humanoid droid with a polished gold metallic faceplate, circular glowing yellow eyes, and an open oval mouth.",
+          "costume": "Gold-plated metallic chassis, tangled amidst loose wires and electrical cables.",
+          "described_as": "N5",
+          "match": {
+            "id": "N5",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "The humanoid droid with a gleaming gold-plated finish and glowing circular eyes matches P1.",
+            "match": "P1"
+          }
+        },
+        {
+          "id": "P2",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "short, cylindrical",
+          "looks": "A compact cylindrical astromech droid with a domed silver head featuring blue rectangular markings, a large black lens, and a glowing red indicator light.",
+          "costume": "Silver, blue, and white metal plating.",
+          "described_as": "N6",
+          "match": {
+            "id": "N6",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "The compact cylindrical astromech droid with a domed head and white, blue, and silver plating matches P2.",
+            "match": "P2"
+          }
+        },
+        {
+          "id": "P11",
+          "face": "visible",
+          "sex": "male",
+          "age": "60-70",
+          "hair": "grey, combed back",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "An older man with gaunt, sharply sculpted cheekbones, deep-set eyes, and a stern expression.",
+          "costume": "An olive-grey Imperial officer uniform with a stand-up collar, code cylinders, and a rank plaque on the left chest.",
+          "described_as": "N7",
+          "match": {
+            "id": "N7",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The age of 60, slicked-back grey hair, clean-shaven face, gaunt build, and prominent sharp cheekbones match P11.",
+            "match": "P11"
+          }
+        },
+        {
+          "id": "P13",
+          "face": "covered",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "tall and broad-shouldered",
+          "looks": "Wears a glossy black helmet with flared sides, dark triangular breath grill, and tinted eye lenses.",
+          "costume": "Black armored suit, black cape, and a chest box with illuminated buttons.",
+          "described_as": "N8",
+          "match": {
+            "id": "N8",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "The tall imposing figure in black armor with a full-face helmet featuring triangular eye lenses, respirator grille, chest box, and cape matches P13.",
+            "match": "P13"
+          }
+        },
+        {
+          "id": "N9",
+          "face": "covered",
+          "sex": "cannot tell",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "medium",
+          "looks": "Wears a large, rounded black helmet covering the upper head and face.",
+          "costume": "Black Imperial crew uniform.",
+          "described_as": "N9",
+          "match": {
+            "id": "N9",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "unknown",
+            "why": "There is no registry entry for an Imperial crew member in a rounded black helmet.",
+            "match": null
+          }
+        }
+      ],
+      "strangers": {
+        "1554": [
+          "N9"
+        ]
+      }
+    },
+    {
+      "asked": [
+        1220,
+        1221,
+        1222,
+        1223,
+        1224,
+        1225,
+        1226,
+        1227,
+        1228,
+        1229,
+        1230,
+        1231,
+        1232,
+        1233,
+        1234,
+        1235,
+        1236,
+        1237,
+        1238,
+        1239
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P3",
+          "face": "visible",
+          "sex": "female",
+          "age": "20-25",
+          "hair": "dark brown, styled in buns over her ears",
+          "beard": "none",
+          "build": "slender",
+          "looks": "A young woman with expressive dark eyes and fair skin.",
+          "costume": "A high-necked, long-sleeved white gown.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Young woman with pale/fair skin, dark eyes, slender build, and distinctive dark brown hair styled into buns over her ears matching P3.",
+            "match": "P3"
+          }
+        },
+        {
+          "id": "P10",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-35",
+          "hair": "brown, wavy and collar-length",
+          "beard": "clean-shaven",
+          "build": "athletic",
+          "looks": "A rugged man with sharp facial features.",
+          "costume": "White armored plating over a black body glove without a helmet.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Athletic, clean-shaven man in his mid-30s with brown hair and sharp/defined facial features matching P10.",
+            "match": "P10"
+          }
+        },
+        {
+          "id": "P5",
+          "face": "visible",
+          "sex": "male",
+          "age": "20-25",
+          "hair": "light brown, slicked back and wet",
+          "beard": "clean-shaven",
+          "build": "slim",
+          "looks": "A young man with youthful features and wet hair.",
+          "costume": "White armored plating over a black body glove without a helmet.",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Slim, clean-shaven young man with youthful facial features and light-colored hair matching P5.",
+            "match": "P5"
+          }
+        },
+        {
+          "id": "P14",
+          "face": "covered",
+          "sex": "cannot tell",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "medium",
+          "looks": "White helmets with black brow lines, dark lenses, and a frowning mouth grille.",
+          "costume": "Full white armored suits over black undersuits.",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Full white armored suits and helmets with dark lenses and black mouth grilles match the stormtrooper armor design in P14.",
+            "match": "P14"
+          }
+        },
+        {
+          "id": "P1",
+          "face": "visible",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "slim",
+          "looks": "A humanoid droid with a golden metallic face featuring round illuminated eyes and a small mouth slit.",
+          "costume": "Polished golden metal plating with exposed wiring at the abdomen.",
+          "described_as": "N5",
+          "match": {
+            "id": "N5",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Humanoid droid with polished golden plating, circular photoreceptor eyes, and exposed midsection wiring matching P1.",
+            "match": "P1"
+          }
+        },
+        {
+          "id": "P2",
+          "face": "visible",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "cannot tell",
+          "looks": "A cylindrical astromech droid with a domed silver head featuring blue panels and sensor lenses.",
+          "costume": "White and blue painted metal body on three legs.",
+          "described_as": "N6",
+          "match": {
+            "id": "N6",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Small cylindrical astromech droid with a domed head, white and blue panels, and three legs matching P2.",
+            "match": "P2"
+          }
+        },
+        {
+          "id": "P12",
+          "face": "visible",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "brown, long shaggy fur covering the entire body",
+          "beard": "none",
+          "build": "tall and broad",
+          "looks": "A tall creature covered in brown fur with a dark nose and mouth.",
+          "costume": "A leather bandolier with metallic cartridges slung across his chest.",
+          "described_as": "N7",
+          "match": {
+            "id": "N7",
+            "age": "unknown",
+            "hair": "agree",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Tall, broad non-human creature completely covered in shaggy dark brown fur wearing a leather bandolier across its chest matching P12.",
+            "match": "P12"
+          }
+        }
+      ],
+      "strangers": {}
+    },
+    {
+      "asked": [
+        1580,
+        1581,
+        1582,
+        1583,
+        1584,
+        1585,
+        1586,
+        1587,
+        1588,
+        1589,
+        1590,
+        1591,
+        1592,
+        1593,
+        1594,
+        1595,
+        1596,
+        1597,
+        1598,
+        1599
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P3",
+          "face": "visible",
+          "sex": "female",
+          "age": "20-25",
+          "hair": "dark brown, styled in side buns",
+          "beard": "none",
+          "build": "slender",
+          "looks": "Youthful face with brown eyes and hair parted in the middle.",
+          "costume": "Long white hooded gown with silver belt.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Young woman with dark brown hair in symmetrical side buns matches P3.",
+            "match": "P3"
+          }
+        },
+        {
+          "id": "N2",
+          "face": "visible",
+          "sex": "male",
+          "age": "55-65",
+          "hair": "grey, short",
+          "beard": "clean-shaven",
+          "build": "medium",
+          "looks": "Mature lined face with receded grey hair.",
+          "costume": "Light tan military tunic with rank insignia.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "agree",
+            "hair": "disagree",
+            "beard": "agree",
+            "face": "disagree",
+            "why": "Medium build officer with receded grey hair does not match P11's tall gaunt build, severe bony face, and slicked-back hair, nor P8 who has a beard.",
+            "match": null
+          }
+        },
+        {
+          "id": "P10",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-35",
+          "hair": "brown, medium-length",
+          "beard": "clean-shaven",
+          "build": "athletic",
+          "looks": "Chiseled features with prominent jaw.",
+          "costume": "Cream open-collar shirt under a black vest.",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Athletic man in his 30s with medium-length brown hair and a square, chiseled jaw matches P10.",
+            "match": "P10"
+          }
+        },
+        {
+          "id": "P5",
+          "face": "visible",
+          "sex": "male",
+          "age": "20-25",
+          "hair": "sandy blond, shaggy medium-length",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "Youthful fair-skinned face with expressive eyes.",
+          "costume": "Tan poncho over tunic initially, then a white wrap tunic.",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Young fair-skinned man with shaggy blond hair and athletic build matches P5.",
+            "match": "P5"
+          }
+        },
+        {
+          "id": "N5",
+          "face": "covered",
+          "sex": "cannot tell",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "medium",
+          "looks": "White smooth round helmet concealing the upper face.",
+          "costume": "Light grey jumpsuit and matching helmet.",
+          "described_as": "N5",
+          "match": {
+            "id": "N5",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "disagree",
+            "why": "Light grey jumpsuit with an open-face helmet does not match P14's full-body white plastic armor and full-face mask.",
+            "match": null
+          }
+        },
+        {
+          "id": "P2",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "short",
+          "looks": "Cylindrical white, blue, and silver astromech droid with domed head.",
+          "costume": "White and blue painted metal chassis.",
+          "described_as": "N6",
+          "match": {
+            "id": "N6",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "unknown",
+            "why": "Cylindrical white, blue, and silver astromech droid with a domed head matches P2.",
+            "match": "P2"
+          }
+        },
+        {
+          "id": "P13",
+          "face": "covered",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "tall, broad",
+          "looks": "Polished black helmet integrated with an angular respirator face mask.",
+          "costume": "Black armored suit with ribbed detailing and a long black cape.",
+          "described_as": "N7",
+          "match": {
+            "id": "N7",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Tall figure in black glossy armor with an angular respirator mask and black cape matches P13.",
+            "match": "P13"
+          }
+        },
+        {
+          "id": "P11",
+          "face": "visible",
+          "sex": "male",
+          "age": "60-70",
+          "hair": "grey, slicked back",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "Gaunt, sharp-featured face with prominent cheekbones.",
+          "costume": "Olive-grey Imperial officer tunic with rank plaque.",
+          "described_as": "N8",
+          "match": {
+            "id": "N8",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Elderly slender man with slicked-back grey hair, gaunt face, and high cheekbones matches P11.",
+            "match": "P11"
+          }
+        },
+        {
+          "id": "P6",
+          "face": "visible",
+          "sex": "male",
+          "age": "60-70",
+          "hair": "white-grey, medium-length",
+          "beard": "white full beard",
+          "build": "average",
+          "looks": "Aged face with thick white hair and full beard.",
+          "costume": "Tan open coat over brown shirt.",
+          "described_as": "N9",
+          "match": {
+            "id": "N9",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Aged man with shoulder-length white hair and a full white beard matches P6.",
+            "match": "P6"
+          }
+        },
+        {
+          "id": "P1",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "slender",
+          "looks": "Golden humanoid robot with circular glowing eyes.",
+          "costume": "Gold-plated metallic body.",
+          "described_as": "N10",
+          "match": {
+            "id": "N10",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "unknown",
+            "why": "Golden humanoid robot with circular glowing photoreceptors matches P1.",
+            "match": "P1"
+          }
+        },
+        {
+          "id": "N11",
+          "face": "visible",
+          "sex": "male",
+          "age": "20-25",
+          "hair": "dark brown, wavy medium",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "Youthful face with defined eyebrows and lips.",
+          "costume": "Orange flight jumpsuit with white flak vest.",
+          "described_as": "N11",
+          "match": {
+            "id": "N11",
+            "age": "agree",
+            "hair": "disagree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Young man with wavy medium-length hair does not match P21's straight hair lying flat against the scalp, nor any other registry entry.",
+            "match": null
+          }
+        },
+        {
+          "id": "N12",
+          "face": "visible",
+          "sex": "male",
+          "age": "25-30",
+          "hair": "dark brown, short with straight bangs",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "Thin face with dark eyes and serious expression.",
+          "costume": "Orange flight jumpsuit with white flak vest.",
+          "described_as": "N12",
+          "match": {
+            "id": "N12",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "disagree",
+            "why": "Thin face and dark eyes do not match P21's round face shape and hazel eyes, nor any other specific registry entry.",
+            "match": null
+          }
+        },
+        {
+          "id": "N13",
+          "face": "visible",
+          "sex": "male",
+          "age": "25-30",
+          "hair": "dark brown, bowl cut",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "Lean face with prominent brow and deep-set eyes.",
+          "costume": "Orange flight suit with white flak vest.",
+          "described_as": "N13",
+          "match": {
+            "id": "N13",
+            "age": "agree",
+            "hair": "disagree",
+            "beard": "agree",
+            "face": "disagree",
+            "why": "Bowl cut and lean face with prominent brow do not match P21's round face shape or other entries.",
+            "match": null
+          }
+        },
+        {
+          "id": "P12",
+          "face": "visible",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "brown fur all over",
+          "beard": "fur",
+          "build": "tall, robust",
+          "looks": "Wookiee face covered entirely in shaggy brown fur with dark nose and eyes.",
+          "costume": "Diagonal metallic bandolier over brown fur.",
+          "described_as": "N14",
+          "match": {
+            "id": "N14",
+            "age": "unknown",
+            "hair": "agree",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Tall creature covered in shaggy dark brown fur with an ape-like face and bandolier matches P12.",
+            "match": "P12"
+          }
+        },
+        {
+          "id": "N15",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-40",
+          "hair": "blond-brown, wavy",
+          "beard": "clean-shaven",
+          "build": "medium",
+          "looks": "Broad face with square jaw.",
+          "costume": "Light-coloured high-collared flight tunic.",
+          "described_as": "N15",
+          "match": {
+            "id": "N15",
+            "age": "agree",
+            "hair": "disagree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Man with blond-brown wavy hair and broad square jaw does not match any entry in the registry.",
+            "match": null
+          }
+        },
+        {
+          "id": "N16",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "short",
+          "looks": "Black and white barrel-shaped astromech droid with ringed dome.",
+          "costume": "White chassis with black and silver bands.",
+          "described_as": "N16",
+          "match": {
+            "id": "N16",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "unknown",
+            "why": "Black and white barrel-shaped droid does not match P2's blue and white color scheme.",
+            "match": null
+          }
+        },
+        {
+          "id": "N17",
+          "face": "visible",
+          "sex": "male",
+          "age": "50-60",
+          "hair": "grey, balding",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "Older man with lined forehead and receding hair.",
+          "costume": "Tan coat over brown shirt.",
+          "described_as": "N17",
+          "match": {
+            "id": "N17",
+            "age": "agree",
+            "hair": "disagree",
+            "beard": "disagree",
+            "face": "agree",
+            "why": "Clean-shaven older man with receding grey hair disagrees with P8, who has a short trimmed beard, and P6, who has a full white beard.",
+            "match": null
+          }
+        }
+      ],
+      "strangers": {
+        "1582": [
+          "N2",
+          "N5"
+        ],
+        "1586": [
+          "N17"
+        ],
+        "1587": [
+          "N11",
+          "N12",
+          "N13",
+          "N16"
+        ],
+        "1588": [
+          "N15"
+        ],
+        "1589": [
+          "N17"
+        ],
+        "1592": [
+          "N17"
+        ],
+        "1593": [
+          "N16"
+        ],
+        "1594": [
+          "N17"
+        ],
+        "1595": [
+          "N11",
+          "N12",
+          "N13",
+          "N16"
+        ],
+        "1597": [
+          "N17"
+        ],
+        "1598": [
+          "N17"
+        ]
+      }
+    },
+    {
+      "asked": [
+        580,
+        581,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594,
+        595,
+        596,
+        597,
+        598,
+        599
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "N1",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-40",
+          "hair": "brown, short, receding at temples",
+          "beard": "clean-shaven",
+          "build": "average",
+          "looks": "Round-jawed face with pronounced sideburns and receding temples.",
+          "costume": "Grey-green Imperial military uniform tunic with a standing collar, rank insignia badge on the chest, and code cylinders.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "agree",
+            "hair": "disagree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "N1 has a round-jawed face with pronounced sideburns and receding temples, which does not fit P7's sharp jawline and full parted hair. No other registry entry matches.",
+            "match": null
+          }
+        },
+        {
+          "id": "P11",
+          "face": "visible",
+          "sex": "male",
+          "age": "60-70",
+          "hair": "grey, short, slicked back",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "Gaunt, angular face with prominent cheekbones, sunken cheeks, and thin lips.",
+          "costume": "Grey-green Imperial officer tunic with standing collar, large multicolored rank plaque on the left chest, and silver code cylinders.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Slender build, gaunt angular face with prominent cheekbones, sunken cheeks, thin lips, and slicked-back grey hair perfectly match P11.",
+            "match": "P11"
+          }
+        },
+        {
+          "id": "P13",
+          "face": "covered",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "tall and broad",
+          "looks": "Wears a glossy black helmet and flared cowl over an angular black breathing mask with triangular mouthpiece grille.",
+          "costume": "Black armoured suit with chest control box showing coloured indicator lights, flowing black cape, and black belt with electronic boxes.",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Glossy black helmet, angular breathing mask with triangular mouthpiece, chest control panel, and flowing black cape match P13.",
+            "match": "P13"
+          }
+        },
+        {
+          "id": "N4",
+          "face": "visible",
+          "sex": "male",
+          "age": "55-65",
+          "hair": "dark brown, short with straight fringe",
+          "beard": "clean-shaven",
+          "build": "stocky",
+          "looks": "Broad face with a heavy brow, pronounced jowls, and thick sideburns.",
+          "costume": "Olive-grey Imperial officer uniform with standing collar, rank plaque on the chest, and silver code cylinders.",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "disagree",
+            "hair": "disagree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "A stocky, clean-shaven older man with dark brown hair cut in a straight fringe and heavy jowls does not match any registry entry.",
+            "match": null
+          }
+        },
+        {
+          "id": "N5",
+          "face": "visible",
+          "sex": "male",
+          "age": "35-45",
+          "hair": "brown, medium-short wavy",
+          "beard": "clean-shaven",
+          "build": "average",
+          "looks": "Narrow face with prominent sideburns, deep-set eyes, and wavy hair parted to the side.",
+          "costume": "Olive-grey Imperial officer uniform with high collar, chest rank insignia, and code cylinders.",
+          "described_as": "N5",
+          "match": {
+            "id": "N5",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Although similar in age to P7, N5's prominent sideburns, wavy hair, and specific features lack a definitive match in the registry.",
+            "match": null
+          }
+        },
+        {
+          "id": "N6",
+          "face": "visible",
+          "sex": "male",
+          "age": "60-70",
+          "hair": "white, short",
+          "beard": "moustache",
+          "build": "slender",
+          "looks": "Slender, aged face with neat white moustache and slicked white hair.",
+          "costume": "Cream-white Imperial tunic with high standing collar and chest rank plaque with red and blue tiles.",
+          "described_as": "N6",
+          "match": {
+            "id": "N6",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "disagree",
+            "face": "agree",
+            "why": "N6 has a white moustache and short white hair, which disagrees with P11 who is clean-shaven and P6 who has a full beard.",
+            "match": null
+          }
+        }
+      ],
+      "strangers": {
+        "580": [
+          "N1",
+          "N6"
+        ],
+        "581": [
+          "N1",
+          "N4",
+          "N5",
+          "N6"
+        ],
+        "583": [
+          "N1",
+          "N6"
+        ],
+        "585": [
+          "N4",
+          "N5"
+        ],
+        "588": [
+          "N1",
+          "N4",
+          "N5",
+          "N6"
+        ],
+        "589": [
+          "N1",
+          "N6"
+        ],
+        "591": [
+          "N1",
+          "N6"
+        ],
+        "593": [
+          "N1",
+          "N6"
+        ],
+        "594": [
+          "N1"
+        ],
+        "595": [
+          "N1",
+          "N6"
+        ],
+        "597": [
+          "N1",
+          "N6"
+        ],
+        "599": [
+          "N4",
+          "N5"
+        ]
+      }
+    },
+    {
+      "asked": [
+        1960,
+        1961,
+        1962,
+        1963,
+        1964,
+        1965,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1971,
+        1972,
+        1973,
+        1974,
+        1975,
+        1976,
+        1977,
+        1978,
+        1979
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P13",
+          "face": "covered",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "large",
+          "looks": "Glossy black helmet and mechanical skull-like mask with dark eye lenses.",
+          "costume": "Black leather suit, black gloves, and chest panel with breathing tubes.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Fully matches the tall, imposing figure in glossy black armor, mechanical angular helmet/mask, and chest panel.",
+            "match": "P13"
+          }
+        },
+        {
+          "id": "P5",
+          "face": "visible",
+          "sex": "male",
+          "age": "20-25",
+          "hair": "blond, medium-length",
+          "beard": "clean-shaven",
+          "build": "slim",
+          "looks": "Fair-skinned young man with a chinstrap on his helmet.",
+          "costume": "Orange flight jumpsuit, white helmet with insignia, yellow visor, and white harness.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Young fair-skinned man with short/medium blond hair, clean-shaven, and slim/athletic build fits P5.",
+            "match": "P5"
+          }
+        },
+        {
+          "id": "P1",
+          "face": "covered",
+          "sex": "male",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "slim",
+          "looks": "Humanoid golden droid with round yellow-lit eyes and neutral expression.",
+          "costume": "none",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Humanoid golden droid with glowing circular eyes matches P1.",
+            "match": "P1"
+          }
+        },
+        {
+          "id": "P3",
+          "face": "visible",
+          "sex": "female",
+          "age": "20-25",
+          "hair": "dark brown, styled in side buns",
+          "beard": "none",
+          "build": "slim",
+          "looks": "Young woman with dark eyes and side-bun hairstyle.",
+          "costume": "White long-sleeved dress with high neckline.",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Young woman in her early 20s with dark eyes and dark brown hair styled in distinctive side buns matches P3.",
+            "match": "P3"
+          }
+        },
+        {
+          "id": "N5",
+          "face": "visible",
+          "sex": "male",
+          "age": "40-50",
+          "hair": "dark brown, short",
+          "beard": "clean-shaven",
+          "build": "average",
+          "looks": "Middle-aged man wearing a head-mounted device.",
+          "costume": "Beige long-sleeved collared shirt and dark trousers.",
+          "described_as": "N5",
+          "match": {
+            "id": "N5",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Generic middle-aged man with short dark brown hair does not have enough specific identifying facial features to match any registry entry.",
+            "match": null
+          }
+        },
+        {
+          "id": "N6",
+          "face": "visible",
+          "sex": "male",
+          "age": "45-55",
+          "hair": "dark curly, short",
+          "beard": "clean-shaven",
+          "build": "slim",
+          "looks": "Man with hollow cheeks and dark curly hair wearing a headset.",
+          "costume": "Light green collared shirt.",
+          "described_as": "N6",
+          "match": {
+            "id": "N6",
+            "age": "agree",
+            "hair": "disagree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "No middle-aged man with short dark curly hair and hollow cheeks exists in the registry.",
+            "match": null
+          }
+        },
+        {
+          "id": "N7",
+          "face": "visible",
+          "sex": "male",
+          "age": "50-60",
+          "hair": "grey, short",
+          "beard": "grey moustache",
+          "build": "average",
+          "looks": "Older man with lined features, grey moustache, and a headset.",
+          "costume": "Light green collared shirt.",
+          "described_as": "N7",
+          "match": {
+            "id": "N7",
+            "age": "disagree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "No older man aged 50-60 with short grey hair and a grey moustache exists in the registry (P17 has a moustache but is 30 years old).",
+            "match": null
+          }
+        },
+        {
+          "id": "N8",
+          "face": "visible",
+          "sex": "male",
+          "age": "35-45",
+          "hair": "dark, receding",
+          "beard": "full dark beard",
+          "build": "average",
+          "looks": "Man with a receding hairline, thick dark beard, and headphones.",
+          "costume": "Light green collared shirt.",
+          "described_as": "N8",
+          "match": {
+            "id": "N8",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "No man in his late 30s to early 40s with a receding hairline and thick dark beard matches the registry.",
+            "match": null
+          }
+        },
+        {
+          "id": "P2",
+          "face": "covered",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "compact",
+          "looks": "Small cylindrical astromech droid with a domed silver-and-blue head.",
+          "costume": "none",
+          "described_as": "N9",
+          "match": {
+            "id": "N9",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Small cylindrical astromech droid with a domed silver-and-blue head matches P2.",
+            "match": "P2"
+          }
+        }
+      ],
+      "strangers": {
+        "1972": [
+          "N5"
+        ],
+        "1973": [
+          "N6",
+          "N7"
+        ],
+        "1975": [
+          "N7",
+          "N8"
+        ]
+      }
+    },
+    {
+      "asked": [
+        1860,
+        1861,
+        1862,
+        1863,
+        1864,
+        1865,
+        1866,
+        1867,
+        1868,
+        1869,
+        1870,
+        1871,
+        1872,
+        1873,
+        1874,
+        1875,
+        1876,
+        1877,
+        1878,
+        1879
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "N1",
+          "face": "visible",
+          "sex": "male",
+          "age": "20-30",
+          "hair": "brown",
+          "beard": "clean-shaven",
+          "build": "medium",
+          "looks": "He has a youthful face with fair skin, wearing yellow-tinted goggles over his eyes and a chin strap.",
+          "costume": "An orange flight jumpsuit, white harness, and a dark flight helmet decorated with yellow circular emblems.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The description fits a young male pilot, but lacks distinguishing facial details such as the scar on P21, and the helmet design corresponds to a minor pilot not individually detailed in the registry.",
+            "match": null
+          }
+        },
+        {
+          "id": "N2",
+          "face": "visible",
+          "sex": "male",
+          "age": "40-50",
+          "hair": "cannot tell",
+          "beard": "clean-shaven",
+          "build": "medium",
+          "looks": "He is a middle-aged man with yellow goggles, seen with an optical targeting reticle swung down over his left eye.",
+          "costume": "An orange pilot jumpsuit, white harness, and a white-and-grey flight helmet with red insignias and a chin microphone.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "agree",
+            "hair": "unknown",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Although the age fits entries like P16 and P20, the hair is concealed and no specific facial features match either entry beyond being an average middle-aged man.",
+            "match": null
+          }
+        },
+        {
+          "id": "P13",
+          "face": "covered",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "none",
+          "build": "large",
+          "looks": "He wears a full-face black mask with a triangular breathing grille and dark lenses beneath a polished, flared black helmet.",
+          "costume": "An all-black armoured suit with breathing tubes connecting the mask to chest equipment, and black leather gloves.",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "The full-face black mask with a triangular breathing grille, dark eye lenses, black helmet, and armored suit match P13 perfectly.",
+            "match": "P13"
+          }
+        }
+      ],
+      "strangers": {
+        "1860": [
+          "N1"
+        ],
+        "1862": [
+          "N2"
+        ],
+        "1864": [
+          "N2"
+        ],
+        "1867": [
+          "N2"
+        ],
+        "1870": [
+          "N2"
+        ],
+        "1875": [
+          "N1"
+        ],
+        "1876": [
+          "N2"
+        ],
+        "1878": [
+          "N1"
+        ],
+        "1879": [
+          "N1"
+        ]
+      }
+    },
+    {
+      "asked": [
+        900,
+        901,
+        902,
+        903,
+        904,
+        905,
+        906,
+        907,
+        908,
+        909,
+        910,
+        911,
+        912,
+        913,
+        914,
+        915,
+        916,
+        917,
+        918,
+        919
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P5",
+          "face": "visible",
+          "sex": "male",
+          "age": "18-25",
+          "hair": "sandy-blond, medium-length",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "Youthful face with parted shaggy hair.",
+          "costume": "Cream wrap tunic, belted at the waist, light trousers, and later a white flight helmet with a blast shield covering his eyes.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Young adult male with light shaggy/layered blond hair, clean-shaven, and a slender/athletic build matching P5.",
+            "match": "P5"
+          }
+        },
+        {
+          "id": "N2",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "none",
+          "looks": "Small floating spherical droid with grey panels and sensor nodes.",
+          "costume": "none",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "unknown",
+            "why": "This describes a small floating spherical training droid, which does not match P2 or any other registry entry.",
+            "match": null
+          }
+        },
+        {
+          "id": "P6",
+          "face": "visible",
+          "sex": "male",
+          "age": "60-70",
+          "hair": "white, short",
+          "beard": "full white beard",
+          "build": "average",
+          "looks": "Elderly face with white hair and beard.",
+          "costume": "Coarse cream robe over a brown under-tunic.",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Elderly man with white hair and a full white beard matching P6.",
+            "match": "P6"
+          }
+        },
+        {
+          "id": "P10",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-40",
+          "hair": "brown, wavy",
+          "beard": "clean-shaven",
+          "build": "athletic",
+          "looks": "Rugged face with prominent cheekbones.",
+          "costume": "Cream shirt with an open collar, black vest, and dark pants.",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Mid-30s athletic man with brown hair, clean-shaven, and a rugged, strong-jawed face matching P10.",
+            "match": "P10"
+          }
+        },
+        {
+          "id": "P12",
+          "face": "visible",
+          "sex": "cannot tell",
+          "age": "cannot tell",
+          "hair": "brown, shaggy, long",
+          "beard": "none",
+          "build": "large",
+          "looks": "Tall creature completely covered in brown fur.",
+          "costume": "Chest bandolier strap.",
+          "described_as": "N5",
+          "match": {
+            "id": "N5",
+            "age": "unknown",
+            "hair": "agree",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Tall non-human creature completely covered in shaggy dark brown fur wearing a bandolier, matching P12.",
+            "match": "P12"
+          }
+        },
+        {
+          "id": "P1",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "slender",
+          "looks": "Golden humanoid robot with circular eye sensors.",
+          "costume": "none",
+          "described_as": "N6",
+          "match": {
+            "id": "N6",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Slender golden humanoid robot with circular photoreceptor eye sensors, perfectly matching P1.",
+            "match": "P1"
+          }
+        },
+        {
+          "id": "P2",
+          "face": "none",
+          "sex": "none",
+          "age": "none",
+          "hair": "none",
+          "beard": "none",
+          "build": "stocky",
+          "looks": "Barrel-shaped astromech droid with a domed silver-and-blue head.",
+          "costume": "none",
+          "described_as": "N7",
+          "match": {
+            "id": "N7",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Small cylindrical/barrel-shaped astromech droid with a domed blue and silver head, matching P2.",
+            "match": "P2"
+          }
+        }
+      ],
+      "strangers": {
+        "901": [
+          "N2"
+        ],
+        "908": [
+          "N2"
+        ],
+        "915": [
+          "N2"
+        ],
+        "916": [
+          "N2"
+        ],
+        "919": [
+          "N2"
+        ]
+      }
+    },
+    {
+      "asked": [
+        960,
+        961,
+        962,
+        963,
+        964,
+        965,
+        966,
+        967,
+        968,
+        969,
+        970,
+        971,
+        972,
+        973,
+        974,
+        975,
+        976,
+        977,
+        978,
+        979
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P6",
+          "face": "visible",
+          "sex": "male",
+          "age": "60-70",
+          "hair": "white, short",
+          "beard": "white beard",
+          "build": "average",
+          "looks": "Elderly man with pale blue eyes, lined skin, and a calm, watchful expression.",
+          "costume": "Beige wrap robe or tunic worn over a dark brown high-necked shirt.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The elderly age, white hair, full white beard, pale blue eyes, and calm watchful expression match P6.",
+            "match": "P6"
+          }
+        },
+        {
+          "id": "P10",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-40",
+          "hair": "brown, medium length",
+          "beard": "clean-shaven",
+          "build": "athletic",
+          "looks": "Man with sharp, rugged facial features, a defined jawline, and intent dark eyes.",
+          "costume": "Off-white long-sleeved shirt with an open V-neck collar beneath a black utility vest.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The athletic build, age in the 30s, medium-length dark brown hair, clean-shaven face, defined square jawline, and dark eyes match P10.",
+            "match": "P10"
+          }
+        },
+        {
+          "id": "P12",
+          "face": "visible",
+          "sex": "cannot tell",
+          "age": "cannot tell",
+          "hair": "brown, long",
+          "beard": "none",
+          "build": "large",
+          "looks": "Bipedal creature covered from head to toe in shaggy brown fur, with a broad black nose and a headset over one ear.",
+          "costume": "A metallic-studded bandolier strap worn diagonally across the torso.",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "unknown",
+            "hair": "agree",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "The large non-human creature covered head-to-toe in shaggy brown fur with a broad nose and bandolier matches P12.",
+            "match": "P12"
+          }
+        },
+        {
+          "id": "P5",
+          "face": "visible",
+          "sex": "male",
+          "age": "18-25",
+          "hair": "sandy blond, medium length",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "Youthful male face with bright blue eyes, fair skin, and parted hair with bangs.",
+          "costume": "Light cream-coloured wrap tunic with a V-neck.",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The youthful age, blond layered hair with bangs, fair skin, light/blue eyes, and slender build match P5.",
+            "match": "P5"
+          }
+        },
+        {
+          "id": "P14",
+          "face": "covered",
+          "sex": "cannot tell",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "none",
+          "build": "average",
+          "looks": "Glossy white enclosed helmet with black brow band, dark eye lenses, and mouth aerator grilles.",
+          "costume": "Full-body white glossy segmented armor plates worn over a black undersuit.",
+          "described_as": "N5",
+          "match": {
+            "id": "N5",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "The full-body white segmented glossy armor and enclosed white helmet with dark lenses and respirator grilles match P14.",
+            "match": "P14"
+          }
+        },
+        {
+          "id": "P7",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-45",
+          "hair": "dark, short",
+          "beard": "clean-shaven",
+          "build": "average",
+          "looks": "Man with sharp features and a stern military expression.",
+          "costume": "Black military tunic, matching trousers, black belt with buckle, and a black peaked officer cap.",
+          "described_as": "N6",
+          "match": {
+            "id": "N6",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The age in the late 30s, short dark hair, clean-shaven face, sharp defined features, and stern/formal military appearance match P7.",
+            "match": "P7"
+          }
+        },
+        {
+          "id": "N7",
+          "face": "visible",
+          "sex": "male",
+          "age": "25-35",
+          "hair": "dark, short",
+          "beard": "clean-shaven",
+          "build": "average",
+          "looks": "Man with a focused expression seen beneath the brim of his helmet.",
+          "costume": "Black uniform worn with a wide-brimmed flared black helmet and chinstrap.",
+          "described_as": "N7",
+          "match": {
+            "id": "N7",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "While age, dark hair, and clean-shaven face overlap generally with several entries, there are no specific facial features to distinguish him, so there is no confident match.",
+            "match": null
+          }
+        }
+      ],
+      "strangers": {
+        "979": [
+          "N7"
+        ]
+      }
+    },
+    {
+      "asked": [
+        820,
+        821,
+        822,
+        823,
+        824,
+        825,
+        826,
+        827,
+        828,
+        829,
+        830,
+        831,
+        832,
+        833,
+        834,
+        835,
+        836,
+        837,
+        838,
+        839
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P10",
+          "face": "visible",
+          "sex": "male",
+          "age": "30-40",
+          "hair": "dark brown, medium length",
+          "beard": "clean-shaven",
+          "build": "average",
+          "looks": "He has defined cheekbones, dark eyes, and a prominent jawline.",
+          "costume": "A cream-coloured long-sleeved shirt with an open V-neck collar, a black multi-pocket vest, and dark trousers.",
+          "described_as": "N1",
+          "match": {
+            "id": "N1",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Age, dark brown layered hair, clean-shaven face, and strong jawline match Han Solo (P10).",
+            "match": "P10"
+          }
+        },
+        {
+          "id": "P12",
+          "face": "visible",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "brown, long fur",
+          "beard": "none",
+          "build": "large",
+          "looks": "A tall bipedal creature covered entirely in shaggy brown fur with a rounded black snout and dark eyes.",
+          "costume": "Natural brown fur all over, worn with a metallic-studded bandolier sash diagonally across the chest.",
+          "described_as": "N2",
+          "match": {
+            "id": "N2",
+            "age": "unknown",
+            "hair": "agree",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Tall non-human creature covered in shaggy brown fur wearing a chest bandolier matches Chewbacca (P12).",
+            "match": "P12"
+          }
+        },
+        {
+          "id": "P5",
+          "face": "visible",
+          "sex": "male",
+          "age": "18-25",
+          "hair": "blond, medium length",
+          "beard": "clean-shaven",
+          "build": "slim",
+          "looks": "He has a youthful face with blue eyes and shaggy blond hair with feathered bangs.",
+          "costume": "A light cream cross-over wrap tunic with long sleeves.",
+          "described_as": "N3",
+          "match": {
+            "id": "N3",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Youthful man in late teens/early 20s with shaggy blond hair and slim build matches Luke Skywalker (P5).",
+            "match": "P5"
+          }
+        },
+        {
+          "id": "P6",
+          "face": "visible",
+          "sex": "male",
+          "age": "60-70",
+          "hair": "grey, short",
+          "beard": "beard",
+          "build": "average",
+          "looks": "An older man with weathered facial features and a full, trimmed white-grey beard and moustache.",
+          "costume": "A brown undertunic beneath a coarse, textured light beige hooded robe.",
+          "described_as": "N4",
+          "match": {
+            "id": "N4",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Older man in his 60s with grey/white hair, full beard, weathered face, and robes matches Obi-Wan Kenobi (P6).",
+            "match": "P6"
+          }
+        },
+        {
+          "id": "P11",
+          "face": "not seen",
+          "sex": "male",
+          "age": "50-70",
+          "hair": "grey, short",
+          "beard": "clean-shaven",
+          "build": "slender",
+          "looks": "A slender older man seen from behind with short-cropped grey hair.",
+          "costume": "An olive-grey military tunic with a high collar, matching riding breeches, and tall black boots.",
+          "described_as": "N5",
+          "match": {
+            "id": "N5",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Slender, older man around 60 with short-cropped grey hair and clean-shaven face matches Grand Moff Tarkin (P11).",
+            "match": "P11"
+          }
+        },
+        {
+          "id": "N6",
+          "face": "not seen",
+          "sex": "male",
+          "age": "25-45",
+          "hair": "cannot tell",
+          "beard": "clean-shaven",
+          "build": "average",
+          "looks": "A man in military dress whose facial features are obscured by distance and shadow.",
+          "costume": "A light grey officer's tunic with standing collar, a peaked cap, dark trousers, and black boots.",
+          "described_as": "N6",
+          "match": {
+            "id": "N6",
+            "age": "agree",
+            "hair": "unknown",
+            "beard": "agree",
+            "face": "agree",
+            "why": "The face and hair are obscured by distance and shadow; costume alone cannot establish a match to any specific officer.",
+            "match": null
+          }
+        },
+        {
+          "id": "P3",
+          "face": "visible",
+          "sex": "female",
+          "age": "18-25",
+          "hair": "dark brown, long",
+          "beard": "none",
+          "build": "slim",
+          "looks": "A young woman with pale skin and dark hair parted down the middle and styled into large round buns over each ear.",
+          "costume": "A floor-length white gown with a high neckline, long draping sleeves, and a white belt with silver plates.",
+          "described_as": "N7",
+          "match": {
+            "id": "N7",
+            "age": "agree",
+            "hair": "agree",
+            "beard": "agree",
+            "face": "agree",
+            "why": "Young woman with pale complexion and dark brown hair styled in large symmetrical buns over her ears matches Princess Leia (P3).",
+            "match": "P3"
+          }
+        },
+        {
+          "id": "P13",
+          "face": "covered",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "tall, broad",
+          "looks": "A glossy black flared helmet over an angular black mask with a triangular mouth grille.",
+          "costume": "A full black armoured suit, a long black cape, and a chest box and belt fitted with illuminated controls.",
+          "described_as": "N8",
+          "match": {
+            "id": "N8",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "agree",
+            "why": "Tall figure encased in full black armor, cape, illuminated chest controls, and an angular mask with triangular grille matches Darth Vader (P13).",
+            "match": "P13"
+          }
+        },
+        {
+          "id": "N9",
+          "face": "covered",
+          "sex": "male",
+          "age": "cannot tell",
+          "hair": "cannot tell",
+          "beard": "cannot tell",
+          "build": "average",
+          "looks": "A smooth black helmet with a wide curved brim that flares down over the neck and sides.",
+          "costume": "A black long-sleeved uniform, black trousers, black boots, black gloves, and a black belt with a silver buckle.",
+          "described_as": "N9",
+          "match": {
+            "id": "N9",
+            "age": "unknown",
+            "hair": "unknown",
+            "beard": "unknown",
+            "face": "disagree",
+            "why": "A smooth flared black helmet and black uniform describes an Imperial naval trooper or gunner, which is not in the registry.",
+            "match": null
+          }
+        }
+      ],
+      "strangers": {
+        "838": [
+          "N6"
+        ],
+        "839": [
+          "N9"
+        ]
+      }
+    }
+  ],
+  "cast": {
+    "940": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "941": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "942": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "943": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "944": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "945": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "946": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "947": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "948": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "949": [],
+    "950": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "951": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "952": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "953": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "954": [],
+    "955": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "956": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "957": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "958": [],
+    "959": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "200": [
+      "r2_d2"
+    ],
+    "201": [
+      "r2_d2"
+    ],
+    "202": [
+      "chief_jawa"
+    ],
+    "203": [
+      "chief_jawa"
+    ],
+    "204": [
+      "chief_jawa"
+    ],
+    "205": [
+      "chief_jawa"
+    ],
+    "206": [
+      "chief_jawa"
+    ],
+    "207": [
+      "chief_jawa"
+    ],
+    "208": [
+      "chief_jawa"
+    ],
+    "209": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "210": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "211": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "212": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "213": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "214": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "215": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "216": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "217": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "218": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "219": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "220": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "221": [
+      "r2_d2"
+    ],
+    "222": [
+      "chief_jawa"
+    ],
+    "223": [],
+    "224": [
+      "r2_d2"
+    ],
+    "225": [],
+    "226": [],
+    "227": [],
+    "228": [
+      "r2_d2"
+    ],
+    "229": [],
+    "230": [
+      "r2_d2"
+    ],
+    "231": [],
+    "232": [
+      "r2_d2"
+    ],
+    "233": [],
+    "234": [
+      "r2_d2"
+    ],
+    "235": [],
+    "236": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "237": [
+      "c_3po"
+    ],
+    "238": [
+      "r2_d2"
+    ],
+    "239": [
+      "c_3po"
+    ],
+    "1120": [
+      "chewbacca",
+      "han_solo",
+      "stormtrooper"
+    ],
+    "1121": [
+      "han_solo"
+    ],
+    "1122": [
+      "stormtrooper"
+    ],
+    "1123": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "1124": [
+      "stormtrooper"
+    ],
+    "1125": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "1126": [
+      "stormtrooper"
+    ],
+    "1127": [
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1128": [
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1129": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1130": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1131": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1132": [
+      "han_solo"
+    ],
+    "1133": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1134": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1135": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1136": [],
+    "1137": [
+      "c_3po",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1138": [
+      "stormtrooper"
+    ],
+    "1139": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1540": [],
+    "1541": [
+      "han_solo"
+    ],
+    "1542": [
+      "princess_leia_organa"
+    ],
+    "1543": [
+      "luke_skywalker"
+    ],
+    "1544": [
+      "han_solo"
+    ],
+    "1545": [],
+    "1546": [
+      "han_solo"
+    ],
+    "1547": [],
+    "1548": [
+      "han_solo"
+    ],
+    "1549": [
+      "luke_skywalker"
+    ],
+    "1550": [
+      "chewbacca",
+      "princess_leia_organa"
+    ],
+    "1551": [
+      "c_3po"
+    ],
+    "1552": [
+      "r2_d2"
+    ],
+    "1553": [],
+    "1554": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "1555": [
+      "chewbacca",
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1556": [
+      "princess_leia_organa"
+    ],
+    "1557": [
+      "han_solo"
+    ],
+    "1558": [
+      "princess_leia_organa"
+    ],
+    "1559": [
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1220": [
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1221": [
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1222": [
+      "luke_skywalker"
+    ],
+    "1223": [
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1224": [
+      "luke_skywalker"
+    ],
+    "1225": [],
+    "1226": [],
+    "1227": [
+      "c_3po",
+      "r2_d2",
+      "stormtrooper"
+    ],
+    "1228": [
+      "c_3po",
+      "r2_d2",
+      "stormtrooper"
+    ],
+    "1229": [
+      "stormtrooper"
+    ],
+    "1230": [
+      "c_3po"
+    ],
+    "1231": [
+      "c_3po"
+    ],
+    "1232": [
+      "r2_d2"
+    ],
+    "1233": [
+      "c_3po",
+      "r2_d2",
+      "stormtrooper"
+    ],
+    "1234": [
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1235": [
+      "luke_skywalker"
+    ],
+    "1236": [
+      "chewbacca",
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1237": [
+      "chewbacca"
+    ],
+    "1238": [
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1239": [
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1580": [],
+    "1581": [],
+    "1582": [
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1583": [
+      "r2_d2"
+    ],
+    "1584": [],
+    "1585": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "1586": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1587": [
+      "c_3po",
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1588": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "1589": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1590": [
+      "chewbacca"
+    ],
+    "1591": [
+      "han_solo"
+    ],
+    "1592": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1593": [
+      "r2_d2"
+    ],
+    "1594": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1595": [
+      "c_3po",
+      "luke_skywalker",
+      "r2_d2"
+    ],
+    "1596": [],
+    "1597": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1598": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1599": [
+      "han_solo"
+    ],
+    "580": [],
+    "581": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "582": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "583": [],
+    "584": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "585": [],
+    "586": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "587": [
+      "darth_vader"
+    ],
+    "588": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "589": [],
+    "590": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "591": [],
+    "592": [
+      "darth_vader"
+    ],
+    "593": [],
+    "594": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "595": [],
+    "596": [
+      "darth_vader"
+    ],
+    "597": [],
+    "598": [
+      "grand_moff_tarkin"
+    ],
+    "599": [],
+    "1960": [
+      "darth_vader"
+    ],
+    "1961": [
+      "luke_skywalker"
+    ],
+    "1962": [],
+    "1963": [],
+    "1964": [
+      "luke_skywalker"
+    ],
+    "1965": [],
+    "1966": [
+      "luke_skywalker"
+    ],
+    "1967": [
+      "darth_vader"
+    ],
+    "1968": [],
+    "1969": [
+      "luke_skywalker"
+    ],
+    "1970": [
+      "luke_skywalker"
+    ],
+    "1971": [
+      "luke_skywalker"
+    ],
+    "1972": [
+      "c_3po",
+      "princess_leia_organa"
+    ],
+    "1973": [],
+    "1974": [
+      "c_3po",
+      "princess_leia_organa"
+    ],
+    "1975": [],
+    "1976": [
+      "luke_skywalker"
+    ],
+    "1977": [
+      "darth_vader",
+      "r2_d2"
+    ],
+    "1978": [
+      "darth_vader"
+    ],
+    "1979": [
+      "darth_vader"
+    ],
+    "1860": [],
+    "1861": [],
+    "1862": [],
+    "1863": [],
+    "1864": [],
+    "1865": [],
+    "1866": [],
+    "1867": [],
+    "1868": [
+      "darth_vader"
+    ],
+    "1869": [],
+    "1870": [],
+    "1871": [],
+    "1872": [
+      "darth_vader"
+    ],
+    "1873": [],
+    "1874": [],
+    "1875": [],
+    "1876": [],
+    "1877": [],
+    "1878": [],
+    "1879": [],
+    "900": [
+      "luke_skywalker"
+    ],
+    "901": [],
+    "902": [
+      "luke_skywalker"
+    ],
+    "903": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "904": [
+      "luke_skywalker"
+    ],
+    "905": [
+      "obi_wan_ben_kenobi"
+    ],
+    "906": [
+      "c_3po",
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "r2_d2"
+    ],
+    "907": [
+      "han_solo"
+    ],
+    "908": [
+      "luke_skywalker"
+    ],
+    "909": [
+      "han_solo"
+    ],
+    "910": [
+      "luke_skywalker"
+    ],
+    "911": [
+      "han_solo"
+    ],
+    "912": [
+      "obi_wan_ben_kenobi"
+    ],
+    "913": [
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "914": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "915": [
+      "luke_skywalker"
+    ],
+    "916": [
+      "luke_skywalker"
+    ],
+    "917": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "918": [
+      "luke_skywalker"
+    ],
+    "919": [],
+    "960": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "961": [],
+    "962": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "963": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "964": [],
+    "965": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "966": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "967": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "968": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "969": [],
+    "970": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "971": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "972": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "973": [],
+    "974": [],
+    "975": [],
+    "976": [],
+    "977": [
+      "stormtrooper"
+    ],
+    "978": [],
+    "979": [
+      "general_motti",
+      "stormtrooper"
+    ],
+    "820": [],
+    "821": [],
+    "822": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "823": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "824": [],
+    "825": [],
+    "826": [],
+    "827": [],
+    "828": [
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "829": [
+      "chewbacca",
+      "obi_wan_ben_kenobi"
+    ],
+    "830": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "831": [
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "832": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "833": [
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "834": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "835": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "836": [],
+    "837": [],
+    "838": [
+      "grand_moff_tarkin"
+    ],
+    "839": [
+      "darth_vader",
+      "princess_leia_organa"
+    ]
+  }
+}

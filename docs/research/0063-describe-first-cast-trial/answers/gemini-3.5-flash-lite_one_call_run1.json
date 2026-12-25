@@ -1,0 +1,1826 @@
+{
+  "arm": "one_call",
+  "run": "run1",
+  "model": "gemini-3.5-flash-lite",
+  "prompt": 2,
+  "registry": "5201a8f4dd27",
+  "calls": [],
+  "batches": [
+    {
+      "asked": [
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P2",
+          "looks": "A small cylindrical mechanical robot with a domed head, white body with blue and silver plating, and a red photoreceptor lens.",
+          "costume": "White and blue cylindrical body with dome head",
+          "fits": "Matches registry P2 description of a small cylindrical robot with domed head and white/blue/silver plating."
+        },
+        {
+          "id": "P4",
+          "looks": "Small, hunched, non-human creature shrouded in a heavy, dark, hooded robe with glowing eyes.",
+          "costume": "Heavy coarse woven dark/brown hooded robe with bandoliers and leather pouches.",
+          "fits": "Matches registry P4 description of a small creature in a heavy dark hooded robe with glowing eyes and bandoliers."
+        },
+        {
+          "id": "P1",
+          "looks": "Slender, segmented mechanical robot with a gold-plated finish and glowing photoreceptor eyes.",
+          "costume": "Polished gleaming gold-plated metal body parts.",
+          "fits": "Matches registry P1 description of a mechanical robot with a polished gleaming gold-plated finish."
+        },
+        {
+          "id": "N1",
+          "looks": "A small astromech droid with a cylindrical body and domed head.",
+          "costume": "White body with red panels and markings on the domed head.",
+          "fits": "Similar to P2 shape but distinct red color scheme not matching P2's blue panels."
+        },
+        {
+          "id": "N2",
+          "looks": "A boxy, vertical utility droid on treads.",
+          "costume": "Dark, boxy industrial casing.",
+          "fits": "Not in registry."
+        }
+      ],
+      "strangers": {
+        "226": [
+          "N2"
+        ],
+        "227": [
+          "N1"
+        ],
+        "231": [
+          "N1"
+        ],
+        "235": [
+          "N2"
+        ]
+      }
+    },
+    {
+      "asked": [
+        940,
+        941,
+        942,
+        943,
+        944,
+        945,
+        946,
+        947,
+        948,
+        949,
+        950,
+        951,
+        952,
+        953,
+        954,
+        955,
+        956,
+        957,
+        958,
+        959
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P8",
+          "looks": "Real man, 50 years old, medium build, tanned skin, short dark greying hair and trimmed beard, firm mouth.",
+          "costume": "Light-colored vest over a pale shirt.",
+          "fits": "Age, build, facial features, and hair match P8 (Han Solo)."
+        },
+        {
+          "id": "P6",
+          "looks": "Real man, 60 years old, tall, lean build, thinning shoulder-length white hair, long full white beard, deep-set light blue eyes.",
+          "costume": "Light-colored hooded robe over a dark tunic.",
+          "fits": "Age, hair, beard, and facial structure match P6 (Obi-Wan Kenobi)."
+        },
+        {
+          "id": "P12",
+          "looks": "Tall non-human creature covered in thick shaggy dark brown fur, broad ape-like face, wide flat nose.",
+          "costume": "Leather bandolier across chest.",
+          "fits": "Creature description, fur, and bandolier match P12 (Chewbacca)."
+        },
+        {
+          "id": "P5",
+          "looks": "Real man, late teens, fair complexion, light blond short layered hair, youthful face, lean athletic build.",
+          "costume": "Off-white tunic.",
+          "fits": "Age, hair, facial features, and build match P5 (Luke Skywalker)."
+        }
+      ],
+      "strangers": {}
+    },
+    {
+      "asked": [
+        1120,
+        1121,
+        1122,
+        1123,
+        1124,
+        1125,
+        1126,
+        1127,
+        1128,
+        1129,
+        1130,
+        1131,
+        1132,
+        1133,
+        1134,
+        1135,
+        1136,
+        1137,
+        1138,
+        1139
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P1",
+          "looks": "Mechanical robot with a polished, gleaming gold-plated finish, slender segmented body, exposed wiring at midsection",
+          "costume": "Gold-plated metal plating",
+          "fits": "Matches registry P1 description of C-3PO completely"
+        },
+        {
+          "id": "P2",
+          "looks": "Small, cylindrical mechanical robot with a domed head",
+          "costume": "White with blue and silver plating",
+          "fits": "Matches registry P2 description of R2-D2 completely"
+        },
+        {
+          "id": "P3",
+          "looks": "Real woman, early 20s, pale complexion, dark brown hair in two large symmetrical buns over ears, heart-shaped face",
+          "costume": "White dress",
+          "fits": "Matches registry P3 description of Princess Leia"
+        },
+        {
+          "id": "P5",
+          "looks": "Real man, late teens, fair complexion, short layered light blond hair, youthful face",
+          "costume": "White stormtrooper armor (sans helmet)",
+          "fits": "Matches registry P5 description of Luke Skywalker"
+        },
+        {
+          "id": "P8",
+          "looks": "Real man, 50 years old, medium build, sun-weathered tanned skin, short dark greying hair and trimmed beard, square-shaped face",
+          "costume": "White stormtrooper armor (sans helmet)",
+          "fits": "Matches registry P8 description of Han Solo"
+        },
+        {
+          "id": "P12",
+          "looks": "Tall non-human creature covered in thick shaggy dark brown fur, broad ape-like face, flat nose",
+          "costume": "Leather bandolier",
+          "fits": "Matches registry P12 description of Chewbacca"
+        },
+        {
+          "id": "P14",
+          "looks": "Soldier wearing full-body white segmented plastic armor and helmet, no visible skin",
+          "costume": "White stormtrooper armor",
+          "fits": "Matches registry P14 description of a stormtrooper"
+        }
+      ],
+      "strangers": {}
+    },
+    {
+      "asked": [
+        1540,
+        1541,
+        1542,
+        1543,
+        1544,
+        1545,
+        1546,
+        1547,
+        1548,
+        1549,
+        1550,
+        1551,
+        1552,
+        1553,
+        1554,
+        1555,
+        1556,
+        1557,
+        1558,
+        1559
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P10",
+          "looks": "Fair skin, brown hair, athletic build, square jawline",
+          "costume": "Light-colored shirt and black vest",
+          "fits": "Age, build, facial features, and hair match P10 (Han Solo)"
+        },
+        {
+          "id": "P3",
+          "looks": "Pale complexion, dark brown hair styled in two symmetrical buns over her ears, heart-shaped face, dark eyes",
+          "costume": "White high-necked tunic",
+          "fits": "Hair style, facial features, and complexion match P3 (Leia)"
+        },
+        {
+          "id": "P5",
+          "looks": "Fair skin, light blond hair, youthful face, lean build",
+          "costume": "Light-colored tunic",
+          "fits": "Age, hair color, facial features, and build match P5 (Luke Skywalker)"
+        },
+        {
+          "id": "P12",
+          "looks": "Tall, covered in shaggy dark brown fur, ape-like face",
+          "costume": "Leather bandolier",
+          "fits": "Fur-covered creature description matches P12 (Chewbacca)"
+        },
+        {
+          "id": "P1",
+          "looks": "Slender, gold-plated mechanical robot body",
+          "costume": "Exposed wiring at midsection",
+          "fits": "Gold-plated robot description matches P1 (C-3PO)"
+        },
+        {
+          "id": "P2",
+          "looks": "Small, cylindrical mechanical robot with a domed head, white, blue and red plating",
+          "costume": "Cylindrical droid plating",
+          "fits": "Cylindrical domed droid description matches P2 (R2-D2)"
+        },
+        {
+          "id": "P11",
+          "looks": "Tall, gaunt, pale skin, thin grey hair, bony face, severe appearance",
+          "costume": "Grey military uniform with rank plaque",
+          "fits": "Age, gaunt build, facial structure match P11 (Grand Moff Tarkin)"
+        },
+        {
+          "id": "P13",
+          "looks": "Tall, imposing figure in black armor and full-face mask",
+          "costume": "Black glossy segmented armor and cape",
+          "fits": "Black armor and helmet match P13 (Darth Vader)"
+        },
+        {
+          "id": "N1",
+          "looks": "Imperial crew member wearing a helmet",
+          "costume": "Dark uniform and helmet",
+          "fits": "None of the registry entries specifically describe this crew member"
+        }
+      ],
+      "strangers": {
+        "1554": [
+          "N1"
+        ]
+      }
+    },
+    {
+      "asked": [
+        580,
+        581,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594,
+        595,
+        596,
+        597,
+        598,
+        599
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P8",
+          "looks": "A real man, 50 years old, with sun-weathered, tanned skin, short dark greying hair and beard, and square face shape.",
+          "costume": "Olive-grey Imperial officer tunic",
+          "fits": "50 years old, sun-weathered tanned skin, short dark greying hair and beard, square-shaped face"
+        },
+        {
+          "id": "P11",
+          "looks": "A real man, 60 years old, tall and gaunt build, pale skin, thin grey hair slicked back, sharp bony face with deep-set cold eyes.",
+          "costume": "White Imperial officer uniform",
+          "fits": "60 years old, tall and gaunt build, pale skin, thin grey hair slicked back, sharp bony face"
+        },
+        {
+          "id": "P17",
+          "looks": "A real man, 30 years old, medium build, fair skin, short dark wavy hair, mustache, rounded face.",
+          "costume": "Olive-grey Imperial officer tunic",
+          "fits": "30 years old, medium build, fair skin, dark short wavy hair, mustache, rounded face"
+        },
+        {
+          "id": "P13",
+          "looks": "Tall, imposing figure in black glossy armor, full-face angular mask with triangular respirator.",
+          "costume": "Black glossy segmented armor and flowing cape",
+          "fits": "Tall imposing figure encased in black glossy segmented armor, full-face angular mask"
+        },
+        {
+          "id": "P18",
+          "looks": "A real man, 30s, average build, fair skin, dark hair, brown eyes.",
+          "costume": "Olive-grey Imperial officer tunic",
+          "fits": "30s, average build, fair skin, dark hair, brown eyes"
+        },
+        {
+          "id": "P6",
+          "looks": "A real man, 60 years old, tall lean build, thinning shoulder-length white hair, long full white beard.",
+          "costume": "Olive-grey Imperial officer tunic",
+          "fits": "60 years old, tall lean build, thinning shoulder-length white hair, full white beard"
+        },
+        {
+          "id": "P7",
+          "looks": "A real man, late 30s, clean-shaven pale face, short dark brown hair parted to the side, sharp jawline.",
+          "costume": "Olive-grey Imperial officer tunic",
+          "fits": "late 30s, clean-shaven pale face, short dark brown hair parted to side, sharp jawline"
+        },
+        {
+          "id": "P15",
+          "looks": "A real man, 30 years old, average build, fair skin, short dark-brown hair, brown eyes, oval face.",
+          "costume": "Olive-grey Imperial officer tunic",
+          "fits": "30 years old, average build, fair skin, short dark-brown hair, brown eyes"
+        },
+        {
+          "id": "N1",
+          "looks": "A real man, bald head, prominent dome, fair skin.",
+          "costume": "Olive-grey Imperial officer tunic"
+        }
+      ],
+      "strangers": {
+        "580": [
+          "N1"
+        ],
+        "588": [
+          "N1"
+        ]
+      }
+    },
+    {
+      "asked": [
+        1960,
+        1961,
+        1962,
+        1963,
+        1964,
+        1965,
+        1966,
+        1967,
+        1968,
+        1969,
+        1970,
+        1971,
+        1972,
+        1973,
+        1974,
+        1975,
+        1976,
+        1977,
+        1978,
+        1979
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P13",
+          "looks": "Tall, imposing figure in black segmented armor with a full-face mask, triangular respirator, and flowing cape",
+          "costume": "Black glossy segmented armor, helmet, cape",
+          "fits": "Matches description of P13 exactly (black glossy segmented armor, helmet, mask, cape)."
+        },
+        {
+          "id": "P5",
+          "looks": "Real man, late teens, fair complexion, light-colored eyes, short blond/light hair",
+          "costume": "Orange pilot jumpsuit, white flak vest, white helmet with red insignia",
+          "fits": "Matches description of P5 (fair complexion, light hair, youthful face, lean build)."
+        },
+        {
+          "id": "P1",
+          "looks": "Slender anthropomorphic mechanical robot with a polished gold-plated finish",
+          "costume": "Gold-plated metal body with exposed wiring at midsection",
+          "fits": "Matches description of P1 (gold-plated finish, slender and segmented body, exposed wiring)."
+        },
+        {
+          "id": "P3",
+          "looks": "Young woman with pale complexion, dark brown hair styled in two large symmetrical buns over ears, heart-shaped face",
+          "costume": "White high-necked tunic",
+          "fits": "Matches description of P3 (pale complexion, dark brown hair in two buns, heart-shaped face, slender build)."
+        },
+        {
+          "id": "P7",
+          "looks": "Real man, late 30s, clean-shaven pale face, short dark brown hair parted to the side, sharp jawline",
+          "costume": "Light-colored long-sleeve collar shirt",
+          "fits": "Matches description of P7 (clean-shaven pale face, short dark brown hair parted to the side, sharp jawline)."
+        },
+        {
+          "id": "N1",
+          "looks": "Real man, older with dark hair and complexion, wearing headset",
+          "costume": "Light green military uniform shirt with headset",
+          "fits": "None of the registry entries fit this specific person."
+        },
+        {
+          "id": "P6",
+          "looks": "Real man, 60 years old, tall lean build, weathered skin, shoulder-length white hair and full white beard",
+          "costume": "Light green military uniform shirt with headset",
+          "fits": "Matches description of P6 (60 years old, tall lean build, shoulder-length white hair and full white beard)."
+        },
+        {
+          "id": "N2",
+          "looks": "Real man with dark hair and full dark beard",
+          "costume": "Light green military uniform shirt with headset",
+          "fits": "None of the registry entries fit this specific person."
+        },
+        {
+          "id": "P2",
+          "looks": "Small cylindrical mechanical robot with a domed head, white with blue and silver panels",
+          "costume": "White body with blue and silver plating, dome head",
+          "fits": "Matches description of P2 (small cylindrical mechanical robot, domed head, white with blue and silver plating)."
+        }
+      ],
+      "strangers": {
+        "1973": [
+          "N1"
+        ],
+        "1975": [
+          "N2"
+        ]
+      }
+    },
+    {
+      "asked": [
+        1580,
+        1581,
+        1582,
+        1583,
+        1584,
+        1585,
+        1586,
+        1587,
+        1588,
+        1589,
+        1590,
+        1591,
+        1592,
+        1593,
+        1594,
+        1595,
+        1596,
+        1597,
+        1598,
+        1599
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P3",
+          "looks": "A real woman, early 20s, with a pale complexion and dark brown hair styled into two large, symmetrical buns over her ears.",
+          "costume": "White dress",
+          "fits": "Matches P3 description of hair style, age, and face."
+        },
+        {
+          "id": "P2",
+          "looks": "Small cylindrical mechanical robot with domed head and glowing red photoreceptor lens",
+          "costume": "White with blue and silver plating",
+          "fits": "Matches P2 description of astromech droid."
+        },
+        {
+          "id": "P12",
+          "looks": "Tall, non-human creature covered in thick, shaggy, dark brown fur, ape-like face",
+          "costume": "Leather bandolier",
+          "fits": "Matches P12 description of Chewbacca."
+        },
+        {
+          "id": "P5",
+          "looks": "Real man, late teens, fair complexion, light blond hair, short layered style",
+          "costume": "Beige tunic and tan pants",
+          "fits": "Matches P5 description of Luke Skywalker."
+        },
+        {
+          "id": "P10",
+          "looks": "Real man, 35 years old, athletic build, dark brown hair in slightly messy layered cut, square jawline",
+          "costume": "Light shirt and black vest",
+          "fits": "Matches P10 description of Han Solo."
+        },
+        {
+          "id": "P6",
+          "looks": "Real man, 60 years old, tall, lean, shoulder-length white hair, full white beard",
+          "costume": "Grey/brown robe and tunic",
+          "fits": "Matches P6 description of elderly male mentor (Dodonna/General)."
+        },
+        {
+          "id": "P1",
+          "looks": "Mechanical robot with polished gleaming gold-plated finish",
+          "costume": "Gold finish",
+          "fits": "Matches P1 on C-3PO."
+        },
+        {
+          "id": "P11",
+          "looks": "Real man, 60 years old, tall and gaunt build, pale skin, thin grey hair slicked back",
+          "costume": "Imperial or command uniform",
+          "fits": "Matches P11 description."
+        },
+        {
+          "id": "N1",
+          "looks": "Man in military/rebel uniform with helmet",
+          "costume": "Rebel grey uniform and helmet"
+        },
+        {
+          "id": "N2",
+          "looks": "Man with short dark hair",
+          "costume": "Rebel orange flight suit and white vest"
+        },
+        {
+          "id": "N3",
+          "looks": "R2 unit variant, black and white astromech",
+          "costume": "Black and white astromech plating"
+        }
+      ],
+      "strangers": {
+        "1580": [
+          "N1"
+        ],
+        "1581": [
+          "N1"
+        ],
+        "1582": [
+          "N1"
+        ],
+        "1583": [
+          "N1"
+        ],
+        "1587": [
+          "N2",
+          "N3"
+        ],
+        "1588": [
+          "N1"
+        ],
+        "1593": [
+          "N3",
+          "N2"
+        ],
+        "1595": [
+          "N2",
+          "N3"
+        ]
+      }
+    },
+    {
+      "asked": [
+        1220,
+        1221,
+        1222,
+        1223,
+        1224,
+        1225,
+        1226,
+        1227,
+        1228,
+        1229,
+        1230,
+        1231,
+        1232,
+        1233,
+        1234,
+        1235,
+        1236,
+        1237,
+        1238,
+        1239
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P3",
+          "looks": "Early 20s woman, pale complexion, dark brown hair in two large symmetrical buns over her ears, heart-shaped face",
+          "costume": "White top / tunic",
+          "fits": "Age, hair style with dual buns, face shape and features"
+        },
+        {
+          "id": "P5",
+          "looks": "Fair complexion, short blond/light brown hair, youthful face, lean and athletic build",
+          "costume": "Stormtrooper armor pieces (chest and shoulders) over dark undergarment",
+          "fits": "Age, facial features, build"
+        },
+        {
+          "id": "P10",
+          "looks": "Man, 35 years old, athletic build, fair skin, brown hair",
+          "costume": "Stormtrooper armor pieces over dark undergarment",
+          "fits": "Age, facial structure and features"
+        },
+        {
+          "id": "P12",
+          "looks": "Tall non-human creature covered in thick shaggy dark brown fur, ape-like face",
+          "costume": "Leather bandolier across chest",
+          "fits": "Shaggy fur, tall stature, bandolier"
+        },
+        {
+          "id": "P1",
+          "looks": "Mechanical robot with polished gleaming gold-plated finish, slender and segmented body",
+          "costume": "Gold-plated metallic body parts",
+          "fits": "Gold metallic robotic appearance and details"
+        },
+        {
+          "id": "P2",
+          "looks": "Small cylindrical mechanical robot with domed head, white with blue and silver plating",
+          "costume": "White, blue, and silver robotic plating",
+          "fits": "Cylindrical astromech droid appearance, white and blue colors"
+        },
+        {
+          "id": "N1",
+          "looks": "Man with dark hair",
+          "costume": "Stormtrooper armor over dark jumpsuit",
+          "fits": "None of the entries fit specifically"
+        }
+      ],
+      "strangers": {
+        "1226": [
+          "N1"
+        ]
+      }
+    },
+    {
+      "asked": [
+        1860,
+        1861,
+        1862,
+        1863,
+        1864,
+        1865,
+        1866,
+        1867,
+        1868,
+        1869,
+        1870,
+        1871,
+        1872,
+        1873,
+        1874,
+        1875,
+        1876,
+        1877,
+        1878,
+        1879
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P5",
+          "looks": "Fair complexion, light blond hair in a short layered cut, youthful face with straight nose, rounded chin, light-colored eyes, lean and athletic build.",
+          "costume": "Orange pilot jumpsuit with white vest straps and a grey-and-white helmet with yellow visor.",
+          "fits": "Matches description of P5: fair, blond, young adult male pilot."
+        },
+        {
+          "id": "P13",
+          "looks": "Imposing figure wearing full black glossy segmented armor and a full-face angular mask helmet with triangular respirator mouthpiece.",
+          "costume": "Glossy black armor, chest control panel with colored buttons, black cape, inside a starfighter cockpit.",
+          "fits": "Matches description of P13: tall imposing figure in black armor."
+        }
+      ],
+      "strangers": {}
+    },
+    {
+      "asked": [
+        900,
+        901,
+        902,
+        903,
+        904,
+        905,
+        906,
+        907,
+        908,
+        909,
+        910,
+        911,
+        912,
+        913,
+        914,
+        915,
+        916,
+        917,
+        918,
+        919
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P5",
+          "looks": "A real man, late teens, with blond hair and a youthful face.",
+          "costume": "Light-colored tunic, wielding a green lightsaber or wearing training helmet",
+          "fits": "Matches description of P5 (fair complexion, blond hair, youthful face, lean build)."
+        },
+        {
+          "id": "N1",
+          "looks": "A spherical training droid floating in the air.",
+          "costume": "Grey metallic sphere with ports and glowing lights."
+        },
+        {
+          "id": "P6",
+          "looks": "A real man, 60 years old, with white hair and beard.",
+          "costume": "Light-colored Jedi robes over a dark tunic",
+          "fits": "Matches description of P6 (tall, lean, white hair and full white beard, approx 60 years old)."
+        },
+        {
+          "id": "P8",
+          "looks": "A real man, 50 years old, with dark hair, trimmed beard, and rugged tanned skin.",
+          "costume": "Light shirt and black vest",
+          "fits": "Matches description of P8 (sun-weathered tanned skin, trimmed beard, square-shaped face)."
+        },
+        {
+          "id": "P1",
+          "looks": "A mechanical robot with a gold-plated finish.",
+          "costume": "Gold metallic segments",
+          "fits": "Matches P1 description."
+        },
+        {
+          "id": "P2",
+          "looks": "A small cylindrical white, blue and silver droid.",
+          "costume": "Utilitarian machine plating",
+          "fits": "Matches P2 description."
+        },
+        {
+          "id": "P12",
+          "looks": "A tall creature covered in shaggy dark brown fur.",
+          "costume": "Leather bandolier",
+          "fits": "Matches P12 description."
+        }
+      ],
+      "strangers": {
+        "901": [
+          "N1"
+        ],
+        "915": [
+          "N1"
+        ],
+        "916": [
+          "N1"
+        ],
+        "919": [
+          "N1"
+        ]
+      }
+    },
+    {
+      "asked": [
+        960,
+        961,
+        962,
+        963,
+        964,
+        965,
+        966,
+        967,
+        968,
+        969,
+        970,
+        971,
+        972,
+        973,
+        974,
+        975,
+        976,
+        977,
+        978,
+        979
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P6",
+          "looks": "60 years old, tall and lean build, pale, weathered skin, thinning shoulder-length white hair, full white beard, deep-set light blue eyes.",
+          "costume": "Light-colored Jedi robes.",
+          "fits": "Age, beard, hair, facial features and Jedi robe match P6 exactly."
+        },
+        {
+          "id": "P10",
+          "looks": "35 years old, athletic build, fair skin, dark brown messy layered hair, square jawline.",
+          "costume": "Light vest over pale tunic.",
+          "fits": "Facial structure, hair, and clothing match P10 (Han Solo)."
+        },
+        {
+          "id": "P12",
+          "looks": "Tall, shaggy dark brown fur, broad ape-like face, flat nose.",
+          "costume": "Leather bandolier across chest.",
+          "fits": "Distinctive Wookiee appearance matches P12 (Chewbacca)."
+        },
+        {
+          "id": "P5",
+          "looks": "Late teens, fair skin, short blond hair, youthful face.",
+          "costume": "Light-colored tunic.",
+          "fits": "Age, hair, and face match P5 (Luke Skywalker)."
+        },
+        {
+          "id": "N1",
+          "looks": "Silhouetted figures at control console.",
+          "costume": "Dark uniforms/helmets."
+        },
+        {
+          "id": "P14",
+          "looks": "No visible human features.",
+          "costume": "Full-body white segmented plastic armor with black details.",
+          "fits": "Armor matches Stormtrooper P14."
+        },
+        {
+          "id": "N2",
+          "looks": "Man wearing dark uniform and cap.",
+          "costume": "Black military officer uniform."
+        }
+      ],
+      "strangers": {
+        "976": [
+          "N1"
+        ],
+        "979": [
+          "N2"
+        ]
+      }
+    },
+    {
+      "asked": [
+        820,
+        821,
+        822,
+        823,
+        824,
+        825,
+        826,
+        827,
+        828,
+        829,
+        830,
+        831,
+        832,
+        833,
+        834,
+        835,
+        836,
+        837,
+        838,
+        839
+      ],
+      "unanswered": [],
+      "people": [
+        {
+          "id": "P5",
+          "looks": "Fair complexion, short blond hair, youthful face.",
+          "costume": "Light-colored tunic",
+          "fits": "Young blond man, fair complexion, light hair."
+        },
+        {
+          "id": "P8",
+          "looks": "Tanned skin, dark greying hair, trimmed beard, square face.",
+          "costume": "Vest over light shirt",
+          "fits": "50-year-old man, medium build, dark greying hair, beard."
+        },
+        {
+          "id": "P12",
+          "looks": "Tall creature covered in thick shaggy dark brown fur, ape-like face.",
+          "costume": "Leather bandolier",
+          "fits": "Tall non-human creature covered in fur, bandolier."
+        },
+        {
+          "id": "P6",
+          "looks": "Tall, lean, weathered skin, long white hair and full white beard.",
+          "costume": "Light brown/tan robes",
+          "fits": "60-year-old man, white hair and full white beard."
+        },
+        {
+          "id": "P3",
+          "looks": "Pale complexion, dark brown hair in two buns over ears, slim build.",
+          "costume": "White hooded dress",
+          "fits": "Young woman, dark hair in two buns."
+        },
+        {
+          "id": "P13",
+          "looks": "Tall, imposing figure in black glossy armor and mask.",
+          "costume": "Black glossy segmented armor, helmet, cape",
+          "fits": "Tall imposing figure in black glossy segmented armor and helmet."
+        },
+        {
+          "id": "N1",
+          "looks": "Military officers and guards",
+          "costume": "Imperial uniforms and helmets"
+        }
+      ],
+      "strangers": {
+        "838": [
+          "N1"
+        ],
+        "839": [
+          "N1"
+        ]
+      }
+    }
+  ],
+  "cast": {
+    "200": [
+      "r2_d2"
+    ],
+    "201": [
+      "r2_d2"
+    ],
+    "202": [
+      "chief_jawa"
+    ],
+    "203": [
+      "chief_jawa"
+    ],
+    "204": [
+      "chief_jawa"
+    ],
+    "205": [
+      "chief_jawa"
+    ],
+    "206": [
+      "chief_jawa"
+    ],
+    "207": [
+      "chief_jawa"
+    ],
+    "208": [
+      "chief_jawa"
+    ],
+    "209": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "210": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "211": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "212": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "213": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "214": [
+      "chief_jawa"
+    ],
+    "215": [
+      "chief_jawa"
+    ],
+    "216": [
+      "chief_jawa"
+    ],
+    "217": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "218": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "219": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "220": [
+      "chief_jawa",
+      "r2_d2"
+    ],
+    "221": [
+      "r2_d2"
+    ],
+    "222": [
+      "chief_jawa"
+    ],
+    "223": [
+      "c_3po"
+    ],
+    "224": [
+      "r2_d2"
+    ],
+    "225": [
+      "c_3po"
+    ],
+    "226": [],
+    "227": [],
+    "228": [
+      "r2_d2"
+    ],
+    "229": [
+      "c_3po"
+    ],
+    "230": [
+      "r2_d2"
+    ],
+    "231": [],
+    "232": [
+      "r2_d2"
+    ],
+    "233": [],
+    "234": [
+      "r2_d2"
+    ],
+    "235": [],
+    "236": [],
+    "237": [
+      "c_3po"
+    ],
+    "238": [
+      "r2_d2"
+    ],
+    "239": [
+      "c_3po"
+    ],
+    "940": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "941": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "942": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "943": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "944": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "945": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "946": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "947": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "948": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "949": [],
+    "950": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "951": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "952": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "953": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "954": [],
+    "955": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "956": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "957": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "958": [],
+    "959": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "1120": [
+      "chewbacca",
+      "stormtrooper",
+      "uncle_owen"
+    ],
+    "1121": [
+      "stormtrooper",
+      "uncle_owen"
+    ],
+    "1122": [
+      "stormtrooper"
+    ],
+    "1123": [
+      "chewbacca",
+      "stormtrooper",
+      "uncle_owen"
+    ],
+    "1124": [
+      "stormtrooper"
+    ],
+    "1125": [
+      "stormtrooper",
+      "uncle_owen"
+    ],
+    "1126": [
+      "stormtrooper"
+    ],
+    "1127": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper",
+      "uncle_owen"
+    ],
+    "1128": [
+      "stormtrooper",
+      "uncle_owen"
+    ],
+    "1129": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1130": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1131": [
+      "stormtrooper"
+    ],
+    "1132": [
+      "stormtrooper",
+      "uncle_owen"
+    ],
+    "1133": [
+      "stormtrooper"
+    ],
+    "1134": [
+      "chewbacca",
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper",
+      "uncle_owen"
+    ],
+    "1135": [
+      "c_3po",
+      "r2_d2"
+    ],
+    "1136": [],
+    "1137": [
+      "c_3po"
+    ],
+    "1138": [
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper"
+    ],
+    "1139": [
+      "chewbacca",
+      "luke_skywalker",
+      "princess_leia_organa",
+      "stormtrooper",
+      "uncle_owen"
+    ],
+    "1540": [],
+    "1541": [
+      "han_solo"
+    ],
+    "1542": [
+      "princess_leia_organa"
+    ],
+    "1543": [
+      "luke_skywalker"
+    ],
+    "1544": [
+      "han_solo"
+    ],
+    "1545": [],
+    "1546": [
+      "han_solo"
+    ],
+    "1547": [],
+    "1548": [
+      "han_solo"
+    ],
+    "1549": [
+      "luke_skywalker"
+    ],
+    "1550": [
+      "chewbacca",
+      "princess_leia_organa"
+    ],
+    "1551": [
+      "c_3po"
+    ],
+    "1552": [
+      "r2_d2"
+    ],
+    "1553": [],
+    "1554": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "1555": [
+      "chewbacca",
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "1556": [
+      "princess_leia_organa"
+    ],
+    "1557": [
+      "han_solo"
+    ],
+    "1558": [
+      "princess_leia_organa"
+    ],
+    "1559": [
+      "han_solo",
+      "princess_leia_organa"
+    ],
+    "580": [
+      "general_motti",
+      "grand_moff_tarkin",
+      "red_two",
+      "uncle_owen"
+    ],
+    "581": [
+      "darth_vader",
+      "general_motti",
+      "obi_wan_ben_kenobi",
+      "red_four",
+      "red_three",
+      "red_two",
+      "uncle_owen"
+    ],
+    "582": [
+      "darth_vader",
+      "general_motti"
+    ],
+    "583": [
+      "grand_moff_tarkin",
+      "uncle_owen"
+    ],
+    "584": [
+      "darth_vader",
+      "general_motti"
+    ],
+    "585": [
+      "red_four",
+      "uncle_owen"
+    ],
+    "586": [
+      "darth_vader",
+      "general_motti"
+    ],
+    "587": [
+      "darth_vader"
+    ],
+    "588": [
+      "darth_vader",
+      "general_motti",
+      "grand_moff_tarkin",
+      "red_four",
+      "red_three",
+      "uncle_owen"
+    ],
+    "589": [
+      "grand_moff_tarkin",
+      "uncle_owen"
+    ],
+    "590": [
+      "darth_vader",
+      "general_motti"
+    ],
+    "591": [
+      "grand_moff_tarkin",
+      "uncle_owen"
+    ],
+    "592": [
+      "darth_vader"
+    ],
+    "593": [
+      "grand_moff_tarkin",
+      "uncle_owen"
+    ],
+    "594": [
+      "darth_vader",
+      "general_motti",
+      "uncle_owen"
+    ],
+    "595": [
+      "grand_moff_tarkin",
+      "uncle_owen"
+    ],
+    "596": [
+      "darth_vader"
+    ],
+    "597": [
+      "grand_moff_tarkin",
+      "uncle_owen"
+    ],
+    "598": [
+      "general_motti"
+    ],
+    "599": [
+      "red_four",
+      "uncle_owen"
+    ],
+    "1960": [
+      "darth_vader"
+    ],
+    "1961": [
+      "luke_skywalker"
+    ],
+    "1962": [],
+    "1963": [],
+    "1964": [
+      "luke_skywalker"
+    ],
+    "1965": [],
+    "1966": [
+      "luke_skywalker"
+    ],
+    "1967": [
+      "darth_vader"
+    ],
+    "1968": [],
+    "1969": [
+      "luke_skywalker"
+    ],
+    "1970": [
+      "luke_skywalker"
+    ],
+    "1971": [
+      "luke_skywalker"
+    ],
+    "1972": [
+      "c_3po",
+      "general_motti",
+      "princess_leia_organa"
+    ],
+    "1973": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1974": [
+      "c_3po",
+      "general_motti",
+      "princess_leia_organa"
+    ],
+    "1975": [
+      "obi_wan_ben_kenobi"
+    ],
+    "1976": [
+      "luke_skywalker"
+    ],
+    "1977": [
+      "r2_d2"
+    ],
+    "1978": [
+      "darth_vader"
+    ],
+    "1979": [
+      "darth_vader"
+    ],
+    "1580": [
+      "c_3po",
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa",
+      "r2_d2"
+    ],
+    "1581": [
+      "c_3po",
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa",
+      "r2_d2"
+    ],
+    "1582": [
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1583": [
+      "r2_d2"
+    ],
+    "1584": [],
+    "1585": [
+      "darth_vader",
+      "grand_moff_tarkin"
+    ],
+    "1586": [],
+    "1587": [
+      "c_3po",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa",
+      "r2_d2"
+    ],
+    "1588": [
+      "chewbacca",
+      "han_solo"
+    ],
+    "1589": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1590": [
+      "chewbacca"
+    ],
+    "1591": [
+      "han_solo"
+    ],
+    "1592": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1593": [
+      "r2_d2"
+    ],
+    "1594": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1595": [
+      "c_3po",
+      "luke_skywalker",
+      "princess_leia_organa",
+      "r2_d2"
+    ],
+    "1596": [],
+    "1597": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1598": [
+      "obi_wan_ben_kenobi",
+      "princess_leia_organa"
+    ],
+    "1599": [
+      "han_solo"
+    ],
+    "1220": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1221": [
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1222": [
+      "han_solo"
+    ],
+    "1223": [
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1224": [
+      "han_solo"
+    ],
+    "1225": [],
+    "1226": [],
+    "1227": [
+      "c_3po",
+      "r2_d2",
+      "stormtrooper"
+    ],
+    "1228": [
+      "c_3po",
+      "stormtrooper"
+    ],
+    "1229": [
+      "stormtrooper"
+    ],
+    "1230": [],
+    "1231": [
+      "c_3po"
+    ],
+    "1232": [
+      "r2_d2"
+    ],
+    "1233": [
+      "c_3po",
+      "r2_d2",
+      "stormtrooper"
+    ],
+    "1234": [
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1235": [
+      "han_solo"
+    ],
+    "1236": [
+      "chewbacca",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1237": [
+      "chewbacca"
+    ],
+    "1238": [
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1239": [
+      "han_solo",
+      "luke_skywalker",
+      "princess_leia_organa"
+    ],
+    "1860": [
+      "luke_skywalker"
+    ],
+    "1861": [],
+    "1862": [
+      "luke_skywalker"
+    ],
+    "1863": [],
+    "1864": [
+      "luke_skywalker"
+    ],
+    "1865": [],
+    "1866": [],
+    "1867": [
+      "luke_skywalker"
+    ],
+    "1868": [
+      "darth_vader"
+    ],
+    "1869": [],
+    "1870": [
+      "luke_skywalker"
+    ],
+    "1871": [],
+    "1872": [
+      "darth_vader"
+    ],
+    "1873": [],
+    "1874": [],
+    "1875": [
+      "luke_skywalker"
+    ],
+    "1876": [
+      "luke_skywalker"
+    ],
+    "1877": [],
+    "1878": [
+      "luke_skywalker"
+    ],
+    "1879": [
+      "luke_skywalker"
+    ],
+    "900": [
+      "luke_skywalker"
+    ],
+    "901": [],
+    "902": [
+      "luke_skywalker"
+    ],
+    "903": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "904": [
+      "luke_skywalker"
+    ],
+    "905": [
+      "obi_wan_ben_kenobi"
+    ],
+    "906": [
+      "c_3po",
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "r2_d2",
+      "uncle_owen"
+    ],
+    "907": [
+      "uncle_owen"
+    ],
+    "908": [
+      "luke_skywalker"
+    ],
+    "909": [
+      "uncle_owen"
+    ],
+    "910": [
+      "luke_skywalker"
+    ],
+    "911": [
+      "uncle_owen"
+    ],
+    "912": [
+      "obi_wan_ben_kenobi"
+    ],
+    "913": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "914": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "915": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "916": [
+      "luke_skywalker"
+    ],
+    "917": [
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "918": [
+      "luke_skywalker"
+    ],
+    "919": [],
+    "960": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "961": [],
+    "962": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "963": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "964": [],
+    "965": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "966": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "967": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "968": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "969": [],
+    "970": [
+      "han_solo",
+      "obi_wan_ben_kenobi"
+    ],
+    "971": [
+      "chewbacca",
+      "han_solo",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi"
+    ],
+    "972": [
+      "chewbacca",
+      "luke_skywalker"
+    ],
+    "973": [],
+    "974": [],
+    "975": [],
+    "976": [],
+    "977": [
+      "stormtrooper"
+    ],
+    "978": [],
+    "979": [
+      "stormtrooper"
+    ],
+    "820": [],
+    "821": [],
+    "822": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "823": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "824": [],
+    "825": [],
+    "826": [],
+    "827": [],
+    "828": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "829": [
+      "chewbacca",
+      "obi_wan_ben_kenobi"
+    ],
+    "830": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "831": [
+      "luke_skywalker",
+      "uncle_owen"
+    ],
+    "832": [
+      "chewbacca",
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "833": [
+      "luke_skywalker",
+      "obi_wan_ben_kenobi",
+      "uncle_owen"
+    ],
+    "834": [
+      "chewbacca",
+      "uncle_owen"
+    ],
+    "835": [
+      "chewbacca",
+      "uncle_owen"
+    ],
+    "836": [],
+    "837": [],
+    "838": [],
+    "839": [
+      "darth_vader",
+      "princess_leia_organa"
+    ]
+  }
+}

@@ -43,7 +43,7 @@ uv run python encode.py stage3 output/film --tmdb-id 60059 --tmdb-type tv  # TV 
 
 # After stage 3, before stage 4 (ADR 0011): per-shot cast, identity blocks, costume lines
 uv run python encode.py cast output/film
-# Experimental, not shown to help yet (research 0063): describe people first, then match them to the registry
+# Did not help on Gemini or Claude (research 0063), leave off: describe people first, then match them to the registry
 uv run python encode.py cast output/film --describe-first
 uv run python encode.py identity output/film
 uv run python encode.py costumes output/film

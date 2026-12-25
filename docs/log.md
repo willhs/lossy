@@ -125,3 +125,6 @@ Eleven bugs fixed before the full run, each with a test that failed on main. The
 
 ## [2026-12-25] decision needed | SW4 launch page: no encode is cleared to render (task `e3534b11`)
 The one launch block still runs v7, which 0052 says not to render; v10 is encoded but 0061 says fix the cast step first; nothing newer exists. The choice for Will (recommended: the $2-cap cast trial `1492a5fc`) is at the top of `research/0048-sw4-dress-rehearsal/README.md`. `check_ready.py` cannot tell v7 from v10, and FAILs v10 on `gold_five`. The block, its counts and `check_ready.py` are unchanged.
+
+## [2026-12-26] research | 0063 paid cast trial on Gemini: 3.8 Flash in one call (task `1492a5fc`)
+On v10's 101 worst shots `gemini-3.8-flash` with today's one call made a main-character error on 3, `gemini-3.5-flash-lite` on 68. The two-call cast helped neither and stays off. By 0061's bars nothing strictly passes (3.8 Flash: Vader wrong on 3 of 20, arguable on the frames). $1.63 of $2. Re-casting the film is about $4.60 to $13 up to 31 Dec, double after; it needs Will's OK. The spend gate (`0050/run_encode.py`) now prices each model and refuses one with no price. `research/0063-describe-first-cast-trial/README.md`.

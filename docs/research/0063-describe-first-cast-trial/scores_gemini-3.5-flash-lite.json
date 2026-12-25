@@ -1,0 +1,1896 @@
+{
+  "sets": {
+    "worst": 101,
+    "neighbours": 93,
+    "clean": 60,
+    "all_right_in_v10": 153
+  },
+  "batches": [
+    [
+      200,
+      40
+    ],
+    [
+      580,
+      20
+    ],
+    [
+      820,
+      20
+    ],
+    [
+      900,
+      20
+    ],
+    [
+      940,
+      20
+    ],
+    [
+      960,
+      20
+    ],
+    [
+      1120,
+      20
+    ],
+    [
+      1220,
+      20
+    ],
+    [
+      1540,
+      20
+    ],
+    [
+      1580,
+      20
+    ],
+    [
+      1860,
+      20
+    ],
+    [
+      1960,
+      20
+    ]
+  ],
+  "arms": {
+    "v10_as_shipped": {
+      "worst/main": {
+        "shots_with_an_error": 101,
+        "of": 101,
+        "wilson_95": [
+          0.963,
+          1.0
+        ],
+        "by_batch_95": [
+          1.0,
+          1.0
+        ],
+        "wrong_names": 35,
+        "missing_names": 80,
+        "error_shots": [
+          209,
+          210,
+          211,
+          212,
+          213,
+          217,
+          218,
+          219,
+          220,
+          221,
+          223,
+          224,
+          225,
+          228,
+          229,
+          230,
+          232,
+          234,
+          238,
+          580,
+          581,
+          583,
+          588,
+          589,
+          590,
+          591,
+          593,
+          595,
+          597,
+          822,
+          823,
+          828,
+          830,
+          831,
+          832,
+          833,
+          834,
+          835,
+          903,
+          906,
+          907,
+          909,
+          911,
+          913,
+          914,
+          917,
+          940,
+          942,
+          943,
+          944,
+          945,
+          946,
+          947,
+          948,
+          951,
+          953,
+          955,
+          957,
+          959,
+          1120,
+          1121,
+          1123,
+          1125,
+          1127,
+          1128,
+          1131,
+          1132,
+          1133,
+          1134,
+          1139,
+          1220,
+          1221,
+          1222,
+          1223,
+          1224,
+          1230,
+          1234,
+          1236,
+          1237,
+          1238,
+          1239,
+          1581,
+          1582,
+          1586,
+          1587,
+          1588,
+          1589,
+          1592,
+          1594,
+          1597,
+          1598,
+          1860,
+          1862,
+          1864,
+          1867,
+          1870,
+          1872,
+          1875,
+          1876,
+          1878,
+          1879
+        ]
+      },
+      "worst/all_but_pilots": {
+        "shots_with_an_error": 101,
+        "of": 101,
+        "wilson_95": [
+          0.963,
+          1.0
+        ],
+        "by_batch_95": [
+          1.0,
+          1.0
+        ],
+        "wrong_names": 81,
+        "missing_names": 81,
+        "error_shots": [
+          209,
+          210,
+          211,
+          212,
+          213,
+          217,
+          218,
+          219,
+          220,
+          221,
+          223,
+          224,
+          225,
+          228,
+          229,
+          230,
+          232,
+          234,
+          238,
+          580,
+          581,
+          583,
+          588,
+          589,
+          590,
+          591,
+          593,
+          595,
+          597,
+          822,
+          823,
+          828,
+          830,
+          831,
+          832,
+          833,
+          834,
+          835,
+          903,
+          906,
+          907,
+          909,
+          911,
+          913,
+          914,
+          917,
+          940,
+          942,
+          943,
+          944,
+          945,
+          946,
+          947,
+          948,
+          951,
+          953,
+          955,
+          957,
+          959,
+          1120,
+          1121,
+          1123,
+          1125,
+          1127,
+          1128,
+          1131,
+          1132,
+          1133,
+          1134,
+          1139,
+          1220,
+          1221,
+          1222,
+          1223,
+          1224,
+          1230,
+          1234,
+          1236,
+          1237,
+          1238,
+          1239,
+          1581,
+          1582,
+          1586,
+          1587,
+          1588,
+          1589,
+          1592,
+          1594,
+          1597,
+          1598,
+          1860,
+          1862,
+          1864,
+          1867,
+          1870,
+          1872,
+          1875,
+          1876,
+          1878,
+          1879
+        ]
+      },
+      "neighbours/main": {
+        "shots_with_an_error": 0,
+        "of": 93,
+        "wilson_95": [
+          0,
+          0.04
+        ],
+        "by_batch_95": [
+          0.0,
+          0.0
+        ],
+        "wrong_names": 0,
+        "missing_names": 0,
+        "error_shots": []
+      },
+      "neighbours/all_but_pilots": {
+        "shots_with_an_error": 0,
+        "of": 93,
+        "wilson_95": [
+          0,
+          0.04
+        ],
+        "by_batch_95": [
+          0.0,
+          0.0
+        ],
+        "wrong_names": 0,
+        "missing_names": 0,
+        "error_shots": []
+      },
+      "clean/main": {
+        "shots_with_an_error": 0,
+        "of": 60,
+        "wilson_95": [
+          0,
+          0.06
+        ],
+        "by_batch_95": [
+          0.0,
+          0.0
+        ],
+        "wrong_names": 0,
+        "missing_names": 0,
+        "error_shots": []
+      },
+      "clean/all_but_pilots": {
+        "shots_with_an_error": 0,
+        "of": 60,
+        "wilson_95": [
+          0,
+          0.06
+        ],
+        "by_batch_95": [
+          0.0,
+          0.0
+        ],
+        "wrong_names": 0,
+        "missing_names": 0,
+        "error_shots": []
+      },
+      "all_right_in_v10/main": {
+        "shots_with_an_error": 0,
+        "of": 153,
+        "wilson_95": [
+          0,
+          0.024
+        ],
+        "by_batch_95": [
+          0.0,
+          0.0
+        ],
+        "wrong_names": 0,
+        "missing_names": 0,
+        "error_shots": []
+      },
+      "all_right_in_v10/all_but_pilots": {
+        "shots_with_an_error": 0,
+        "of": 153,
+        "wilson_95": [
+          0,
+          0.024
+        ],
+        "by_batch_95": [
+          0.0,
+          0.0
+        ],
+        "wrong_names": 0,
+        "missing_names": 0,
+        "error_shots": []
+      },
+      "han_missing": [
+        49,
+        66
+      ],
+      "wrong_by_name": [
+        [
+          "uncle_owen",
+          39
+        ],
+        [
+          "obi_wan_ben_kenobi",
+          16
+        ],
+        [
+          "luke_skywalker",
+          10
+        ],
+        [
+          "grand_moff_tarkin",
+          6
+        ],
+        [
+          "stormtrooper",
+          5
+        ],
+        [
+          "c_3po",
+          4
+        ],
+        [
+          "princess_leia_organa",
+          2
+        ],
+        [
+          "general_motti",
+          1
+        ],
+        [
+          "chewbacca",
+          1
+        ],
+        [
+          "r2_d2",
+          1
+        ],
+        [
+          "han_solo",
+          1
+        ]
+      ],
+      "cast_by_name": [
+        [
+          "luke_skywalker",
+          64
+        ],
+        [
+          "obi_wan_ben_kenobi",
+          50
+        ],
+        [
+          "uncle_owen",
+          39
+        ],
+        [
+          "chewbacca",
+          35
+        ],
+        [
+          "princess_leia_organa",
+          33
+        ],
+        [
+          "han_solo",
+          20
+        ],
+        [
+          "c_3po",
+          19
+        ],
+        [
+          "chief_jawa",
+          18
+        ],
+        [
+          "stormtrooper",
+          17
+        ],
+        [
+          "grand_moff_tarkin",
+          16
+        ],
+        [
+          "r2_d2",
+          15
+        ],
+        [
+          "darth_vader",
+          15
+        ],
+        [
+          "general_motti",
+          11
+        ],
+        [
+          "red_two",
+          4
+        ],
+        [
+          "red_four",
+          3
+        ],
+        [
+          "red_leader",
+          3
+        ],
+        [
+          "gold_leader",
+          3
+        ]
+      ],
+      "missing_by_name": [
+        [
+          "han_solo",
+          49
+        ],
+        [
+          "r2_d2",
+          16
+        ],
+        [
+          "luke_skywalker",
+          8
+        ],
+        [
+          "darth_vader",
+          2
+        ],
+        [
+          "chewbacca",
+          2
+        ],
+        [
+          "obi_wan_ben_kenobi",
+          1
+        ],
+        [
+          "princess_leia_organa",
+          1
+        ],
+        [
+          "stormtrooper",
+          1
+        ],
+        [
+          "c_3po",
+          1
+        ]
+      ],
+      "worst_by_v10_cause": {
+        "bare-faced lead in trooper armour": [
+          18,
+          18
+        ],
+        "missing; not listed at all": [
+          4,
+          4
+        ],
+        "missing; the step listed an unnamed person there": [
+          18,
+          18
+        ],
+        "name given, nobody fits it": [
+          1,
+          1
+        ],
+        "one registered person named as another": [
+          36,
+          36
+        ],
+        "refused shot, kept stage 3's text cast": [
+          0,
+          0
+        ],
+        "someone in no registry entry given a name": [
+          24,
+          24
+        ]
+      }
+    },
+    "one_call_run1": {
+      "worst/main": {
+        "shots_with_an_error": 68,
+        "of": 101,
+        "wilson_95": [
+          0.577,
+          0.757
+        ],
+        "by_batch_95": [
+          0.42,
+          0.927
+        ],
+        "wrong_names": 32,
+        "missing_names": 51,
+        "error_shots": [
+          223,
+          225,
+          229,
+          581,
+          822,
+          823,
+          828,
+          830,
+          831,
+          832,
+          833,
+          834,
+          835,
+          903,
+          906,
+          907,
+          909,
+          911,
+          913,
+          914,
+          917,
+          940,
+          942,
+          943,
+          944,
+          945,
+          946,
+          947,
+          948,
+          951,
+          953,
+          955,
+          957,
+          959,
+          1120,
+          1121,
+          1123,
+          1125,
+          1127,
+          1128,
+          1131,
+          1132,
+          1133,
+          1134,
+          1139,
+          1220,
+          1222,
+          1223,
+          1224,
+          1230,
+          1236,
+          1581,
+          1582,
+          1587,
+          1589,
+          1592,
+          1594,
+          1597,
+          1598,
+          1860,
+          1862,
+          1864,
+          1867,
+          1870,
+          1875,
+          1876,
+          1878,
+          1879
+        ]
+      },
+      "worst/all_but_pilots": {
+        "shots_with_an_error": 77,
+        "of": 101,
+        "wilson_95": [
+          0.671,
+          0.835
+        ],
+        "by_batch_95": [
+          0.523,
+          0.977
+        ],
+        "wrong_names": 96,
+        "missing_names": 59,
+        "error_shots": [
+          223,
+          225,
+          229,
+          580,
+          581,
+          583,
+          588,
+          589,
+          590,
+          591,
+          593,
+          595,
+          597,
+          822,
+          823,
+          828,
+          830,
+          831,
+          832,
+          833,
+          834,
+          835,
+          903,
+          906,
+          907,
+          909,
+          911,
+          913,
+          914,
+          917,
+          940,
+          942,
+          943,
+          944,
+          945,
+          946,
+          947,
+          948,
+          951,
+          953,
+          955,
+          957,
+          959,
+          1120,
+          1121,
+          1123,
+          1125,
+          1127,
+          1128,
+          1131,
+          1132,
+          1133,
+          1134,
+          1139,
+          1220,
+          1222,
+          1223,
+          1224,
+          1230,
+          1236,
+          1581,
+          1582,
+          1587,
+          1589,
+          1592,
+          1594,
+          1597,
+          1598,
+          1860,
+          1862,
+          1864,
+          1867,
+          1870,
+          1875,
+          1876,
+          1878,
+          1879
+        ]
+      },
+      "neighbours/main": {
+        "shots_with_an_error": 7,
+        "of": 93,
+        "wilson_95": [
+          0.037,
+          0.147
+        ],
+        "by_batch_95": [
+          0.017,
+          0.16
+        ],
+        "wrong_names": 7,
+        "missing_names": 2,
+        "error_shots": [
+          582,
+          584,
+          586,
+          915,
+          1137,
+          1138,
+          1595
+        ]
+      },
+      "neighbours/all_but_pilots": {
+        "shots_with_an_error": 11,
+        "of": 93,
+        "wilson_95": [
+          0.067,
+          0.2
+        ],
+        "by_batch_95": [
+          0.017,
+          0.269
+        ],
+        "wrong_names": 14,
+        "missing_names": 7,
+        "error_shots": [
+          582,
+          584,
+          586,
+          594,
+          598,
+          915,
+          1129,
+          1130,
+          1137,
+          1138,
+          1595
+        ]
+      },
+      "clean/main": {
+        "shots_with_an_error": 3,
+        "of": 60,
+        "wilson_95": [
+          0.017,
+          0.137
+        ],
+        "by_batch_95": [
+          0.0,
+          0.15
+        ],
+        "wrong_names": 2,
+        "missing_names": 1,
+        "error_shots": [
+          1973,
+          1975,
+          1977
+        ]
+      },
+      "clean/all_but_pilots": {
+        "shots_with_an_error": 5,
+        "of": 60,
+        "wilson_95": [
+          0.036,
+          0.181
+        ],
+        "by_batch_95": [
+          0.0,
+          0.25
+        ],
+        "wrong_names": 4,
+        "missing_names": 1,
+        "error_shots": [
+          1972,
+          1973,
+          1974,
+          1975,
+          1977
+        ]
+      },
+      "all_right_in_v10/main": {
+        "shots_with_an_error": 10,
+        "of": 153,
+        "wilson_95": [
+          0.036,
+          0.116
+        ],
+        "by_batch_95": [
+          0.019,
+          0.127
+        ],
+        "wrong_names": 9,
+        "missing_names": 3,
+        "error_shots": [
+          582,
+          584,
+          586,
+          915,
+          1137,
+          1138,
+          1595,
+          1973,
+          1975,
+          1977
+        ]
+      },
+      "all_right_in_v10/all_but_pilots": {
+        "shots_with_an_error": 16,
+        "of": 153,
+        "wilson_95": [
+          0.065,
+          0.163
+        ],
+        "by_batch_95": [
+          0.025,
+          0.211
+        ],
+        "wrong_names": 18,
+        "missing_names": 8,
+        "error_shots": [
+          582,
+          584,
+          586,
+          594,
+          598,
+          915,
+          1129,
+          1130,
+          1137,
+          1138,
+          1595,
+          1972,
+          1973,
+          1974,
+          1975,
+          1977
+        ]
+      },
+      "han_missing": [
+        43,
+        66
+      ],
+      "wrong_by_name": [
+        [
+          "uncle_owen",
+          51
+        ],
+        [
+          "luke_skywalker",
+          14
+        ],
+        [
+          "obi_wan_ben_kenobi",
+          10
+        ],
+        [
+          "stormtrooper",
+          10
+        ],
+        [
+          "grand_moff_tarkin",
+          7
+        ],
+        [
+          "general_motti",
+          7
+        ],
+        [
+          "c_3po",
+          4
+        ],
+        [
+          "princess_leia_organa",
+          4
+        ],
+        [
+          "darth_vader",
+          3
+        ],
+        [
+          "han_solo",
+          3
+        ],
+        [
+          "chewbacca",
+          2
+        ],
+        [
+          "r2_d2",
+          1
+        ]
+      ],
+      "cast_by_name": [
+        [
+          "luke_skywalker",
+          69
+        ],
+        [
+          "uncle_owen",
+          51
+        ],
+        [
+          "obi_wan_ben_kenobi",
+          45
+        ],
+        [
+          "chewbacca",
+          38
+        ],
+        [
+          "princess_leia_organa",
+          32
+        ],
+        [
+          "r2_d2",
+          31
+        ],
+        [
+          "han_solo",
+          28
+        ],
+        [
+          "stormtrooper",
+          23
+        ],
+        [
+          "chief_jawa",
+          20
+        ],
+        [
+          "c_3po",
+          19
+        ],
+        [
+          "darth_vader",
+          19
+        ],
+        [
+          "general_motti",
+          11
+        ],
+        [
+          "grand_moff_tarkin",
+          10
+        ],
+        [
+          "red_four",
+          4
+        ],
+        [
+          "red_two",
+          2
+        ],
+        [
+          "red_three",
+          2
+        ]
+      ],
+      "missing_by_name": [
+        [
+          "han_solo",
+          43
+        ],
+        [
+          "grand_moff_tarkin",
+          7
+        ],
+        [
+          "general_motti",
+          6
+        ],
+        [
+          "luke_skywalker",
+          5
+        ],
+        [
+          "princess_leia_organa",
+          3
+        ],
+        [
+          "chewbacca",
+          1
+        ],
+        [
+          "c_3po",
+          1
+        ],
+        [
+          "darth_vader",
+          1
+        ]
+      ],
+      "worst_by_v10_cause": {
+        "bare-faced lead in trooper armour": [
+          14,
+          18
+        ],
+        "missing; not listed at all": [
+          1,
+          4
+        ],
+        "missing; the step listed an unnamed person there": [
+          1,
+          18
+        ],
+        "name given, nobody fits it": [
+          1,
+          1
+        ],
+        "one registered person named as another": [
+          36,
+          36
+        ],
+        "refused shot, kept stage 3's text cast": [
+          0,
+          0
+        ],
+        "someone in no registry entry given a name": [
+          15,
+          24
+        ]
+      },
+      "unanswered": 0,
+      "looks_copied_from_the_entry": [
+        63,
+        70
+      ],
+      "calls": 0,
+      "list_price_usd": 0,
+      "matches_overruled_by_the_code": 0
+    },
+    "two_call_run1": {
+      "worst/main": {
+        "shots_with_an_error": 54,
+        "of": 101,
+        "wilson_95": [
+          0.438,
+          0.629
+        ],
+        "by_batch_95": [
+          0.232,
+          0.875
+        ],
+        "wrong_names": 17,
+        "missing_names": 62,
+        "error_shots": [
+          590,
+          822,
+          903,
+          906,
+          907,
+          909,
+          911,
+          913,
+          914,
+          917,
+          940,
+          942,
+          943,
+          944,
+          945,
+          946,
+          947,
+          948,
+          951,
+          953,
+          955,
+          957,
+          959,
+          1120,
+          1121,
+          1123,
+          1125,
+          1127,
+          1128,
+          1131,
+          1132,
+          1133,
+          1134,
+          1139,
+          1220,
+          1221,
+          1222,
+          1223,
+          1224,
+          1230,
+          1234,
+          1236,
+          1238,
+          1239,
+          1581,
+          1582,
+          1586,
+          1587,
+          1588,
+          1589,
+          1592,
+          1594,
+          1597,
+          1598
+        ]
+      },
+      "worst/all_but_pilots": {
+        "shots_with_an_error": 68,
+        "of": 101,
+        "wilson_95": [
+          0.577,
+          0.757
+        ],
+        "by_batch_95": [
+          0.375,
+          0.95
+        ],
+        "wrong_names": 34,
+        "missing_names": 74,
+        "error_shots": [
+          580,
+          581,
+          583,
+          588,
+          589,
+          590,
+          591,
+          593,
+          595,
+          597,
+          822,
+          903,
+          906,
+          907,
+          909,
+          911,
+          913,
+          914,
+          917,
+          940,
+          942,
+          943,
+          944,
+          945,
+          946,
+          947,
+          948,
+          951,
+          953,
+          955,
+          957,
+          959,
+          1120,
+          1121,
+          1123,
+          1125,
+          1127,
+          1128,
+          1131,
+          1132,
+          1133,
+          1134,
+          1139,
+          1220,
+          1221,
+          1222,
+          1223,
+          1224,
+          1230,
+          1234,
+          1236,
+          1238,
+          1239,
+          1581,
+          1582,
+          1586,
+          1587,
+          1588,
+          1589,
+          1592,
+          1594,
+          1597,
+          1598,
+          1862,
+          1864,
+          1867,
+          1870,
+          1876
+        ]
+      },
+      "neighbours/main": {
+        "shots_with_an_error": 19,
+        "of": 93,
+        "wilson_95": [
+          0.135,
+          0.297
+        ],
+        "by_batch_95": [
+          0.045,
+          0.425
+        ],
+        "wrong_names": 2,
+        "missing_names": 18,
+        "error_shots": [
+          236,
+          900,
+          902,
+          904,
+          905,
+          908,
+          910,
+          912,
+          915,
+          916,
+          918,
+          1137,
+          1227,
+          1231,
+          1233,
+          1585,
+          1591,
+          1595,
+          1599
+        ]
+      },
+      "neighbours/all_but_pilots": {
+        "shots_with_an_error": 21,
+        "of": 93,
+        "wilson_95": [
+          0.153,
+          0.321
+        ],
+        "by_batch_95": [
+          0.071,
+          0.44
+        ],
+        "wrong_names": 4,
+        "missing_names": 20,
+        "error_shots": [
+          236,
+          594,
+          838,
+          900,
+          902,
+          904,
+          905,
+          908,
+          910,
+          912,
+          915,
+          916,
+          918,
+          1137,
+          1227,
+          1231,
+          1233,
+          1585,
+          1591,
+          1595,
+          1599
+        ]
+      },
+      "clean/main": {
+        "shots_with_an_error": 22,
+        "of": 60,
+        "wilson_95": [
+          0.256,
+          0.493
+        ],
+        "by_batch_95": [
+          0.25,
+          0.5
+        ],
+        "wrong_names": 2,
+        "missing_names": 28,
+        "error_shots": [
+          960,
+          963,
+          965,
+          966,
+          967,
+          968,
+          970,
+          971,
+          976,
+          979,
+          1541,
+          1544,
+          1546,
+          1548,
+          1552,
+          1961,
+          1964,
+          1966,
+          1969,
+          1971,
+          1976,
+          1977
+        ]
+      },
+      "clean/all_but_pilots": {
+        "shots_with_an_error": 22,
+        "of": 60,
+        "wilson_95": [
+          0.256,
+          0.493
+        ],
+        "by_batch_95": [
+          0.25,
+          0.5
+        ],
+        "wrong_names": 2,
+        "missing_names": 28,
+        "error_shots": [
+          960,
+          963,
+          965,
+          966,
+          967,
+          968,
+          970,
+          971,
+          976,
+          979,
+          1541,
+          1544,
+          1546,
+          1548,
+          1552,
+          1961,
+          1964,
+          1966,
+          1969,
+          1971,
+          1976,
+          1977
+        ]
+      },
+      "all_right_in_v10/main": {
+        "shots_with_an_error": 41,
+        "of": 153,
+        "wilson_95": [
+          0.204,
+          0.343
+        ],
+        "by_batch_95": [
+          0.129,
+          0.411
+        ],
+        "wrong_names": 4,
+        "missing_names": 46,
+        "error_shots": [
+          236,
+          900,
+          902,
+          904,
+          905,
+          908,
+          910,
+          912,
+          915,
+          916,
+          918,
+          960,
+          963,
+          965,
+          966,
+          967,
+          968,
+          970,
+          971,
+          976,
+          979,
+          1137,
+          1227,
+          1231,
+          1233,
+          1541,
+          1544,
+          1546,
+          1548,
+          1552,
+          1585,
+          1591,
+          1595,
+          1599,
+          1961,
+          1964,
+          1966,
+          1969,
+          1971,
+          1976,
+          1977
+        ]
+      },
+      "all_right_in_v10/all_but_pilots": {
+        "shots_with_an_error": 43,
+        "of": 153,
+        "wilson_95": [
+          0.216,
+          0.357
+        ],
+        "by_batch_95": [
+          0.15,
+          0.419
+        ],
+        "wrong_names": 6,
+        "missing_names": 48,
+        "error_shots": [
+          236,
+          594,
+          838,
+          900,
+          902,
+          904,
+          905,
+          908,
+          910,
+          912,
+          915,
+          916,
+          918,
+          960,
+          963,
+          965,
+          966,
+          967,
+          968,
+          970,
+          971,
+          976,
+          979,
+          1137,
+          1227,
+          1231,
+          1233,
+          1541,
+          1544,
+          1546,
+          1548,
+          1552,
+          1585,
+          1591,
+          1595,
+          1599,
+          1961,
+          1964,
+          1966,
+          1969,
+          1971,
+          1976,
+          1977
+        ]
+      },
+      "han_missing": [
+        54,
+        66
+      ],
+      "wrong_by_name": [
+        [
+          "general_motti",
+          7
+        ],
+        [
+          "uncle_owen",
+          6
+        ],
+        [
+          "grand_moff_tarkin",
+          6
+        ],
+        [
+          "obi_wan_ben_kenobi",
+          6
+        ],
+        [
+          "han_solo",
+          6
+        ],
+        [
+          "r2_d2",
+          3
+        ],
+        [
+          "darth_vader",
+          2
+        ],
+        [
+          "chewbacca",
+          1
+        ],
+        [
+          "luke_skywalker",
+          1
+        ],
+        [
+          "princess_leia_organa",
+          1
+        ],
+        [
+          "c_3po",
+          1
+        ]
+      ],
+      "cast_by_name": [
+        [
+          "red_two",
+          40
+        ],
+        [
+          "chewbacca",
+          36
+        ],
+        [
+          "luke_skywalker",
+          35
+        ],
+        [
+          "princess_leia_organa",
+          31
+        ],
+        [
+          "r2_d2",
+          30
+        ],
+        [
+          "obi_wan_ben_kenobi",
+          25
+        ],
+        [
+          "chief_jawa",
+          20
+        ],
+        [
+          "han_solo",
+          20
+        ],
+        [
+          "darth_vader",
+          17
+        ],
+        [
+          "grand_moff_tarkin",
+          15
+        ],
+        [
+          "red_three",
+          15
+        ],
+        [
+          "gold_leader",
+          14
+        ],
+        [
+          "gold_five",
+          13
+        ],
+        [
+          "c_3po",
+          10
+        ],
+        [
+          "stormtrooper",
+          10
+        ],
+        [
+          "general_motti",
+          8
+        ],
+        [
+          "uncle_owen",
+          6
+        ],
+        [
+          "red_four",
+          5
+        ],
+        [
+          "red_leader",
+          5
+        ],
+        [
+          "red_six",
+          4
+        ]
+      ],
+      "missing_by_name": [
+        [
+          "han_solo",
+          54
+        ],
+        [
+          "luke_skywalker",
+          25
+        ],
+        [
+          "obi_wan_ben_kenobi",
+          16
+        ],
+        [
+          "general_motti",
+          10
+        ],
+        [
+          "c_3po",
+          6
+        ],
+        [
+          "r2_d2",
+          3
+        ],
+        [
+          "stormtrooper",
+          3
+        ],
+        [
+          "darth_vader",
+          2
+        ],
+        [
+          "princess_leia_organa",
+          2
+        ],
+        [
+          "chewbacca",
+          1
+        ],
+        [
+          "grand_moff_tarkin",
+          1
+        ]
+      ],
+      "worst_by_v10_cause": {
+        "bare-faced lead in trooper armour": [
+          18,
+          18
+        ],
+        "missing; not listed at all": [
+          2,
+          4
+        ],
+        "missing; the step listed an unnamed person there": [
+          2,
+          18
+        ],
+        "name given, nobody fits it": [
+          0,
+          1
+        ],
+        "one registered person named as another": [
+          24,
+          36
+        ],
+        "refused shot, kept stage 3's text cast": [
+          0,
+          0
+        ],
+        "someone in no registry entry given a name": [
+          8,
+          24
+        ]
+      },
+      "unanswered": 0,
+      "looks_copied_from_the_entry": [
+        1,
+        71
+      ],
+      "calls": 0,
+      "list_price_usd": 0,
+      "matches_overruled_by_the_code": 4
+    }
+  },
+  "paired": {
+    "worst/main": {
+      "two_minus_one": -0.139,
+      "by_batch_95": [
+        -0.402,
+        0.087
+      ],
+      "per_run": {
+        "run1": {
+          "only_one_call_wrong": 21,
+          "only_two_call_wrong": 7,
+          "p": 0.0125
+        }
+      }
+    },
+    "worst/all_but_pilots": {
+      "two_minus_one": -0.089,
+      "by_batch_95": [
+        -0.302,
+        0.102
+      ],
+      "per_run": {
+        "run1": {
+          "only_one_call_wrong": 15,
+          "only_two_call_wrong": 6,
+          "p": 0.0784
+        }
+      }
+    },
+    "neighbours/main": {
+      "two_minus_one": 0.129,
+      "by_batch_95": [
+        -0.056,
+        0.347
+      ],
+      "per_run": {
+        "run1": {
+          "only_one_call_wrong": 4,
+          "only_two_call_wrong": 16,
+          "p": 0.0118
+        }
+      }
+    },
+    "neighbours/all_but_pilots": {
+      "two_minus_one": 0.108,
+      "by_batch_95": [
+        -0.114,
+        0.341
+      ],
+      "per_run": {
+        "run1": {
+          "only_one_call_wrong": 7,
+          "only_two_call_wrong": 17,
+          "p": 0.0639
+        }
+      }
+    },
+    "clean/main": {
+      "two_minus_one": 0.317,
+      "by_batch_95": [
+        0.2,
+        0.5
+      ],
+      "per_run": {
+        "run1": {
+          "only_one_call_wrong": 2,
+          "only_two_call_wrong": 21,
+          "p": 0.0001
+        }
+      }
+    },
+    "clean/all_but_pilots": {
+      "two_minus_one": 0.283,
+      "by_batch_95": [
+        0.1,
+        0.5
+      ],
+      "per_run": {
+        "run1": {
+          "only_one_call_wrong": 4,
+          "only_two_call_wrong": 21,
+          "p": 0.0009
+        }
+      }
+    },
+    "all_right_in_v10/main": {
+      "two_minus_one": 0.203,
+      "by_batch_95": [
+        0.05,
+        0.353
+      ],
+      "per_run": {
+        "run1": {
+          "only_one_call_wrong": 6,
+          "only_two_call_wrong": 37,
+          "p": 0.0
+        }
+      }
+    },
+    "all_right_in_v10/all_but_pilots": {
+      "two_minus_one": 0.176,
+      "by_batch_95": [
+        0.007,
+        0.34
+      ],
+      "per_run": {
+        "run1": {
+          "only_one_call_wrong": 11,
+          "only_two_call_wrong": 38,
+          "p": 0.0001
+        }
+      }
+    }
+  },
+  "same_arm_twice": {},
+  "v10_looks_copied_from_the_entry": {
+    "these_batches": [
+      74,
+      76
+    ],
+    "film": [
+      655,
+      724
+    ]
+  },
+  "ledger": {
+    "gemini-3.5-flash-lite one_call": {
+      "usd": 0.1848,
+      "in_tokens": 1113558,
+      "out_tokens": 14240,
+      "thought_tokens": 0,
+      "calls": 12,
+      "blocked": 0,
+      "errors": 0,
+      "outside_flex": 0
+    },
+    "gemini-3.8-flash one_call": {
+      "usd": 0.5801,
+      "in_tokens": 1115650,
+      "out_tokens": 69126,
+      "thought_tokens": 54709,
+      "calls": 14,
+      "blocked": 1,
+      "errors": 0,
+      "outside_flex": 0
+    },
+    "gemini-3.5-flash-lite two_call": {
+      "usd": 0.2333,
+      "in_tokens": 1218496,
+      "out_tokens": 24977,
+      "thought_tokens": 0,
+      "calls": 31,
+      "blocked": 2,
+      "errors": 0,
+      "outside_flex": 0
+    },
+    "gemini-3.8-flash two_call": {
+      "usd": 0.6352,
+      "in_tokens": 1129448,
+      "out_tokens": 112898,
+      "thought_tokens": 87438,
+      "calls": 24,
+      "blocked": 0,
+      "errors": 0,
+      "outside_flex": 0
+    }
+  }
+}
