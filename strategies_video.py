@@ -11,6 +11,7 @@ import tempfile
 import threading
 import time
 
+import clip_records
 import faces
 import manifest
 from clip_types import AudioClipResult, ClipResult
@@ -64,6 +65,32 @@ class GenerationStrategy:
         if splitter is None:
             return 1
         return len(splitter(target_duration_s))
+
+    def made_from(self, entry: dict, seed: int) -> dict[str, str]:
+        """What a clip of this shot is made from today, as three hashes (``clip_records``).
+
+        Covers what an encode or a flag can change: every prompt the shot's parts are built
+        from, the render settings, and who is in it. Not covered: the model files, which only a
+        code change alters.
+        """
+        segments = entry.get("temporal_segments") or []
+        if self.expected_part_count(entry["duration_s"]) == 1:
+            segments = []   # only a split shot's parts read them
+        return clip_records.made_from(
+            prompt=[self.format_prompt(e) for e in [entry, *(dict(entry, description=s) for s in segments)]],
+            settings={"duration_s": entry["duration_s"], "seed": seed, **self.render_settings(entry)},
+            cast=self.cast_of(entry))
+
+    def render_settings(self, entry: dict) -> dict:
+        """The options that change how this shot renders and do not show in its prompt.
+
+        List one only when it is on: an option added later then leaves older records matching.
+        """
+        return {}
+
+    def cast_of(self, entry: dict) -> list:
+        """Everyone the shot map puts in this shot, with what their pictures are drawn from."""
+        return []
 
     def finish_audio(self) -> None:
         """Flush any pipelined audio generation. No-op unless overridden."""
@@ -122,6 +149,11 @@ class CharacterIdentityMixin(GenerationStrategy):
     def format_prompt(self, entry: dict) -> str:
         """Prepend the locked verbatim character identity blocks, then base."""
         return self._prepend_identity(entry, super().format_prompt(entry))
+
+    def cast_of(self, entry: dict) -> list:
+        known = self._characters_by_name
+        return [[name, known.get(name, {}).get("description"), manifest.is_design(known.get(name, {}))]
+                for name in sorted(self._character_shot_map.get(entry["index"], []))]
 
     def _prepend_identity(self, entry: dict, base: str) -> str:
         """Prepend identity blocks to an already-formatted prompt.
@@ -411,6 +443,11 @@ class FalSeedanceProStrategy(FalSeedanceStrategy):
     COST_PER_SECOND_480P = 0.05  # Approximate: ~$0.25 for 5s at 480p
 
 
+def chaining_enabled() -> bool:
+    """Whether a split shot's parts start from the last frame of the one before (LOSSY_CHAIN)."""
+    return os.environ.get("LOSSY_CHAIN", "1").lower() not in ("0", "false", "no", "off")
+
+
 class RunPodWanStrategy(GenerationStrategy):
     """RunPod self-hosted Wan 2.1 (1.3B fp16) via ComfyUI -- variable duration."""
 
@@ -450,11 +487,14 @@ class RunPodWanStrategy(GenerationStrategy):
         # last frame so a long shot stays continuous instead of jump-cutting.
         # Default on; set LOSSY_CHAIN=0 to disable. Only used when the strategy's
         # model supports image conditioning (see _supports_i2v).
-        self._chaining = os.environ.get("LOSSY_CHAIN", "1").lower() not in ("0", "false", "no", "off")
+        self._chaining = chaining_enabled()
 
     # Whether this strategy's model accepts a start_image (I2V). Base Wan 2.1
     # T2V can't chain; RunPodWan22Strategy (TI2V-5B) overrides this to True.
     _supports_i2v = False
+
+    # Pod-side image name -> the local file it came from, for a replacement pod.
+    _uploaded: dict[str, str] = {}
 
     # Frames dropped either side of an internal seam to cut the model's
     # slow-in/slow-out envelope. Zero disables trimming entirely, which is the
@@ -563,6 +603,10 @@ class RunPodWanStrategy(GenerationStrategy):
             return
         os.replace(trimmed, clip.path)
         clip.actual_duration_s = manifest.probe_duration(clip.path)
+
+    def render_settings(self, entry: dict) -> dict:
+        split = self.expected_part_count(entry["duration_s"]) > 1
+        return {"unchained": True} if split and self._supports_i2v and not self._chaining else {}
 
     def _ensure_pod(self):
         """Bring a working pod up, re-provisioning if one fails to come alive.
@@ -928,7 +972,17 @@ class RunPodWanStrategy(GenerationStrategy):
         if result.returncode != 0:
             print(f"  Chain: failed to upload start frame: {result.stderr.strip()[:120]}")
             return None
+        self._uploaded = {**self._uploaded, name: local}
         return name
+
+    def _restore_images(self, workflow: dict) -> bool:
+        """Copy the images ``workflow`` loads to the pod again. False if one could not be.
+
+        A replacement pod has an empty input dir, and a graph naming an image that is not
+        there is rejected however often it is retried (research 0064, lead 3).
+        """
+        names = {node["inputs"]["image"] for node in workflow.values() if node["class_type"] == "LoadImage"}
+        return all(self._upload_image(self._uploaded[name]) for name in sorted(names & self._uploaded.keys()))
 
     def _build_clip_workflow(self, prompt: str, seed: int, frames: int, start_image: str | None = None) -> dict:
         """Choose the ComfyUI workflow for one clip.
@@ -975,6 +1029,11 @@ class RunPodWanStrategy(GenerationStrategy):
             # retrying the clip is pointless -- the run needs a new pod, not a
             # fourth attempt at the same dead host.
             if self._reprovision_if_pod_gone():
+                if self._uploaded and not self._restore_images(
+                        self._build_clip_workflow(prompt, seed, frames, start_image=start_image)):
+                    print(f"  {clip_name}: its images could not be copied to the new pod; "
+                          "starting the shot over.")
+                    return None
                 result = self._attempt_one_clip(
                     prompt, clips_dir, clip_name, frames, seed, start_image=start_image)
                 if result is not None:
@@ -1756,6 +1815,9 @@ class RunPodLtx25Strategy(RunPodLtx2Strategy):
             self._session.download_pinned_models(self.PINNED_MODELS, timeout=1800),
         ))
 
+    def render_settings(self, entry: dict) -> dict:
+        return {**super().render_settings(entry), **({"one_stage": True} if self.one_stage else {})}
+
     def _target_frames(self, target_s: float) -> int:
         return ltx25_frames(target_s, self.FPS, self.MIN_FRAMES, self.MAX_FRAMES)
 
@@ -2066,6 +2128,16 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
                            self._characters_by_name, self._cap_to_most_prominent, self._mixed_shots)
                 for e in entries]
 
+    def render_settings(self, entry: dict) -> dict:
+        settings = super().render_settings(entry)
+        route = self.plan([entry])[0]
+        if not route.keyframe:   # renders as plain LTX-2.5, whatever the keyframe options are
+            return settings
+        options = {"designs_from_text": bool(route.designs), "ingredients": self._ingredients,
+                   "anchor_end": self._anchor_end, "anchor_mid": self._anchor_mid,
+                   "end_frame": self._takes_end_frame(entry) and self._end_frame}
+        return {**settings, "keyframe_generator": self._generator_kind, **{k: v for k, v in options.items() if v}}
+
     def _editor_prompt(self, entry: dict, route: ShotRoute) -> str:
         """The editor's prompt for a shot's first frame: its part-0 video prompt, reframed."""
         n_parts = len(self._target_durations(entry["duration_s"]))
@@ -2126,8 +2198,10 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
             raise KeyframeSetupError(f"{e} The sheet distinctness gate needs them.") from e
         names = self._sheet_order(routes)
         try:
-            sheets = make_sheets(names, {n: self._characters_by_name[n]["description"] for n in names},
-                                 generator, embedder, DiskCache(manifest.character_sheets_dir(self._output_dir)))
+            people = {n: c["description"] for n, c in self._characters_by_name.items()
+                      if c.get("description") and not manifest.is_design(c)}
+            sheets = make_sheets(names, people, generator, embedder,
+                                 DiskCache(manifest.character_sheets_dir(self._output_dir)))
             by_shot = {e["index"]: e for e in entries}
             jobs = [KeyframeJob(r.shot, r.characters, self._editor_prompt(by_shot[r.shot], r)) for r in todo]
             cache = DiskCache(manifest.keyframes_dir(self._output_dir))
@@ -2187,6 +2261,8 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
         if local is None:
             return None
         remote = self._upload_image(local)
+        if remote is None and self._reprovision_if_pod_gone():
+            remote = self._upload_image(local)   # the pod died since the last clip, not the upload
         if remote is None:
             self.fallbacks[shot_index] = Fallback.UPLOAD_FAILED
             print(f"  Shot {shot_index}: keyframe upload failed; generating from text")

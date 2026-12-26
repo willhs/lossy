@@ -1,11 +1,12 @@
 ---
 id: 0064-decode-stitch-resume-bug-hunt
 type: note
-purpose: "What could waste the full run's money or put wrong content in the film: 11 bugs fixed, 3 proven and open, 8 suspected, and what to do before the run."
+purpose: "What could waste the full run's money or put wrong content in the film: 14 bugs fixed, 3 suspected leads proven and fixed, 5 still suspected, and what to do before the run."
 scope: ["research", "decode", "stitch", "speech", "resume", "capped-run", "full-run"]
 tags: ["research", "bugs", "decode", "stitch", "resume", "spend-cap", "full-run"]
 related:
   - "tasks/0029-decode-stitch-resume-bug-hunt/plan.md"
+  - "tasks/0031-close-three-resume-bugs/plan.md"
   - "research/0048-sw4-dress-rehearsal/README.md"
   - "research/0047-pipeline-review-long-run/README.md"
   - "research/architecture-review-2026-12/research.md"
@@ -23,8 +24,8 @@ page were not touched. All media in the tests is made up (grey frames, sine tone
 
 **On a machine with Linux's usual limit of 1,024 open files, the full run could not have been stitched: mixing the
 film's 1,413 speech lines opens them all at once.** It would have failed after the picture was encoded, hours in.
-The 0048 rehearsal had only 920 lines, so it could not show this. That is fixed, along with ten other bugs. Three proven bugs are left open. They
-only bite if a run dir is reused or edited, or if a keyframe draw fails, and the list below avoids or catches them.
+The 0048 rehearsal had only 920 lines, so it could not show this. That is fixed, along with ten other bugs. Three more
+were proven here and left open; they were fixed on 26 Dec, with three of the suspected leads (see below).
 
 Budgie's own open-file limit was not checked (its files were off limits).
 
@@ -32,14 +33,15 @@ Budgie's own open-file limit was not checked (its files were off limits).
 
 1. **Land this and pull main on budgie.** Part A of the launch page (0048) already runs `git pull --ff-only`.
 2. **Start from a run dir with nothing rendered in it**: no `clips/`, `speech/`, `audio/`, `adjusted/`,
-   `keyframes/` or `*_progress*.json` from an earlier encode. Bug 13 takes such clips for this film's.
+   `keyframes/` or `*_progress*.json` from an earlier encode. Decode now sets such
+   clips aside instead of using them, but a clean dir leaves nothing to check.
 3. **Point the launch page at the encode you will really use.** It and `check_ready.py` still pin v7: the run
    dir, `FINGERPRINT`, the shot, clip and line counts.
 4. **Once rendering starts, leave the encode files alone**: `shots.json`, `characters.json`, `costumes.json`.
-   Finished shots would keep the old version (bug 12). `voice_map.json` is now safe to change: rerun `--speech`.
+   A relaunch now stops and lists every finished shot they change. `voice_map.json` is safe to change: rerun `--speech`.
 5. **Relaunch with the same command**, `--costume-file` included, for the same reason.
 6. **Read the `Keyframes: N shots fall back to text` line** in the log, printed before the first clip. If the
-   reasons include `keyframe_failed`, some shots lost their character's face to a failed draw (bug 14). The line
+   reasons include `keyframe_failed`, some shots lost their character's face to a draw that failed twice. The line
    gives a count, not the shot numbers. If the count is high, stop and relaunch: drawn frames are kept, and
    shots with no clip yet are tried again.
 7. **If a relaunch says another process is already running this pass, wait.** The old decode is stopping its pod.
@@ -73,15 +75,60 @@ Side effects of these fixes:
 - `test_lines_mixed_in_batches_land_where_one_mix_puts_them` compares the batched mix with one big mix. It
   guards fix 1, so it passes on main too.
 
-## Proven and open
+## Fixed on 26 Dec 2026 (task 0031, Steady `e99ca29d`)
 
-Each has a test marked `xfail(strict=True)`: it fails today, and the suite will say so when a fix lands.
+The three bugs first left open here, and three of the leads below. $0, fakes only. Tests: the three named here in
+`tests/test_bug_hunt_0029.py`, no longer marked as failing, and `tests/test_resume_0031.py`.
 
-| # | Bug | Why it is left | The fix |
+| # | What went wrong | Now | Test |
 |---|---|---|---|
-| 12 | A finished clip is not rendered again when its description, prompt, costume or cast changes. `test_a_finished_clip_is_rendered_again_when_its_shot_description_changed` | The encode fingerprint covers shot times and counts, not words, and it is pinned for this run. A wrong comparison here re-renders paid shots | Store a hash of each shot's prompt and settings beside its clip record. On resume, list the shots that differ and ask for a flag before rendering them again |
-| 13 | Clips on disk with no progress file are taken for this encode's. `test_clips_left_by_an_earlier_encode_are_not_adopted` | Taking them is also how a clip finished just before a crash is kept, not paid for twice | Write each clip's encode fingerprint beside it, and adopt only a match |
-| 14 | One failed keyframe draw sends that shot to text for the rest of the launch, so the character's face is lost. `test_one_failed_keyframe_draw_does_not_lose_the_characters_face` | A retry spends pod time or fal money and has to work with the "3 pod failures in a row" stop | Try a failed draw once more at the end of the prepare step |
+| 12 | A finished clip was kept when its description, prompt, costume or cast changed | Each finished shot records three hashes: prompt, settings, cast. A resume lists the shots that differ and stops until `--changed-shots render` or `keep` | `test_a_finished_clip_is_rendered_again_when_its_shot_description_changed` |
+| 13 | Clips on disk with no progress file were taken for this encode's | `NNNN.made_from.json` beside each clip holds the encode fingerprint and the hashes. No match: moved to `set_aside/` and rendered. A clip finished just before a crash matches and is kept. Generated sound gets the fingerprint check too | `test_clips_left_by_an_earlier_encode_are_not_adopted` |
+| 14 | One failed keyframe draw sent the shot to text for the rest of the launch | Tried once more after all the other draws | `test_one_failed_keyframe_draw_does_not_lose_the_characters_face` |
+| Lead 2 | **Held.** A look-alike sheet rejected on the first launch passed on a relaunch | A new sheet is compared with every sheet on disk of the film's characters, not only those in the shots left | `test_a_look_alike_sheet_stays_rejected_when_only_its_shots_are_left` |
+| Lead 3 | **Held.** The pod that replaced a dead one never got the start image, so every retry on it failed. Worse: if the pod had died between two clips, the next shot lost its face and was rendered from text | The images a clip needs are copied to the new pod before the retry | `test_a_pod_replaced_mid_clip_gets_the_start_image_again`, `test_a_pod_that_died_between_clips_does_not_cost_the_shot_its_face` |
+| Lead 6 | **Held.** `--dry-run` counted another encode's shots as done | The dry run and the real run share one resume check, so it refuses, lists and counts the same | `test_a_dry_run_refuses_what_the_real_run_refuses` |
+
+Choices worth knowing:
+
+- **The bug 12 test changed.** It asked for changed shots to be rendered at once. That pays twice without asking, so it
+  now checks that the run stops, and renders with the flag.
+- **The record beside a clip is written before the render, not after.** A crash then leaves either no clip or one whose
+  record is true.
+- **The second draw stays inside both limits.** It uses the same generator, so the same spend cap, and counts towards
+  "3 pod failures in a row". One exception: it cannot end a launch that drew nothing. Otherwise two shots that can
+  never be drawn would stop every relaunch.
+- **More than 20 changed shots on RunPod need `capped_run`**, like any long render.
+- **The hashes do not cover the model files.** Only a code change alters those.
+
+### What a resumed run now prints
+
+From the real CLI over a made-up 2,070-shot film with a fake pod. The check takes under a second.
+
+Three descriptions changed. The run stops with exit 1 before anything is rented, and so does `--dry-run`:
+
+```
+3 finished shot(s) were made from something else than this run would use:
+    prompt: 3 shot(s) [7, 8, 900]
+Error: nothing was rendered. Add --changed-shots render to render them again (paid), or --changed-shots keep to leave them as they are and render only the rest.
+```
+
+Under `capped_run` it is relaunched until `--retries` runs out, at $0, and then gives up with exit 4. Add the flag to the
+decode command. It is safe to repeat: with `render`, a shot already made again is not made a third time.
+
+Shots finished before this change:
+
+```
+Warning: 2070 finished shot(s) do not record what they were made from and are kept as they are: [0, 1, 2, ...] .... If the encode files or the flags changed since, delete a shot's clip to have it rendered again.
+```
+
+Clips that nothing says are this encode's:
+
+```
+12 unfinished shot(s) had clips that nothing says are this encode's; moved to <run dir>/clips/<strategy>/set_aside: [...]
+```
+
+A clip that finished just before a crash is counted in `already done`, with no message.
 
 **Pinned, so not changed:** `manifest.encode_fingerprint`, `check_ready.py` with its constants, and every file in the
 run dir. Changing the fingerprint's recipe would make every existing progress file look like another encode's.
@@ -91,17 +138,18 @@ New keys in progress files are safe: no reader rejects them and the fingerprint 
 
 From reading only. No test, so treat these as leads.
 
-1. **`check_ready.py` misses two hazards**: leftover clips (bug 13), and a decode running without `capped_run`
+1. **`check_ready.py` misses two hazards**: leftover clips (now set aside by decode), and a decode running without `capped_run`
    (it only looks for `capped_run`). Pinned, so not changed. Item 2 above covers the first, fix 3 the second.
-2. **A look-alike character sheet rejected on the first launch may pass on a relaunch**, because only the characters
-   in the remaining shots are compared.
-3. **A pod replaced in the middle of a clip loses the uploaded start image**, so retries on the new pod fail until
-   the shot is started over. About a minute of pod time each.
+2. A look-alike character sheet may pass on a relaunch. **Proven and fixed**, above.
+3. A pod replaced in the middle of a clip loses the uploaded start image. **Proven and fixed**, above.
 4. **Speech longer than its subtitle slot runs over the next line.** Nothing shortens or moves it.
 5. **`--speech` has no spend cap.** One full pass costs about $2.70, so the most a mistake wastes is small.
-6. **`--dry-run` does not check the progress file's encode**, so its count can be wrong where the real run would refuse.
+6. `--dry-run` does not check the progress file's encode. **Proven and fixed**, above.
 7. **Two runs on one machine share temp file names** for start images. Only matters with different films at once.
 8. **The A/B runner takes no lock**, unlike the other passes since fix 3.
+9. **One failed copy of a keyframe to a live pod still sends that shot to text.** Only a dead pod is handled. Seen
+   while fixing lead 3.
+10. **Three or more shots that can never be drawn stop every launch** ("3 pod failures in a row"), as before this fix.
 
 ## Checked and fine
 

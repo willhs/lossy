@@ -41,27 +41,27 @@ run, the dry run and the supervisor gate all read that one answer (this is also 
 
 ## Phase 1: reproduce
 
-- [ ] Tests for leads 2, 3 and 6 and for the new resume behaviour, run red on this commit's code; output kept
+- [x] Tests for leads 2, 3 and 6 and for the new resume behaviour, run red on this commit's code; output kept
 
 ## Phase 2: clip records (bugs 12, 13, lead 6)
 
-- [ ] `clip_records.py`: `made_from` hashing, stamp, set aside, `plan_resume`
-- [ ] `GenerationStrategy.made_from(entry, seed)`, with cast and settings from the subclasses that have them
-- [ ] `PassProgress.read` (shared refusal of another encode) and the `made_from` key
-- [ ] `run_decode`, both dry runs and the supervisor gate use `plan_resume`; `--changed-shots render|keep`
-- [ ] `run_audio` adopts only stamped clips (same bug, listed OPEN in `tools/rules_check.py`)
+- [x] `clip_records.py`: `made_from` hashing, stamp, set aside, `plan_resume`
+- [x] `GenerationStrategy.made_from(entry, seed)`, with cast and settings from the subclasses that have them
+- [x] `PassProgress.read` (shared refusal of another encode) and the `made_from` key
+- [x] `run_decode`, both dry runs and the supervisor gate use `plan_resume`; `--changed-shots render|keep`
+- [x] `run_audio` adopts only stamped clips (same bug, listed OPEN in `tools/rules_check.py`)
 
 ## Phase 3: faces (bug 14, leads 2 and 3)
 
-- [ ] `make_keyframes`: failed draws once more at the end
-- [ ] `make_sheets`: compare with every valid sheet on disk, in this launch's shots or not
-- [ ] `_generate_one_clip`: put the graph's images on a replacement pod; a keyframe that failed to upload
+- [x] `make_keyframes`: failed draws once more at the end
+- [x] `make_sheets`: compare with every valid sheet on disk, in this launch's shots or not
+- [x] `_generate_one_clip`: put the graph's images on a replacement pod; a keyframe that failed to upload
   because the pod is gone goes to the new one
 
 ## Phase 4: wrap
 
-- [ ] Note 0064, `docs/design/key-files.md`, `docs/ops/running-the-pipeline.md`, `docs/log.md`
-- [ ] Full suite, front matter lint, `manager test`, commit
+- [x] Note 0064, `docs/design/key-files.md`, `docs/ops/running-the-pipeline.md`, `docs/log.md`
+- [x] Full suite, front matter lint, `manager test`, commit
 
 ## Assumptions
 

@@ -128,3 +128,6 @@ The one launch block still runs v7, which 0052 says not to render; v10 is encode
 
 ## [2026-12-26] research | 0063 paid cast trial on Gemini: 3.8 Flash in one call (task `1492a5fc`)
 On v10's 101 worst shots `gemini-3.8-flash` with today's one call made a main-character error on 3, `gemini-3.5-flash-lite` on 68. The two-call cast helped neither and stays off. By 0061's bars nothing strictly passes (3.8 Flash: Vader wrong on 3 of 20, arguable on the frames). $1.63 of $2. Re-casting the film is about $4.60 to $13 up to 31 Dec, double after; it needs Will's OK. The spend gate (`0050/run_encode.py`) now prices each model and refuses one with no price. `research/0063-describe-first-cast-trial/README.md`.
+
+## [2026-12-26] code | 0064's three open bugs fixed, leads 2, 3 and 6 proven and fixed (task `e99ca29d`)
+A resumed decode now lists finished shots whose prompt, settings or cast changed and stops for `--changed-shots render|keep`; adopts a clip only if its stamp says this encode made it; and tries a failed keyframe draw once more. A look-alike sheet no longer passes on a relaunch, a replacement pod gets the clip's images, and the dry run shares the real run's resume check. $0. `research/0064-decode-stitch-resume-bug-hunt/README.md`.

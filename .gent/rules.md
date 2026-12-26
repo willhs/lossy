@@ -23,6 +23,7 @@ One line each; flags, measurements and research pointers are in `docs/design/key
 - `voice_casting.py` -- per-character voice map (`voice_map.json`), used as written
 - `speaker_voices.py`, `speaker_sight.py`, `dialog_turns.py` -- speaker attribution from voice, sight and split turns (research 0050 addenda)
 - `decode.py` -- decoder CLI, run loops, re-exports public symbols; `--dry-run`, `--ab-manifest`, `--costume-file`, `--stitch`
+- `clip_records.py` -- what each clip was made from, and the resume check
 - `strategies_video.py`, `strategies_audio.py` -- video and audio/speech generation strategies
 - `keyframes.py`, `ingredients.py` -- keyframe-first continuity and Ingredients IC-LoRA sheets (opt-in strategies, research 0029)
 - `faces.py` -- the one place "which face in this frame is this character" is decided; `tools/face_swap.py` is its post-pass

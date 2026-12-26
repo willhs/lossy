@@ -24,7 +24,7 @@ CHARACTERS = [
     _char("Cy", [1], "An old man. He is bald."),
     _char("Blank", [8], "", design=True),
 ]
-ENTRY = {"index": 1, "duration_s": 2.0, "description": {"action": "They wait."}}
+ENTRY = {"index": 1, "start_s": 0.0, "end_s": 2.0, "duration_s": 2.0, "description": {"action": "They wait."}}
 
 PEOPLE = "A tall woman. She has red hair. A short man. He has a beard."
 LEFT_OUT = "Grak: A large furred creature! Unit Four: A squat robot with a domed head."

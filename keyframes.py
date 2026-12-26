@@ -307,7 +307,7 @@ class Sheet:
     png: bytes
     seed: int
     signature: np.ndarray        # unit centroid of the sheet's face embeddings
-    max_cosine: float | None     # to the most similar earlier accepted sheet (None: first)
+    max_cosine: float | None     # to the most similar sheet accepted before it (None: first)
 
 
 @dataclass(frozen=True)
@@ -372,21 +372,28 @@ def make_sheets(names: list[str], descriptions: dict[str, str], generator: Keyfr
     over ``threshold`` it is redrawn with a new seed, up to ``attempts`` draws, and
     then dropped. A draw with no detectable face, or a failed call, also uses up an
     attempt. A spent budget ends the loop for everyone left.
+
+    ``descriptions`` covers the film's characters, not only ``names``: a cached sheet of
+    anyone in it counts as accepted from the start. A relaunch names only the people in the
+    shots still left, and used to accept a look-alike of someone whose shots were all done
+    (research 0064, lead 2).
     """
+    cached_sheets: dict[str, Sheet] = {}
+    for name, description in descriptions.items() if cache else ():
+        cached = cache.load(f"{name}_sheet", cache_key(generator.id, sheet_prompt(description)))
+        if cached and (sig := _signature(embedder, cached[0])) is not None:
+            cached_sheets[name] = Sheet(name, cached[0], cached[1].get("seed", 0), sig,
+                                        cached[1].get("max_cosine"))
     accepted: dict[str, Sheet] = {}
     dropped: dict[str, str] = {}
     out_of_budget = False
     for name in names:
+        if name in cached_sheets:
+            accepted[name] = cached_sheets[name]
+            log(f"  sheet {name}: cached")
+            continue
         prompt = sheet_prompt(descriptions[name])
         key = cache_key(generator.id, prompt)
-        cached = cache.load(f"{name}_sheet", key) if cache else None
-        if cached:
-            sig = _signature(embedder, cached[0])
-            if sig is not None:
-                accepted[name] = Sheet(name, cached[0], cached[1].get("seed", 0), sig,
-                                       cached[1].get("max_cosine"))
-                log(f"  sheet {name}: cached")
-                continue
         if out_of_budget:
             dropped[name] = "budget spent before this sheet"
             continue
@@ -405,8 +412,8 @@ def make_sheets(names: list[str], descriptions: dict[str, str], generator: Keyfr
             if sig is None:
                 why = "no face found in the sheet"
                 continue
-            worst = max(((float(np.dot(sig, o.signature)), o.name) for o in accepted.values()),
-                        default=(None, None))
+            worst = max(((float(np.dot(sig, o.signature)), o.name)
+                         for o in {**cached_sheets, **accepted}.values()), default=(None, None))
             if worst[0] is not None and worst[0] > threshold:
                 why = f"look-alike of {worst[1]} (face cosine {worst[0]:.2f} > {threshold})"
                 log(f"  sheet {name}: attempt {attempt + 1} {why}; reseeding")
@@ -697,36 +704,58 @@ def make_keyframes(jobs: list[KeyframeJob], sheets: SheetSet, generator: Keyfram
     follows from the shot, so a rerun draws the same frame; a cached frame is reused
     only if its prompt, generator and reference images are unchanged. Once the budget
     is spent no further calls are made.
+
+    A draw that fails is tried once more after all the others (research 0064, bug 14), by the
+    same generator, so inside its spend cap. The second try also counts towards its stop on a
+    lost pod, but may only end the run if this call drew something: a relaunch that meets two
+    shots nothing can draw would otherwise stop on them every time.
     """
     paths: dict[int, str] = {}
     failed: dict[int, Fallback] = {}
-    out_of_budget = False
-    for job in jobs:
+    retry: list[KeyframeJob] = []
+    out_of_budget = drew = False
+
+    def draw(job: KeyframeJob, again: bool) -> None:
+        nonlocal out_of_budget, drew
         if any(c not in sheets for c in job.characters):
             failed[job.shot] = Fallback.SHEET_UNAVAILABLE
-            continue
+            return
         pngs = ([job.follows] if job.follows else []) + [sheets.sheets[c].png for c in job.characters]
         key = cache_key(generator.id, job.prompt, *(hashlib.sha1(p).hexdigest() for p in pngs))
         stem = job.stem
         if cache.load(stem, key):
             paths[job.shot] = cache.path(stem)
-            continue
+            return
         if out_of_budget:
             failed[job.shot] = Fallback.KEYFRAME_FAILED
-            continue
+            return
         try:
             png = generator.make_keyframe(job.prompt, pngs, job.seed, size)
         except KeyframeBudgetExceeded as e:
             out_of_budget = True
             failed[job.shot] = Fallback.KEYFRAME_FAILED
             log(f"  keyframes: {e}; the remaining frames are not drawn")
-            continue
+            return
         except KeyframeError as e:
             failed[job.shot] = Fallback.KEYFRAME_FAILED
-            log(f"  {stem}: {e}; not drawn")
-            continue
+            log(f"  {stem}: {e}; {'not drawn' if again else 'trying once more after the others'}")
+            if not again:
+                retry.append(job)
+            return
+        drew = True
+        failed.pop(job.shot, None)
         cache.save(stem, key, png, shot=job.shot, characters=list(job.characters),
                    generator=generator.id)
         paths[job.shot] = cache.path(stem)
         log(f"  {'end frame' if job.follows else 'keyframe'} {job.shot:04d} ({'+'.join(job.characters)})")
+
+    for job in jobs:
+        draw(job, again=False)
+    try:
+        for job in retry:
+            draw(job, again=True)
+    except KeyframePodLost as e:
+        if drew:
+            raise
+        log(f"  keyframes: {e}, but no frame was drawn before that either; those shots use text")
     return paths, failed

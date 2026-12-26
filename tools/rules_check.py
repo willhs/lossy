@@ -63,6 +63,8 @@ MESSAGES = {
 
 # Reuse sites that do compare their inputs: every name must still appear in the function.
 KEYED: dict[tuple[str, str, str], tuple[str, ...]] = {
+    ("clip_records.py", "plan_resume", "existing_clip_parts"): ("read_stamp",),
+    ("decode.py", "run_audio", "clip_exists_for_shot"): ("read_stamp",),
     ("encode.py", "run_cast", "log_path"): ("cast_registry_key",),
     ("encode.py", "run_stage4", "log_path"): ("input_key",),
     ("encode_stages.py", "run_identity", "log_path"): ("key_of", "outdated"),
@@ -89,10 +91,6 @@ _NO_CAP = "OPEN: per call, no spend cap (audit R10); one call per shot or part"
 
 KEPT: dict[tuple[str, str, str, str], tuple[int, str]] = dict([
     # reuse: today's failures. Do not add to these: keep a key of the inputs instead.
-    _keep("reuse", "decode.py", "run_decode", "existing_clip_parts",
-          "OPEN: research 0064 bug 13, clips with no progress file are taken for this encode's"),
-    _keep("reuse", "decode.py", "run_audio", "clip_exists_for_shot",
-          "OPEN: research 0064 bug 13, the same for audio clips"),
     _keep("reuse", "decode.py", "run_ab_manifest", "progress_path",
           "OPEN: A/B progress records neither the manifest nor the encode it was made from"),
     _keep("reuse", "decode.py", "run_ab_manifest", "os.path.join(clips_dir, clip_name)",

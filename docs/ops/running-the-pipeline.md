@@ -69,6 +69,10 @@ uv run python decode.py output/film --strategy fal-seedance
 uv run python tools/capped_run.py --cap 5 --output-dir output/film -- \
     uv run python decode.py output/film --strategy runpod-ltx25
 
+# Resumed after the encode files or flags changed? It lists the finished shots that differ and stops.
+# render: make them again (paid; old clips move to set_aside/). keep: leave them, render only the rest
+uv run python decode.py output/film --strategy fal-seedance --changed-shots render
+
 # Stitch (combine clips into final video). Stops if a shot has no clip; --allow-missing makes the film anyway
 uv run python decode.py output/film --strategy fal-seedance --stitch
 ```

@@ -54,7 +54,7 @@ def _claim(path: str, label: str) -> None:
 
 class PassProgress:
     """A pass's progress file: ``completed``, ``failed``, ``total_cost_estimate``,
-    ``clips`` and any pass-specific keys (``skipped``, ``rejected``, ``format``).
+    ``clips`` and any pass-specific keys (``made_from``, ``skipped``, ``rejected``, ``format``).
 
     ``data`` is the dict written to disk, in the shape ``stitch`` and
     ``capped_run`` already read; ``done`` is the set of completed unit indices.
@@ -78,16 +78,7 @@ class PassProgress:
         file are filled in. Only one process at a time may hold a pass (``_claim``).
         """
         _claim(path, label)
-        data = None
-        if os.path.exists(path):
-            with open(path) as f:
-                loaded = json.load(f)
-            if accept(loaded):
-                loaded["_mtime"] = os.path.getmtime(path)
-                if not manifest.check_encode_fingerprint(loaded, output_dir, label):
-                    sys.exit(1)
-                loaded.pop("_mtime", None)
-                data = loaded
+        data = cls.read(path, output_dir, label, accept)
         if data is None:
             data = {}
             manifest.check_encode_fingerprint(data, output_dir, label)   # stamps it
@@ -95,12 +86,32 @@ class PassProgress:
             data.setdefault(key, copy.deepcopy(value))
         return cls(path, data)
 
-    def complete(self, idx: int, clips=None, cost: float = 0.0) -> None:
+    @staticmethod
+    def read(path: str, output_dir: str, label: str,
+             accept: Callable[[dict], bool] = lambda _: True) -> dict | None:
+        """The file's data, or None if there is none to resume. Refuses another encode's (exit 1).
+
+        Takes no lock and writes nothing, so a dry run refuses exactly what the real run would.
+        """
+        if not os.path.exists(path):
+            return None
+        with open(path) as f:
+            loaded = json.load(f)
+        if not accept(loaded):
+            return None
+        loaded["_mtime"] = os.path.getmtime(path)
+        if not manifest.check_encode_fingerprint(loaded, output_dir, label):
+            sys.exit(1)
+        loaded.pop("_mtime", None)
+        return loaded
+
+    def complete(self, idx: int, clips=None, cost: float = 0.0, made_from: dict | None = None) -> None:
         """Mark ``idx`` done (generated now or adopted from disk).
 
         A unit that failed on an earlier run and succeeds on this one stops being
         reported as failed; otherwise a resumed run accumulates units sitting in
         both lists at once, which makes ``failed`` useless as a QC signal.
+        ``made_from`` is what the unit was made from (``clip_records``).
         """
         if idx not in self.done:
             self.done.add(idx)
@@ -109,14 +120,17 @@ class PassProgress:
         self.data["total_cost_estimate"] += cost
         if clips is not None:
             self.data["clips"][str(idx)] = clips
+        if made_from is not None:
+            self.data.setdefault("made_from", {})[str(idx)] = made_from
 
-    def succeed(self, idx: int, results: list) -> None:
+    def succeed(self, idx: int, results: list, made_from: dict | None = None) -> None:
         """Record a generation that returned ``results`` (clip or audio results)."""
         self.complete(
             idx,
             clips=[{"path": os.path.basename(r.path), "duration_s": r.actual_duration_s}
                    for r in results],
             cost=sum(r.cost for r in results),
+            made_from=made_from,
         )
 
     def forget(self, idx: int) -> None:
@@ -124,6 +138,7 @@ class PassProgress:
         self.done.discard(idx)
         self.data["completed"] = [i for i in self.data["completed"] if i != idx]
         self.data["clips"].pop(str(idx), None)
+        self.data.get("made_from", {}).pop(str(idx), None)
 
     def fail(self, idx: int) -> None:
         """List ``idx`` as failed, once (a resume re-fails a unit already listed)."""

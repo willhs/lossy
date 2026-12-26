@@ -1,8 +1,8 @@
 """Bugs found before the full run in decode, speech, stitching, resume and the spend cap (research 0064).
 
 Every test here failed on ec3e203, except the one that checks the batched speech mix against a
-single mix, which guards a fix. A bug that is still open is ``xfail(strict=True)``: it states
-the behaviour the code should have, and the fix removes the marker. Media is made up (grey frames
+single mix, which guards a fix. Bugs 12, 13 and 14 were fixed later (task 0031); more of their cases
+are in ``test_resume_0031.py``. Media is made up (grey frames
 and sine tones); no network, no pod, no paid call.
 """
 
@@ -247,17 +247,18 @@ def test_a_second_decode_of_the_same_run_dir_is_refused(tmp_path):
     assert decode.run_decode(args_for(tmp_path), Fake()).exit_code == 0   # a dead one's lock is free
 
 
-@pytest.mark.xfail(strict=True, reason="open: a finished clip does not record what it was made from")
 def test_a_finished_clip_is_rendered_again_when_its_shot_description_changed(tmp_path):
     write_film(tmp_path)
     decode.run_decode(args_for(tmp_path), Fake())
     write_film(tmp_path, action="a window breaks")
     again = Fake()
-    decode.run_decode(args_for(tmp_path), again)
+    with pytest.raises(SystemExit):   # rendering them again is paid, so it waits for the flag
+        decode.run_decode(args_for(tmp_path), again)
+    assert again.asked == []
+    decode.run_decode(args_for(tmp_path, changed_shots="render"), again)
     assert again.asked == [0, 1, 2]
 
 
-@pytest.mark.xfail(strict=True, reason="open: a clip with no progress record is taken for this encode's")
 def test_clips_left_by_an_earlier_encode_are_not_adopted(tmp_path):
     clips = manifest.clips_dir(str(tmp_path), "fake")
     make = manifest.clip_path(clips, 0)
@@ -271,7 +272,6 @@ def test_clips_left_by_an_earlier_encode_are_not_adopted(tmp_path):
     assert 0 in strategy.asked
 
 
-@pytest.mark.xfail(strict=True, reason="open: one failed draw sends the shot to text for good")
 def test_one_failed_keyframe_draw_does_not_lose_the_characters_face(tmp_path):
     class Flaky:
         id = "flaky"

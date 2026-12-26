@@ -22,6 +22,7 @@ from ingredients import SheetPanel  # noqa: E402
 from keyframes import KeyframeSetupError, load_costumes  # noqa: E402
 from runpod_pod import GatedModelError, check_gated_access  # noqa: E402
 
+import clip_records  # noqa: E402
 import config  # noqa: E402
 from config import (  # noqa: E402 -- re-export for backwards compat
     DECODE_AUDIO_STRATEGIES,
@@ -63,6 +64,7 @@ from strategies_video import (  # noqa: E402 -- re-export for backwards compat
     RunPodLtx25Strategy,
     RunPodLtx25IngredientsStrategy,
     RunPodLtx25KeyframeStrategy,
+    chaining_enabled,
 )
 
 
@@ -214,6 +216,35 @@ def _record_success(progress: dict, completed_set: set, idx: int, results: list)
 # ---------------------------------------------------------------------------
 
 
+def _plan_resume(args, strategy: GenerationStrategy, prompts: list[dict], progress: dict,
+                 fingerprint: str | None) -> tuple[clip_records.ResumePlan, dict[int, dict]]:
+    """What is on disk for the shots in scope, and each one's stamp today. Reads only.
+
+    Prints the clips kept without knowing what they were made from. Exits if finished shots
+    have changed and ``--changed-shots`` does not say what to do: rendering them again pays
+    twice, and keeping them leaves shots of the old version in the film.
+    """
+    offset = getattr(args, "seed_offset", 0)
+    stamps = {p["index"]: {"encode_fingerprint": fingerprint,
+                           "made_from": strategy.made_from(p, p["index"] + offset)} for p in prompts}
+    plan = clip_records.plan_resume(
+        manifest.clips_dir(args.output_dir, strategy.name), progress, stamps,
+        {p["index"]: strategy.expected_part_count(p["duration_s"]) for p in prompts})
+    if plan.unknown:
+        print(f"Warning: {len(plan.unknown)} finished shot(s) do not record what they were made from and are "
+              f"kept as they are: {clip_records.some(plan.unknown)}. If the encode files or the flags changed "
+              f"since, delete a shot's clip to have it rendered again.")
+    if plan.changed:
+        said = clip_records.describe_changed(plan.changed)
+        choice = getattr(args, "changed_shots", None)
+        if choice is None:
+            sys.exit(f"{said}\nError: nothing was rendered. Add --changed-shots render to render them again "
+                     f"(paid), or --changed-shots keep to leave them as they are and render only the rest.")
+        print(f"{said}\n  {'Rendering them again' if choice == 'render' else 'Keeping them'} "
+              f"(--changed-shots {choice}).")
+    return plan, stamps
+
+
 @dataclass(frozen=True)
 class DecodeOutcome:
     """How one decode pass ended.
@@ -258,9 +289,12 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
     relaunches); a pass that tried every shot exits EXIT_ONLY_EXHAUSTED_SHOTS and is
     not relaunched.
 
-    Resume: only shots with every part on disk are adopted; a partial split
-    shot is regenerated, overwriting its stray parts. Adopting a shot clears it
-    from ``failed``, and a shot appears in ``failed`` at most once.
+    Resume (``clip_records``, research 0064): a finished shot is kept while its prompt,
+    settings and cast are the ones it was made from; changed ones stop the run until
+    ``--changed-shots`` says what to do. A shot with no record is adopted only if every part is
+    on disk and stamped by this encode, which is a crash just after it finished. Anything else
+    at its names is set aside. Adopting a shot clears it from ``failed``, and a shot appears in
+    ``failed`` at most once.
     """
     output_dir = args.output_dir
     prompts, _ = _load_scoped_shots(args, verbose=True)
@@ -274,13 +308,30 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
         f"decode progress for {strategy.name}",
         fresh={"completed": [], "failed": [], "total_cost_estimate": 0.0, "clips": {}})
     progress, completed_set = run.data, run.done
-    lost = _lost_clips(output_dir, strategy.name, progress) & {p["index"] for p in prompts}
-    if lost:
+    plan, stamps = _plan_resume(args, strategy, prompts, progress, progress.get("encode_fingerprint"))
+    again = sorted(plan.changed) if getattr(args, "changed_shots", None) == "render" else []
+    if again and strategy.name.startswith("runpod-"):
+        # main's check ran before the strategy existed and took these for finished.
+        skipped = plan.skipped("render")
+        require_supervisor(args, sum(strategy.expected_part_count(p["duration_s"])
+                                     for p in prompts if p["index"] not in skipped))
+    if plan.lost:
         # Skipping them left a hole the stitch could not fill (research 0064).
-        print(f"{len(lost)} finished shot(s) have no clip on disk any more and are rendered again: "
-              f"{sorted(lost)[:20]}{' ...' if len(lost) > 20 else ''}")
-        for idx in lost:
-            run.forget(idx)
+        print(f"{len(plan.lost)} finished shot(s) have no clip on disk any more and are rendered again: "
+              f"{clip_records.some(plan.lost)}")
+    if plan.leftover:
+        print(f"{len(plan.leftover)} unfinished shot(s) had clips that nothing says are this encode's; moved to "
+              f"{os.path.join(clips_dir, clip_records.SET_ASIDE)}: {clip_records.some(plan.leftover)}")
+    # Moved before the shot is forgotten: until a new clip lands the stitch must find none, not the old one.
+    clip_records.set_aside(clips_dir, again + plan.leftover)
+    for idx in plan.lost + again:
+        run.forget(idx)
+    for idx, (paths, made_from) in plan.adopt.items():
+        if idx not in again:
+            run.complete(idx, made_from=made_from, clips=[
+                {"path": os.path.basename(p), "duration_s": manifest.probe_duration(p)} for p in paths])
+    if plan.lost or again or plan.adopt:
+        run.save()
     total = len(prompts)
     generated = 0
 
@@ -292,26 +343,11 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
     strategy.prepare([p for p in prompts if p["index"] not in completed_set])
 
     def decode_shot(entry, tries: int, label: str) -> bool:
-        """Adopt the shot's clips from disk, else generate it up to ``tries`` times 10 s
-        apart. Returns whether it is done; a failure is listed in ``failed``."""
+        """Generate the shot, up to ``tries`` times 10 s apart. Returns whether it is done;
+        a failure is listed in ``failed``."""
         nonlocal generated
         idx = entry["index"]
-
-        # Adopt clips already on disk, but only when EVERY part of the shot is
-        # there. Interrupting a run mid-shot leaves a split shot with its first
-        # part(s) written and the rest missing; treating that as done both
-        # truncates the shot and -- since this path used to leave clips_meta
-        # empty -- hid the parts from the stitch's single-file fallback, which
-        # dropped the shot from the film without a word. Partial shots
-        # regenerate instead.
-        expected_parts = strategy.expected_part_count(entry["duration_s"])
-        existing = manifest.existing_clip_parts(clips_dir, idx, expected_parts)
-        if existing:
-            run.complete(idx, clips=[
-                {"path": os.path.basename(p), "duration_s": manifest.probe_duration(p)}
-                for p in existing
-            ])
-            return True
+        clip_records.write_stamp(clips_dir, idx, stamps[idx])   # before the clip: see clip_records
 
         print(f"  {label} {idx} ({generated + 1}/{total - len(completed_set)} remaining)...")
         prompt_text = strategy.format_prompt(entry)
@@ -323,7 +359,7 @@ def run_decode(args, strategy: GenerationStrategy) -> DecodeOutcome:
             results = strategy.generate(prompt_text, clips_dir, idx, entry["duration_s"], seed=seed, entry=entry)
             if results:
                 generated += 1
-                run.succeed(idx, results)
+                run.succeed(idx, results, made_from=stamps[idx]["made_from"])
                 return True
             run.fail(idx)
         return False
@@ -603,12 +639,18 @@ def run_audio(args, strategy: AudioStrategy) -> DecodeOutcome:
             run.save()
             continue
 
-        # Skip if already generated
+        # Finished just before a crash if this encode stamped it; otherwise another encode's (0064).
         ext = ".mp3" if isinstance(strategy, ElevenLabsStrategy) else ".flac"
+        stamp = {"encode_fingerprint": progress.get("encode_fingerprint")}
         if manifest.clip_exists_for_shot(audio_dir, idx, ext=ext):
-            run.complete(idx)
-            run.save()
-            continue
+            if clip_records.read_stamp(audio_dir, idx) == stamp:
+                run.complete(idx)
+                run.save()
+                continue
+            print(f"  Shot {idx}: the sound on disk is not marked as this encode's; moved to "
+                  f"{os.path.join(audio_dir, clip_records.SET_ASIDE)}")
+            clip_records.set_aside(audio_dir, [idx], ext)
+        clip_records.write_stamp(audio_dir, idx, stamp)
 
         print(f"  Shot {idx} ({generated + 1}/{to_generate} remaining)...")
 
@@ -913,8 +955,13 @@ def main():
                         help="Process only first N shots (after start-index)")
     parser.add_argument("--seed-offset", type=int, default=0, metavar="N",
                         help="Video only: render each shot with seed = shot index + N, for another "
-                             "take of the same prompt and keyframe (default 0). Applies to shots "
-                             "not yet completed, so use a separate output dir per take.")
+                             "take of the same prompt and keyframe (default 0). Use a separate "
+                             "output dir per take: finished shots count as changed (--changed-shots).")
+    parser.add_argument("--changed-shots", choices=["render", "keep"], default=None,
+                        help="Video only: what to do with finished shots whose prompt, settings or cast "
+                             "are no longer what they were made from. 'render' pays to make them again (the "
+                             "old clips move to set_aside/), 'keep' leaves them. Default: list them and "
+                             "stop before anything is rendered.")
     parser.add_argument("--stitch", action="store_true",
                         help="Only run the stitching step (skip generation)")
     parser.add_argument("--strategy", choices=VIDEO_STRATEGY_NAMES,
@@ -965,15 +1012,15 @@ def main():
                              "such scene on its own. The sentence follows that "
                              "character's identity block in the video and keyframe prompts of those shots; "
                              "characters.json and the sheets are untouched. Off by default. LTX strategies "
-                             "only; use a separate output dir, as finished clips are not redrawn "
+                             "only; finished clips are not redrawn unless --changed-shots render "
                              "(research 0041).")
     parser.add_argument("--describe-left-out", action="store_true",
                         help="LTX strategies: a shot gives full identity blocks to at most two characters; "
                              "with this, each design character (creature, robot, masked) left out also gets "
                              "the first sentence of its description and the one about its face or head, "
                              "in video and keyframe prompts. Off "
-                             "by default, as no render has proven it; use a separate output dir, as "
-                             "finished clips are not redrawn (research 0066).")
+                             "by default, as no render has proven it; finished clips are not redrawn "
+                             "unless --changed-shots render (research 0066).")
     parser.add_argument("--ab-manifest", default=None, metavar="JSON",
                         help="Render the jobs of an A/B manifest (e.g. "
                              "docs/research/0028-style-drift/ab_manifest.json) instead of the shot "
@@ -1137,6 +1184,7 @@ def _dry_run_probe(args, strategy_cls, characters_data: dict, style: str | None)
     probe._init_character_identity(build_character_shot_map(characters_data), characters_data, style,
                                    _load_costume_file(args, characters_data))
     probe.describe_left_out = getattr(args, "describe_left_out", False) is True
+    probe._chaining = chaining_enabled()
     if getattr(args, "ltx_one_stage", False) is True:
         if not issubclass(strategy_cls, RunPodLtx25Strategy):
             sys.exit("--ltx-one-stage needs an LTX-2.5 strategy (runpod-ltx25*).")
@@ -1195,12 +1243,17 @@ def _print_shot_plan(args, probe, prompts: list[dict], characters_data: dict, st
                      first_image=lambda entry: None, editor_prompt=lambda entry: None) -> None:
     """Build the graph of every clip the run would still render, and print the totals.
 
-    Shots the progress file has are skipped, as a real decode skips them.
+    The real run's resume check picks the shots, so this skips what that skips and exits where
+    that would refuse to start (research 0064, lead 6).
     ``first_image(entry)`` returns the shot's part-0 start image (a placeholder
     name) and sets any per-shot state the probe's graph builder reads.
     ``editor_prompt(entry)`` returns the shot's keyframe prompt, if it gets one.
     """
-    done = _finished_shots(args.output_dir, probe.name)
+    label = f"decode progress for {probe.name}"
+    progress = PassProgress.read(manifest.decode_progress_path(args.output_dir, probe.name),
+                                 args.output_dir, label) or {"completed": []}
+    plan, _ = _plan_resume(args, probe, prompts, progress, manifest.encode_fingerprint(args.output_dir))
+    done = plan.skipped(getattr(args, "changed_shots", None))
     todo = [p for p in prompts if p["index"] not in done]
     parts = frames = 0
     reach = _CostumeReach(probe)

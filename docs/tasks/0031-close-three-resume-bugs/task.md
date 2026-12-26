@@ -52,7 +52,7 @@ time and the dry run's count.
 
 ## Success Criteria
 
-- [ ] The three xfail marks are gone and their tests pass
-- [ ] Leads 2, 3 and 6 each have a test or a stated reason they are ruled out
-- [ ] `uv run python -m pytest` passes
-- [ ] The 0064 note says what changed and what a resumed run now prints
+- [x] The three xfail marks are gone and their tests pass
+- [x] Leads 2, 3 and 6 each have a test or a stated reason they are ruled out
+- [x] `uv run python -m pytest` passes
+- [x] The 0064 note says what changed and what a resumed run now prints
