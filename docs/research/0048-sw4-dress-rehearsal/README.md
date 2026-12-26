@@ -27,9 +27,12 @@ needs Will's yes or money, in this order:
 2. **A 1Password token for lossy on budgie.** Job `08db840b` shows it as the reason it is queued.
    Steps: the [vault, items, service account and broker line](#checklist-for-will-before-the-morning-of-12-dec)
    (ignore that list's date, sums and job number).
-3. **Yes or no to the long-prompt test**, about **$0.40**, cap $1.50
-   ([0066](../0066-sw4-prompt-length/README.md#the-smallest-paid-test-not-run)). Nothing is cut off,
-   but v11's prompts are longer than any rendered. Recommended: yes, ahead of a ~$45 render.
+3. **Yes or no to the left-out creatures test**, about **$0.25**, cap $1.00
+   ([0066](../0066-sw4-prompt-length/README.md#the-left-out-creatures-test-ready-not-run)). 202 shots
+   name a creature or robot and never describe it, so it is often drawn as a man or not at all. The
+   fix is built and off. Recommended: yes, ahead of a ~$45 render. (The long-prompt test
+   [ran](../0066-sw4-prompt-length/README.md#result-26-dec-2026-run-after-this-note-keep-the-long-texts):
+   keep the long texts.)
 4. **A render budget:** a **$50 RunPod cap**. The [money sheet](../0054-sw4-money-sheet/research.md#recommendations)
    finds the $50-60 total ceiling too low.
 5. **Top up** RunPod to $52 and fal to $3, auto-reload off, and run no other paid RunPod job.

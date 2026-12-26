@@ -967,6 +967,12 @@ def main():
                              "characters.json and the sheets are untouched. Off by default. LTX strategies "
                              "only; use a separate output dir, as finished clips are not redrawn "
                              "(research 0041).")
+    parser.add_argument("--describe-left-out", action="store_true",
+                        help="LTX strategies: a shot gives full identity blocks to at most two characters; "
+                             "with this, each design character (creature, robot, masked) left out also gets "
+                             "the first sentence of its description, in video and keyframe prompts. Off "
+                             "by default, as no render has proven it; use a separate output dir, as "
+                             "finished clips are not redrawn (research 0066).")
     parser.add_argument("--ab-manifest", default=None, metavar="JSON",
                         help="Render the jobs of an A/B manifest (e.g. "
                              "docs/research/0028-style-drift/ab_manifest.json) instead of the shot "
@@ -1085,9 +1091,11 @@ def main():
             "runpod-ltx25-keyframe": lambda: _create_keyframe_strategy(args),
             "runpod-ltx25-ingredients": lambda: _create_ltx2_strategy(args, RunPodLtx25IngredientsStrategy),
         }
-        if args.costume_file and (args.ab_manifest
-                                  or not issubclass(VIDEO_STRATEGIES[args.strategy].cls, RunPodLtx2Strategy)):
-            sys.exit("--costume-file applies to a normal decode with an LTX strategy only "
+        prompt_flags = [flag for flag, given in (("--costume-file", args.costume_file),
+                                                 ("--describe-left-out", args.describe_left_out)) if given]
+        if prompt_flags and (args.ab_manifest
+                             or not issubclass(VIDEO_STRATEGIES[args.strategy].cls, RunPodLtx2Strategy)):
+            sys.exit(f"{prompt_flags[0]} applies to a normal decode with an LTX strategy only "
                      "(it would otherwise be silently ignored).")
         if args.ab_manifest:
             _run_ab(args, strategies)
@@ -1127,6 +1135,7 @@ def _dry_run_probe(args, strategy_cls, characters_data: dict, style: str | None)
     probe = object.__new__(strategy_cls)
     probe._init_character_identity(build_character_shot_map(characters_data), characters_data, style,
                                    _load_costume_file(args, characters_data))
+    probe.describe_left_out = getattr(args, "describe_left_out", False) is True
     if getattr(args, "ltx_one_stage", False) is True:
         if not issubclass(strategy_cls, RunPodLtx25Strategy):
             sys.exit("--ltx-one-stage needs an LTX-2.5 strategy (runpod-ltx25*).")
@@ -1331,6 +1340,9 @@ def _create_ltx2_strategy(args, strategy_cls=RunPodLtx2Strategy, **extra):
         costumes=_load_costume_file(args, characters_data),
         **extra,
     )
+    if getattr(args, "describe_left_out", False) is True:
+        strategy.describe_left_out = True
+        print("Design characters left out by the two-block cap get one sentence each")
     if getattr(args, "ltx_one_stage", False) is True:
         if not issubclass(strategy_cls, RunPodLtx25Strategy):
             sys.exit("--ltx-one-stage needs an LTX-2.5 strategy (runpod-ltx25*).")

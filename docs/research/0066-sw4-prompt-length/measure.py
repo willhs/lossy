@@ -3,19 +3,21 @@
 Builds every video clip prompt and keyframe editor prompt as `decode.py --dry-run` does, and
 tokenizes them with the tokenizer each model loads on the pod:
 
-    uv run --with tokenizers --with transformers python docs/research/0066-sw4-prompt-length/measure.py \
-        count RUN_DIR --gemma gemma4_tokenizer.json --qwen qwen25_tokenizer/
+    uv run --with 'tokenizers<1' --with transformers python docs/research/0066-sw4-prompt-length/measure.py \
+        count RUN_DIR --gemma gemma4_tokenizer.json --qwen qwen25_tokenizer/ [--describe-left-out]
     uv run python docs/research/0066-sw4-prompt-length/measure.py manifest RUN_DIR ab_manifest.json
+    uv run python docs/research/0066-sw4-prompt-length/measure.py left-out RUN_DIR left_out_manifest.json \
+        --reuse ~/lossy-test/0066
 
 `--gemma` is the `tokenizer_json` tensor of the pinned LTX-2.5 text encoder file, `--qwen` is
-ComfyUI's `comfy/text_encoders/qwen25_tokenizer` folder (README, "Sources").
+ComfyUI's `comfy/text_encoders/qwen25_tokenizer` folder (README, "Sources"); without `--qwen`
+the editor prompts are not counted.
 
-`manifest` writes the proposed paid A/B test (README): no model call, nothing rendered.
+`manifest` and `left-out` write the two paid A/B tests (README): no model call, nothing rendered.
 """
 import argparse
 import json
 import os
-import re
 import statistics
 import sys
 from types import SimpleNamespace
@@ -26,19 +28,22 @@ sys.path.insert(0, REPO)
 
 import decode  # noqa: E402
 import manifest  # noqa: E402
+from prompt_format import first_sentence  # noqa: E402
 from strategies_video import RunPodLtx25KeyframeStrategy  # noqa: E402
 
 LTX_CAP = 1024        # ltx-core's TOKENIZER_MAX_LENGTH: what Lightricks' own code reads
 KLEIN_CAP = 512       # the FLUX.2 klein reference pipeline's max_sequence_length
 KLEIN_TEMPLATE = "<|im_start|>user\n{}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 TEST_SHOTS, TEST_SEED = 6, 42
+LEFT_OUT_SHOTS = 8    # the left-out test: the reused shots, topped up to this many
 SHORT_DROPS = ("lighting", "color_palette", "mood")   # the style line already says how it looks
 
 
-def build(run: str) -> tuple[Any, list[dict], dict]:
+def build(run: str, describe_left_out: bool = False) -> tuple[Any, list[dict], dict]:
     """(probe, shots, routes by shot): the keyframe run's prompt state, as the dry run sets it up."""
     args = SimpleNamespace(output_dir=run, start_index=None, limit=None, style_prefix=None,
-                           costume_file=os.path.join(run, "costumes.json"), ltx_one_stage=False)
+                           costume_file=os.path.join(run, "costumes.json"), ltx_one_stage=False,
+                           describe_left_out=describe_left_out)
     shots, characters, style = decode._dry_run_inputs(args)
     probe = decode._dry_run_probe(args, RunPodLtx25KeyframeStrategy, characters, style)
     return probe, shots, {r.shot: r for r in probe.plan(shots)}
@@ -62,15 +67,17 @@ def spread_of(values: list[int], cap: int | None = None) -> dict:
 
 def count(args) -> None:
     from tokenizers import Tokenizer
-    from transformers import Qwen2Tokenizer
 
     gemma = Tokenizer.from_file(args.gemma)
-    qwen = Qwen2Tokenizer.from_pretrained(args.qwen)
+    qwen = None
+    if args.qwen:
+        from transformers import Qwen2Tokenizer
+        qwen = Qwen2Tokenizer.from_pretrained(args.qwen)
 
     def ltx_tokens(text: str) -> int:   # one BOS, no chat template (ComfyUI and ltx-core alike)
         return len(gemma.encode(text, add_special_tokens=False).ids) + 1
 
-    probe, shots, routes = build(args.run_dir)
+    probe, shots, routes = build(args.run_dir, args.describe_left_out)
     video, editor, before = [], [], []
     for entry in shots:
         for prompt, _ in clip_prompts(probe, entry):
@@ -82,20 +89,19 @@ def count(args) -> None:
         if start >= 0:
             before.append(ltx_tokens(whole[:start]))
         route = routes[entry["index"]]
-        if route.keyframe:
+        if qwen and route.keyframe:
             text = probe._editor_prompt(entry, route)
             editor.append(len(qwen(KLEIN_TEMPLATE.format(text))["input_ids"]))
-    print(json.dumps({
+    out = {
         "run": os.path.basename(os.path.abspath(args.run_dir)),
+        "describe_left_out": args.describe_left_out,
         "video_words": spread_of([len(p.split()) for p, _ in video], 200),
         "video_tokens_gemma4": spread_of([t for _, t in video], LTX_CAP),
         "tokens_before_the_shots_own_text": spread_of(before),
-        "keyframe_editor_tokens_qwen3": spread_of(editor, KLEIN_CAP),
-    }, indent=1))
-
-
-def first_sentence(text: str) -> str:
-    return re.split(r"(?<=[.!?])\s+", text.strip())[0]
+    }
+    if editor:
+        out["keyframe_editor_tokens_qwen3"] = spread_of(editor, KLEIN_CAP)
+    print(json.dumps(out, indent=1))
 
 
 def test_shots(probe, shots: list[dict], routes: dict) -> list[dict]:
@@ -116,6 +122,11 @@ def test_shots(probe, shots: list[dict], routes: dict) -> list[dict]:
     return sorted(chosen, key=lambda e: e["index"])
 
 
+def write_jobs(path: str, jobs: list[dict]) -> None:
+    with manifest.writing(path) as part, open(part, "w") as f:
+        json.dump({"jobs": jobs}, f, indent=2)
+
+
 def write_manifest(args) -> None:
     """Two arms per shot at one seed, in the same order of parts. `full` is the run's prompt;
     `short` cuts every identity block to its first sentence and drops lighting, palette and mood."""
@@ -129,12 +140,54 @@ def write_manifest(args) -> None:
     jobs = [{"shot": i, "arm": arm, "seed": TEST_SEED + i, "frames": frames, "prompt": prompt}
             for arm, prompts in (("full", full), ("short", short))
             for i, (prompt, frames) in prompts.items()]
-    with manifest.writing(args.out) as part:
-        with open(part, "w") as f:
-            json.dump({"jobs": jobs}, f, indent=2)
+    write_jobs(args.out, jobs)
     for i in full:
         print(f"shot {i}: full {len(full[i][0].split())} words, short {len(short[i][0].split())}, "
               f"{full[i][1]} frames")
+
+
+def write_left_out_manifest(args) -> None:
+    """The --describe-left-out test: `current` (the run's prompt) against `new` (option on), one seed.
+
+    A shot the first test rendered with today's prompt, seed and frame count keeps that clip as
+    its `current` and gets a `new` job only. The set is topped up to eight with both arms, by rule:
+    the text-only one-clip shots that gain the most sentences (where blending is likeliest to come
+    back), then the longest prompt, no two shots within ten of each other."""
+    probe, shots, routes = build(args.run_dir)
+    new_probe = build(args.run_dir, describe_left_out=True)[0]
+    old = {e["index"]: clip_prompts(probe, e)[0] for e in shots}
+    new = {e["index"]: clip_prompts(new_probe, e)[0] for e in shots}
+    affected = {e["index"]: e for e in shots if old[e["index"]] != new[e["index"]]
+                and len(probe._target_durations(e["duration_s"])) == 1}
+
+    with open(os.path.join(args.reuse, "ab_manifest.json")) as f:
+        rendered = {j["shot"]: (j["prompt"], j["frames"]) for j in json.load(f)["jobs"]
+                    if j["arm"] == "full" and j["seed"] == TEST_SEED + j["shot"]}
+    clips = manifest.ab_clips_dir(args.reuse, "runpod-ltx25", "full")
+    reused = [i for i in sorted(affected) if rendered.get(i) == old[i]
+              and os.path.exists(os.path.join(clips, manifest.clip_filename(i, None, ".mp4")))]
+
+    def gained(i: int) -> int:   # sentences the option adds: the left-out design characters
+        cast = probe._character_shot_map[i]
+        kept = probe._cap_to_most_prominent(cast)
+        return sum(manifest.is_design(probe._characters_by_name[n]) for n in cast if n not in kept)
+
+    chosen = list(reused)
+    for i in sorted(affected, key=lambda i: (-gained(i), -len(old[i][0].split()), i)):
+        if len(chosen) >= LEFT_OUT_SHOTS:
+            break
+        if not routes[i].keyframe and all(abs(i - c) > 10 for c in chosen):
+            chosen.append(i)
+
+    jobs = [{"shot": i, "arm": arm, "seed": TEST_SEED + i, "frames": frames, "prompt": prompt}
+            for arm, prompts in (("current", old), ("new", new))
+            for i in sorted(chosen) if arm == "new" or i not in reused
+            for prompt, frames in [prompts[i]]]
+    write_jobs(args.out, jobs)
+    for i in sorted(chosen):
+        print(f"shot {i}: cast {len(probe._character_shot_map[i])}, +{gained(i)} sentence(s), "
+              f"{old[i][1]} frames, current clip {'reused' if i in reused else 'to render'}")
+    print(f"{len(jobs)} clips to render, {sum(j['frames'] for j in jobs) / probe.FPS:.1f} s of video")
 
 
 def main() -> None:
@@ -143,12 +196,18 @@ def main() -> None:
     c = sub.add_parser("count")
     c.add_argument("run_dir")
     c.add_argument("--gemma", required=True)
-    c.add_argument("--qwen", required=True)
+    c.add_argument("--qwen")
+    c.add_argument("--describe-left-out", action="store_true")
     c.set_defaults(fn=count)
     m = sub.add_parser("manifest")
     m.add_argument("run_dir")
     m.add_argument("out")
     m.set_defaults(fn=write_manifest)
+    left = sub.add_parser("left-out")
+    left.add_argument("run_dir")
+    left.add_argument("out")
+    left.add_argument("--reuse", required=True, help="the first test's dir, for its `full` clips")
+    left.set_defaults(fn=write_left_out_manifest)
     args = ap.parse_args()
     args.run_dir = os.path.abspath(os.path.expanduser(args.run_dir))
     args.fn(args)

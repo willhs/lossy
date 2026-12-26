@@ -1,7 +1,7 @@
 ---
 id: 0066-sw4-prompt-length
 type: research
-purpose: "How much prompt text the SW4 video model and keyframe editor read, from their own code and docs, whether sw4_v11's prompts are cut off (they are not), and the smallest paid test of the long-prompt risk."
+purpose: "How much prompt text the SW4 video model and keyframe editor read, from their own code and docs, whether sw4_v11's prompts are cut off (they are not), the paid test of the long-prompt risk and its result, and the off-by-default fix for creatures and robots the prompts name but never describe, with its test ready to run."
 scope: ["research", "decode", "prompts", "star-wars"]
 tags: ["research", "prompts", "ltx-2.5", "flux-klein", "star-wars", "cost"]
 related:
@@ -156,7 +156,96 @@ becomes a person.
 [`count_undescribed.py`](count_undescribed.py) on v11: 276 of 2,070 shots have three or more of the cast, and
 **202 leave out a creature, robot or masked character** (Chewbacca 92 of his 216 shots, R2-D2 77 of 305,
 stormtroopers 44 of 199). Fix to try before the full run: one short sentence for each one left out. Whether
-that brings blending back needs a render of these shots.
+that brings blending back needs a render of these shots: [the test](#the-left-out-creatures-test-ready-not-run).
+
+## The fix: one sentence each, off by default
+
+`decode.py --describe-left-out` (26 Dec, task `c687f67c`, $0). Each design character
+(`manifest.is_design`) the two-block cap drops gets the **first sentence of its own description**, with
+its label, after the two full blocks and their costume lines. No film-specific words and no hand edits
+(ADR 0011). People left out still get nothing. Without the flag every prompt is as before: all 4,377
+video and editor prompts of v11 match `main`'s, byte for byte.
+
+| v11, video prompts | off | on |
+|---|---|---|
+| Shots that leave a creature, robot or masked character undescribed | 202 | **0** |
+| Prompts that change (of 2,687) | 0 | 368 |
+| Tokens (Gemma 4), median / p99 / max, all prompts | 414 / 600 / 672 | 414 / 641 / **737** |
+| Tokens, median / max, the 368 changed prompts | 527 / 672 | 574 / 737 |
+| Over the 1,024 limit | 0 | 0 |
+
+A changed prompt gains 16 to 105 tokens (median 45). Keyframe editor prompts do not change on the launch
+flags, since these shots render from text there. With `--keyframe-mixed-shots` (not in the launch) 188
+would.
+
+**The ranking is left as it is.** The cap still keeps the two with the most shots in the film, even when
+the action names someone else. Of the 276 shots, the action names a dropped creature or robot in 22: those
+now get a sentence. It names a dropped person in 15, and in 13 of them it names a kept character too. Two
+clear cases do not justify changing who gets the full blocks, costume lines and keyframe sheets.
+
+## The left-out creatures test (ready, not run)
+
+**Question:** does the extra sentence get the creature or robot drawn, without blending it into the people?
+
+Eight shots, same seeds. `current` is today's prompt, `new` is with the option on. **10 clips to render,
+31.4 s of video**: the six shots of the first test reuse their `full` clips as `current` (their prompts,
+seeds and frame counts are unchanged), so only `new` is rendered for them. Two more are picked by rule
+(most sentences gained, then longest prompt, ten shots apart) and rendered both ways.
+[`left_out_manifest.json`](left_out_manifest.json) holds the exact prompts.
+
+| Shot | Cast | Sentences added | Frames | `current` draws, of those left out |
+|---|---|---|---|---|
+| 680 | 3 | 1 | 97 | no Chewbacca |
+| 906 | 6 | 3 | 113 | to render |
+| 1141 | 3 | 1 | 33 | the armour, on the man; no separate trooper |
+| 1156 | 4 | 2 | 65 | troopers yes, no Chewbacca |
+| 1182 | 4 | 1 | 81 | only dark fur behind the man, no Chewbacca |
+| 1346 | 3 | 1 | 73 | the trooper already there |
+| 1446 | 6 | 3 | 57 | to render |
+| 2063 | 6 | 3 | 97 | no C-3PO, R2-D2 or Chewbacca |
+
+The last column is from four frames a clip of the reused clips, read before any `new` render. 680 is a
+fourth shot without Chewbacca, beside the three above.
+
+**Cost: about $0.25** [Inferred from the first test: 12 clips, 35.7 s, $0.26], under $0.50 on the dearest
+fallback GPU. **Hard cap $1.00.** `capped_run` holds $0.50 of the cap in reserve, so it stops at $0.50
+spent; if it stops there, ask before raising it. Run no other paid RunPod job at the same time.
+
+From a checkout of `main`, on the Mac (which has the first test's clips):
+
+```bash
+T=$HOME/lossy-test/0066-left-out; mkdir -p $T
+M=docs/research/0066-sw4-prompt-length/left_out_manifest.json
+uv run python decode.py $T --strategy runpod-ltx25 --ab-manifest $M --dry-run
+# paid from here
+uv run python tools/with_keys.py uv run python tools/capped_run.py --cap 1.0 --no-project \
+  --output-dir $T --progress $T/ab_progress_runpod-ltx25.json \
+  -- uv run python decode.py $T --strategy runpod-ltx25 --ab-manifest $M
+```
+
+`new` clips land in `$T/clips/runpod-ltx25-ab/new/`. `current` is in the same place for 906 and 1446, and
+in `~/lossy-test/0066/clips/runpod-ltx25-ab/full/` for the other six.
+
+**Judge each pair** on four frames a clip (start, one third, two thirds, end), then by watching it.
+Anything unclear counts against `new`.
+
+**Pass rule, all three:**
+
+1. **Gain.** Of the four shots that miss someone today (680, 1156, 1182, 2063), `new` draws at least one
+   missing creature or robot in **2 or more**: a face or body you can tell is one, not a person and not a
+   patch of fur behind someone.
+2. **No new blend.** In **no** pair does `new` alone give a person fur, metal plating or a mask they do not
+   wear, give a creature or robot a human face, or merge two figures.
+3. **No harm.** `new` loses something `current` got right (a described person, the action, a clean frame
+   with no black bars or written text) in **at most 1** of the 8 shots.
+
+Pass: add `--describe-left-out` to the `decode.py` line in part A of the
+[launch page](../0048-sw4-dress-rehearsal/README.md#the-run-as-it-will-be-launched). Fail any one: leave
+it off and launch v11 as it is. One seed and eight shots catch a large effect only.
+
+`measure.py left-out ~/lossy-encode/sw4_v11 <out> --reuse ~/lossy-test/0066` made the manifest;
+`measure.py count ... --describe-left-out` and `count_undescribed.py --describe-left-out` give the table's
+"on" column.
 
 ## Frame-shape words
 

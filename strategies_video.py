@@ -20,7 +20,7 @@ from keyframes import (KLEIN_TEXT_ENCODER, KLEIN_UNET, KLEIN_VAE, SHEET_ATTEMPTS
                        KeyframeSetupError, PodKleinGenerator, ShotRoute, end_keyframe_prompt, keyframe_prompt,
                        make_keyframes, make_sheets, plan_route)
 from runpod_pod import PinnedModel, check_gated_access
-from prompt_format import (_format_prompt_wan, _format_prompt_seedance, format_prompt,
+from prompt_format import (_format_prompt_wan, _format_prompt_seedance, first_sentence, format_prompt,
                            ordinary_words, strip_character_names, strip_frame_shape,
                            vary_prompt_for_part)
 
@@ -97,6 +97,9 @@ class CharacterIdentityMixin(GenerationStrategy):
     """
 
     _costumes: Costumes | None = None
+    # --describe-left-out: a design character the two-block cap drops still gets the
+    # first sentence of its description (research 0066). Off until a render proves it.
+    describe_left_out = False
 
     def _init_character_identity(
         self,
@@ -130,29 +133,26 @@ class CharacterIdentityMixin(GenerationStrategy):
         identity_parts = []
         shot_idx = entry.get("index")
         if shot_idx is not None:
-            names = self._cap_to_most_prominent(self._character_shot_map.get(shot_idx, []))
+            cast = self._character_shot_map.get(shot_idx, [])
+            names = self._cap_to_most_prominent(cast)
             for name in names:
                 char = self._characters_by_name.get(name)
                 if char:
-                    # For a person, the description alone carries the
-                    # identity. Labelling it with the name used to put a
-                    # character name in front of 88.4% of shots, and naming is
-                    # what lets the model reconstruct from memory rather than
-                    # from the description (research 0021).
-                    #
-                    # For a design -- Vader, a stormtrooper, an astromech --
-                    # the name IS the description, and dropping it costs the
-                    # look for nothing gained. Those keep their label.
-                    if manifest.is_design(char) and char.get("display_name"):
-                        identity_parts.append(
-                            f"{char['display_name']}: {char['description']}")
-                    else:
-                        identity_parts.append(char["description"])
+                    identity_parts.append(self._identity_block(char, char["description"]))
                     # The scene's costume sentence follows the block of the person
                     # who wears it, which is all that ties it to them (no names).
                     costume = self._costumes and self._costumes.line(shot_idx, name)
                     if costume:
                         identity_parts.append(costume)
+            if self.describe_left_out:
+                # A creature or robot that is only named gets drawn as a man. One
+                # sentence each, not the block: three blocks blend (research 0023).
+                for name in cast:
+                    char = self._characters_by_name.get(name)
+                    if name in names or not char or not manifest.is_design(char):
+                        continue
+                    if sentence := first_sentence(char.get("description") or ""):
+                        identity_parts.append(self._identity_block(char, sentence))
 
         # The film's style anchor goes first, ahead of the identity blocks: a
         # block full of caricature cues ("very thin, angular, mop of hair")
@@ -165,6 +165,23 @@ class CharacterIdentityMixin(GenerationStrategy):
         # someone the shot map had not assigned to that shot -- Greedo in 757,
         # Vader in 1977.
         return strip_frame_shape(strip_character_names(composed, self._all_character_names()))
+
+    @staticmethod
+    def _identity_block(char: dict, text: str) -> str:
+        """``text`` as this character's identity block.
+
+        For a person, the description alone carries the identity. Labelling it with
+        the name used to put a character name in front of 88.4% of shots, and naming
+        is what lets the model reconstruct from memory rather than from the
+        description (research 0021).
+
+        For a design -- Vader, a stormtrooper, an astromech -- the name IS the
+        description, and dropping it costs the look for nothing gained. Those keep
+        their label.
+        """
+        if manifest.is_design(char) and char.get("display_name"):
+            return f"{char['display_name']}: {text}"
+        return text
 
     def _cap_to_most_prominent(self, names: list, limit: int = 2) -> list:
         """Cap identity blocks to the `limit` most prominent characters in a shot.

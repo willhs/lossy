@@ -405,6 +405,11 @@ def ordinary_words(texts) -> set[str]:
     return {w for text in texts for w in re.findall(r"\b[a-z]+\b", text)}
 
 
+def first_sentence(text: str) -> str:
+    """The text up to its first full stop, question or exclamation mark ("" for none)."""
+    return re.split(r"(?<=[.!?])\s+", text.strip())[0]
+
+
 # Words that name the picture's shape or frame format. A video model draws the words it reads, and
 # these can put black bars inside a frame whose size the render already fixes. Film stock and gauge
 # ("35mm", grain) describe the look, not the shape, and stay.
