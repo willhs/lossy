@@ -48,8 +48,8 @@ words-only (1,454) shots. **Not** cast, speaker, voice, identity or costume. Und
 
 ## 4. First test, for Will to approve
 
-**Expected $0.39-0.56 on RunPod, hard cap $1.00, about 50 pod minutes and 10 of Will's.** Stills only. A $0 job writes the
-script first. Take 60 shots (every 34th), first clean frame after each cut. Draw each three ways, same seed and
+**Expected $0.39-0.56 on RunPod, hard cap $1.00, about 50 pod minutes and 10 of Will's.** Stills only. The script is
+written ([how to run it](#how-to-run-it)); **no still has been drawn yet**. Take 60 shots (every 34th), first clean frame after each cut. Draw each three ways, same seed and
 sheets: **A** v11's words; **B** short words plus the 340-byte picture; **C** B with a 5 KB picture (the ceiling).
 Score against a different frame of the shot; Will picks blind. Sixty shots catch a big effect only.
 
@@ -59,6 +59,33 @@ Score against a different frame of the shot; Will picks blind. Sixty shots catch
 | C passes; B beats A by under 15 points or is picked under 65% | 340 bytes is too few; try fewer, bigger pictures |
 | B draws a wrong or merged person in over 6 of 60 | Dead as designed |
 | B passes all | 0035's 38-shot window as video, about $1 |
+
+### How to run it
+
+[`stills.py`](stills.py), rules in [`evidence.md`](evidence.md#the-first-tests-rules). Will approved up to $1
+(26 Dec). On the Mac, from a checkout of `main`, with no other paid RunPod job running:
+
+```bash
+S=docs/research/0067-where-is-the-step-change/stills.py
+T=$HOME/lossy-test/0067
+uv run --extra fidelity python $S --dry-run      # $0, about 3 min, fake stills, writes ~/lossy-test/0067-dry
+uv run python $S prepare --out $T                # $0, about 2 min: frames, pictures, prompts
+
+# PAID. The only line that spends money.
+uv run python tools/with_keys.py uv run python tools/capped_run.py --cap 1.0 --margin 0.25 --no-project \
+  --retries 2 --output-dir $T --progress $T/draw_progress.json -- uv run python $S draw --out $T
+
+uv run --extra fidelity python $S score --out $T    # $0
+uv run python $S pick --out $T                      # $0, Will: open the address it prints, about 10 min
+uv run --extra fidelity python $S verdict --out $T  # $0: the table above
+```
+
+`capped_run` stops at $0.70 spent (the $1.00 cap less its reserve) and terminates the pod. Run the same line again to
+carry on: finished stills are not redrawn and the cap still counts from the first start.
+
+**Dry run (26 Dec, $0):** pictures are 344 bytes a shot for B and 4,991 for C; 8 people need a sheet; **$0.37-0.56**,
+38-49 pod minutes. The scorer picks a real frame 78% of the time and B's picture as sent 25%, as measured above
+(78%, 24-29%). The stills were fake, so it says nothing about klein.
 
 ## 5. What to pause
 

@@ -119,6 +119,34 @@ Both said v11 should not wait.
 - **0066's test on a 5090:** 12 x 28.7 s + 15 min = 0.35 h = $0.48.
 - **Stills film:** $2.48-3.97 of stills + about $2.66 speech + start-up.
 
+## The first test's rules
+
+[`stills.py`](stills.py) applies these to every shot alike. No shot is edited by hand (ADR 0011).
+
+| What | Rule |
+|---|---|
+| Shots | the 34th, 68th, ... of v11's 2,070: 60 |
+| First clean frame | from 2 frames after the cut, within 1 s: not black, and at least 0.8 of the window's median sharpness |
+| A's words | the prompt v11's keyframe editor gets (checked word for word). A shot v11 renders from text gets the video prompt after "A single film frame, not a grid." |
+| B and C's short words | the shot's `subjects` (who) and `action` (what happens) as encoded, after the same identity blocks and costume lines as A. No style line, shot type, camera, light, colour, mood, setting or sound |
+| B's picture | all 2,070 first frames in one AV1 stream at 256x108, crf 50 (the strip above) |
+| C's picture | one AV1 still at 640x272, the sharpest that fits in 5,120 bytes |
+| Sheets and seed | the run's sheet code and look-alike check; people only, at most two a shot; seed = shot number; the same in all arms |
+| Still size | 1280x544 in all arms: the film's own shape. v11 renders 1280x704, which would crop differently from the source |
+| Score | SigLIP2, centre square: the still against the shot's **middle** frame and the middle frames of its 9 nearest shots |
+| Will's page | 120 pairs (A-B and A-C for each shot), order and sides shuffled, no arm named; a "wrong or merged person" mark on either side |
+
+"Wrong or merged person in B" counts the shots where Will marked B. "Picks" are the share of that arm's 60 pairs.
+
+**Read the result with these in mind.**
+
+- "Short" words are not very short: median 1,444 characters against A's 2,177, mostly identity blocks.
+- Today's prompt often leaves `subjects` out (only an action under 50 characters brings it in). B always has it,
+  so B against A is not only the picture.
+- A few shots pan, wipe or hide a cut, so their middle frame differs a lot from their start. That hurts all arms
+  alike, and Will's page shows both frames.
+- 31 of the 60 shots have no person to make a sheet for.
+
 ## Web sources (read 26 Dec 2026)
 
 Opened:
