@@ -1,7 +1,7 @@
 ---
 id: 0066-sw4-prompt-length
 type: research
-purpose: "How much prompt text the SW4 video model and keyframe editor read, from their own code and docs, whether sw4_v11's prompts are cut off (they are not), the paid test of the long-prompt risk and its result, and the off-by-default fix for creatures and robots the prompts name but never describe: its failed first test and the rerun with a face sentence, ready to run."
+purpose: "How much prompt text the SW4 video model and keyframe editor read, from their own code and docs, whether sw4_v11's prompts are cut off (they are not), the paid test of the long-prompt risk and its result, and the off-by-default fix for creatures and robots the prompts name but never describe: its two failed tests (the second with a face sentence), so it stays off."
 scope: ["research", "decode", "prompts", "star-wars"]
 tags: ["research", "prompts", "ltx-2.5", "flux-klein", "star-wars", "cost"]
 related:
@@ -296,9 +296,9 @@ face, so the model supplies a man's. In 1141 his full description gives him a mu
 says "mechanical robot" and nothing about a mask-like face. Next: a sentence that also says what the
 face is, chosen by a rule from the design's own description, then the same shots again.
 
-## The rerun with the face sentence (ready, not run)
+## The rerun with the face sentence (ran, failed)
 
-**Needs Will's yes: it spends money.** Same eight shots, seeds and frame counts. Only `new` is rendered:
+As written before it ran; the [result](#the-face-sentence-result-26-dec) is below. Same eight shots, seeds and frame counts. Only `new` is rendered:
 **8 clips, 24.6 s of video**. [`left_out_face_manifest.json`](left_out_face_manifest.json) holds the
 exact prompts; all eight differ from the last test's. The `current` clips are reused: 906 and 1446 from
 `~/lossy-test/0066-left-out/clips/runpod-ltx25-ab/current/`, the other six from
@@ -340,6 +340,33 @@ uv run python $D/measure.py left-out-rerun ~/lossy-encode/sw4_v11 $D/left_out_fa
 
 `measure.py count ... --describe-left-out` and `count_undescribed.py --describe-left-out` give the "on"
 column of [the fix's table](#the-fix-two-sentences-each-off-by-default).
+
+## The face sentence: result (26 Dec)
+
+8 of 8 clips, **$0.26**, no pods left. Read on four frames a clip by one reader who knew which was which.
+**It fails rules 2 and 3, so `--describe-left-out` stays off and v11 launches as it is.** Chewbacca's face
+is fixed: a muzzle and fangs in 680, 906, 1156 and 2063, where the last test gave him a man's. But a longer
+sentence takes attention from someone else in the shot.
+
+| Shot | Better than today | Went wrong in `new` only |
+|---|---|---|
+| 680 | Chewbacca, with an animal's face | Obi-Wan has large pointed ears, and no hood |
+| 906 | Chewbacca, a clear R2-D2 | none seen; still no C-3PO |
+| 1141 | a separate trooper, with a helmet | **Chewbacca is gone**; today draws him well |
+| 1156 | Chewbacca between the troopers, in the last frame | none seen |
+| 1182 | nearer troopers | none seen; still no Chewbacca |
+| 1346 | none | **Luke turns into a trooper** in the last frame, with Luke's belts |
+| 1446 | Darth Vader, small behind the others | wider black bars |
+| 2063 | Chewbacca, R2-D2 | **C-3PO and R2-D2 are merged** into one gold barrel robot |
+
+- **Rule 1, gain (2 or more of 4): pass.** 680, 1156 and 2063.
+- **Rule 2, no new blend: fail.** 680 (ears), 1346 and 2063.
+- **Rule 3, no harm (at most 1): fail.** 1141 and 1346 each lose a main character.
+
+**Stop here with sentences.** Two wordings, $0.51: each fixed one character and broke another. [Inferred]
+The model shares one text among everyone in the shot, so describing one more character crowds out the rest.
+A further try should change the approach, such as the small picture per shot in
+[0067](../0067-where-is-the-step-change/), and needs Will's yes.
 
 ## Frame-shape words
 
