@@ -1,7 +1,7 @@
 ---
 id: 0067-where-is-the-step-change
 type: note
-purpose: "Escalator review: the one shift most likely to make a rebuilt film far more recognisable (send a tiny picture with each shot), what two attackers found, a $1-capped first test for Will to approve, and whether the sw4_v11 render should wait (no). $0."
+purpose: "Escalator review: the one shift most likely to make a rebuilt film far more recognisable (send a tiny picture with each shot), what two attackers found, a $1-capped first test which failed on 26 Dec 2026, and whether the sw4_v11 render should wait (no)."
 scope: ["research", "strategy", "encode", "decode", "cost", "star-wars"]
 tags: ["research", "strategy", "escalator", "keyframes", "compression", "ltx-2.5", "flux-klein", "cost"]
 related:
@@ -16,7 +16,9 @@ related:
 
 Vision alignment: Have an online presence (goal: complete a movie or TV show reconstruction, Star Wars IV)
 
-Steady task `c531ce3c`, 26 Dec 2026. **$0.** Sources, measurements and both attacks: [`evidence.md`](evidence.md).
+Steady task `c531ce3c`, 26 Dec 2026. **$0, then a $0.38 test.** Sources, measurements and both attacks: [`evidence.md`](evidence.md).
+
+**Tested the same day and dead by its own rule: [the result](#result-26-dec-2026-dead-by-the-rule).**
 
 **Should this change the v11 render? No. Render v11 as it is and do not wait.** The idea below is for the version
 after it. It may make a film look far more like itself. It does not make one cheaper, and I found no 10x cost cut.
@@ -49,7 +51,7 @@ words-only (1,454) shots. **Not** cast, speaker, voice, identity or costume. Und
 ## 4. First test, for Will to approve
 
 **Expected $0.39-0.56 on RunPod, hard cap $1.00, about 50 pod minutes and 10 of Will's.** Stills only. The script is
-written ([how to run it](#how-to-run-it)); **no still has been drawn yet**. Take 60 shots (every 34th), first clean frame after each cut. Draw each three ways, same seed and
+written ([how to run it](#how-to-run-it)) and **has been run: it failed** ([result](#result-26-dec-2026-dead-by-the-rule)). Take 60 shots (every 34th), first clean frame after each cut. Draw each three ways, same seed and
 sheets: **A** v11's words; **B** short words plus the 340-byte picture; **C** B with a 5 KB picture (the ceiling).
 Score against a different frame of the shot; Will picks blind. Sixty shots catch a big effect only.
 
@@ -59,6 +61,28 @@ Score against a different frame of the shot; Will picks blind. Sixty shots catch
 | C passes; B beats A by under 15 points or is picked under 65% | 340 bytes is too few; try fewer, bigger pictures |
 | B draws a wrong or merged person in over 6 of 60 | Dead as designed |
 | B passes all | 0035's 38-shot window as video, about $1 |
+
+### Result (26 Dec 2026): dead by the rule
+
+180 stills drawn in 33 pod minutes, **$0.38**, no pod left.
+
+| Drawn from | Scorer picks the right shot | Against A |
+|---|---|---|
+| A: v11's words | 26/60, 43% | |
+| B: words and 340 bytes | 32/60, 53% | +10 points, needed 15 |
+| C: words and 5 KB | 37/60, 62% | +18.3 points, needed 20 |
+| *A real frame (ceiling)* | *47/60, 78%* | |
+
+- **C missed by one shot** (11 more hits; 12 needed). A near miss, but the rule was set first, so it stands. Will's blind
+  pick was not run: it could not change the outcome.
+- **B fails a second rule.** By the Director agent's eye, about 11 of 60 have a doubled or wrong person (limit 6): shots
+  917, 951, 985, 1189, 1291, 1359, 1461, 1529, 1971, 2039, 883. The words name a person and the smear shows a blob,
+  so klein draws both. One viewer, not blind, and A was not counted the same way.
+- **What it did do:** framing and placing are plainly nearer the film in B and C (33, 135, 1257, 1393).
+- **What no arm did:** the film's dark shots come out bright, with or without a picture (237, 407, 1223).
+
+**So:** no picture in the format, "under 1 MB of text" stays true, and v11 is unchanged. Reopen with a different image
+model, not with bigger pictures or new wording.
 
 ### How to run it
 
@@ -89,7 +113,7 @@ carry on: finished stills are not redrawn and the cap still counts from the firs
 
 ## 5. What to pause
 
-Nothing in the v11 run. Until the test is read, hold new look, colour and style wording work and 0032's unrun chart.
+Nothing in the v11 run. The test has been read (it failed), so nothing is on hold for it. It had held new look, colour and style wording work and 0032's unrun chart.
 
 ## 6. Runners-up
 
