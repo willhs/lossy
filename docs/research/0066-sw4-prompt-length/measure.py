@@ -8,12 +8,15 @@ tokenizes them with the tokenizer each model loads on the pod:
     uv run python docs/research/0066-sw4-prompt-length/measure.py manifest RUN_DIR ab_manifest.json
     uv run python docs/research/0066-sw4-prompt-length/measure.py left-out RUN_DIR left_out_manifest.json \
         --reuse ~/lossy-test/0066
+    uv run python docs/research/0066-sw4-prompt-length/measure.py left-out-rerun RUN_DIR left_out_face_manifest.json \
+        --previous left_out_manifest.json --first ~/lossy-test/0066 --second ~/lossy-test/0066-left-out
 
 `--gemma` is the `tokenizer_json` tensor of the pinned LTX-2.5 text encoder file, `--qwen` is
 ComfyUI's `comfy/text_encoders/qwen25_tokenizer` folder (README, "Sources"); without `--qwen`
 the editor prompts are not counted.
 
-`manifest` and `left-out` write the two paid A/B tests (README): no model call, nothing rendered.
+`manifest`, `left-out` and `left-out-rerun` write the paid A/B tests (README): no model call,
+nothing rendered.
 """
 import argparse
 import json
@@ -190,6 +193,41 @@ def write_left_out_manifest(args) -> None:
     print(f"{len(jobs)} clips to render, {sum(j['frames'] for j in jobs) / probe.FPS:.1f} s of video")
 
 
+def write_face_manifest(args) -> None:
+    """The rerun of the left-out test: same shots and seeds, only the `new` arm to render.
+
+    A shot's `current` clip is the first test's `full` one or the left-out test's `current` one.
+    It is reused only if it is on disk and was made from today's prompt, seed and frame count."""
+    probe, shots, _ = build(args.run_dir)
+    new_probe = build(args.run_dir, describe_left_out=True)[0]
+    by_shot = {e["index"]: e for e in shots}
+
+    rendered = {}   # shot -> (its `current` job, the clip)
+    for test, path, arm in ((args.first, os.path.join(args.first, "ab_manifest.json"), "full"),
+                            (args.second, args.previous, "current")):
+        clips = manifest.ab_clips_dir(os.path.expanduser(test), "runpod-ltx25", arm)
+        with open(os.path.expanduser(path)) as f:
+            for j in json.load(f)["jobs"]:
+                if j["arm"] == arm:
+                    rendered[j["shot"]] = (j, os.path.join(clips, manifest.clip_filename(j["shot"], None, ".mp4")))
+
+    with open(args.previous) as f:
+        previous = sorted((j for j in json.load(f)["jobs"] if j["arm"] == "new"), key=lambda j: j["shot"])
+    jobs = []
+    for before in previous:
+        i = before["shot"]
+        current, clip = rendered[i]
+        if (current["prompt"], current["frames"]) != clip_prompts(probe, by_shot[i])[0] \
+                or current["seed"] != before["seed"] or not os.path.exists(clip):
+            sys.exit(f"shot {i}: {clip} is missing or was not made from today's prompt, seed and frames")
+        prompt, frames = clip_prompts(new_probe, by_shot[i])[0]
+        jobs.append({"shot": i, "arm": "new", "seed": before["seed"], "frames": frames, "prompt": prompt})
+        print(f"shot {i}: {frames} frames, prompt {'as' if prompt == before['prompt'] else 'changed from'} "
+              f"the last test's, current clip {clip}")
+    write_jobs(args.out, jobs)
+    print(f"{len(jobs)} clips to render, {sum(j['frames'] for j in jobs) / probe.FPS:.1f} s of video")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -208,6 +246,13 @@ def main() -> None:
     left.add_argument("out")
     left.add_argument("--reuse", required=True, help="the first test's dir, for its `full` clips")
     left.set_defaults(fn=write_left_out_manifest)
+    face = sub.add_parser("left-out-rerun")
+    face.add_argument("run_dir")
+    face.add_argument("out")
+    face.add_argument("--previous", required=True, help="the left-out test's manifest")
+    face.add_argument("--first", required=True, help="the first test's dir, for its `full` clips")
+    face.add_argument("--second", required=True, help="the left-out test's dir, for its `current` clips")
+    face.set_defaults(fn=write_face_manifest)
     args = ap.parse_args()
     args.run_dir = os.path.abspath(os.path.expanduser(args.run_dir))
     args.fn(args)

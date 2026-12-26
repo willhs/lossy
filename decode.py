@@ -970,7 +970,8 @@ def main():
     parser.add_argument("--describe-left-out", action="store_true",
                         help="LTX strategies: a shot gives full identity blocks to at most two characters; "
                              "with this, each design character (creature, robot, masked) left out also gets "
-                             "the first sentence of its description, in video and keyframe prompts. Off "
+                             "the first sentence of its description and the one about its face or head, "
+                             "in video and keyframe prompts. Off "
                              "by default, as no render has proven it; use a separate output dir, as "
                              "finished clips are not redrawn (research 0066).")
     parser.add_argument("--ab-manifest", default=None, metavar="JSON",
@@ -1342,7 +1343,7 @@ def _create_ltx2_strategy(args, strategy_cls=RunPodLtx2Strategy, **extra):
     )
     if getattr(args, "describe_left_out", False) is True:
         strategy.describe_left_out = True
-        print("Design characters left out by the two-block cap get one sentence each")
+        print("Design characters left out by the two-block cap get up to two sentences each")
     if getattr(args, "ltx_one_stage", False) is True:
         if not issubclass(strategy_cls, RunPodLtx25Strategy):
             sys.exit("--ltx-one-stage needs an LTX-2.5 strategy (runpod-ltx25*).")

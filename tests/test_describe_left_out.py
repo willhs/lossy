@@ -1,4 +1,4 @@
-"""--describe-left-out (research 0066): a creature or robot the two-block cap drops gets one sentence."""
+"""--describe-left-out (research 0066): a creature or robot the two-block cap drops is described briefly."""
 
 import argparse
 import json
@@ -45,8 +45,25 @@ def test_off_by_default_the_prompt_carries_the_two_blocks_only():
     assert s.format_prompt(ENTRY) == f"{PEOPLE} They wait."
 
 
-def test_each_left_out_design_character_gets_its_first_sentence_and_a_left_out_person_nothing():
+def test_each_left_out_design_character_is_described_and_a_left_out_person_is_not():
     assert _strategy(True).format_prompt(ENTRY) == f"{PEOPLE} {LEFT_OUT} They wait."
+
+
+@pytest.mark.parametrize("description, expected", [
+    # The sentence naming the most face words follows the first, not merely the first to name one.
+    ("A furred creature. Long hair on its head. A short muzzle, small eyes and sharp fangs. Long arms.",
+     "A furred creature. A short muzzle, small eyes and sharp fangs."),
+    ("A figure in black. A sculpted face mask with dark lenses! It wears a cape.",
+     "A figure in black. A sculpted face mask with dark lenses!"),
+    # A first sentence that already says it best, or ties, stands alone.
+    ("A robot with a domed silver head. Blue panels ring the dome.", "A robot with a domed silver head."),
+    ("A walking crate. It has four legs.", "A walking crate."),
+])
+def test_a_left_out_design_character_gets_its_first_sentence_and_the_one_about_its_face(description, expected):
+    s = _strategy(True)
+    s._characters_by_name["grak"] = dict(s._characters_by_name["grak"], description=description)
+    assert s.format_prompt(ENTRY) == (
+        f"{PEOPLE} Grak: {expected} Unit Four: A squat robot with a domed head. They wait.")
 
 
 def test_a_design_character_the_cap_keeps_is_not_described_twice():

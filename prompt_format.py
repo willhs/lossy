@@ -405,9 +405,31 @@ def ordinary_words(texts) -> set[str]:
     return {w for text in texts for w in re.findall(r"\b[a-z]+\b", text)}
 
 
+def _sentences(text: str) -> list[str]:
+    """Split at full stops, question and exclamation marks ([""] for no text)."""
+    return re.split(r"(?<=[.!?])\s+", text.strip())
+
+
 def first_sentence(text: str) -> str:
     """The text up to its first full stop, question or exclamation mark ("" for none)."""
-    return re.split(r"(?<=[.!?])\s+", text.strip())[0]
+    return _sentences(text)[0]
+
+
+# Parts of a face or head, and what covers one. General words only: nothing about any one film.
+_FACE_WORD = re.compile(r"\b(face|face-?plate|mask|helmet|visor|hood|head|dome|muzzle|snout|beak|mouth"
+                        r"|nose|eye|lens|brow|cheek|chin|jaw|lip|tooth|teeth|fang|ear)(?:s|es|d|ed)?\b",
+                        re.IGNORECASE)
+
+
+def identity_and_face(description: str) -> str:
+    """A description's first sentence, then the sentence that says what the face or head is.
+
+    That is the sentence naming the most different face words, the earliest on a tie. So a first
+    sentence that ties for the most stands alone, as does one in a description with no face words.
+    """
+    parts = _sentences(description)
+    face = max(parts, key=lambda s: len({word.lower() for word in _FACE_WORD.findall(s)}))
+    return parts[0] if face == parts[0] else f"{parts[0]} {face}"
 
 
 # Words that name the picture's shape or frame format. A video model draws the words it reads, and

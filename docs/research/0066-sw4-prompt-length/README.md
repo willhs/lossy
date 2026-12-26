@@ -1,7 +1,7 @@
 ---
 id: 0066-sw4-prompt-length
 type: research
-purpose: "How much prompt text the SW4 video model and keyframe editor read, from their own code and docs, whether sw4_v11's prompts are cut off (they are not), the paid test of the long-prompt risk and its result, and the off-by-default fix for creatures and robots the prompts name but never describe, with its test ready to run."
+purpose: "How much prompt text the SW4 video model and keyframe editor read, from their own code and docs, whether sw4_v11's prompts are cut off (they are not), the paid test of the long-prompt risk and its result, and the off-by-default fix for creatures and robots the prompts name but never describe: its failed first test and the rerun with a face sentence, ready to run."
 scope: ["research", "decode", "prompts", "star-wars"]
 tags: ["research", "prompts", "ltx-2.5", "flux-klein", "star-wars", "cost"]
 related:
@@ -156,34 +156,59 @@ becomes a person.
 [`count_undescribed.py`](count_undescribed.py) on v11: 276 of 2,070 shots have three or more of the cast, and
 **202 leave out a creature, robot or masked character** (Chewbacca 92 of his 216 shots, R2-D2 77 of 305,
 stormtroopers 44 of 199). Fix to try before the full run: one short sentence for each one left out. Whether
-that brings blending back needs a render of these shots: [the test](#the-left-out-creatures-test-ready-not-run).
+that brings blending back needs a render of these shots: [the test](#the-left-out-creatures-test-ran-sentence-1-only).
 
-## The fix: one sentence each, off by default
+## The fix: two sentences each, off by default
 
-`decode.py --describe-left-out` (26 Dec, task `c687f67c`, $0). Each design character
-(`manifest.is_design`) the two-block cap drops gets the **first sentence of its own description**, with
-its label, after the two full blocks and their costume lines. No film-specific words and no hand edits
-(ADR 0011). People left out still get nothing. Without the flag every prompt is as before: all 4,377
-video and editor prompts of v11 match `main`'s, byte for byte.
+`decode.py --describe-left-out` (26 Dec, $0). Each design character (`manifest.is_design`) the
+two-block cap drops gets, with its label, after the two full blocks and their costume lines:
 
-| v11, video prompts | off | on |
-|---|---|---|
-| Shots that leave a creature, robot or masked character undescribed | 202 | **0** |
-| Prompts that change (of 2,687) | 0 | 368 |
-| Tokens (Gemma 4), median / p99 / max, all prompts | 414 / 600 / 672 | 414 / 641 / **737** |
-| Tokens, median / max, the 368 changed prompts | 527 / 672 | 574 / 737 |
-| Over the 1,024 limit | 0 | 0 |
+1. the **first sentence of its own description**, and
+2. the **sentence that names the most face or head words** (muzzle, mask, helmet, dome, eye, nose and
+   so on; `prompt_format.identity_and_face`). The earliest wins a tie, so a first sentence that already
+   ties for the most stands alone.
 
-A changed prompt gains 16 to 105 tokens (median 45). Keyframe editor prompts do not change on the launch
-flags, since these shots render from text there. With `--keyframe-mixed-shots` (not in the launch) 188
-would.
+No film-specific words and no hand edits (ADR 0011). People left out still get nothing. Without the flag
+every prompt is as before: all 4,377 video and editor prompts of v11 match `main`'s, byte for byte.
+
+The first version (task `c687f67c`) sent sentence 1 only. Its test failed on faces
+([result](#the-left-out-creatures-test-result-26-dec)), so sentence 2 was added (task `0e587c76`).
+
+| v11, video prompts | off | sentence 1 only | on (both) |
+|---|---|---|---|
+| Shots that leave a creature, robot or masked character undescribed | 202 | 0 | **0** |
+| Prompts that change (of 2,687) | 0 | 368 | 368 |
+| Tokens (Gemma 4), median / p99 / max, all prompts | 414 / 600 / 672 | 414 / 641 / 737 | 414 / 707 / **827** |
+| Tokens, median / max, the 368 changed prompts | 527 / 672 | 574 / 737 | 614 / 827 |
+| Over the 1,024 limit | 0 | 0 | 0 |
+
+A changed prompt gains 27 to 213 tokens over off (median 92). Keyframe editor prompts do not change on
+the launch flags, since these shots render from text there. With `--keyframe-mixed-shots` (not in the
+launch) 188 would.
+
+### The sentences for each creature and robot (v11)
+
+| Character | Sentence 2, new (sentence 1 is as before) |
+|---|---|
+| Chewbacca | "Short projecting muzzle, small glossy black dog-like nose, greyish fur on the upper lip, thin pink-brown lips, ivory lower fangs and pointed canines, small deep-set eyes under a heavy furred brow." |
+| C-3PO | "Smooth domed oval head with a raised seam ridge over the crown, round disc-shaped ear housings, two large circular recessed eye lenses glowing pale amber, a small flat nose plate and a narrow rectangular mouth slot." |
+| R2-D2 | none: sentence 1 already names its dome, and no sentence names more |
+| Darth Vader | "Black sculpted face mask with large rounded dark lenses, heavy angled brow ridges, faceted cheek planes and a triangular grilled respirator with a small silver-tipped chin." |
+| Stormtrooper | "Domed white full-face helmet with a black band across the brow, dark angular eye lenses, grey trapezoid panels at the temples and below the eyes, a downturned grey-black slotted mouth grille, ribbed tube-like cheek flares, and two round black filter tips flanking a black chin vent." |
+| Chief Jawa | "The oversized hood rises to a soft peak and frames a deep oval opening filled with pure black shadow, no face visible, only two small glowing orange eyes." |
+
+**No wording that says the creature is separate from the people.** In 1141 the man was kept beside
+Chewbacca's full description and only the trooper's sentence was added, so it is not clear such words
+would touch that mix. It would also be a second untested change in the same eight shots.
 
 **The ranking is left as it is.** The cap still keeps the two with the most shots in the film, even when
 the action names someone else. Of the 276 shots, the action names a dropped creature or robot in 22: those
 now get a sentence. It names a dropped person in 15, and in 13 of them it names a kept character too. Two
 clear cases do not justify changing who gets the full blocks, costume lines and keyframe sheets.
 
-## The left-out creatures test (ready, not run)
+## The left-out creatures test (ran, sentence 1 only)
+
+As written before it ran; the [result](#the-left-out-creatures-test-result-26-dec) is below.
 
 **Question:** does the extra sentence get the creature or robot drawn, without blending it into the people?
 
@@ -243,9 +268,8 @@ Pass: add `--describe-left-out` to the `decode.py` line in part A of the
 [launch page](../0048-sw4-dress-rehearsal/README.md#the-run-as-it-will-be-launched). Fail any one: leave
 it off and launch v11 as it is. One seed and eight shots catch a large effect only.
 
-`measure.py left-out ~/lossy-encode/sw4_v11 <out> --reuse ~/lossy-test/0066` made the manifest;
-`measure.py count ... --describe-left-out` and `count_undescribed.py --describe-left-out` give the table's
-"on" column.
+`measure.py left-out ~/lossy-encode/sw4_v11 <out> --reuse ~/lossy-test/0066` made the manifest, at
+commit `3626606`.
 
 ## The left-out creatures test: result (26 Dec)
 
@@ -271,6 +295,51 @@ it off and launch v11 as it is. One seed and eight shots catch a large effect on
 face, so the model supplies a man's. In 1141 his full description gives him a muzzle. C-3PO's sentence
 says "mechanical robot" and nothing about a mask-like face. Next: a sentence that also says what the
 face is, chosen by a rule from the design's own description, then the same shots again.
+
+## The rerun with the face sentence (ready, not run)
+
+**Needs Will's yes: it spends money.** Same eight shots, seeds and frame counts. Only `new` is rendered:
+**8 clips, 24.6 s of video**. [`left_out_face_manifest.json`](left_out_face_manifest.json) holds the
+exact prompts; all eight differ from the last test's. The `current` clips are reused: 906 and 1446 from
+`~/lossy-test/0066-left-out/clips/runpod-ltx25-ab/current/`, the other six from
+`~/lossy-test/0066/clips/runpod-ltx25-ab/full/`.
+
+**Cost: about $0.20** [Inferred from the last test: 10 clips, 31.4 s, $0.25]. **Hard cap $1.00.**
+`capped_run` holds $0.50 of the cap in reserve, so it stops at $0.50 spent; if it stops there, ask
+before raising it. Run no other paid RunPod job at the same time.
+
+From a checkout of `main`, on the Mac:
+
+```bash
+T=$HOME/lossy-test/0066-left-out-face; mkdir -p $T
+M=docs/research/0066-sw4-prompt-length/left_out_face_manifest.json
+uv run python decode.py $T --strategy runpod-ltx25 --ab-manifest $M --dry-run
+# paid from here
+uv run python tools/with_keys.py uv run python tools/capped_run.py --cap 1.0 --no-project \
+  --output-dir $T --progress $T/ab_progress_runpod-ltx25.json \
+  -- uv run python decode.py $T --strategy runpod-ltx25 --ab-manifest $M
+```
+
+New clips land in `$T/clips/runpod-ltx25-ab/new/`.
+
+**Judge it** as before: the [same three pass rules](#the-left-out-creatures-test-ran-sentence-1-only),
+each new clip against its `current`. Watch 1141 for a helmet on the man: the trooper's sentence is now
+about one, and the man there already wears the armour.
+
+Pass: add `--describe-left-out` to the `decode.py` line in part A of the
+[launch page](../0048-sw4-dress-rehearsal/README.md#the-run-as-it-will-be-launched). Fail any one: leave
+it off and launch v11 as it is.
+
+To remake the manifest (it checks that each reused clip was made from today's prompt):
+
+```bash
+D=docs/research/0066-sw4-prompt-length
+uv run python $D/measure.py left-out-rerun ~/lossy-encode/sw4_v11 $D/left_out_face_manifest.json \
+  --previous $D/left_out_manifest.json --first ~/lossy-test/0066 --second ~/lossy-test/0066-left-out
+```
+
+`measure.py count ... --describe-left-out` and `count_undescribed.py --describe-left-out` give the "on"
+column of [the fix's table](#the-fix-two-sentences-each-off-by-default).
 
 ## Frame-shape words
 

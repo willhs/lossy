@@ -27,10 +27,11 @@ needs Will's yes or money, in this order:
 2. **A 1Password token for lossy on budgie.** Job `08db840b` shows it as the reason it is queued.
    Steps: the [vault, items, service account and broker line](#checklist-for-will-before-the-morning-of-12-dec)
    (ignore that list's date, sums and job number).
-3. **Yes or no to the left-out creatures test**, about **$0.25**, cap $1.00
-   ([0066](../0066-sw4-prompt-length/README.md#the-left-out-creatures-test-ready-not-run)). 202 shots
+3. **Yes or no to the left-out creatures rerun**, about **$0.20**, cap $1.00
+   ([0066](../0066-sw4-prompt-length/README.md#the-rerun-with-the-face-sentence-ready-not-run)). 202 shots
    name a creature or robot and never describe it, so it is often drawn as a man or not at all. The
-   fix is built and off. Recommended: yes, ahead of a ~$45 render. (The long-prompt test
+   first test drew them, some with human faces; the fix now also says what the face is, and is off.
+   Recommended: yes, ahead of a ~$45 render. (The long-prompt test
    [ran](../0066-sw4-prompt-length/README.md#result-26-dec-2026-run-after-this-note-keep-the-long-texts):
    keep the long texts.)
 4. **A render budget:** a **$50 RunPod cap**. The [money sheet](../0054-sw4-money-sheet/research.md#recommendations)

@@ -20,7 +20,7 @@ from keyframes import (KLEIN_TEXT_ENCODER, KLEIN_UNET, KLEIN_VAE, SHEET_ATTEMPTS
                        KeyframeSetupError, PodKleinGenerator, ShotRoute, end_keyframe_prompt, keyframe_prompt,
                        make_keyframes, make_sheets, plan_route)
 from runpod_pod import PinnedModel, check_gated_access
-from prompt_format import (_format_prompt_wan, _format_prompt_seedance, first_sentence, format_prompt,
+from prompt_format import (_format_prompt_wan, _format_prompt_seedance, format_prompt, identity_and_face,
                            ordinary_words, strip_character_names, strip_frame_shape,
                            vary_prompt_for_part)
 
@@ -98,7 +98,8 @@ class CharacterIdentityMixin(GenerationStrategy):
 
     _costumes: Costumes | None = None
     # --describe-left-out: a design character the two-block cap drops still gets the
-    # first sentence of its description (research 0066). Off until a render proves it.
+    # first sentence of its description and the one about its face (research 0066).
+    # Off until a render proves it.
     describe_left_out = False
 
     def _init_character_identity(
@@ -145,14 +146,15 @@ class CharacterIdentityMixin(GenerationStrategy):
                     if costume:
                         identity_parts.append(costume)
             if self.describe_left_out:
-                # A creature or robot that is only named gets drawn as a man. One
-                # sentence each, not the block: three blocks blend (research 0023).
+                # A creature or robot that is only named gets drawn as a man, and so
+                # does its face if only its body is described. Two sentences each at
+                # most, not the block: three blocks blend (research 0023).
                 for name in cast:
                     char = self._characters_by_name.get(name)
                     if name in names or not char or not manifest.is_design(char):
                         continue
-                    if sentence := first_sentence(char.get("description") or ""):
-                        identity_parts.append(self._identity_block(char, sentence))
+                    if short := identity_and_face(char.get("description") or ""):
+                        identity_parts.append(self._identity_block(char, short))
 
         # The film's style anchor goes first, ahead of the identity blocks: a
         # block full of caricature cues ("very thin, angular, mop of hair")
