@@ -1,0 +1,11 @@
+ts	phase	decision	why	evidence	result
+2026-12-26T00:46:00Z	rules	committed the rules, bars and look-at lists before any v11 answer	so the result could not shape the test	commit 38f52b2	done
+2026-12-26T00:46:00Z	runner	saved each reply by a hash of its request, on top of the step's own batch log	the step logs in film order, so a kill can lose finished batches	tools/claude_encode.py; tests/test_claude_encode.py	tests green
+2026-12-26T00:46:00Z	runner	made call_claude stop on an API key or paid overage	the task says nothing may be billed, so check each call, not just the login	tools/cast_check.py refuse_paid	tests green
+2026-12-26T00:46:40Z	copy	removed v10's pass logs, costumes, speakers and voice map from the v11 copy	unkeyed v10 answers would have been reused as v11's	README Re-run	v10 sha256 unchanged
+2026-12-26T00:47:00Z	cast	killed the run after 60 s on purpose, then resumed	prove a restart repeats nothing	README 'A restart repeats nothing'	104 calls for 104 batches
+2026-12-26T00:50:30Z	later steps	ran identity, costumes, stage 4, style and voice casting on Claude too, not only the cast	the task allows them where they are free; none sends audio	usage.json	v11 complete, $0
+2026-12-26T00:50:50Z	voices	kept v10's saved voice reads (--no-ask)	new reads need audio, which Claude cannot take	speakers_text.json in v11	no call
+2026-12-26T01:00:00Z	check	brightened 16 shots before judging them	the thumbnails were too dark to call	verdicts.json	10 real, 3 false, 6 unclear
+2026-12-26T01:10:00Z	check	added 0059's speaker score, which the rules did not list	its labels come from transcripts, so it is a check no Claude made	speaker_scores.json	62.7% to 79.1%
+2026-12-26T01:15:00Z	report	left the long prompts, the style line and the six empty entries as they are	ADR 0011: fix the step, not the output; none is a cast fault	README 'The later steps'	listed on the launch page

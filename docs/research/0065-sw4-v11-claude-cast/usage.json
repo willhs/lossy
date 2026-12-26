@@ -1,0 +1,104 @@
+{
+ "encode.py cast": {
+  "calls": 104,
+  "images": 7892,
+  "no_json": 0,
+  "output_tokens": 148035,
+  "list_price_usd_not_paid": 15.09,
+  "first_call": {
+   "at": "2026-12-26T00:46:44+00:00",
+   "five_hour": 0.03,
+   "seven_day": 0.42
+  },
+  "last_call": {
+   "at": "2026-12-26T00:50:16+00:00",
+   "five_hour": 0.11,
+   "seven_day": 0.43
+  }
+ },
+ "encode.py identity": {
+  "calls": 30,
+  "images": 448,
+  "no_json": 0,
+  "output_tokens": 6578,
+  "list_price_usd_not_paid": 1.16,
+  "first_call": {
+   "at": "2026-12-26T00:50:35+00:00",
+   "five_hour": 0.11,
+   "seven_day": 0.43
+  },
+  "last_call": {
+   "at": "2026-12-26T00:50:48+00:00",
+   "five_hour": 0.12,
+   "seven_day": 0.43
+  }
+ },
+ "encode.py costumes": {
+  "calls": 107,
+  "images": 915,
+  "no_json": 0,
+  "output_tokens": 30775,
+  "list_price_usd_not_paid": 3.62,
+  "first_call": {
+   "at": "2026-12-26T00:50:57+00:00",
+   "five_hour": 0.12,
+   "seven_day": 0.43
+  },
+  "last_call": {
+   "at": "2026-12-26T00:52:22+00:00",
+   "five_hour": 0.18,
+   "seven_day": 0.44
+  }
+ },
+ "encode.py stage4": {
+  "calls": 29,
+  "images": 0,
+  "no_json": 0,
+  "output_tokens": 44443,
+  "list_price_usd_not_paid": 3.67,
+  "first_call": {
+   "at": "2026-12-26T00:52:33+00:00",
+   "five_hour": 0.18,
+   "seven_day": 0.44
+  },
+  "last_call": {
+   "at": "2026-12-26T00:57:50+00:00",
+   "five_hour": 0.3,
+   "seven_day": 0.45
+  }
+ },
+ "voice_casting.py": {
+  "calls": 2,
+  "images": 0,
+  "no_json": 0,
+  "output_tokens": 2094,
+  "list_price_usd_not_paid": 0.08,
+  "first_call": {
+   "at": "2026-12-26T00:58:07+00:00",
+   "five_hour": 0.3,
+   "seven_day": 0.45
+  },
+  "last_call": {
+   "at": "2026-12-26T00:58:11+00:00",
+   "five_hour": 0.3,
+   "seven_day": 0.45
+  }
+ },
+ "encode.py style": {
+  "calls": 1,
+  "images": 16,
+  "no_json": 0,
+  "output_tokens": 222,
+  "list_price_usd_not_paid": 0.03,
+  "first_call": {
+   "at": "2026-12-26T00:58:49+00:00",
+   "five_hour": 0.3,
+   "seven_day": 0.45
+  },
+  "last_call": {
+   "at": "2026-12-26T00:58:49+00:00",
+   "five_hour": 0.3,
+   "seven_day": 0.45
+  }
+ }
+}

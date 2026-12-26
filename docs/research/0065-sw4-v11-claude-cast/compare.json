@@ -1,0 +1,1029 @@
+{
+ "bars": {
+  "v11, fresh check": {
+   "flags": {
+    "shots_with_a_main_error": [
+     19,
+     2070,
+     0.0092
+    ],
+    "wilson_95": [
+     0.006,
+     0.014
+    ],
+    "wrong_of_cast": {
+     "c_3po": [
+      0,
+      305,
+      0.0
+     ],
+     "chewbacca": [
+      4,
+      216,
+      0.019
+     ],
+     "darth_vader": [
+      3,
+      158,
+      0.019
+     ],
+     "han_solo": [
+      2,
+      306,
+      0.007
+     ],
+     "luke_skywalker": [
+      1,
+      568,
+      0.002
+     ],
+     "obi_wan_ben_kenobi": [
+      4,
+      242,
+      0.017
+     ],
+     "princess_leia_organa": [
+      0,
+      271,
+      0.0
+     ],
+     "r2_d2": [
+      1,
+      305,
+      0.003
+     ]
+    },
+    "missing_of_seen": {
+     "c_3po": [
+      0,
+      305,
+      0.0
+     ],
+     "chewbacca": [
+      0,
+      202,
+      0.0
+     ],
+     "darth_vader": [
+      0,
+      150,
+      0.0
+     ],
+     "han_solo": [
+      3,
+      280,
+      0.011
+     ],
+     "luke_skywalker": [
+      4,
+      548,
+      0.007
+     ],
+     "obi_wan_ben_kenobi": [
+      0,
+      226,
+      0.0
+     ],
+     "princess_leia_organa": [
+      0,
+      255,
+      0.0
+     ],
+     "r2_d2": [
+      0,
+      294,
+      0.0
+     ]
+    },
+    "clears": {
+     "a_under_5pct_of_shots": true,
+     "b_han_missing_under_10pct": true,
+     "c_no_main_name_over_10pct_wrong": true
+    }
+   },
+   "confirmed": {
+    "shots_with_a_main_error": [
+     10,
+     2070,
+     0.0048
+    ],
+    "wilson_95": [
+     0.003,
+     0.009
+    ],
+    "wrong_of_cast": {
+     "c_3po": [
+      0,
+      305,
+      0.0
+     ],
+     "chewbacca": [
+      3,
+      216,
+      0.014
+     ],
+     "darth_vader": [
+      0,
+      158,
+      0.0
+     ],
+     "han_solo": [
+      2,
+      306,
+      0.007
+     ],
+     "luke_skywalker": [
+      0,
+      568,
+      0.0
+     ],
+     "obi_wan_ben_kenobi": [
+      3,
+      242,
+      0.012
+     ],
+     "princess_leia_organa": [
+      0,
+      271,
+      0.0
+     ],
+     "r2_d2": [
+      0,
+      305,
+      0.0
+     ]
+    },
+    "missing_of_seen": {
+     "c_3po": [
+      0,
+      305,
+      0.0
+     ],
+     "chewbacca": [
+      0,
+      202,
+      0.0
+     ],
+     "darth_vader": [
+      0,
+      150,
+      0.0
+     ],
+     "han_solo": [
+      1,
+      280,
+      0.004
+     ],
+     "luke_skywalker": [
+      3,
+      548,
+      0.005
+     ],
+     "obi_wan_ben_kenobi": [
+      0,
+      226,
+      0.0
+     ],
+     "princess_leia_organa": [
+      0,
+      255,
+      0.0
+     ],
+     "r2_d2": [
+      0,
+      294,
+      0.0
+     ]
+    },
+    "clears": {
+     "a_under_5pct_of_shots": true,
+     "b_han_missing_under_10pct": true,
+     "c_no_main_name_over_10pct_wrong": true
+    }
+   }
+  },
+  "v10, fresh check": {
+   "flags": {
+    "shots_with_a_main_error": [
+     386,
+     2070,
+     0.1865
+    ],
+    "wilson_95": [
+     0.17,
+     0.204
+    ],
+    "wrong_of_cast": {
+     "c_3po": [
+      7,
+      296,
+      0.024
+     ],
+     "chewbacca": [
+      5,
+      205,
+      0.024
+     ],
+     "darth_vader": [
+      20,
+      171,
+      0.117
+     ],
+     "han_solo": [
+      4,
+      140,
+      0.029
+     ],
+     "luke_skywalker": [
+      55,
+      565,
+      0.097
+     ],
+     "obi_wan_ben_kenobi": [
+      51,
+      266,
+      0.192
+     ],
+     "princess_leia_organa": [
+      4,
+      258,
+      0.016
+     ],
+     "r2_d2": [
+      8,
+      274,
+      0.029
+     ]
+    },
+    "missing_of_seen": {
+     "c_3po": [
+      20,
+      305,
+      0.066
+     ],
+     "chewbacca": [
+      11,
+      202,
+      0.054
+     ],
+     "darth_vader": [
+      5,
+      150,
+      0.033
+     ],
+     "han_solo": [
+      148,
+      280,
+      0.529
+     ],
+     "luke_skywalker": [
+      54,
+      548,
+      0.099
+     ],
+     "obi_wan_ben_kenobi": [
+      17,
+      226,
+      0.075
+     ],
+     "princess_leia_organa": [
+      13,
+      255,
+      0.051
+     ],
+     "r2_d2": [
+      37,
+      294,
+      0.126
+     ]
+    },
+    "clears": {
+     "a_under_5pct_of_shots": false,
+     "b_han_missing_under_10pct": false,
+     "c_no_main_name_over_10pct_wrong": false
+    }
+   }
+  },
+  "v11, 0061's answers": {
+   "flags": {
+    "shots_with_a_main_error": [
+     20,
+     2070,
+     0.0097
+    ],
+    "wilson_95": [
+     0.006,
+     0.015
+    ],
+    "wrong_of_cast": {
+     "c_3po": [
+      0,
+      305,
+      0.0
+     ],
+     "chewbacca": [
+      2,
+      216,
+      0.009
+     ],
+     "darth_vader": [
+      3,
+      158,
+      0.019
+     ],
+     "han_solo": [
+      3,
+      306,
+      0.01
+     ],
+     "luke_skywalker": [
+      2,
+      568,
+      0.004
+     ],
+     "obi_wan_ben_kenobi": [
+      4,
+      242,
+      0.017
+     ],
+     "princess_leia_organa": [
+      0,
+      271,
+      0.0
+     ],
+     "r2_d2": [
+      0,
+      305,
+      0.0
+     ]
+    },
+    "missing_of_seen": {
+     "c_3po": [
+      1,
+      305,
+      0.003
+     ],
+     "chewbacca": [
+      0,
+      199,
+      0.0
+     ],
+     "darth_vader": [
+      0,
+      149,
+      0.0
+     ],
+     "han_solo": [
+      5,
+      285,
+      0.018
+     ],
+     "luke_skywalker": [
+      5,
+      553,
+      0.009
+     ],
+     "obi_wan_ben_kenobi": [
+      0,
+      226,
+      0.0
+     ],
+     "princess_leia_organa": [
+      0,
+      257,
+      0.0
+     ],
+     "r2_d2": [
+      1,
+      299,
+      0.003
+     ]
+    },
+    "clears": {
+     "a_under_5pct_of_shots": true,
+     "b_han_missing_under_10pct": true,
+     "c_no_main_name_over_10pct_wrong": true
+    }
+   }
+  },
+  "v10, 0061's answers": {
+   "flags": {
+    "shots_with_a_main_error": [
+     396,
+     2070,
+     0.1913
+    ],
+    "wilson_95": [
+     0.175,
+     0.209
+    ],
+    "wrong_of_cast": {
+     "c_3po": [
+      8,
+      296,
+      0.027
+     ],
+     "chewbacca": [
+      5,
+      205,
+      0.024
+     ],
+     "darth_vader": [
+      19,
+      171,
+      0.111
+     ],
+     "han_solo": [
+      5,
+      140,
+      0.036
+     ],
+     "luke_skywalker": [
+      56,
+      565,
+      0.099
+     ],
+     "obi_wan_ben_kenobi": [
+      51,
+      266,
+      0.192
+     ],
+     "princess_leia_organa": [
+      3,
+      258,
+      0.012
+     ],
+     "r2_d2": [
+      8,
+      274,
+      0.029
+     ]
+    },
+    "missing_of_seen": {
+     "c_3po": [
+      21,
+      305,
+      0.069
+     ],
+     "chewbacca": [
+      10,
+      199,
+      0.05
+     ],
+     "darth_vader": [
+      5,
+      149,
+      0.034
+     ],
+     "han_solo": [
+      153,
+      285,
+      0.537
+     ],
+     "luke_skywalker": [
+      59,
+      553,
+      0.107
+     ],
+     "obi_wan_ben_kenobi": [
+      17,
+      226,
+      0.075
+     ],
+     "princess_leia_organa": [
+      14,
+      257,
+      0.054
+     ],
+     "r2_d2": [
+      40,
+      299,
+      0.134
+     ]
+    },
+    "clears": {
+     "a_under_5pct_of_shots": false,
+     "b_han_missing_under_10pct": false,
+     "c_no_main_name_over_10pct_wrong": false
+    }
+   }
+  }
+ },
+ "against_gemini_on_260": {
+  "shots": 260,
+  "v11_same_main_names": 253,
+  "v10_same_main_names": 148,
+  "v11_adds": {
+   "obi_wan_ben_kenobi": 1
+  },
+  "gemini_adds": {
+   "r2_d2": 2,
+   "c_3po": 2,
+   "princess_leia_organa": 1,
+   "chewbacca": 2
+  },
+  "differing_shots": [
+   216,
+   236,
+   831,
+   1128,
+   1234,
+   1238,
+   1583
+  ]
+ },
+ "shots_v10_had_right": {
+  "shots": 1674,
+  "main_names_changed": 63,
+  "changed_with_a_v11_flag_in_the_fresh_check": [
+   582,
+   584,
+   586,
+   705,
+   721,
+   723,
+   1200,
+   1493,
+   1769,
+   1905
+  ],
+  "now_flagged_by_0061s_answers": [
+   582,
+   584,
+   586,
+   705,
+   1001,
+   1200,
+   1493,
+   1769
+  ]
+ },
+ "v10_flagged_shots": {
+  "shots": 396,
+  "still_flagged_by_0061s_answers": 12,
+  "flagged_in_the_fresh_check": 9
+ },
+ "the_two_checks_agree_on_main_names": [
+  2042,
+  2070
+ ],
+ "rates_fresh_check": {
+  "v11": {
+   "all_but_pilots": {
+    "wrong_entries": {
+     "k": 15,
+     "n": 2749,
+     "share": 0.005,
+     "spread_95": [
+      0.001,
+      0.011
+     ]
+    },
+    "missing_names": {
+     "k": 21,
+     "n": 2574,
+     "share": 0.008,
+     "spread_95": [
+      0.002,
+      0.017
+     ]
+    },
+    "shots_with_a_flag": {
+     "k": 33,
+     "n": 2070,
+     "share": 0.016,
+     "spread_95": [
+      0.006,
+      0.031
+     ]
+    }
+   },
+   "main": {
+    "wrong_entries": {
+     "k": 15,
+     "n": 2371,
+     "share": 0.006,
+     "spread_95": [
+      0.002,
+      0.012
+     ]
+    },
+    "missing_names": {
+     "k": 7,
+     "n": 2260,
+     "share": 0.003,
+     "spread_95": [
+      0.001,
+      0.006
+     ]
+    },
+    "shots_with_a_flag": {
+     "k": 19,
+     "n": 2070,
+     "share": 0.009,
+     "spread_95": [
+      0.004,
+      0.016
+     ]
+    }
+   },
+   "others": {
+    "wrong_entries": {
+     "k": 0,
+     "n": 378,
+     "share": 0.0,
+     "spread_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "missing_names": {
+     "k": 14,
+     "n": 314,
+     "share": 0.045,
+     "spread_95": [
+      0.0,
+      0.117
+     ]
+    },
+    "shots_with_a_flag": {
+     "k": 14,
+     "n": 2070,
+     "share": 0.007,
+     "spread_95": [
+      0.0,
+      0.018
+     ]
+    }
+   },
+   "pilots": {
+    "wrong_entries": {
+     "k": 1,
+     "n": 26,
+     "share": 0.038,
+     "spread_95": [
+      0.0,
+      0.222
+     ]
+    },
+    "missing_names": {
+     "k": 50,
+     "n": 71,
+     "share": 0.704,
+     "spread_95": [
+      0.508,
+      0.882
+     ]
+    },
+    "shots_with_a_flag": {
+     "k": 51,
+     "n": 2070,
+     "share": 0.025,
+     "spread_95": [
+      0.009,
+      0.044
+     ]
+    }
+   }
+  },
+  "v10": {
+   "all_but_pilots": {
+    "wrong_entries": {
+     "k": 325,
+     "n": 2694,
+     "share": 0.121,
+     "spread_95": [
+      0.089,
+      0.153
+     ]
+    },
+    "missing_names": {
+     "k": 346,
+     "n": 2574,
+     "share": 0.134,
+     "spread_95": [
+      0.108,
+      0.163
+     ]
+    },
+    "shots_with_a_flag": {
+     "k": 474,
+     "n": 2070,
+     "share": 0.229,
+     "spread_95": [
+      0.189,
+      0.267
+     ]
+    }
+   },
+   "main": {
+    "wrong_entries": {
+     "k": 154,
+     "n": 2175,
+     "share": 0.071,
+     "spread_95": [
+      0.046,
+      0.1
+     ]
+    },
+    "missing_names": {
+     "k": 305,
+     "n": 2260,
+     "share": 0.135,
+     "spread_95": [
+      0.104,
+      0.167
+     ]
+    },
+    "shots_with_a_flag": {
+     "k": 386,
+     "n": 2070,
+     "share": 0.186,
+     "spread_95": [
+      0.151,
+      0.223
+     ]
+    }
+   },
+   "others": {
+    "wrong_entries": {
+     "k": 171,
+     "n": 519,
+     "share": 0.329,
+     "spread_95": [
+      0.224,
+      0.444
+     ]
+    },
+    "missing_names": {
+     "k": 41,
+     "n": 314,
+     "share": 0.131,
+     "spread_95": [
+      0.064,
+      0.212
+     ]
+    },
+    "shots_with_a_flag": {
+     "k": 199,
+     "n": 2070,
+     "share": 0.096,
+     "spread_95": [
+      0.069,
+      0.125
+     ]
+    }
+   },
+   "pilots": {
+    "wrong_entries": {
+     "k": 17,
+     "n": 26,
+     "share": 0.654,
+     "spread_95": [
+      0.0,
+      0.966
+     ]
+    },
+    "missing_names": {
+     "k": 63,
+     "n": 71,
+     "share": 0.887,
+     "spread_95": [
+      0.714,
+      1.0
+     ]
+    },
+    "shots_with_a_flag": {
+     "k": 68,
+     "n": 2070,
+     "share": 0.033,
+     "spread_95": [
+      0.013,
+      0.057
+     ]
+    }
+   }
+  }
+ },
+ "others_v11": {
+  "aunt_beru": {
+   "cast": 13,
+   "seen": 13,
+   "wrong": 0,
+   "missing": 0
+  },
+  "chief_jawa": {
+   "cast": 71,
+   "seen": 7,
+   "wrong": 0,
+   "missing": 0
+  },
+  "grand_moff_tarkin": {
+   "cast": 56,
+   "seen": 54,
+   "wrong": 0,
+   "missing": 0
+  },
+  "red_six": {
+   "cast": 7,
+   "seen": 6,
+   "wrong": 0,
+   "missing": 0
+  },
+  "red_three": {
+   "cast": 19,
+   "seen": 15,
+   "wrong": 1,
+   "missing": 0
+  },
+  "stormtrooper": {
+   "cast": 199,
+   "seen": 190,
+   "wrong": 0,
+   "missing": 1
+  },
+  "uncle_owen": {
+   "cast": 39,
+   "seen": 37,
+   "wrong": 0,
+   "missing": 0
+  }
+ },
+ "unnamed_in_v11": {
+  "older officer with a white or grey beard (Dodonna, or Willard)": {
+   "count": 27,
+   "shots": [
+    1586,
+    1589,
+    1592,
+    1594,
+    1597,
+    1598,
+    1604,
+    1607,
+    1608,
+    1711,
+    1764,
+    1773,
+    1780,
+    1787,
+    1842,
+    1886,
+    1888,
+    1908,
+    1983,
+    2014,
+    2044,
+    2046,
+    2047,
+    2053,
+    2061,
+    2063,
+    2065
+   ]
+  },
+  "rebel pilot": {
+   "count": 124,
+   "shots": [
+    1586,
+    1587,
+    1589,
+    1592,
+    1595,
+    1597,
+    1598,
+    1600,
+    1601,
+    1603,
+    1604,
+    1605,
+    1607,
+    1608,
+    1612,
+    1617,
+    1626,
+    1627,
+    1628,
+    1632,
+    1633,
+    1634,
+    1643,
+    1658,
+    1659,
+    1660,
+    1662,
+    1666,
+    1667,
+    1668,
+    1671,
+    1682,
+    1683,
+    1687,
+    1690,
+    1693,
+    1695,
+    1697,
+    1699,
+    1700,
+    1702,
+    1703,
+    1705,
+    1712,
+    1723,
+    1744,
+    1745,
+    1746,
+    1749,
+    1765,
+    1769,
+    1776,
+    1779,
+    1788,
+    1794,
+    1796,
+    1797,
+    1798,
+    1801,
+    1806,
+    1808,
+    1809,
+    1810,
+    1812,
+    1813,
+    1821,
+    1822,
+    1824,
+    1825,
+    1827,
+    1828,
+    1829,
+    1830,
+    1832,
+    1834,
+    1836,
+    1837,
+    1842,
+    1843,
+    1846,
+    1849,
+    1853,
+    1855,
+    1857,
+    1860,
+    1862,
+    1864,
+    1867,
+    1870,
+    1875,
+    1876,
+    1878,
+    1879,
+    1880,
+    1882,
+    1885,
+    1887,
+    1892,
+    1894,
+    1895,
+    1897,
+    1901,
+    1910,
+    1918,
+    1921,
+    1929,
+    1930,
+    1934,
+    1938,
+    1940,
+    2030,
+    2038,
+    2039,
+    2040,
+    2041,
+    2043,
+    2045,
+    2048,
+    2050,
+    2052,
+    2054,
+    2056,
+    2058,
+    2064
+   ]
+  }
+ },
+ "shots_with_a_named_pilot_in_v11": 25,
+ "shots_with_a_pilot_named_by_the_fresh_check": 68,
+ "looked_at_gemini": {
+  "shots": 7,
+  "unclear": 2,
+  "gemini right": 2,
+  "v11 right": 3
+ },
+ "looked_at_was_right": {
+  "shots": 40,
+  "unclear": 23,
+  "v11 better": 13,
+  "v11 worse": 4
+ }
+}

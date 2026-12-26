@@ -9,52 +9,56 @@ related:
   - "research/0045-per-shot-cast-list/research.md"
   - "research/0046-review-1-8-dec-landings/research.md"
   - "research/0047-review-9-dec-fixes/README.md"
+  - "research/0065-sw4-v11-claude-cast/README.md"
 ---
 
 # SW4 full run: $0 dress rehearsal on budgie (9 Dec 2026)
 
 Vision alignment: Have an online presence (goal: complete a movie or TV show reconstruction, Star Wars IV)
 
-## Do not launch yet: the encode is not chosen (26 Dec 2026)
+## Do not launch yet: v11 is ready to choose, the block below is still v7's (26 Dec 2026)
+
+**Use v11.** [0065](../0065-sw4-v11-claude-cast/README.md): Claude cast the whole film again on the subscription
+($0). It is a complete encode in `~/lossy-encode/sw4_v11` on the Mac, and no paid encode step is left.
+
+| | v7 (launch dir) | v10 | **v11** |
+|---|---|---|---|
+| Shots with a confirmed main-character error, of 2,070 | not counted; 201+ with a wrong person | 369 (17.8%) | **10 (0.5%)** |
+| Han missing, of the shots he is seen in | not counted | 53% | **1.1%** |
+| 0061's three ready bars | not judged | none cleared | **all cleared** |
+| Speakers right, 1,220 lines | 65.7% (v8's, in the dir) | 62.7% | **79.1%** |
 
 **What only Will can do:**
 
-1. **Pick A or B below.** For A, OK up to $14 of Gemini to run the cast step again, before 31 Dec
-   (double the price from 1 Jan).
-2. Later: approve a new render budget. The [money sheet](../0054-sw4-money-sheet/research.md#recommendations)
+1. **OK v11 as the encode**, with General Dodonna (about 27 shots) and most X-wing pilots (about 124 shots) left
+   unnamed. They have no usable registry entry, so they may look different from shot to shot.
+2. Approve a render budget. The [money sheet](../0054-sw4-money-sheet/research.md#recommendations)
    says the $50-60 total ceiling is too low and recommends a $50 RunPod cap.
-3. Later: top up RunPod to $52 and fal to $3, auto-reload off, and run no other paid RunPod job.
-4. Later: the GO, then move job `08db840b`.
+3. Top up RunPod to $52 and fal to $3, auto-reload off, and run no other paid RunPod job.
+4. Give the GO, then move job `08db840b`.
 
-| Choice | Paid before the render | What the film gets |
-|---|---|---|
-| **A. Cast again with 3.8 Flash (recommended)** | About $4.60 to $13 ($14 cap), plus about $0.40 for the later steps | [0063](../0063-describe-first-cast-trial/README.md), 26 Dec: a projected 2.7% of shots with a main-character error, Han never missing on 260 trial shots. The full re-check is $0 |
-| B. Render v10 as it is | $0 | A confirmed main-character error in 369 of 2,070 shots (17.8%); Han missing from 153 of the 285 shots he is in |
+**What an agent has to do first, all $0:**
 
-**Why A:** the trial cost $1.63 and showed a far better cast before a render of about $39 to $48 with
-speech. By the letter of 0061's bars it still misses one (Vader wrong on 3 of 20, all arguable), so
-the full re-check decides. B also needs a $0 code fix first, for the `gold_five` FAIL below.
+- [ ] `check_ready.py` FAILs on v11 because six registry entries got no shots, so they have no design flag
+      (Motti, Red Two, Red Leader, Red Four, Gold Leader, Gold Five). The check or the `identity` step needs a
+      general fix for an entry with no shots. v10 failed the same way on `gold_five`.
+- [ ] Copy v11 to a new run dir on budgie (never over v7's), with real keyframes: on the Mac `keyframes` is a link.
+      Leave out `claude_replies/`.
+- [ ] Point the block below at it: `RUN`, `SRC`, `POST` and the film's file name all say v7. Speech must be new.
+- [ ] Run `check_ready.py` there. It **cannot tell v7, v10 and v11 apart**: all have fingerprint
+      `fa5351e7cfe9`, 2,070 shots and 2,687 clips. Check `characters.json` by its sha1, `8cb32e14299252fff863e30719951bb0ba20bd41`.
 
-**Why no encode is chosen.** The block further down still launches v7. No newer encode is cleared:
+**One risk to test before the full spend:** v11's prompts are longer than any rendered so far (median 318 words,
+v10: 228; longest 506), and its style line says "2.39:1 widescreen", which could draw black bars. A small paid
+window, or the first-50 stop line below, would show it. Making those texts again on Gemini costs about $0.28.
 
-| Encode | State | What the notes say |
-|---|---|---|
-| v7, in the block below | complete, on budgie | [0052](../0052-sw4-v7-pre-render-defects/README.md): do not render it as it is (wrong people in 201+ shots) |
-| v10 | every encode step run, in `~/lossy-encode/sw4_v10` on the Mac. Speakers not scored; copy to budgie still on 0052's to-do list | [0061](../0061-sw4-v10-full-cast-check/README.md): **do not render, fix the cast step first**. [0060](../0060-sceptical-check-cast-and-speakers/README.md): score its speakers before they replace v8's, which the v7 dir holds |
-| Next one, cast by 3.8 Flash in one call | does not exist | [0063](../0063-describe-first-cast-trial/README.md): trialled; the two-call cast did not help |
+**Speech** is not made: 1,413 lines, about $2.66. **The render** should cost what v10's would: 2,687 clips, 616
+keyframe shots, at most 643 klein images, about $39 to $48 with speech. The page's other counts, costs and times
+are v7's.
 
-**`check_ready.py --before-speech` on a copy of v10** (25 Dec, $0, on the Mac): 4 FAIL, 3 WARN, 11 PASS.
-
-- The encode's own FAIL: `gold_five` has no design flag (it got no shots). 0055 expected v10 to pass
-  unchanged; it does not.
-- The other 3 FAILs are about this run of the check: no face models and 13 GB free on the Mac, and the
-  pod ssh key was deliberately not opened.
-- WARNs: no speech yet (1,413 lines, about $2.66) and the two keys unset.
-- Its dry run: 2,070 shots, 2,687 clips, 623 keyframe shots, at most 656 klein images (v7: 703 and 745).
-- **It cannot tell v7 from v10.** Both have fingerprint `fa5351e7cfe9`, 2,070 shots and 2,687 clips, so
-  those constants need no change, and a PASS says nothing about which cast is in the run dir.
-
-The page's commands, counts, cost and time are still v7's. Update them once the encode is chosen.
+Older encodes: v7 has wrong people in 201+ shots ([0052](../0052-sw4-v7-pre-render-defects/README.md)); v10 is "do not
+render" ([0061](../0061-sw4-v10-full-cast-check/README.md)). The paid Gemini re-cast ([0063](../0063-describe-first-cast-trial/README.md))
+is no longer needed.
 
 ## Dress rehearsal record
 
@@ -65,7 +69,7 @@ Confidence tags: **observed** (run here), **source** (read in code or docs), **i
 
 ## Answer
 
-> **Do not launch yet: see [the open choice](#do-not-launch-yet-the-encode-is-not-chosen-25-dec-2026)
+> **Do not launch yet: see [what is left](#do-not-launch-yet-v11-is-ready-to-choose-the-block-below-is-still-v7s-26-dec-2026)
 > at the top.** The only command block to use after that is
 > [The run as it will be launched](#the-run-as-it-will-be-launched) (20 Dec, still v7). Everything
 > else below is the dated record of 9-13 Dec: its run dirs, flags, costs and dates are out of date.

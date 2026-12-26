@@ -56,6 +56,9 @@ uv run python encode.py stage4 output/film
 uv run python docs/research/0050-sw4-automated-name-free-encode/run_encode.py \
     --ledger output/film/ledger.jsonl --cap 10 -- encode.py stage4 output/film
 
+# Any encode step on the Claude subscription instead of Gemini ($0; not `voices` without --no-ask, which needs audio)
+uv run python tools/claude_encode.py encode.py cast output/film --batch 20 --workers 4
+
 # Per-character voice map + short samples (used as written; re-cast by changing the step, ADR 0011)
 uv run python voice_casting.py output/film --sample
 
