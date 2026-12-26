@@ -1,0 +1,2 @@
+ts	phase	decision	why	evidence	result
+2026-12-27T01:45:00Z	frame	chose feature playbook (size L) with committed plan and mutation-runner lever	task adds a new test suite driven by >=150 deliberate breaks; building a deterministic runner makes all 150+ breaks reproducible and verifiable	docs/tasks/0030-encode-decode-mutation-tests/plan.md	plan committed
