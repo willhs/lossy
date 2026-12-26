@@ -72,6 +72,7 @@ KEYED: dict[tuple[str, str, str], tuple[str, ...]] = {
     ("stitch.py", "_strip_letterbox_group", "dst"): ("getmtime",),
     ("stitch.py", "extract_native_audio", "out"): ("getmtime",),
     ("tools/cast_check.py", "ask_shots", "path"): ("run_key",),
+    ("tools/claude_encode.py", "ClaudeClient.generate_content", "path"): ("request_key",),
     ("tools/face_swap.py", "load_plan", "path"): ("_inputs_key",),
     ("tools/speaker_score.py", "load_source", "path"): ("parsed_hash",),
 }

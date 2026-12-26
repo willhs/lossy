@@ -177,11 +177,26 @@ def build_message(characters: list[dict], named: bool, frames: dict[int, list[st
 
 
 def call_claude(message: dict, system_prompt: str | None = None) -> tuple[str, dict]:
-    """One `claude -p` call -> (reply text, modelUsage). The check's own prompt unless one is given.
+    """One `claude -p` call -> (reply text, modelUsage). The check's own prompt unless one is given."""
+    text, usage, _ = call_claude_limits(message, system_prompt)
+    return text, usage
+
+
+def refuse_paid(events: list[dict]) -> None:
+    """CallFailed unless the call's own events show it was the plan's: no API key, no paid overage."""
+    keys = {e["apiKeySource"] for e in events if "apiKeySource" in e}
+    if keys != {"none"}:
+        raise CallFailed(f"not on the subscription: apiKeySource {sorted(keys) or 'not reported'}")
+    if any(e.get("rate_limit_info", {}).get("isUsingOverage") for e in events):
+        raise CallFailed("the plan's limit is used up and calls are billed as extra usage")
+
+
+def call_claude_limits(message: dict, system_prompt: str | None = None) -> tuple[str, dict, dict]:
+    """`call_claude`, plus the plan's usage windows after the call ({} if not reported).
 
     Blind by construction: no tools, no settings, no MCP servers, and an empty working directory, so
     neither the repo's labels nor its CLAUDE.md can reach the model. API keys are dropped so the call
-    can only use the subscription.
+    can only use the subscription, and `refuse_paid` stops the run if it ever does not.
     """
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("ANTHROPIC_", "CLAUDE")) or k in ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN")}
@@ -194,16 +209,18 @@ def call_claude(message: dict, system_prompt: str | None = None) -> tuple[str, d
                                   cwd=cwd, env=env, timeout=CALL_TIMEOUT_S)
         except subprocess.TimeoutExpired as err:
             raise CallFailed(f"no reply in {CALL_TIMEOUT_S} s") from err
-    results = [json.loads(line) for line in done.stdout.splitlines() if line.startswith('{"') and '"result"' in line]
-    result = next((r for r in results if r.get("type") == "result"), None)
+    events = [json.loads(line) for line in done.stdout.splitlines() if line.startswith('{"')]
+    result = next((e for e in events if e.get("type") == "result"), None)
     if result is None:
         raise CallFailed(f"exit {done.returncode}, no result: {(done.stderr or done.stdout)[-400:]}")
     if result.get("is_error") and result.get("stop_reason") != "refusal":
         raise CallFailed(str(result.get("result") or result)[:400])
+    refuse_paid(events)
     usage = result.get("modelUsage") or {}
     if MODEL not in usage:
         raise CallFailed(f"asked for {MODEL}, modelUsage says {sorted(usage)}")
-    return result.get("result") or "", usage
+    limits = [e["rate_limit_info"] for e in events if "rate_limit_info" in e]
+    return result.get("result") or "", usage, limits[-1].get("unifiedWindows", {}) if limits else {}
 
 
 def ask_batch(characters: list[dict], named: bool,
