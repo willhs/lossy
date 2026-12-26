@@ -59,15 +59,15 @@ Build the deterministic mutation runner and inspect the four target modules to c
 
 ### Tasks
 
-- [ ] Build `evidence/mutate_runner.py` with `MutationCase` schema, safe apply/restore (`try/finally` + hash check), per-module reaching-test mapping, parallel or fast sequential pytest execution, and JSON/Markdown output.
-- [ ] Curate >=40 targeted mutations for `decode.py`
-- [ ] Curate >=40 targeted mutations for `encode.py`
-- [ ] Curate >=35 targeted mutations for `encode_stages.py`
-- [ ] Curate >=45 targeted mutations for `strategies_video.py`
-- [ ] Validate all >=160 mutations parse cleanly as valid Python and match exact unique target snippets in the four files.
+- [x] Build `evidence/mutate_runner.py` with `MutationCase` schema, safe apply/restore (`try/finally` + hash check), per-module reaching-test mapping, parallel or fast sequential pytest execution, and JSON/Markdown output.
+- [x] Curate >=40 targeted mutations for `decode.py`
+- [x] Curate >=40 targeted mutations for `encode.py`
+- [x] Curate >=35 targeted mutations for `encode_stages.py`
+- [x] Curate >=45 targeted mutations for `strategies_video.py`
+- [x] Validate all >=160 mutations parse cleanly as valid Python and match exact unique target snippets in the four files.
 
 ### Success Criteria
-- [ ] `python3 ../evidence/mutate_runner.py --validate` reports >=150 valid, unique, syntax-clean mutations with 0 errors and clean `git diff`.
+- [x] `python3 ../evidence/mutate_runner.py --validate` reports >=150 valid, unique, syntax-clean mutations with 0 errors and clean `git diff`.
 
 ---
 
@@ -78,14 +78,14 @@ Run all >=160 mutations against their reaching tests, record every `killed` / `s
 
 ### Tasks
 
-- [ ] Run `python3 ../evidence/mutate_runner.py --run` and save full results to `evidence/mutation_results.json`.
-- [ ] Confirm `git diff -- decode.py encode.py encode_stages.py strategies_video.py` is empty.
-- [ ] Audit the highest-risk survivors to separate missing tests from real bugs in production code.
-- [ ] Write `docs/tasks/0030-encode-decode-mutation-tests/findings.md` with summary stats, ranked survivor table (grouped by risk tier: Wasted Money, Wrong Shot Kept, Resume Bug, Lost Shot / Encode Corruption), and any real bugs with suggested fixes.
+- [x] Run `python3 ../evidence/mutate_runner.py --run` and save full results to `evidence/mutation_results.json`.
+- [x] Confirm `git diff -- decode.py encode.py encode_stages.py strategies_video.py` is empty.
+- [x] Audit the highest-risk survivors to separate missing tests from real bugs in production code.
+- [x] Write `docs/tasks/0030-encode-decode-mutation-tests/findings.md` with summary stats, ranked survivor table (grouped by risk tier: Wasted Money, Wrong Shot Kept, Resume Bug, Lost Shot / Encode Corruption), and any real bugs with suggested fixes.
 
 ### Success Criteria
-- [ ] `evidence/mutation_results.json` has >=150 completed mutations with `error == 0`.
-- [ ] `findings.md` lists and ranks all survivors cleanly.
+- [x] `evidence/mutation_results.json` has >=150 completed mutations with `error == 0`.
+- [x] `findings.md` lists and ranks all survivors cleanly.
 
 ---
 
@@ -96,14 +96,14 @@ Write focused behavioural tests in `tests/test_mutation_guards.py` for the worst
 
 ### Tasks
 
-- [ ] Write behavioural tests in `tests/test_mutation_guards.py` covering the top ranked survivors across `decode.py`, `encode.py`, `encode_stages.py`, and `strategies_video.py`.
-- [ ] Add `@pytest.mark.xfail(strict=True)` tests for any real bugs found (if any).
-- [ ] Re-run `python3 ../evidence/mutate_runner.py --verify-fixed` on the targeted survivor IDs to prove each new test fails on its exact break and passes on unmodified `HEAD`.
-- [ ] Update `docs/tasks/0030-encode-decode-mutation-tests/findings.md` with the before/after kill status and test name for each addressed survivor.
+- [x] Write behavioural tests in `tests/test_mutation_guards.py` covering the top ranked survivors across `decode.py`, `encode.py`, `encode_stages.py`, and `strategies_video.py`.
+- [x] Add `@pytest.mark.xfail(strict=True)` tests for any real bugs found (if any).
+- [x] Re-run `python3 ../evidence/mutate_runner.py --verify-fixed` on the targeted survivor IDs to prove each new test fails on its exact break and passes on unmodified `HEAD`.
+- [x] Update `docs/tasks/0030-encode-decode-mutation-tests/findings.md` with the before/after kill status and test name for each addressed survivor.
 
 ### Success Criteria
-- [ ] `uv run python -m pytest tests/test_mutation_guards.py -v` passes 100% on clean `HEAD`.
-- [ ] `python3 ../evidence/mutate_runner.py --verify-fixed` proves 100% of targeted survivors are now `killed` by the new tests.
+- [x] `uv run python -m pytest tests/test_mutation_guards.py -v` passes 100% on clean `HEAD`.
+- [x] `python3 ../evidence/mutate_runner.py --verify-fixed` proves 100% of targeted survivors are now `killed` by the new tests.
 
 ---
 
@@ -111,15 +111,15 @@ Write focused behavioural tests in `tests/test_mutation_guards.py` for the worst
 
 ### Tasks
 
-- [ ] Run `uv run python tools/docs_lint.py` — passes.
-- [ ] Run full `uv run python -m pytest -q` — passes (note any pre-existing failures vs main if present).
-- [ ] Run `manager test` (backgrounded to log outside worktree) — all 3 checks pass.
-- [ ] Verify `git diff -- decode.py encode.py encode_stages.py strategies_video.py` is empty.
-- [ ] Tick completed subtasks in workspace `task.md`, update `decisions.tsv`, commit all changes in a single clean commit (or finalize commit), and write the workflow done envelope.
+- [x] Run `uv run python tools/docs_lint.py` — passes.
+- [x] Run full `uv run python -m pytest -q` — passes (note any pre-existing failures vs main if present).
+- [x] Run `manager test` (backgrounded to log outside worktree) — all 3 checks pass.
+- [x] Verify `git diff -- decode.py encode.py encode_stages.py strategies_video.py` is empty.
+- [x] Tick completed subtasks in workspace `task.md`, update `decisions.tsv`, commit all changes in a single clean commit (or finalize commit), and write the workflow done envelope.
 
 ### Success Criteria
-- [ ] `git status` is clean after final commit.
-- [ ] Done envelope written with `status: "done"`, `task_complete: true`, `playbook`, `principles`, `plan`, `trail`, `completed_subtasks`, `command_checks`, and `verification`.
+- [x] `git status` is clean after final commit.
+- [x] Done envelope written with `status: "done"`, `task_complete: true`, `playbook`, `principles`, `plan`, `trail`, `completed_subtasks`, `command_checks`, and `verification`.
 
 ## References
 
