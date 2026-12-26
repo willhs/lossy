@@ -610,7 +610,10 @@ def main() -> int:
                 break
             done_now = progress_now()
             stalled = 0 if done_now > done_before >= 0 else stalled + 1
-            done_before = max(done_now, done_before)
+            # Against the attempt before, not the best ever: decode.py --changed-shots render
+            # takes finished shots off the count and then earns them back.
+            if done_now >= 0:
+                done_before = done_now
             if stalled > a.retries:
                 print(f"[capped_run] command exited {code}; {stalled} attempts in a row without a new "
                       f"shot or keyframe, giving up", flush=True)

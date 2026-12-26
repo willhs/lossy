@@ -7,6 +7,7 @@ xfail turns that into a failure, and the fix removes the marker. No network, no 
 API: the video/audio strategies and the RunPod account are faked.
 """
 
+import json
 import os
 import sys
 from types import SimpleNamespace
@@ -135,6 +136,20 @@ def test_attempts_that_add_keyframes_count_as_progress(tmp_path, supervised):
     # The keyframes sit beside the --progress file, in the run dir (manifest.keyframes_dir).
     rc = supervised([sys.executable, "-c", script], "--retries", "6", "--progress", str(progress))
     assert rc == 0
+
+
+def test_shots_rendered_again_count_as_progress(tmp_path, supervised):
+    # --changed-shots render takes the changed shots off the count, then loses pod after pod.
+    progress = tmp_path / "decode_progress_mock.json"
+    progress.write_text(json.dumps({"completed": list(range(20))}))
+    script = (
+        "import json, sys\n"
+        f"p = {str(progress)!r}\n"
+        "n = len(json.load(open(p))['completed'])\n"
+        "n = 11 if n == 20 else n + 1\n"
+        "json.dump({'completed': list(range(n))}, open(p, 'w'))\n"
+        "sys.exit(0 if n == 20 else 1)\n")
+    assert supervised([sys.executable, "-c", script], "--retries", "2", "--progress", str(progress)) == 0
 
 
 # --------------------------------------------------------------------------- G5: audio exit code

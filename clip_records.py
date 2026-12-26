@@ -66,7 +66,11 @@ def set_aside(folder: str, shots, ext: str = ".mp4") -> None:
         os.makedirs(os.path.join(folder, SET_ASIDE), exist_ok=True)
         for name in [*files.get(idx, []), os.path.basename(_stamp_path(folder, idx))]:
             if os.path.exists(os.path.join(folder, name)):
-                os.replace(os.path.join(folder, name), os.path.join(folder, SET_ASIDE, name))
+                stem, suffix = name.split(".", 1)
+                kept, take = os.path.join(folder, SET_ASIDE, name), 1
+                while os.path.exists(kept):   # an earlier take set aside, paid for too
+                    kept, take = os.path.join(folder, SET_ASIDE, f"{stem}.{take}.{suffix}"), take + 1
+                os.replace(os.path.join(folder, name), kept)
 
 
 @dataclass

@@ -12,6 +12,7 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
+import clip_records
 import decode
 import keyframes
 import manifest
@@ -420,3 +421,10 @@ def test_rendering_many_changed_shots_again_needs_the_spend_cap(tmp_path, monkey
         ltx_run(tmp_path, monkeypatch, unsupervised=False, changed_shots="render")
     assert "30 clips" in str(e.value.code)
     assert clip(tmp_path, 0, "runpod-ltx25").read_text() == before
+
+
+def test_a_second_take_set_aside_does_not_replace_the_first(tmp_path):
+    for take in ("first", "second", "third"):
+        (tmp_path / "0005.mp4").write_text(take)
+        clip_records.set_aside(str(tmp_path), [5])
+    assert sorted(p.read_text() for p in (tmp_path / "set_aside").iterdir()) == ["first", "second", "third"]
