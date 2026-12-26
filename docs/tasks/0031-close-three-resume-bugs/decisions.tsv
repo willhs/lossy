@@ -1,0 +1,5 @@
+ts	phase	decision	why	evidence	result
+2026-12-26T15:03:53Z	premise	premise holds: bugs 12-14 still open on main	three strict xfails present; code reads as the note says	tests/test_bug_hunt_0029.py:250-290; decode.py run_decode	go ahead
+2026-12-26T15:03:53Z	design	stamp written before the render, not after	a stamp written after the clip has the same crash window as the progress file; written before, any clip at the final name must be newer than its stamp	plan.md Data shape	chosen
+2026-12-26T15:03:53Z	design	one function sorts shots for the run, the dry run and the gate	lead 6 exists because the dry run had its own idea of finished; model-the-domain: a state per shot, not scattered checks	plan.md Data shape	chosen
+2026-12-26T15:03:53Z	design	stop by default, --changed-shots render or keep	task text over the xfail test's literal assertion (which rendered with no flag)	plan.md Assumptions	chosen
