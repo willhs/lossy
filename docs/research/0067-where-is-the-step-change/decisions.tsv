@@ -1,0 +1,11 @@
+ts	phase	decision	why	evidence	result
+2026-12-26T02:22:00Z	frame	wrote what winning means before reading any note	the project metric may not be the user's outcome	evidence.md, How it was done	outcome is watch-and-recognise, not label accuracy
+2026-12-26T02:22:00Z	design	four blank-page agents, one angle each	to get ideas not anchored on the current pipeline	evidence.md table	not fully blind: project instructions were in their context
+2026-12-26T02:22:00Z	read	grouped 44 past notes by shared premise	repeated failure under one premise is evidence about the premise	evidence.md table	18 notes assume better words fix the picture
+2026-12-26T02:22:00Z	pick	lead with a tiny picture per shot	largest measured gap, 35% against a 78% ceiling, and never tried	0033; strip_results.json	taken to attack
+2026-12-26T02:22:00Z	measure	packed 2,070 frames as AV1 and scored them instead of citing the codec paper	the claim could be checked for free	filmstrip.py	128-byte version dropped; 340 bytes keeps layout, not identity
+2026-12-26T02:22:00Z	measure	stopped a slow first run and restarted with 4 sizes and 300 shots	7 sizes and 600 shots would have taken many minutes	strip_results.json	intervals about +/-5 points
+2026-12-26T02:22:00Z	attack	first attacker: wounded	cost, identity, byte and first-frame claims were wrong	evidence.md; window scores re-run, same numbers	claims corrected
+2026-12-26T02:22:00Z	pivot	tried stills-first as the lead	about 7x cheaper and part of the spend is reused	second attacker	demoted to runner-up: silent, long holds, does not predict video
+2026-12-26T02:22:00Z	decide	v11 renders unchanged and does not wait	the idea is unproven, costs more, and needs Will's call on text only	both attackers agree	README, first answer
+2026-12-26T02:22:00Z	decide	first test is stills only with a generous-picture arm	tests the ceiling and the likeliest false belief before any video	README section 4	expected 0.39-0.56 USD, cap 1.00

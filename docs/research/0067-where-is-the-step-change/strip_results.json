@@ -1,0 +1,54 @@
+{
+ "shots": 2070,
+ "scored": 300,
+ "shots_with_two_different_frames": 300,
+ "arms": {
+  "192x80 crf58": {
+   "bytes": 258495,
+   "bytes_per_shot": 125,
+   "top1_same_frame": 0.127,
+   "ci95": [
+    0.094,
+    0.169
+   ],
+   "top1_other_frame_of_shot": 0.13
+  },
+  "256x108 crf58": {
+   "bytes": 363416,
+   "bytes_per_shot": 176,
+   "top1_same_frame": 0.137,
+   "ci95": [
+    0.102,
+    0.18
+   ],
+   "top1_other_frame_of_shot": 0.12
+  },
+  "256x108 crf50": {
+   "bytes": 703855,
+   "bytes_per_shot": 340,
+   "top1_same_frame": 0.27,
+   "ci95": [
+    0.223,
+    0.323
+   ],
+   "top1_other_frame_of_shot": 0.237
+  },
+  "384x160 crf50": {
+   "bytes": 1119786,
+   "bytes_per_shot": 541,
+   "top1_same_frame": 0.42,
+   "ci95": [
+    0.366,
+    0.477
+   ],
+   "top1_other_frame_of_shot": 0.343
+  }
+ },
+ "ceiling_sharp_frame_vs_other_frame": {
+  "top1": 0.777,
+  "ci95": [
+   0.726,
+   0.82
+  ]
+ }
+}
