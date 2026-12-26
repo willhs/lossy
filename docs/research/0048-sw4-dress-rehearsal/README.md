@@ -215,7 +215,8 @@ pipeline reads; nothing on the pod cuts them, [0066](../0066-sw4-prompt-length/R
 **If it stops early.** capped_run's exit codes: 0 done, 3 cap, 4 no progress, 5 pod not confirmed
 gone (check the RunPod console first), 6 balance unreadable, 7 only shots that failed every try
 are left, 8 finished shots have changed. No `FINAL` line and no `capped_run` running: it was killed (a
-reboot). **After fixing the cause, set `CAP` and paste A again**, whichever it was. `capped_run` keeps
+reboot). **After fixing the cause, set `CAP` and paste A again**, whichever it was (a changed run file
+is the one stop that pasting A cannot get past: see the table). `capped_run` keeps
 the cap's baseline in `$RUN` (leave `BASELINE` unset), and finished clips and speech are skipped. All of
 this was rehearsed at full length ([0068](../0068-full-run-rehearsal-with-stops/README.md)). In detail:
 
@@ -224,7 +225,8 @@ this was rehearsed at full length ([0068](../0068-full-run-rehearsal-with-stops/
 | exit 3 (cap) | The same `CAP` stops again at once and rents nothing. Going on needs Will to approve a higher `CAP`: it is the total for the whole run, not an extra amount |
 | part A stops at `pod_journal end` | It says why and what is left. A rental in flight: wait the seconds it names, paste A again. RunPod not answering: the console, then A again |
 | `No space left on device`, or `disk free` FAILs | Free space until 30 GB are free, paste A again |
-| `keyframe dry-run` FAILs with `rc 8`, or exit 8 | The encode changed under finished shots. To render those again (paid): `export LOSSY_CHANGED_SHOTS=render`; to leave them as they are: `=keep`. Paste A, then `unset LOSSY_CHANGED_SHOTS`. Which shots: part A's step 4 decode with `--dry-run`. If the run had finished (exit 0), this counts as a new run with a full `CAP` of its own |
+| `cast, prompts and speakers are the launch run's inputs` FAILs | One of the five run files changed. **Stop: this is for Will.** `LOSSY_CHANGED_SHOTS` does not get past this check, and nobody edits the run files or the check to make it pass |
+| `keyframe dry-run` FAILs with `rc 8`, or exit 8, and the check above PASSes | The run files are the same, but the code or flags now make something else from them (for example after `git pull`). To render those shots again (paid): `export LOSSY_CHANGED_SHOTS=render`; to leave them as they are: `=keep`. Paste A, then `unset LOSSY_CHANGED_SHOTS`. Which shots: part A's step 4 decode with `--dry-run`. If the run had finished (exit 0), this counts as a new run with a full `CAP` of its own |
 | B stops part-way (killed, disk full) | Paste B again ($0). Clips it had already retimed are kept; the joining and the sound start over |
 
 **After C.** QC and wrong-person repair are in the [face-swap runbook](face-swap-runbook.md). The

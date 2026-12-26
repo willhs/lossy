@@ -1,4 +1,4 @@
-"""Drive the rehearsal, one act at a time (see README.md for the order they were run in).
+"""Drive the rehearsal, one act at a time (the order: "How it was done" in ../README.md).
 
     python rehearse.py ROOT world                      start the made-up world
     python rehearse.py ROOT publish                    this worktree's code -> the sealed "origin", launch pins

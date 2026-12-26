@@ -142,6 +142,15 @@ class TestAfterAReboot:
         assert list(account.live) == ["busy"] and "live0001.json" in os.listdir(d)
         pod_journal._unlock(j._fd)
 
+    def test_end_spares_a_pod_a_running_session_also_claims(self, tmp_path):
+        """A dead journal can still list a pod that a running session has taken over."""
+        d, account = journal(tmp_path, "dead0001", ["taken"]), Account(live=["taken"])
+        j = pod_journal.PodJournal(str(d), "live0001", "lossy-comfyui-live0001")
+        j.set_pod("taken", "lossy-comfyui-taken")
+        assert pod_journal.cmd_end(str(d), account) == 1
+        assert list(account.live) == ["taken"] and "dead0001.json" not in os.listdir(d)
+        pod_journal._unlock(j._fd)
+
     def test_end_finds_a_pod_that_was_being_rented_when_the_run_died(self, tmp_path):
         """Killed inside create_pod: the journal has the name it asked for, not the id."""
         d, account = tmp_path / pod_journal.JOURNAL_DIRNAME, Account(live=["late"])

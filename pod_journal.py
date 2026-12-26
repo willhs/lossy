@@ -459,24 +459,27 @@ def cmd_forget(directory: str, pod_id: str | None) -> int:
 def cmd_end(directory: str, account=None) -> int:
     """After a crash or a reboot: end the pods DEAD sessions left up, then clear those sessions' files.
 
-    What a new session does before it rents, for a caller that must have an empty journal directory
-    first (the launch page's readiness check, research 0068). A claim goes only when RunPod confirms
-    its pod gone. Returns 1 while anything is left: a running session, a pod with no clear answer, or a
-    rental that was in flight and may still show up.
+    For a caller that must have an empty journal directory before anything rents (the launch page's
+    readiness check, research 0068). Unlike a new session's reconcile, it also ends a dead session's
+    --keep-pod pod that has not expired. A pod a running session claims is left to that session. A
+    claim on any other pod goes only when RunPod confirms it gone. Returns 1 while anything is left: a
+    running session, a pod with no clear answer, or a rental that was in flight and may still show up.
     """
     if account is None:
         import runpod_account as account   # lazy, as in _api_status
     if not os.path.isdir(directory):
         return 0
     left = 0
-    for peer in scan_peers(directory, exclude_run_id=""):
+    peers = scan_peers(directory, exclude_run_id="")
+    in_use = {pod_id for p in peers if p.live and p.snapshot for pod_id in p.snapshot.claims}
+    for peer in peers:
         who = os.path.basename(peer.json_path)
         if peer.live:
             print(f"{who}: its session is still running; left alone")
             left += 1
             continue
         try:
-            problem = _end_peer(peer, account)
+            problem = _end_peer(peer, account, in_use)
         except Exception as e:
             problem = f"RunPod did not answer ({e})"
         if problem:
@@ -485,7 +488,7 @@ def cmd_end(directory: str, account=None) -> int:
             peer.release()
         else:
             peer.discard()
-            print(f"{who}: every pod it owned is gone; cleared")
+            print(f"{who}: nothing left for it to answer for; cleared")
     for fname in os.listdir(directory):   # a lock with no journal, or a write a full disk cut short
         stem = fname.split(".")[0]
         fd = None if os.path.exists(os.path.join(directory, f"{stem}.json")) else _lock(
@@ -497,14 +500,14 @@ def cmd_end(directory: str, account=None) -> int:
     return 1 if left else 0
 
 
-def _end_peer(peer: Peer, account) -> str | None:
+def _end_peer(peer: Peer, account, in_use: set[str]) -> str | None:
     """Terminate what a dead session owns. Why its claims must stay, or None when nothing is left."""
     snap = peer.snapshot
     if snap is None:
         return "it cannot be read: look in the RunPod console, then `forget`"
     now = time.time()
     listed = {p.id for p in account.list_pods() if p.name and p.name in snap.names}
-    for pod_id in sorted(listed | set(snap.claims)):
+    for pod_id in sorted((listed | set(snap.claims)) - in_use):
         verdict = account.terminate(pod_id)
         claim = snap.claims.get(pod_id)
         if not verdict.gone or (verdict.absent and claim and (claim.unseen_until or 0) > now):

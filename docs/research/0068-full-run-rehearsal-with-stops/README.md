@@ -26,12 +26,18 @@ the code, **[not tested]**.
 **Ready** [observed]
 
 - Every step of the launch page works word for word at full length: 2,070 shots, 2,687 clips, 1,413 lines.
-- After any stop we tried, the way back is one thing: **paste part A again**. The page now says so, with a short table
-  for the cases that need a decision first.
+- After every stop we tried but one, the way back is one thing: **paste part A again**. The page says so, with a short
+  table for the cases that need a decision first. The one is a **changed encode file**: part A cannot get past it, and
+  it is a stop for Will (see below).
 - The money adds up: `capped_run` said $42.0415, the made-up world's own bill said $42.0415. The cap stopped the run
   at its line, and stayed stopped when relaunched.
 - Being stopped is cheap: eight stops cost six clips drawn twice (cents each) and a fresh pod each time (about
   $0.15). No keyframe, sheet or speech line that had been saved was bought again.
+
+**A changed run file stops the run** [observed: `check_ready`'s own file check, one `shots.json` changed]. It pins
+`shots.json`, `characters.json`, `costumes.json`, `speakers.json` and `voice_map.json` by checksum, so any change to
+one FAILs "cast, prompts and speakers are the launch run's inputs". The rehearsal recovered its changed-shot stop only
+because its script re-pinned `check_ready` in the scratch copy first, which a real run may not do.
 
 **Not ready until this lands.** Before today, three of these stops could not be got out of by the page, and one took
 the spend cap off without a word. Part A pulls main, so landing is enough.
@@ -53,6 +59,8 @@ the spend cap off without a word. Part A pulls main, so landing is enough.
 4. Top up RunPod to $52 and fal to $3, auto-reload off, no other paid RunPod job.
 5. Say GO and move job `08db840b`.
 
+And if it happens: decide what to do when a run file has changed and part A refuses it.
+
 ## What broke, and is fixed
 
 Each has a test that fails on the old code (`tests/test_full_run_rehearsal_0068.py` unless named).
@@ -61,14 +69,15 @@ Each has a test that fails on the old code (`tests/test_full_run_rehearsal_0068.
 |---|---|---|---|
 | 1 | The disk was full for 2.5 seconds. The thread that watches the spend died trying to write its log line, and **the render went on with no cap** | Up to the whole balance | `capped_run` carries on when it cannot write a line. The clip loop's own "my supervisor is gone" check had the same fault, fixed too |
 | 2 | After a reboot part A always stopped at "pod journal claims left". The page pointed at `pod_journal list`, which clears nothing. The command that clears, `forget`, leaves the pod running | $0.59 an hour until someone looks at the console | New `pod_journal end`, now the first line of part A: it ends the dead run's pod and clears its files |
-| 3 | The encode changed under a finished shot. `check_ready` stopped with `rc 1` and no reason, and part A had no place for the choice | A dead end. Outside part A, `capped_run` tried the same refusal seven times | `LOSSY_CHANGED_SHOTS=render` or `keep` reaches both; exit 8 is not relaunched; a row on the page |
+| 3 | The encode changed under a finished shot. `check_ready` stopped with `rc 1` and no reason, and part A had no place for the choice | A dead end. Outside part A, `capped_run` tried the same refusal seven times | `LOSSY_CHANGED_SHOTS=render` or `keep` reaches both; exit 8 is not relaunched; rows on the page. In part A this helps only when the five pinned files are unchanged and code or flags differ, as after `git pull` [source]. A changed encode file is still a stop for Will |
 | 4 | A full disk left half-written files in the pod journal that nothing removed | After `forget`, part A would stop for ever, with `list` saying "no claims" [source] | `pod_journal end` removes them |
 | 5 | Encode stage 2 saved every tenth paid description | Up to 9 descriptions bought twice | Saves each one (`tests/test_mutation_guards.py`) |
 | 6 | Refused speech lines were answered with "reword via speech_overrides.json", a file `check_ready` refuses and ADR 0011 forbids | A tired person makes the file, and part A stops | The message says the lines stay silent (`tests/test_decode.py`) |
 
 **Wrong in a pinned file, so only reported.** `check_ready.py`: its check for another `capped_run` matches any process
 whose command line has that name in it. It stopped this rehearsal because a shell beside it was writing a script that
-named it. And when its dry run fails it does not print why. The page now covers both.
+named it. And when its dry run fails it does not print why. The page covers both. Its file checksums also mean a
+changed encode cannot be resumed by part A at all; that is what they are for, so the page says to stop.
 
 ## Each stop
 
@@ -87,7 +96,7 @@ Part A was pasted again after each, with nothing else done unless the last colum
 | Disk full for 3 seconds | nothing useful | 0 or 1 clip | Before: nothing, and no cap (1 above). Now: nothing, and the cap holds |
 | Disk full and staying full | `No space left on device`; no `FINAL` line; pod ended | 1 clip, 1 boot | Free space, paste A: right |
 | Cap reached | `STOP: spend $29.50 reached the $29.50 stop line`, exit 3 | 1 clip, 1 boot | Paste A: it stops again and rents nothing. The page now says the cap is a total |
-| 3 finished shots changed | `keyframe dry-run ... rc 8` | only those shots, on request | Before: stuck. Now: the page's row |
+| 3 finished shots changed in `shots.json` | `keyframe dry-run ... rc 8` (with the pins re-made) | only those shots, on request | **With the real pins: the file check FAILs, stop for Will.** Recovered here only after re-pinning `check_ready` |
 | Stitch killed, then disk full in the stitch | part B exit 137, then exit 1 with `Conversion failed!`; no half-made film left | $0. Retimed clips are kept | Paste B: right |
 | Face swap killed | part C exit 137 | $0. 3 of 120 pieces were kept, 117 made | Paste C: right |
 
@@ -121,7 +130,9 @@ were cut out of the launch page by a script and run as printed.
   picture with its shot number painted on it.
 - **Time:** waits ran a hundred times faster. Pod time was charged, not waited for.
 - **Pins:** `check_ready`'s pins can only match the real encode, so they were re-made in the scratch copy. The pinned
-  files here are untouched.
+  files here are untouched. For the changed-shot stop they were re-made a second time, after `shots.json` was edited, so
+  that stop shows the `LOSSY_CHANGED_SHOTS` route through the dry run and not a way past the real pins. The case that
+  route serves, unchanged files and changed code, was not tried at full length.
 - **Open files:** the last stitch ran under Linux's usual limit of 1,024, which 0064 found it would have failed on.
 - **Full disk:** writes under the run folder failed with "no space left" while a flag was set. The real disk was fine.
 - **Host:** the job ran on budgie itself. It opened nothing in the real run folders or the real checkout.
