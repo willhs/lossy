@@ -145,6 +145,14 @@ CONCURRENT_AUDIO_STRATEGIES = frozenset(
 # still means "stopped early with untried shots left, resume me".
 EXIT_ONLY_EXHAUSTED_SHOTS = 7
 
+# decode.py's exit status when finished shots no longer match what this run would make and nobody
+# said what to do with them. Nothing was rented; asking again gives the same answer, so capped_run
+# does not relaunch. CHANGED_SHOTS_ENV is --changed-shots for a decode somebody else starts: the
+# launch page's readiness check runs one of its own (research 0068).
+EXIT_CHANGED_SHOTS = 8
+CHANGED_SHOTS_ENV = "LOSSY_CHANGED_SHOTS"
+CHANGED_SHOTS_CHOICES = ("render", "keep")
+
 # decode.py has no spend limit, so it refuses a RunPod render of more than
 # UNSUPERVISED_MAX_CLIPS clips unless tools/capped_run.py started it (it sets
 # SUPERVISED_ENV for the command it runs) or --unsupervised is given. 20 clips is

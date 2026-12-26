@@ -3083,6 +3083,16 @@ class TestRunSpeechOverridesAndPolicy:
         assert progress["failed"] == []
         assert outcome.stopped_early is False
 
+    def test_a_refused_line_is_not_answered_with_a_file_the_run_may_not_have(self, tmp_path, capsys):
+        """The hint named speech_overrides.json, which ADR 0011 forbids and check_ready refuses (0068)."""
+        self._setup(tmp_path, ["a line"])
+        strategy = MagicMock(voice="Roger", last_rejected_by_policy=True)
+        strategy.generate.return_value = None
+        run_speech(self._args(tmp_path), strategy)
+        said = capsys.readouterr().out
+        assert "Refused by the content filter (1): 0000" in said and "stay silent" in said
+        assert "speech_overrides.json" not in said
+
     def test_other_failures_still_stop_the_run(self, tmp_path):
         n = MAX_CONSECUTIVE_FAILURES + 3
         self._setup(tmp_path, [f"line {i}" for i in range(n)])

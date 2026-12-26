@@ -410,7 +410,7 @@ class TestEncodeMutationGuards:
         assert "temporal_segments" in entry
         assert len(entry["temporal_segments"]) == 2
 
-    def test_generate_prompts_retries_429_saves_every_10_and_aborts_after_50_errors(self, tmp_path, monkeypatch):
+    def test_generate_prompts_retries_429_saves_every_answer_and_aborts_after_50_errors(self, tmp_path, monkeypatch):
         """ENC-18, ENC-19, ENC-20: 429 retry recovers shot, saves every 10 shots, and aborts after >50 errors."""
         monkeypatch.setattr(encode.time, "sleep", lambda _: None)
         kf_dir = tmp_path / "keyframes"
@@ -439,7 +439,7 @@ class TestEncodeMutationGuards:
 
         prompts = encode.generate_prompts(scenes_10, {}, {}, {}, str(tmp_path), "gemini")
         assert len(prompts) == 10
-        assert saved_counts == [10]
+        assert saved_counts == list(range(1, 11)), "a kill must not pay for a description twice"
 
         # Part B: 60 shots all raising generic errors -> must stop at 51 errors (errors > 50)
         out2 = tmp_path / "err_run"

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Fake scp to a made-up pod: a pod is the directory $REHEARSE_DIR/pods/<port>.
+while [ "${1#-}" != "$1" ]; do [ "$1" = -P ] && port=$2; shift 2; done
+files=("${@:1:$#-1}"); dest=$REHEARSE_DIR/pods/$port
+[ -d "$dest" ] || { echo "ssh: connect to host port $port: Connection refused" >&2; exit 255; }
+cp "${files[@]}" "$dest/input/"

@@ -345,7 +345,7 @@ def scan_peers(directory: str, exclude_run_id: str) -> list[Peer]:
 
 
 # -- operator escape hatch ------------------------------------------------------
-# `python -m pod_journal list|forget <output_dir> [pod_id]`: for a run stalled on
+# `python -m pod_journal list|forget|end <output_dir> [pod_id]`: for a run stalled on
 # "not renting a replacement" (ADR 0010, operator runbook).
 
 def stall_hint(journal_directory: str) -> str:
@@ -456,18 +456,80 @@ def cmd_forget(directory: str, pod_id: str | None) -> int:
     return 0
 
 
+def cmd_end(directory: str, account=None) -> int:
+    """After a crash or a reboot: end the pods DEAD sessions left up, then clear those sessions' files.
+
+    What a new session does before it rents, for a caller that must have an empty journal directory
+    first (the launch page's readiness check, research 0068). A claim goes only when RunPod confirms
+    its pod gone. Returns 1 while anything is left: a running session, a pod with no clear answer, or a
+    rental that was in flight and may still show up.
+    """
+    if account is None:
+        import runpod_account as account   # lazy, as in _api_status
+    if not os.path.isdir(directory):
+        return 0
+    left = 0
+    for peer in scan_peers(directory, exclude_run_id=""):
+        who = os.path.basename(peer.json_path)
+        if peer.live:
+            print(f"{who}: its session is still running; left alone")
+            left += 1
+            continue
+        try:
+            problem = _end_peer(peer, account)
+        except Exception as e:
+            problem = f"RunPod did not answer ({e})"
+        if problem:
+            print(f"{who}: kept, {problem}")
+            left += 1
+            peer.release()
+        else:
+            peer.discard()
+            print(f"{who}: every pod it owned is gone; cleared")
+    for fname in os.listdir(directory):   # a lock with no journal, or a write a full disk cut short
+        stem = fname.split(".")[0]
+        fd = None if os.path.exists(os.path.join(directory, f"{stem}.json")) else _lock(
+            os.path.join(directory, f"{stem}.lock"))
+        if fd is not None:
+            _remove(os.path.join(directory, fname))
+            _remove(os.path.join(directory, f"{stem}.lock"))
+            _unlock(fd)
+    return 1 if left else 0
+
+
+def _end_peer(peer: Peer, account) -> str | None:
+    """Terminate what a dead session owns. Why its claims must stay, or None when nothing is left."""
+    snap = peer.snapshot
+    if snap is None:
+        return "it cannot be read: look in the RunPod console, then `forget`"
+    now = time.time()
+    listed = {p.id for p in account.list_pods() if p.name and p.name in snap.names}
+    for pod_id in sorted(listed | set(snap.claims)):
+        verdict = account.terminate(pod_id)
+        claim = snap.claims.get(pod_id)
+        if not verdict.gone or (verdict.absent and claim and (claim.unseen_until or 0) > now):
+            return f"pod {pod_id} is not confirmed gone ({verdict.error or 'too new to be sure'}); try again"
+        print(f"  pod {pod_id}: {'was already gone' if verdict.absent else 'terminated'}")
+    wait = max((w.until - now for w in snap.windows), default=0)
+    return f"a rental was in flight and may still appear; try again in {wait:.0f} s" if wait > 0 else None
+
+
 def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(
         prog="python -m pod_journal",
         description="Inspect or clear a stalled run's pod ownership claims (ADR 0010).")
-    ap.add_argument("action", choices=["list", "forget"])
+    ap.add_argument("action", choices=["list", "forget", "end"],
+                    help="list the claims; forget them (the pods are untouched); or end the pods a crashed "
+                         "run left up and clear its claims (needs RUNPOD_API_KEY)")
     ap.add_argument("output_dir", help="the decode output dir (journals live in <dir>/runpod_journal/)")
     ap.add_argument("pod_id", nargs="?", help="forget: only this pod's claim (default: every dead journal)")
     a = ap.parse_args(argv)
     directory = os.path.join(a.output_dir, JOURNAL_DIRNAME)
     if a.action == "list":
         return cmd_list(directory)
+    if a.action == "end":
+        return cmd_end(directory)
     return cmd_forget(directory, a.pod_id)
 
 

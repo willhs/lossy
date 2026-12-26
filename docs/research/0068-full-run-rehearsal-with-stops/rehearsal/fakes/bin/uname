@@ -1,0 +1,3 @@
+#!/bin/bash
+# Part C runs on the Mac only; the rehearsal says it is one when asked to.
+[ $# = 0 ] && echo "${REHEARSE_UNAME:-Linux}" && exit; exec /usr/bin/uname "$@"

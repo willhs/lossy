@@ -52,7 +52,9 @@ Exit codes: 0 command succeeded, 3 stopped by the cap/projection, 4 retries exha
 but a pod could not be confirmed terminated (check the RunPod console), 6 stopped because spend
 could not be measured (balance unreadable for --max-stale seconds, or the watcher
 failed), 7 the command tried every shot and only ones that failed every attempt are
-left (decode's own exit 7; re-run to try them again, or accept the gaps),
+left (decode's own exit 7; re-run to try them again, or accept the gaps), 8 finished
+shots were made from something else than this run would use, and decode needs to be told
+what to do with them (its own exit 8; --changed-shots or LOSSY_CHANGED_SHOTS),
 130 interrupted.
 """
 
@@ -78,7 +80,17 @@ config.load_env()
 
 RC_CAP = 3
 RC_BLIND = 6
+RC_CHANGED = config.EXIT_CHANGED_SHOTS             # the same: it waits for a person's choice
 RC_EXHAUSTED = config.EXIT_ONLY_EXHAUSTED_SHOTS   # passed through from decode, not retried
+
+
+def say(line: str) -> None:
+    """Print, or carry on without: the log is on the run's own disk, and a full disk must not stop
+    the watcher that enforces the cap or the sweep that ends the pods (research 0068)."""
+    try:
+        print(line, flush=True)
+    except (OSError, ValueError):   # no room, a closed pipe, a closed stream
+        pass
 
 
 # -- spend knowledge ----------------------------------------------------------
@@ -268,9 +280,9 @@ def terminate(pod_ids: list[str]) -> list[str]:
     for pid in pod_ids:
         verdict = account.terminate(pid, attempts=1)
         if verdict.gone:
-            print(f"[capped_run] terminated pod {pid}", flush=True)
+            say(f"[capped_run] terminated pod {pid}")
         else:
-            print(f"[capped_run] terminate {pid} failed: {verdict.error}", flush=True)
+            say(f"[capped_run] terminate {pid} failed: {verdict.error}")
             left.append(pid)
     return left
 
@@ -292,11 +304,11 @@ def sweep(scope, attempts: int = SWEEP_ATTEMPTS, delay: float = SWEEP_DELAY_S) -
                 return []
             terminate(extra)
         except Exception as e:
-            print(f"[capped_run] pod sweep attempt {i + 1}/{attempts} failed: {e}", flush=True)
+            say(f"[capped_run] pod sweep attempt {i + 1}/{attempts} failed: {e}")
             extra = extra or ["<pods unknown: listing or ownership unavailable>"]
         time.sleep(delay)
-    print(f"[capped_run] WARNING: could not confirm these pods are gone: {extra} -- "
-          f"check https://www.runpod.io/console/pods", flush=True)
+    say(f"[capped_run] WARNING: could not confirm these pods are gone: {extra} -- "
+          f"check https://www.runpod.io/console/pods")
     return extra
 
 
@@ -347,11 +359,11 @@ class Run:
             try:
                 stop_child(self.child)
             except Exception as e:  # e.g. EPERM from killpg: still try the hard kill
-                print(f"[capped_run] stop failed ({e}); killing", flush=True)
+                say(f"[capped_run] stop failed ({e}); killing")
                 try:
                     os.killpg(self.child.pid, signal.SIGKILL)
                 except Exception as e2:
-                    print(f"[capped_run] kill failed too: {e2}", flush=True)
+                    say(f"[capped_run] kill failed too: {e2}")
 
 
 def _raise_interrupt(signum, frame):
@@ -456,8 +468,8 @@ def main() -> int:
         ap.error("give exactly one of --output-dir (sweep only pods this run's journals own) "
                  "or --sweep-account (sweep every new pod; assumes the account is not shared)")
     if a.output_dir and not any(os.path.abspath(x) == os.path.abspath(a.output_dir) for x in cmd):
-        print(f"[capped_run] WARNING: --output-dir {a.output_dir} is not an argument of the command; "
-              f"if the child writes its journal elsewhere its pods will NOT be swept", flush=True)
+        say(f"[capped_run] WARNING: --output-dir {a.output_dir} is not an argument of the command; "
+              f"if the child writes its journal elsewhere its pods will NOT be swept")
 
     baseline = balance0 = account.balance()
     budget_path = os.path.join(a.output_dir, BUDGET_FILE) if a.output_dir else None
@@ -484,19 +496,18 @@ def main() -> int:
                  f"(--poll {a.poll}s and --burn-per-hr ${a.burn_per_hr:.2f} dominate it): "
                  f"nothing could be spent safely; lower --poll or raise the cap")
     guard = SpendGuard.start(baseline, balance0, limit, a.burn_per_hr, a.max_stale, time.monotonic())
-    print(f"[capped_run] baseline ${baseline:.4f}, stop at ${limit:.2f} spent "
+    say(f"[capped_run] baseline ${baseline:.4f}, stop at ${limit:.2f} spent "
           f"(cap ${a.cap:.2f} - reserve ${reserve:.2f}); balance unreadable for "
-          f"{a.max_stale:.0f}s stops the run, spend meanwhile assumed ${a.burn_per_hr:.2f}/h", flush=True)
-    print(f"[capped_run] sweep scope: {scope.describe()}", flush=True)
+          f"{a.max_stale:.0f}s stops the run, spend meanwhile assumed ${a.burn_per_hr:.2f}/h")
+    say(f"[capped_run] sweep scope: {scope.describe()}")
 
     def save_budget(balance: float) -> None:
         if budget_path:
             Budget(guard.baseline, balance).save(budget_path)
 
     if carried:
-        print(f"[capped_run] an earlier launch did not finish: the cap still counts from it "
-              f"(${baseline - balance0:.2f} already spent; delete {budget_path} for a new budget)",
-              flush=True)
+        say(f"[capped_run] an earlier launch did not finish: the cap still counts from it "
+              f"(${baseline - balance0:.2f} already spent; delete {budget_path} for a new budget)")
     if a.output_dir:
         os.makedirs(a.output_dir, exist_ok=True)
     save_budget(balance0)   # before anything can be rented; unwritable stops here
@@ -519,8 +530,8 @@ def main() -> int:
                     if run.reason is None:   # once stopping, the main thread owns the record
                         save_budget(balance)
                 except Exception as e:
-                    print(f"[capped_run] balance poll failed ({guard.stale_s(now):.0f}s since the "
-                          f"last good read): {e}", flush=True)
+                    say(f"[capped_run] balance poll failed ({guard.stale_s(now):.0f}s since the "
+                          f"last good read): {e}")
                 verdict = guard.verdict(now)
                 projected = 0.0
                 try:
@@ -539,16 +550,16 @@ def main() -> int:
                             line += f", projected ${projected:.2f}"
                     elif a.total_shots and done >= 0.1 * a.total_shots:
                         projected = spent * a.total_shots / done
-                    print(line, flush=True)
+                    say(line)
                 except Exception as e:  # reporting must never take the supervisor down
-                    print(f"[capped_run] progress report failed: {e!r}", flush=True)
+                    say(f"[capped_run] progress report failed: {e!r}")
                 if verdict is None and projected > a.cap and not a.no_project:
                     verdict = (f"projected ${projected:.2f} would cross the ${a.cap:.2f} cap", RC_CAP)
                 if verdict:
-                    print(f"[capped_run] STOP: {verdict[0]}", flush=True)
+                    say(f"[capped_run] STOP: {verdict[0]}")
                     run.stop(*verdict)   # the main thread's finally block sweeps once the child is down
         except BaseException as e:  # a dead watcher must not leave the child running unenforced
-            print(f"[capped_run] watcher failed ({e!r}): stopping the command", flush=True)
+            say(f"[capped_run] watcher failed ({e!r}): stopping the command")
             run.stop(f"watcher failed: {e!r}", RC_BLIND)
 
     # The child runs in its own session, so a signal to us never reaches it.
@@ -560,7 +571,7 @@ def main() -> int:
     # or a pod is rented first. (An --attach-pid child is already running; the watcher stops it.)
     if guard.last_spent >= limit and not a.attach_pid:
         reason = f"spend ${guard.last_spent:.2f} reached the ${limit:.2f} stop line"
-        print(f"[capped_run] STOP before launch: {reason}", flush=True)
+        say(f"[capped_run] STOP before launch: {reason}")
         run.stop(reason, RC_CAP)
 
     threading.Thread(target=watch, daemon=True).start()
@@ -574,7 +585,7 @@ def main() -> int:
         try:
             return work_done(a.progress)   # shots done + keyframes cached (G4)
         except Exception as e:  # an unreadable progress file counts as no progress, never a crash
-            print(f"[capped_run] progress read failed: {e!r}", flush=True)
+            say(f"[capped_run] progress read failed: {e!r}")
             return -1
 
     stalled, done_before = 0, progress_now()
@@ -586,13 +597,13 @@ def main() -> int:
                 rc = run.rc
                 break
             if attempt == 1 and a.attach_pid:
-                print(f"[capped_run] attaching to running pid {a.attach_pid}", flush=True)
+                say(f"[capped_run] attaching to running pid {a.attach_pid}")
                 child = run.launch(lambda: _Attached(a.attach_pid))
                 code = child.wait() if child else 1
                 if code != 0 and a.total_shots and done_shots(a.progress) >= a.total_shots:
                     code = 0
             else:
-                print(f"[capped_run] attempt {attempt}: {' '.join(cmd)}", flush=True)
+                say(f"[capped_run] attempt {attempt}: {' '.join(cmd)}")
                 child = run.launch(lambda: subprocess.Popen(
                     cmd, start_new_session=True, env={**os.environ, config.SUPERVISED_ENV: str(os.getpid())}))
                 code = child.wait() if child else 1
@@ -604,9 +615,13 @@ def main() -> int:
                 break
             if code == config.EXIT_ONLY_EXHAUSTED_SHOTS:
                 rc = RC_EXHAUSTED
-                print(f"[capped_run] command exited {code}: every shot was tried and only shots that "
-                      f"failed every attempt are left; not relaunching (re-run to try them again)",
-                      flush=True)
+                say(f"[capped_run] command exited {code}: every shot was tried and only shots that "
+                      f"failed every attempt are left; not relaunching (re-run to try them again)")
+                break
+            if code == RC_CHANGED:
+                rc = RC_CHANGED
+                say(f"[capped_run] command exited {code}: finished shots have changed and it was not told what "
+                    f"to do with them (its message is above); not relaunching")
                 break
             done_now = progress_now()
             stalled = 0 if done_now > done_before >= 0 else stalled + 1
@@ -615,17 +630,17 @@ def main() -> int:
             if done_now >= 0:
                 done_before = done_now
             if stalled > a.retries:
-                print(f"[capped_run] command exited {code}; {stalled} attempts in a row without a new "
-                      f"shot or keyframe, giving up", flush=True)
+                say(f"[capped_run] command exited {code}; {stalled} attempts in a row without a new "
+                      f"shot or keyframe, giving up")
                 break
-            print(f"[capped_run] command exited {code} ({done_now} shots + keyframes done, "
-                  f"{stalled}/{a.retries} attempts without progress); resuming", flush=True)
+            say(f"[capped_run] command exited {code} ({done_now} shots + keyframes done, "
+                  f"{stalled}/{a.retries} attempts without progress); resuming")
             sweep(scope)  # a failed run may leave its pod up
             time.sleep(30)
     except KeyboardInterrupt:
         rc = 130
         run.reason = run.reason or "interrupted"
-        print("[capped_run] interrupted: stopping the command and sweeping pods", flush=True)
+        say("[capped_run] interrupted: stopping the command and sweeping pods")
     finally:
         # Cleanup must not itself be interruptible: a second Ctrl-C mid-sweep
         # would abort the one step that stops the billing.
@@ -636,7 +651,7 @@ def main() -> int:
         leftover = sweep(scope)
         # A pod still billing outranks "finished" and "only exhausted shots left":
         # both read as nothing more to do, so either would hide it (research 0047 G3).
-        if leftover and rc in (0, RC_EXHAUSTED):
+        if leftover and rc in (0, RC_EXHAUSTED, RC_CHANGED):
             rc = 5
     if rc == 4 and a.output_dir:
         try:
@@ -644,10 +659,9 @@ def main() -> int:
         except pod_journal.JournalUnreadable:
             own = None
         if own is None or own.ids:
-            print(f"[capped_run] !!! RUN STALLED (exit 4) with a pod journal claim outstanding: "
+            say(f"[capped_run] !!! RUN STALLED (exit 4) with a pod journal claim outstanding: "
                   f"verify in the RunPod console, then `python -m pod_journal list {a.output_dir}` "
-                  f"and `python -m pod_journal forget {a.output_dir} <pod_id>`, then resume (ADR 0010)",
-                  flush=True)
+                  f"and `python -m pod_journal forget {a.output_dir} <pod_id>`, then resume (ADR 0010)")
     if rc == 0 and budget_path and os.path.exists(budget_path):
         os.remove(budget_path)   # finished: the next run in this dir starts its own cap
     try:
@@ -655,11 +669,11 @@ def main() -> int:
         guard.observe(bal, time.monotonic())
         if rc != 0:
             save_budget(bal)
-        print(f"[capped_run] FINAL rc={rc} spent ${guard.last_spent:.4f}, balance ${bal:.4f}, "
-              f"pods {[p.id for p in pods]}", flush=True)
+        say(f"[capped_run] FINAL rc={rc} spent ${guard.last_spent:.4f}, balance ${bal:.4f}, "
+              f"pods {[p.id for p in pods]}")
     except Exception as e:
-        print(f"[capped_run] FINAL rc={rc}; final balance unavailable ({e}); "
-              f"check https://www.runpod.io/console/pods", flush=True)
+        say(f"[capped_run] FINAL rc={rc}; final balance unavailable ({e}); "
+              f"check https://www.runpod.io/console/pods")
     return rc
 
 

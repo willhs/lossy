@@ -113,7 +113,9 @@ Task `0725e309` is on hold, and job `08db840b` stays unscheduled until Will move
 - Set `CAP` to the smaller of the approved RunPod cap and (RunPod balance - 2).
 - Run it in `bash` on both machines (budgie's zsh chokes on pasted `#` comments), **one part at a
   time**: 0, then A, B after A's run has ended, C after B. Each part is a subshell that stops at its
-  first failure, so a part pasted too early does nothing.
+  first failure, so a part pasted too early does nothing. An agent saves the part to a file and runs
+  `bash FILE`. The check "no other capped_run" FAILs on any process whose command line has that name in
+  it, so a part given to `bash -c` finds itself, and so does one beside a shell or editor that names it.
 
 ```bash
 # ---- 0. the Mac, once: copy v11's five files to its own run dir on budgie ($0) --------------
@@ -136,6 +138,8 @@ RUN=$HOME/lossy-runs/star_wars_iv_v11
 export LOSSY_FACE_MODELS=$HOME/lossy-runs/face_models
 CHECK=docs/research/0048-sw4-dress-rehearsal/check_ready.py
 
+# 0. After a crash or reboot: end the pod a dead run left billing, and clear its claim. Else nothing.
+op run --env-file .env.sw4.tpl -- uv run python -m pod_journal end $RUN
 # 1. Machine checks before any money. Stops on any FAIL.
 op run --env-file .env.sw4.tpl -- uv run python $CHECK $RUN --before-speech
 # 2. Speech (fal, ~$2.7). Exit 7 = only refused or failed lines are left; step 3 says which.
@@ -210,9 +214,18 @@ pipeline reads; nothing on the pod cuts them, [0066](../0066-sw4-prompt-length/R
 
 **If it stops early.** capped_run's exit codes: 0 done, 3 cap, 4 no progress, 5 pod not confirmed
 gone (check the RunPod console first), 6 balance unreadable, 7 only shots that failed every try
-are left. After fixing the cause, paste A again: `capped_run` keeps the cap's baseline in `$RUN`
-(leave `BASELINE` unset). Finished clips and speech are skipped. If a check FAILs on pod journal claims (a reboot), confirm
-in the RunPod console that no pod is left, then see `uv run python -m pod_journal list $RUN`.
+are left, 8 finished shots have changed. No `FINAL` line and no `capped_run` running: it was killed (a
+reboot). **After fixing the cause, set `CAP` and paste A again**, whichever it was. `capped_run` keeps
+the cap's baseline in `$RUN` (leave `BASELINE` unset), and finished clips and speech are skipped. All of
+this was rehearsed at full length ([0068](../0068-full-run-rehearsal-with-stops/README.md)). In detail:
+
+| What you see | Do |
+|---|---|
+| exit 3 (cap) | The same `CAP` stops again at once and rents nothing. Going on needs Will to approve a higher `CAP`: it is the total for the whole run, not an extra amount |
+| part A stops at `pod_journal end` | It says why and what is left. A rental in flight: wait the seconds it names, paste A again. RunPod not answering: the console, then A again |
+| `No space left on device`, or `disk free` FAILs | Free space until 30 GB are free, paste A again |
+| `keyframe dry-run` FAILs with `rc 8`, or exit 8 | The encode changed under finished shots. To render those again (paid): `export LOSSY_CHANGED_SHOTS=render`; to leave them as they are: `=keep`. Paste A, then `unset LOSSY_CHANGED_SHOTS`. Which shots: part A's step 4 decode with `--dry-run`. If the run had finished (exit 0), this counts as a new run with a full `CAP` of its own |
+| B stops part-way (killed, disk full) | Paste B again ($0). Clips it had already retimed are kept; the joining and the sound start over |
 
 **After C.** QC and wrong-person repair are in the [face-swap runbook](face-swap-runbook.md). The
 film is `~/lossy-post/sw4-v11/result/sw4-v11-swapped.mp4`. Publishing is Will's.

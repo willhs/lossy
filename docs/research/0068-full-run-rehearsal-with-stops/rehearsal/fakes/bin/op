@@ -1,0 +1,6 @@
+#!/bin/bash
+# Fake 1Password: `op run --env-file F -- cmd`. Sets the keys F names to a made-up value.
+[ "$1 $2" = "run --env-file" ] || { echo "fake op: $*" >&2; exit 2; }
+file=$3; shift 4
+while IFS='=' read -r key _; do [ -n "$key" ] && [ "${key#\#}" = "$key" ] && export "$key=made-up"; done < "$file"
+exec "$@"

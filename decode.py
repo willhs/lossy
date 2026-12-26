@@ -238,8 +238,10 @@ def _plan_resume(args, strategy: GenerationStrategy, prompts: list[dict], progre
         said = clip_records.describe_changed(plan.changed)
         choice = getattr(args, "changed_shots", None)
         if choice is None:
-            sys.exit(f"{said}\nError: nothing was rendered. Add --changed-shots render to render them again "
-                     f"(paid), or --changed-shots keep to leave them as they are and render only the rest.")
+            print(f"{said}\nError: nothing was rendered. Add --changed-shots render to render them again "
+                  f"(paid), or --changed-shots keep to leave them as they are and render only the rest "
+                  f"(or set {config.CHANGED_SHOTS_ENV} to the same word).", file=sys.stderr)
+            sys.exit(config.EXIT_CHANGED_SHOTS)
         print(f"{said}\n  {'Rendering them again' if choice == 'render' else 'Keeping them'} "
               f"(--changed-shots {choice}).")
     return plan, stamps
@@ -847,7 +849,7 @@ def run_speech(args, strategy: "SpeechStrategy | KokoroSpeechStrategy") -> Decod
     if rejected_this_run:
         print(f"  Refused by the content filter ({len(rejected_this_run)}): "
               f"{', '.join(f'{i:04d}' for i in rejected_this_run)}; "
-              "reword via speech_overrides.json")
+              "these lines stay silent in the film (ADR 0011: no rewording by hand)")
     print(f"  Estimated cost: ${progress['total_cost_estimate']:.2f}")
     return _pass_outcome([i for i in line_indices if i not in completed_set], stopped_early, "dialog lines")
 
@@ -892,6 +894,15 @@ def _alive(pid: int) -> bool:
     return True
 
 
+def changed_shots_default() -> str | None:
+    """--changed-shots when it is not given: what LOSSY_CHANGED_SHOTS says, or None to stop and ask."""
+    choice = os.environ.get(config.CHANGED_SHOTS_ENV) or None
+    if choice and choice not in config.CHANGED_SHOTS_CHOICES:
+        sys.exit(f"Error: {config.CHANGED_SHOTS_ENV}={choice!r}; it must be one of "
+                 f"{' or '.join(config.CHANGED_SHOTS_CHOICES)}")
+    return choice
+
+
 def follow_supervisor() -> None:
     """Stop this process, pod included, soon after the capped_run that started it dies.
 
@@ -906,8 +917,10 @@ def follow_supervisor() -> None:
     def watch():
         while _alive(int(pid)):
             time.sleep(SUPERVISOR_POLL_S)
-        print(f"The supervisor (pid {pid}) is gone, so nothing enforces the spend cap: stopping.", flush=True)
-        os.kill(os.getpid(), signal.SIGTERM)
+        try:
+            print(f"The supervisor (pid {pid}) is gone, so nothing enforces the spend cap: stopping.", flush=True)
+        finally:   # a full disk may be what killed it, and then this line cannot be written either
+            os.kill(os.getpid(), signal.SIGTERM)
 
     threading.Thread(target=watch, daemon=True).start()
 
@@ -957,11 +970,11 @@ def main():
                         help="Video only: render each shot with seed = shot index + N, for another "
                              "take of the same prompt and keyframe (default 0). Use a separate "
                              "output dir per take: finished shots count as changed (--changed-shots).")
-    parser.add_argument("--changed-shots", choices=["render", "keep"], default=None,
+    parser.add_argument("--changed-shots", choices=config.CHANGED_SHOTS_CHOICES, default=changed_shots_default(),
                         help="Video only: what to do with finished shots whose prompt, settings or cast "
                              "are no longer what they were made from. 'render' pays to make them again (the "
-                             "old clips move to set_aside/), 'keep' leaves them. Default: list them and "
-                             "stop before anything is rendered.")
+                             "old clips move to set_aside/), 'keep' leaves them. Default: LOSSY_CHANGED_SHOTS, "
+                             "else list them and stop (exit 8) before anything is rendered.")
     parser.add_argument("--stitch", action="store_true",
                         help="Only run the stitching step (skip generation)")
     parser.add_argument("--strategy", choices=VIDEO_STRATEGY_NAMES,

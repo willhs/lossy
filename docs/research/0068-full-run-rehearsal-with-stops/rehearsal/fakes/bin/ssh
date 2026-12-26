@@ -1,0 +1,19 @@
+#!/bin/bash
+# Fake ssh. Host budgie: run the command in the rehearsal's own HOME. A made-up pod: answer as its shell would.
+port=
+while [ "${1#-}" != "$1" ]; do
+  case $1 in -p) port=$2; shift 2;; -f|-n|-T|-x|-q) shift;; *) shift 2;; esac
+done
+host=$1; shift; cmd=$*
+if [ "$host" = budgie ]; then cd "$HOME" && exec bash -c "$cmd"; fi
+pod=$REHEARSE_DIR/pods/$port
+[ -d "$pod" ] || { echo "ssh: connect to host port $port: Connection refused" >&2; exit 255; }
+case $cmd in
+  *comfyui_version.py*) cat "$pod/version";;
+  *UPGRADE_OK*) echo '__version__ = "0.39.2"' > "$pod/version"; echo UPGRADE_OK;;
+  *VERIFIED*) [ -e "$pod/bad_disk" ] && { echo "wget: write error" >&2; exit 3; }
+              echo VERIFIED;;
+  *"echo exists"*) echo missing;;
+  *".venv/bin/python"*) echo .venv/bin/python;;
+esac
+exit 0

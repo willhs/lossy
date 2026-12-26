@@ -989,10 +989,10 @@ def generate_prompts(
             prev_description = prompt_entry["description"]
 
             new_count = len(prompts) - len(existing)
+            # Saved after every paid answer: a kill used to pay for up to 9 of them twice (research 0068)
+            manifest.save_shots(output_dir, prompts, dialog)
             if new_count % 10 == 0:
                 print(f"  Described {len(prompts)}/{total} shots")
-                # Incremental save, through the same v2 contract as the final save
-                manifest.save_shots(output_dir, prompts, dialog)
 
         except Exception as e:
             err_str = str(e)
@@ -1008,6 +1008,7 @@ def generate_prompts(
                     else:
                         prompts.append(prompt_entry)
                         prev_description = prompt_entry["description"]
+                        manifest.save_shots(output_dir, prompts, dialog)
                 except Exception as e2:
                     errors += 1
                     print(f"  Shot {idx}: retry failed - {e2}")

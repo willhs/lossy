@@ -131,3 +131,6 @@ On v10's 101 worst shots `gemini-3.8-flash` with today's one call made a main-ch
 
 ## [2026-12-26] code | 0064's three open bugs fixed, leads 2, 3 and 6 proven and fixed (task `e99ca29d`)
 A resumed decode now lists finished shots whose prompt, settings or cast changed and stops for `--changed-shots render|keep`; adopts a clip only if its stamp says this encode made it; and tries a failed keyframe draw once more. A look-alike sheet no longer passes on a relaunch, a replacement pod gets the clip's images, and the dry run shares the real run's resume check. $0. `research/0064-decode-stitch-resume-bug-hunt/README.md`.
+
+## [2026-12-26] research | 0068 full run rehearsed at full length with fakes and stops: go once landed (task `9e623634`)
+Every launch block run word for word for 2,070 shots and 1,413 lines, stopped a dozen ways and relaunched by the page. Spend matched the fakes' own bill ($42.0415). Fixed: a full disk switched the spend cap off, a reboot left part A stuck and the pod billing (`pod_journal end`), changed shots could not pass part A (`LOSSY_CHANGED_SHOTS`, exit 8). $0. `research/0068-full-run-rehearsal-with-stops/README.md`.

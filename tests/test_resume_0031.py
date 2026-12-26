@@ -38,7 +38,8 @@ def test_changed_shots_are_listed_and_nothing_is_rendered(tmp_path, capsys):
     again = Fake()
     with pytest.raises(SystemExit) as e:
         decode.run_decode(args_for(tmp_path), again)
-    said = str(e.value.code)
+    assert e.value.code == decode.config.EXIT_CHANGED_SHOTS   # capped_run does not relaunch on it (0068)
+    said = capsys.readouterr().err
     assert again.asked == []
     assert "1 finished shot(s)" in said and "[1]" in said and "prompt" in said
     assert "--changed-shots render" in said and "--changed-shots keep" in said
@@ -87,12 +88,12 @@ def test_a_changed_shot_that_cannot_be_rendered_again_is_missing_not_old(tmp_pat
     assert not clip(tmp_path, 0).exists()   # the stitch takes a clip there for the shot's
 
 
-def test_another_seed_is_a_changed_setting(tmp_path):
+def test_another_seed_is_a_changed_setting(tmp_path, capsys):
     write_film(tmp_path, shots=1)
     decode.run_decode(args_for(tmp_path), Fake())
     with pytest.raises(SystemExit) as e:
         decode.run_decode(args_for(tmp_path, seed_offset=1000), Fake())
-    assert "settings" in str(e.value.code)
+    assert e.value.code == decode.config.EXIT_CHANGED_SHOTS and "settings" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("old", [
@@ -403,7 +404,8 @@ def test_a_dry_run_counts_what_the_real_run_would_render(tmp_path, monkeypatch, 
     before = sorted((p, p.stat().st_mtime_ns) for p in tmp_path.rglob("*"))
     with pytest.raises(SystemExit) as e:
         decode.dry_run_shot_plan(dry_args(tmp_path))
-    assert "--changed-shots" in str(e.value.code)
+    assert e.value.code == decode.config.EXIT_CHANGED_SHOTS
+    assert "--changed-shots" in capsys.readouterr().err
     decode.dry_run_shot_plan(dry_args(tmp_path, changed_shots="render"))
     assert "0 already done, 3 to generate as 3 clips" in capsys.readouterr().out
     decode.dry_run_shot_plan(dry_args(tmp_path, changed_shots="keep"))
