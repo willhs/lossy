@@ -2,7 +2,9 @@
 
 Run on budgie from the lossy checkout the run will use:
 
-    uv run python docs/research/0048-sw4-dress-rehearsal/check_ready.py ~/lossy-runs/star_wars_iv_v7
+    uv run python docs/research/0048-sw4-dress-rehearsal/check_ready.py ~/lossy-runs/star_wars_iv_v11
+
+It passes only on the run the launch block names: `LAUNCH_INPUTS` pins the files by sha256.
 
 `--before-speech` is for the pass before `decode.py --speech` is paid for: lines with no clip yet
 only WARN, everything else still FAILs (so a run dir with no voice_map.json stops there).
@@ -15,6 +17,7 @@ that template are set. No network call except `git fetch` (skipped with --no-fet
 Prints one PASS/FAIL/WARN line per check and exits 1 if any check FAILs.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -33,8 +36,21 @@ import pod_ssh  # noqa: E402
 # ADR 0011: the decoder reads only what the encode wrote. These files are hand-made and must
 # not be in a run dir (speech_overrides: hand rewordings; scenes.json: hand-picked stitch cuts).
 HAND_MADE = ("speech_overrides.json", "scenes.json")
-FINGERPRINT = "fa5351e7cfe9"   # v7 with split dialog (20 Dec); unsplit it was 8855b97c449f
+FINGERPRINT = "fa5351e7cfe9"   # the shot list, split dialog (20 Dec): v7, v10 and v11 all have it
 SHOTS, CLIPS = 2070, 2687
+# sha256 of what tells the encodes apart: the launch run is sw4_v11 (research 0065, style line of 26 Dec).
+LAUNCH_INPUTS = {
+    # cast and identity blocks
+    "characters.json": "c40c208ce8926f9dda88aff6e8a8a7f29a8b30e379887937534ea40c59d9552e",
+    # costume lines
+    "costumes.json": "8a14bfc59da142637a61c94bbeeb314b17f7912cc1dc6db2b1c15b959446d48c",
+    # shot prompts and style line
+    "shots.json": "7d3aa7c1578b146e6417bd4e76189997703347ac575552545c51d57076061b3b",
+    # who says each line
+    "speakers.json": "9e175d2e56d5828be650321ce0e4f043a15b5a20ae66fd8527a49fa4408384b2",
+    # their voices
+    "voice_map.json": "03c7add874a104a13afc7ed56a083bc3652d8bf204c0631bbea684bab192b56e",
+}
 MIN_FREE_GB = 30
 
 # The env keys the SW4 path reads (README, "Secrets"): RUNPOD_API_KEY for the pod, its keyframes and
@@ -77,6 +93,45 @@ def load_json(path: str):
 def by_name(data: dict) -> dict:
     chars = data.get("characters", data)
     return {c["name"]: c for c in chars} if isinstance(chars, list) else chars
+
+
+def registry_status(chars: dict) -> tuple[bool, str]:
+    """Whether the registry is the encode's own: `identity`'s design flags, no hand flag (ADR 0011).
+
+    An entry with no shots is never drawn (no identity block, sheet or costume line), and
+    `identity` has no frame to read it from, so it says `no_frames` and writes no flag. That is fine.
+    A drawn entry needs its flag.
+    """
+    undrawn = {n for n, c in chars.items()
+               if not c.get("shots") and c.get("identity_basis") == "no_frames" and "design" not in c}
+    hand = [n for n, c in chars.items()
+            if "keep_name" in c or not (isinstance(c.get("design"), bool) or n in undrawn)]
+    return (not hand, f"{len(chars)} characters, {sum(c.get('design') is True for c in chars.values())} design, "
+            f"{len(undrawn)} with no shots (never drawn); hand-set or unflagged: {hand or 'none'}")
+
+
+def sha256_of(path: str) -> str | None:
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        return None
+
+
+def inputs_status(paths: dict[str, str], pins: dict[str, str]) -> tuple[bool, str]:
+    """Whether the files the run reads are the ones the launch block was written for.
+
+    The fingerprint only covers the shot list, so encodes of the same film with another cast,
+    other prompts or other speakers share it. The checksum is what
+    `shasum -a 256 <the files, by name> | shasum -a 256` prints.
+    """
+    have = {name: sha256_of(paths[name]) for name in pins}
+    wrong = [f"{name} is {(have[name] or 'missing')[:12]}"
+             for name in sorted(pins) if have[name] != pins[name]]
+    if wrong:
+        return False, f"not the launch run's: {', '.join(wrong)}"
+    listing = "".join(f"{have[name]}  {name}\n" for name in sorted(pins))
+    return True, f"{len(pins)} files match; checksum {hashlib.sha256(listing.encode()).hexdigest()}"
 
 
 def voice_status(voice_map: dict, speakers: dict) -> tuple[bool | None, str]:
@@ -161,12 +216,12 @@ def main() -> int:
     fp = manifest.encode_fingerprint(run)
     check("shots.json", len(shots) == SHOTS and fp == FINGERPRINT,
           f"{len(shots)} shots, {len(dialog)} dialog lines, fingerprint {fp}")
-    chars = load_json(manifest.characters_path(run))
-    have = by_name(chars)
-    hand = [n for n, c in have.items() if "keep_name" in c or not isinstance(c.get("design"), bool)]
     check("registry is encode-made (design flags from `encode.py identity`, no keep_name; ADR 0011)",
-          not hand, f"{len(have)} characters, {sum(c.get('design') is True for c in have.values())} design; "
-          f"hand-set or unflagged: {hand or 'none'}")
+          *registry_status(by_name(load_json(manifest.characters_path(run)))))
+    paths = {"characters.json": manifest.characters_path(run), "costumes.json": costumes,
+             "shots.json": manifest.shots_path(run), "speakers.json": manifest.speakers_path(run),
+             "voice_map.json": manifest.voice_map_path(run)}
+    check("cast, prompts and speakers are the launch run's inputs", *inputs_status(paths, LAUNCH_INPUTS))
     present = [f for f in HAND_MADE if os.path.exists(os.path.join(run, f))]
     check("no hand-made input in the run dir", not present, f"found: {present or 'none'}")
     style = manifest.load_style_prefix(run)

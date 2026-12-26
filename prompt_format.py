@@ -4,6 +4,8 @@ Model-specific formatters that convert structured shot descriptions
 into optimized text prompts for different video generation backends.
 """
 
+import re
+
 
 def format_duration_hms(seconds: float) -> str:
     """Format a duration in seconds as a human-readable timestamp.
@@ -401,6 +403,33 @@ def ordinary_words(texts) -> set[str]:
     import re
 
     return {w for text in texts for w in re.findall(r"\b[a-z]+\b", text)}
+
+
+# Words that name the picture's shape or frame format. A video model draws the words it reads, and
+# these can put black bars inside a frame whose size the render already fixes. Film stock and gauge
+# ("35mm", grain) describe the look, not the shape, and stay.
+_SHAPE_WORD = (r"(?:\d\.\d{1,2}\s*:\s*1|(?:16|21)\s*:\s*9|4\s*:\s*3|9\s*:\s*16"
+               r"|wide-?screen|anamorphic|letter-?box(?:ed|ing)?|pillar-?box(?:ed|ing)?|cinema-?scope"
+               r"|panavision|vista-?vision|full-?screen|open[- ]matte|pan[- ]and[- ]scan|IMAX"
+               r"|black bars|aspect[- ]ratio)")
+# With the "in a" before it and the "format" after it, so no stump is left behind.
+_SHAPE_PHRASE = re.compile(
+    rf"(?:\b(?:in|with|at)\s+(?:(?:a|an|the)\s+)?)?"
+    rf"(?:(?<![\w.]){_SHAPE_WORD}(?![\w:])(?:[\s-]+(?:aspect[- ]ratio|format|framing|frame)\b)?[\s-]*)+",
+    re.IGNORECASE)
+
+
+def strip_frame_shape(text: str) -> str:
+    """Remove frame-shape and picture-format words from a composed prompt."""
+    if not _SHAPE_PHRASE.search(text):
+        return text
+    text = _SHAPE_PHRASE.sub("", text)
+    text = re.sub(r"\s{2,}", " ", text)
+    text = re.sub(r"\s+([,.;:])", r"\1", text)
+    text = re.sub(r"([,;:])\1+", r"\1", text)
+    text = re.sub(r"[,;:]\s*(?=[.!?])", "", text)
+    text = re.sub(r"(^|(?<=\. ))([a-z])", lambda m: m.group(1) + m.group(2).upper(), text.strip())
+    return text
 
 
 def strip_character_names(text: str, names) -> str:

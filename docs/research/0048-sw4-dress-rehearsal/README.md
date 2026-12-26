@@ -1,7 +1,7 @@
 ---
 id: 0048-sw4-dress-rehearsal
 type: note
-purpose: "The one current launch page for the Star Wars IV full run ('The run as it will be launched', 20 Dec 2026), after the record of the $0 dress rehearsal on budgie (9-10 Dec): stage inputs, dry runs, costs and go/no-go."
+purpose: "The one current launch page for the Star Wars IV full run ('Waiting on Will' and 'The run as it will be launched', sw4_v11, 26 Dec 2026), after the record of the $0 dress rehearsal on budgie (9-10 Dec): stage inputs, dry runs, costs and go/no-go."
 scope: ["research", "full-run", "decode", "stitch", "speech", "capped-run", "preflight", "budgie"]
 tags: ["research", "dress-rehearsal", "star-wars", "full-run", "go-no-go", "cost", "wall-time"]
 related:
@@ -10,55 +10,46 @@ related:
   - "research/0046-review-1-8-dec-landings/research.md"
   - "research/0047-review-9-dec-fixes/README.md"
   - "research/0065-sw4-v11-claude-cast/README.md"
+  - "research/0066-sw4-prompt-length/README.md"
 ---
 
 # SW4 full run: $0 dress rehearsal on budgie (9 Dec 2026)
 
 Vision alignment: Have an online presence (goal: complete a movie or TV show reconstruction, Star Wars IV)
 
-## Do not launch yet: v11 is ready to choose, the block below is still v7's (26 Dec 2026)
+## Waiting on Will (26 Dec 2026)
 
-**Use v11.** [0065](../0065-sw4-v11-claude-cast/README.md): Claude cast the whole film again on the subscription
-($0). It is a complete encode in `~/lossy-encode/sw4_v11` on the Mac, and no paid encode step is left.
+**v11 passes every free check. Nothing is launched and nothing is copied to budgie.** What is left
+needs Will's yes or money, in this order:
 
-| | v7 (launch dir) | v10 | **v11** |
-|---|---|---|---|
-| Shots with a confirmed main-character error, of 2,070 | not counted; 201+ with a wrong person | 369 (17.8%) | **10 (0.5%)** |
-| Han missing, of the shots he is seen in | not counted | 53% | **1.1%** |
-| 0061's three ready bars | not judged | none cleared | **all cleared** |
-| Speakers right, 1,220 lines | 65.7% (v8's, in the dir) | 62.7% | **79.1%** |
+1. **Yes to v11 as the encode**, with General Dodonna (about 27 shots) and most X-wing pilots (about
+   124) left unnamed: they may look different from shot to shot.
+2. **A 1Password token for lossy on budgie.** Job `08db840b` shows it as the reason it is queued.
+   Steps: the [vault, items, service account and broker line](#checklist-for-will-before-the-morning-of-12-dec)
+   (ignore that list's date, sums and job number).
+3. **Yes or no to the long-prompt test**, about **$0.40**, cap $1.50
+   ([0066](../0066-sw4-prompt-length/README.md#the-smallest-paid-test-not-run)). Nothing is cut off,
+   but v11's prompts are longer than any rendered. Recommended: yes, ahead of a ~$45 render.
+4. **A render budget:** a **$50 RunPod cap**. The [money sheet](../0054-sw4-money-sheet/research.md#recommendations)
+   finds the $50-60 total ceiling too low.
+5. **Top up** RunPod to $52 and fal to $3, auto-reload off, and run no other paid RunPod job.
+6. **GO**, then move job `08db840b`. Publishing the film is also Will's.
 
-**What only Will can do:**
+**What will be launched.**
 
-1. **OK v11 as the encode**, with General Dodonna (about 27 shots) and most X-wing pilots (about 124 shots) left
-   unnamed. They have no usable registry entry, so they may look different from shot to shot.
-2. Approve a render budget. The [money sheet](../0054-sw4-money-sheet/research.md#recommendations)
-   says the $50-60 total ceiling is too low and recommends a $50 RunPod cap.
-3. Top up RunPod to $52 and fal to $3, auto-reload off, and run no other paid RunPod job.
-4. Give the GO, then move job `08db840b`.
+| | |
+|---|---|
+| Encode | `sw4_v11` ([0065](../0065-sw4-v11-claude-cast/README.md)): 10 of 2,070 shots with a confirmed main-character error (v10: 369), speakers 79.1% right (v10: 62.7%); style line made again on 26 Dec |
+| Source | the Mac, `~/lossy-encode/sw4_v11`: `characters.json`, `costumes.json`, `shots.json`, `speakers.json`, `voice_map.json` |
+| Checksum of those five | `412d79a1dafcf6a3f2d81aa6f0c7e73e80418079e6c537a0e8350c7f56ff8681` (`sha256sum <the five, by name> \| sha256sum`) |
+| Run dir | `budgie:~/lossy-runs/star_wars_iv_v11` (step 0 makes it) |
+| Stitched film | `star_wars_iv_v11_reconstructed_runpod-ltx25-keyframe+native.mp4`, in the run dir |
+| Final film | the Mac, `~/lossy-post/sw4-v11/result/sw4-v11-swapped.mp4` |
+| Spend | $37-45 RunPod (secure A6000/A40, [forecast](../0054-sw4-money-sheet/research.md#native-render-forecast)) + about $2.66 fal speech |
+| Stop lines | [below](#stop-lines) |
 
-**What an agent has to do first, all $0:**
-
-- [ ] `check_ready.py` FAILs on v11 because six registry entries got no shots, so they have no design flag
-      (Motti, Red Two, Red Leader, Red Four, Gold Leader, Gold Five). The check or the `identity` step needs a
-      general fix for an entry with no shots. v10 failed the same way on `gold_five`.
-- [ ] Copy v11 to a new run dir on budgie (never over v7's), with real keyframes: on the Mac `keyframes` is a link.
-      Leave out `claude_replies/`.
-- [ ] Point the block below at it: `RUN`, `SRC`, `POST` and the film's file name all say v7. Speech must be new.
-- [ ] Run `check_ready.py` there. It **cannot tell v7, v10 and v11 apart**: all have fingerprint
-      `fa5351e7cfe9`, 2,070 shots and 2,687 clips. Check `characters.json` by its sha1, `8cb32e14299252fff863e30719951bb0ba20bd41`.
-
-**One risk to test before the full spend:** v11's prompts are longer than any rendered so far (median 318 words,
-v10: 228; longest 506), and its style line says "2.39:1 widescreen", which could draw black bars. A small paid
-window, or the first-50 stop line below, would show it. Making those texts again on Gemini costs about $0.28.
-
-**Speech** is not made: 1,413 lines, about $2.66. **The render** should cost what v10's would: 2,687 clips, 616
-keyframe shots, at most 643 klein images, about $39 to $48 with speech. The page's other counts, costs and times
-are v7's.
-
-Older encodes: v7 has wrong people in 201+ shots ([0052](../0052-sw4-v7-pre-render-defects/README.md)); v10 is "do not
-render" ([0061](../0061-sw4-v10-full-cast-check/README.md)). The paid Gemini re-cast ([0063](../0063-describe-first-cast-trial/README.md))
-is no longer needed.
+`check_ready.py` pins the five files by sha256, so it fails on v7, v10, the old v11 copy or any later
+re-encode. A change to any of them means new pins in that script and a new checksum here.
 
 ## Dress rehearsal record
 
@@ -69,10 +60,10 @@ Confidence tags: **observed** (run here), **source** (read in code or docs), **i
 
 ## Answer
 
-> **Do not launch yet: see [what is left](#do-not-launch-yet-v11-is-ready-to-choose-the-block-below-is-still-v7s-26-dec-2026)
-> at the top.** The only command block to use after that is
-> [The run as it will be launched](#the-run-as-it-will-be-launched) (20 Dec, still v7). Everything
-> else below is the dated record of 9-13 Dec: its run dirs, flags, costs and dates are out of date.
+> **Do not launch without Will: see [Waiting on Will](#waiting-on-will-26-dec-2026) at the top.** The
+> only command block to use is [The run as it will be launched](#the-run-as-it-will-be-launched)
+> (26 Dec, v11). Everything else below is the dated record of 9-13 Dec: its run dirs, flags, costs,
+> dates and unticked boxes are out of date.
 
 > **Update, 10 Dec:** see "Go/no-go, 10 Dec 2026" near the end. It is NO-GO until the pre-spawn
 > secrets template is settled (G1, task `1c0df348`). Everything else checks out.
@@ -105,48 +96,40 @@ check below was re-run on `c6b5d96`. Run task `0725e309` still has an open subta
 
 ## The run as it will be launched
 
-**This is the one launch page (20 Dec 2026).** It replaces every earlier command: the older
+**This is the one launch page (26 Dec 2026).** It replaces every earlier command: the older
 sections of this note, research 0030 and the notes on task `0725e309` are a dated record. The run
-reads `budgie:~/lossy-runs/star_wars_iv_v7`: research
-[0050](../0050-sw4-automated-name-free-encode/README.md)'s automated encode (ADR 0011, no manual
-tweaks) with speakers frozen at v7's rule ([0051](../0051-speaker-gate-strategy-memo/README.md)). It
-renders at **native 1280x704**, with the style line from `shots.json` and the film-wide costume
-file ([0049](../0049-film-wide-costume-lines/research.md)).
+reads `budgie:~/lossy-runs/star_wars_iv_v11`, a copy of
+[0065](../0065-sw4-v11-claude-cast/README.md)'s automated encode (ADR 0011, no manual tweaks): 2,070
+shots, 1,413 dialog lines, 22 voices. It renders at **native 1280x704**, with the style line from
+`shots.json` and the film-wide costume file
+([0049](../0049-film-wide-costume-lines/research.md)).
 
-Since 20 Dec the v7 dir holds **split dialog and a voice map** (task `a769c595`): 115 two-speaker
-subtitles are one line per turn (1,413 lines, fingerprint `fa5351e7cfe9`), speakers re-picked by
-v7's rule at $0 (byte-identical to `star_wars_iv_v8`), and `voice_map.json` cast with voices
-filtered by sex (17 speakers: 15 male, 2 female; $0.002). The pre-split run is kept at
-`~/lossy-runs/star_wars_iv_v7_presplit_20261220`.
+**Do not start without Will's GO** and the rest of [Waiting on Will](#waiting-on-will-26-dec-2026).
+Task `0725e309` is on hold, and job `08db840b` stays unscheduled until Will moves it. Then:
 
-**Do not start without Will's GO.** Task `0725e309` is on hold, and job `08db840b` stays
-unscheduled until Will moves it.
-
-Before the block:
-
-- [ ] Will's GO.
-- [x] `voice_map.json` is in the v7 run dir (20 Dec). Without it step 1 FAILs: the whole film would
-      be one voice.
-- [ ] No `speech/` in the run dir from before that voice map (old clips are not re-voiced; delete
-      `speech/` and `speech_progress.json` if there is one). There is none today.
-- [ ] Budget approval. The [SW4 money sheet](../0054-sw4-money-sheet/research.md) finds the existing
-      total ceiling too low. With fresh approval at its recommended $50 RunPod cap, target a
-      $52 RunPod balance and $3 on fal, with auto-reload off.
-- [ ] No other paid job on the RunPod account until the run ends.
-- [ ] Set `CAP` to the smaller of the approved RunPod cap and (RunPod balance - 2).
-
-Run it in `bash` on both machines (budgie's zsh chokes on pasted `#` comments), **one part at a
-time**: B after A's run has ended, C after B. Each part is a subshell that stops at its first
-failure, so a part pasted too early does nothing.
+- Set `CAP` to the smaller of the approved RunPod cap and (RunPod balance - 2).
+- Run it in `bash` on both machines (budgie's zsh chokes on pasted `#` comments), **one part at a
+  time**: 0, then A, B after A's run has ended, C after B. Each part is a subshell that stops at its
+  first failure, so a part pasted too early does nothing.
 
 ```bash
+# ---- 0. the Mac, once: copy v11's five files to its own run dir on budgie ($0) --------------
+(
+set -eu
+FILES="characters.json costumes.json shots.json speakers.json voice_map.json"
+cd $HOME/lossy-encode/sw4_v11
+ssh budgie 'mkdir -p lossy-runs/star_wars_iv_v11'      # its own dir: never v7's
+rsync -a $FILES budgie:lossy-runs/star_wars_iv_v11/    # safe to paste again
+ssh budgie "cd lossy-runs/star_wars_iv_v11 && sha256sum $FILES | sha256sum" | grep 412d79a1dafcf6a3
+)
+
 # ---- A. budgie: check, speech, check, launch the video --------------------------------------
 (
 set -eu
 : "${CAP:?set CAP to the smaller of the approved RunPod cap and (RunPod balance - 2)}"
 cd ~/projects/lossy                                   # never a job worktree
 git pull --ff-only
-RUN=$HOME/lossy-runs/star_wars_iv_v7
+RUN=$HOME/lossy-runs/star_wars_iv_v11
 export LOSSY_FACE_MODELS=$HOME/lossy-runs/face_models
 CHECK=docs/research/0048-sw4-dress-rehearsal/check_ready.py
 
@@ -170,7 +153,7 @@ PYTHONUNBUFFERED=1 MANAGER_KEEP_PROCESS=1 setsid nohup op run --env-file .env.sw
 (
 set -eu
 cd ~/projects/lossy
-RUN=$HOME/lossy-runs/star_wars_iv_v7
+RUN=$HOME/lossy-runs/star_wars_iv_v11
 grep 'FINAL rc=' $RUN/capped_run.log | tail -1 | grep 'FINAL rc=0[ ;]'
 
 # Stitch (local ffmpeg, $0): native audio + speech, clips already 1280x704. Allow over 3 h
@@ -186,9 +169,9 @@ uv run python docs/research/0053-sw4-stitched-film-qc/qc_report.py $RUN
 set -eu
 [ "$(uname)" = Darwin ]
 cd ~/projects/lossy                                   # a checkout at main; nothing is written in it
-SRC=budgie:lossy-runs/star_wars_iv_v7
+SRC=budgie:lossy-runs/star_wars_iv_v11
 SQ=$HOME/projects/screenquote
-POST=$HOME/lossy-post/sw4-v7
+POST=$HOME/lossy-post/sw4-v11
 mkdir -p $POST/runtime $POST/run $POST/result
 rsync -a $SQ/.venv/ $POST/runtime/venv/
 rsync -a $SQ/screenquote_web/face_swap_engine.py $POST/runtime/
@@ -196,19 +179,31 @@ rsync -a budgie:projects/screenquote/state/face_swap_models/ $POST/runtime/model
 rsync -a $SRC/shots.json $POST/run/
 rsync -a $SRC/characters.json $POST/run/
 rsync -a $SRC/characters/ $POST/run/characters/        # the sheets the render drew
-rsync -a $SRC/star_wars_iv_v7_reconstructed_runpod-ltx25-keyframe+native.mp4 $POST/run/input.mp4
+rsync -a $SRC/star_wars_iv_v11_reconstructed_runpod-ltx25-keyframe+native.mp4 $POST/run/input.mp4
 export PYTHONDONTWRITEBYTECODE=1 LOSSY_FACE_SWAP_ENGINE=$POST/runtime/face_swap_engine.py
 PY=$POST/runtime/venv/bin/python
 N=$($PY -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["shots"]))' $POST/run/shots.json)
 timeout -s TERM -k 30s 21600 $PY tools/face_swap.py $POST/run/input.mp4 $POST/run 0 $N \
-  $POST/runtime/models $POST/result/sw4-swapped.mp4 --jobs 3 >> $POST/result/swap.log 2>&1
+  $POST/runtime/models $POST/result/sw4-v11-swapped.mp4 --jobs 3 >> $POST/result/swap.log 2>&1
 )
 ```
 
-**While A's run is going.** Apply the [first-50 stop line](../0054-sw4-money-sheet/research.md#how-the-run-job-checks-the-first-50)
-using the supervisor's balance polls. After that check passes, a Manager job waits with `manager_wait` (`timer`,
-`rewake_in_seconds` 14400, `max_rewakes` 30 **on every call**; the job needs `secrets=true`), then
-checks `pgrep -af tools/capped_run.py` and `tail $RUN/capped_run.log`.
+### Stop lines
+
+| When | Stop if | How |
+|---|---|---|
+| Before any money (part A step 1) | `check_ready.py` prints a FAIL, which includes any of the five files not being v11's | part A stops by itself |
+| All run | spend reaches `CAP` - $0.50 | `capped_run` stops by itself, exit 3 |
+| First 50 video shots | over **$0.023/shot** or **2.3 min/shot** ($1.15 or 115 min for 50), [as measured here](../0054-sw4-money-sheet/research.md#how-the-run-job-checks-the-first-50) | TERM the `capped_run` supervisor |
+| Same time, by eye: clips | black bars inside the frame, or written text, on any lit clip in `clips/runpod-ltx25-keyframe/` | the same |
+| Same time, by eye: keyframes | in `keyframes/kf_NNNN.png` for shots 379, 398, 703, 1205, 1221, 1320, 1335, 1693, 2053, 2065 (all drawn before the first clip): a grid or sheet layout, or a person missing or merged | the same |
+
+Those ten shots have the longest keyframe editor prompts (675 to 727 tokens, past the 512 klein's own
+pipeline reads; nothing on the pod cuts them, [0066](../0066-sw4-prompt-length/README.md)).
+
+**While A's run is going.** After the first-50 checks pass, a Manager job waits with `manager_wait`
+(`timer`, `rewake_in_seconds` 14400, `max_rewakes` 30 **on every call**; the job needs
+`secrets=true`), then checks `pgrep -af tools/capped_run.py` and `tail $RUN/capped_run.log`.
 
 **If it stops early.** capped_run's exit codes: 0 done, 3 cap, 4 no progress, 5 pod not confirmed
 gone (check the RunPod console first), 6 balance unreadable, 7 only shots that failed every try
@@ -217,30 +212,20 @@ are left. After fixing the cause, paste A again: `capped_run` keeps the cap's ba
 in the RunPod console that no pod is left, then see `uv run python -m pod_journal list $RUN`.
 
 **After C.** QC and wrong-person repair are in the [face-swap runbook](face-swap-runbook.md). The
-film is `~/lossy-post/sw4-v7/result/sw4-swapped.mp4`. Publishing is Will's.
+film is `~/lossy-post/sw4-v11/result/sw4-v11-swapped.mp4`. Publishing is Will's.
 
-**Expected.** Dry run on a copy of v7, 20 Dec: 2,070 shots as 2,687 clips (126.3 min), 703
-keyframe shots, at most 745 klein images, costume lines on 1,127 shots, 1,413 lines to speak
-(~$2.66). The [money sheet](../0054-sw4-money-sheet/research.md#native-render-forecast) projects
-**62-72 pod-hours and $37-45 RunPod on secure A6000/A40 [inferred]**, based in part on 0030's
-measured SW4 native window. A dearer fallback GPU can reach the cap first; it then stops with
-exit 3 and resumes.
+**Expected.** Dry run of v11, 26 Dec: 2,070 shots as 2,687 clips (126.3 min), 616 keyframe shots, at
+most 643 klein images, costume lines on 1,069 shots, 1,413 lines to speak (~$2.66). The
+[money sheet](../0054-sw4-money-sheet/research.md#native-render-forecast) projects
+**62-72 pod-hours and $37-45 RunPod on secure A6000/A40 [inferred]** from v7's counts, based in part
+on 0030's measured SW4 native window. A dearer fallback GPU can reach the cap first; it then stops
+with exit 3 and resumes.
 
-**Dry run of 20 Dec** (part A on budgie against a scratch clone and a scratch copy of v7, with a
-stub `op` so nothing paid could start):
-
-| `check_ready.py` run | Result | FAILs, and why |
-|---|---|---|
-| `--before-speech`, v7 as it is | 1 FAIL, 3 WARN, 14 PASS; part A stopped | no `voice_map.json`: expected until task `7d9c888b` |
-| without the flag | 2 FAIL, 2 WARN, 14 PASS | the same, and speech 0 of 1,298: step 2 makes it at launch |
-| `--before-speech`, copy with a placeholder voice map | 0 FAIL, 3 WARN, 15 PASS | none; WARNs are speech not yet made and two keys unset outside `op run` |
-
-budgie's own checkout was still at `1dffb7a`, 22 commits behind main; part A pulls it.
-
-**Re-run 20 Dec, after the split and the voice map** (the real v7, `--before-speech`): **0 FAIL,
-3 WARN, 15 PASS** with git checks on a scratch clone of `origin/main`; on budgie's own checkout the
-one FAIL is that it is behind main (28 commits), which part A's pull fixes. A copy without
-`voice_map.json` FAILs "every attributed speaker has a voice".
+**Checked on the Mac, 26 Dec** (`check_ready.py --before-speech` on a dir holding only step 0's five
+files, face models from `~/lossy-runs/face_models`, git checks on a scratch clone of main):
+**0 FAIL, 3 WARN, 16 PASS**. The WARNs are speech not yet made and the two keys unset outside
+`op run`. The same command FAILs on v10 and on the old v11 copy. **Not run on budgie**: part A step 1
+is that run.
 
 ## Stage by stage
 

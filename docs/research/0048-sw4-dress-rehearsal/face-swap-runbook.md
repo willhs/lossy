@@ -22,13 +22,13 @@ All writes go to a separate post-production directory; the canonical run remains
 The engine only enables ONNX's CPUExecutionProvider.
 
 The shots, registry, sheets and film come from the run dir,
-`budgie:~/lossy-runs/star_wars_iv_v7`, and the swap weights from
+`budgie:~/lossy-runs/star_wars_iv_v11`, and the swap weights from
 `~/projects/screenquote/state/face_swap_models` on budgie. The Mac's screenquote venv has
 OpenCV, numpy and onnxruntime; the staging was rehearsed with its engine at commit `03fec87`
 (20 Dec: the engine loaded and ran detection on the staged weights).
 YuNet/SFace in `LOSSY_FACE_MODELS` are not the post-pass's weights: it needs SCRFD, ArcFace,
 HyperSwap and BiSeNet. The sheets must be the final run's accepted sheets, not actor portraits
-or an older registry. The v7 run dir has none until the render's keyframe preparation writes
+or an older registry. The run dir has none until the render's keyframe preparation writes
 `characters/*_sheet.png`. A missing sheet is printed and that character is not swapped; zero
 eligible sheets is an error.
 
@@ -51,7 +51,7 @@ native audio. Use the stitched film, not a scene video.
 The commands below need these, from a checkout of lossy:
 
 ```bash
-POST=$HOME/lossy-post/sw4-v7
+POST=$HOME/lossy-post/sw4-v11
 export PYTHONDONTWRITEBYTECODE=1 LOSSY_FACE_SWAP_ENGINE=$POST/runtime/face_swap_engine.py
 PY=$POST/runtime/venv/bin/python
 N=2070
@@ -70,14 +70,14 @@ path or deletion of the old `.parts` directory. Cast edits and `--leave` invalid
 the affected parts. Completed videos are checksummed before reuse. This is a single-operator
 command: do not launch two parents against the same output path.
 
-Read `sw4-swapped.mp4.json`: `spans` are input frame ranges; `shots` gives the decision,
+Read `sw4-v11-swapped.mp4.json`: `spans` are input frame ranges; `shots` gives the decision,
 similarities and per-character results; `faces` gives the selected face box on every frame.
 Whole-shot identity thresholds remain MIN_SIM=0.10 and MIN_MARGIN=0.05, including b664031's
 one-name-shot rival-face margin. They reduce wrong swaps but cannot certify a person by name.
 
 ```bash
 "$PY" docs/research/0039-multi-person-face-swap/audit.py suspects \
-  "$POST/run/input.mp4" "$POST/result/sw4-swapped.mp4" -o "$POST/result/suspects"
+  "$POST/run/input.mp4" "$POST/result/sw4-v11-swapped.mp4" -o "$POST/result/suspects"
 ```
 
 Review the before/after pages, weakest median similarity first. Every swapped face is shown,
@@ -89,7 +89,7 @@ whole track using `audit.py crops`, which includes its first, every sixth, and l
 
 ```bash
 "$PY" docs/research/0039-multi-person-face-swap/audit.py crops \
-  "$POST/run/input.mp4" "$POST/result/sw4-swapped.mp4" \
+  "$POST/run/input.mp4" "$POST/result/sw4-v11-swapped.mp4" \
   -o "$POST/result/flagged-crops" --shots 1319,1321
 ```
 
@@ -101,7 +101,7 @@ Undo an identified wrong-person swap without altering the canonical registry:
 ```bash
 timeout -s TERM -k 30s 21600 "$PY" tools/face_swap.py \
   "$POST/run/input.mp4" "$POST/run" 0 "$N" "$POST/runtime/models" \
-  "$POST/result/sw4-swapped.mp4" --jobs 3 --leave 1321
+  "$POST/result/sw4-v11-swapped.mp4" --jobs 3 --leave 1321
 ```
 
 Pass the full accumulated comma-separated leave list on every resume, then regenerate audit
@@ -114,7 +114,7 @@ duration. Hash copied audio packet payloads to prove it was preserved, rather th
 checking an audio stream exists:
 
 ```bash
-for VIDEO in "$POST/run/input.mp4" "$POST/result/sw4-swapped.mp4"; do
+for VIDEO in "$POST/run/input.mp4" "$POST/result/sw4-v11-swapped.mp4"; do
   timeout 180 ffprobe -v error -count_packets -show_entries \
     stream=codec_type,codec_name,field_order,width,height,r_frame_rate,duration,nb_frames,nb_read_packets \
     -of json "$VIDEO"

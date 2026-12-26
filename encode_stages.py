@@ -849,7 +849,9 @@ def run_costumes(args) -> None:
 
 STYLE_SYSTEM = """You see frames sampled evenly across one film. Write the one sentence a video generation model will read before every shot so that its footage matches this film's look.
 
-Say whether it is live-action or animation, whether it shows real actors and physical sets, the era of filmmaking it looks like, and the film stock or format with its visible grain, colour and contrast. Do not name the film, anyone in it, any place or any thing; do not describe the story or a particular shot.
+Say whether it is live-action or animation, whether it shows real actors and physical sets, the era of filmmaking it looks like, and the film stock with its visible grain, colour and contrast. Do not name the film, anyone in it, any place or any thing; do not describe the story or a particular shot.
+
+Say nothing about the shape of the picture: no aspect ratio, and none of widescreen, anamorphic, letterbox, black bars or the name of a widescreen or large-screen format. The video model draws the words it reads, at a frame size that is already set.
 
 Return JSON {"style": "..."}. Output ONLY valid JSON."""
 

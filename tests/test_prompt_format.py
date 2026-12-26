@@ -10,6 +10,7 @@ from prompt_format import (
     pluralize_count,
     sanitize_filename,
     slugify_title,
+    strip_frame_shape,
     wrap_bullet,
 )
 
@@ -253,3 +254,13 @@ class TestSlugifyTitle:
     @pytest.mark.parametrize("title", ["", "   ", "!!!", "---"])
     def test_empty_result(self, title):
         assert slugify_title(title) == ""
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Shot in 2.39:1 widescreen.", "Shot."),
+    ("A 16:9 aspect ratio frame of a door.", "A frame of a door."),
+    ("Black, with black bars.", "Black."),
+    ("The climax, at 4:30, on 35mm film.", "The climax, at 4:30, on 35mm film."),
+])
+def test_strip_frame_shape_takes_only_the_words_for_the_frames_shape(text, expected):
+    assert strip_frame_shape(text) == expected

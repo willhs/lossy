@@ -198,6 +198,14 @@ class TestCharacterIdentityMixin:
         assert "An empty corridor." in result
         assert ":" not in result.split(".")[0]
 
+    def test_words_that_name_the_frames_shape_reach_no_prompt(self):
+        """They can draw black bars into a 1280x704 frame, wherever in the prompt they came from."""
+        characters_data = {"characters": [{"name": "luke", "description": "A young man, widescreen face."}]}
+        strategy = self._make_strategy({0: ["luke"]}, characters_data)
+        strategy.style_prefix = "A 1970s film shot on 35mm anamorphic negative in 2.39:1 widescreen, with grain."
+        prompt = strategy.format_prompt({"index": 0, "description": {"action": "Letterboxed sunset."}})
+        assert prompt == ("A 1970s film shot on 35mm negative, with grain. A young man, face. Sunset.")
+
     def test_no_blended_prompts_support(self):
         """The mixin no longer accepts or consults a blended_prompts arg."""
         import inspect

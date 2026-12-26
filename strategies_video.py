@@ -21,7 +21,8 @@ from keyframes import (KLEIN_TEXT_ENCODER, KLEIN_UNET, KLEIN_VAE, SHEET_ATTEMPTS
                        make_keyframes, make_sheets, plan_route)
 from runpod_pod import PinnedModel, check_gated_access
 from prompt_format import (_format_prompt_wan, _format_prompt_seedance, format_prompt,
-                           ordinary_words, strip_character_names, vary_prompt_for_part)
+                           ordinary_words, strip_character_names, strip_frame_shape,
+                           vary_prompt_for_part)
 
 
 class GenerationStrategy:
@@ -163,7 +164,7 @@ class CharacterIdentityMixin(GenerationStrategy):
         # Returning those early leaked a name whenever the describe pass named
         # someone the shot map had not assigned to that shot -- Greedo in 757,
         # Vader in 1977.
-        return strip_character_names(composed, self._all_character_names())
+        return strip_frame_shape(strip_character_names(composed, self._all_character_names()))
 
     def _cap_to_most_prominent(self, names: list, limit: int = 2) -> list:
         """Cap identity blocks to the `limit` most prominent characters in a shot.
@@ -2062,7 +2063,7 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
                 others.append(f"{label}: {desc}")
             else:
                 others.append(f"{label}, as described in the scene.")
-        return keyframe_prompt(text, len(route.characters), others)
+        return keyframe_prompt(text, len(route.characters), [strip_frame_shape(o) for o in others])
 
     def _sheet_order(self, routes: list[ShotRoute]) -> list[str]:
         """Most-prominent first, so the lead characters keep their first draw and any
@@ -2084,8 +2085,8 @@ class RunPodLtx25KeyframeStrategy(RunPodLtx25Strategy):
         prompt = end_keyframe_prompt(desc["action"], desc.get("camera_movement") or "", len(route.characters))
         with open(first_frame, "rb") as f:
             first = f.read()
-        return KeyframeJob(route.shot, route.characters,
-                           strip_character_names(prompt, self._all_character_names()), follows=first)
+        prompt = strip_frame_shape(strip_character_names(prompt, self._all_character_names()))
+        return KeyframeJob(route.shot, route.characters, prompt, follows=first)
 
     def prepare(self, entries: list[dict]) -> None:
         routes = self.plan(entries)

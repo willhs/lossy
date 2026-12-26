@@ -1,0 +1,157 @@
+---
+id: 0066-sw4-prompt-length
+type: research
+purpose: "How much prompt text the SW4 video model and keyframe editor read, from their own code and docs, whether sw4_v11's prompts are cut off (they are not), and the smallest paid test of the long-prompt risk."
+scope: ["research", "decode", "prompts", "star-wars"]
+tags: ["research", "prompts", "ltx-2.5", "flux-klein", "star-wars", "cost"]
+related:
+  - "research/0048-sw4-dress-rehearsal/README.md"
+  - "research/0065-sw4-v11-claude-cast/README.md"
+  - "research/0054-sw4-money-sheet/research.md"
+---
+
+# Are sw4_v11's prompts cut off?
+
+Vision alignment: Have an online presence (goal: complete a movie or TV show reconstruction, Star Wars IV)
+
+26 Dec 2026, Steady task `4c6eb78e`. **$0**: no pod, no render, no paid call.
+
+## Answer
+
+**No. Nothing on the pod cuts a prompt, and every video prompt is inside the 1,024 tokens
+Lightricks' own code reads.** The longest is 672. So the prompts are left as they are.
+[Supported: source code read, tokens counted with the pod's tokenizer]
+
+Two things are still unproven, and only a render shows them:
+
+- **Longer than the maker advises.** Lightricks suggests about 200 words or less. v11's median is 308
+  (v10: 228, also over).
+- **The shot's own action comes late.** The style line, identity blocks and costume lines go first:
+  a median 255 tokens before the shot's text starts (v10: 152).
+
+## What each model reads
+
+| | Video (LTX-2.5) | Keyframe editor (FLUX.2 klein 4B) |
+|---|---|---|
+| Text encoder | Gemma 4 12B | Qwen3 4B |
+| Limit in the maker's code | **1,024 tokens**, the end is cut | **512 tokens**, the end is cut |
+| Limit on the pod (ComfyUI) | none | none |
+| Maker's advice | "Keep within 200 words" | not checked |
+
+**Video, maker's code** (`Lightricks/LTX-2` at `c3a7efb`, 24 Nov 2026):
+
+- [`gemma_assets.py`](https://github.com/Lightricks/LTX-2/blob/c3a7efb18256cba2d76cc32f5b47811d7c9ad642/packages/ltx-core/src/ltx_core/text_encoders/gemma/gemma_assets.py):
+  `TOKENIZER_MAX_LENGTH = 1024`.
+  [`tokenizer.py`](https://github.com/Lightricks/LTX-2/blob/c3a7efb18256cba2d76cc32f5b47811d7c9ad642/packages/ltx-core/src/ltx_core/text_encoders/gemma/tokenizer.py)
+  tokenizes with `truncation=True` and left-pads to that length.
+- [README, "Prompting for LTX-2"](https://github.com/Lightricks/LTX-2/blob/c3a7efb18256cba2d76cc32f5b47811d7c9ad642/README.md):
+  "Keep within 200 words."
+- Their prompt enhancer for Gemma 4
+  ([system prompt](https://github.com/Lightricks/LTX-2/blob/c3a7efb18256cba2d76cc32f5b47811d7c9ad642/packages/ltx-core/src/ltx_core/text_encoders/gemma/encoders/prompts/gemma4_t2v_system_prompt.txt))
+  aims for "roughly 150-220 words".
+- [Docs, prompting guide](https://docs.ltx.io/api-documentation/implementation-guides/prompting-guide.md):
+  4 to 8 sentences for a simple shot; longer is fine "provided every sentence adds concrete visual or
+  audio detail".
+- The [model card](https://huggingface.co/Lightricks/LTX-2.5) is gated (HTTP 401) and was not read.
+
+**Video, what the pod runs** (ComfyUI `v0.39.2`, the version `ensure_comfyui_version` installs):
+
+- [`lt.py`](https://github.com/comfyanonymous/ComfyUI/blob/v0.39.2/comfy/text_encoders/lt.py)
+  `ltxav_gemma4_tokenizer` sets a minimum of 1,024 (padding).
+  [`gemma4.py`](https://github.com/comfyanonymous/ComfyUI/blob/v0.39.2/comfy/text_encoders/gemma4.py)
+  `Gemma4SDTokenizer` has `max_length=99999999`. No chat template is added.
+- [`embeddings_connector.py`](https://github.com/comfyanonymous/ComfyUI/blob/v0.39.2/comfy/ldm/lightricks/embeddings_connector.py)
+  fills the sequence to at least 1,024 with learned registers and drops nothing.
+- If the pod image ever ships ComfyUI 0.32 or later, it is kept and this was not read for it.
+
+**Keyframe editor:**
+
+- [diffusers `pipeline_flux2_klein.py`](https://github.com/huggingface/diffusers/blob/0fe91f0368/src/diffusers/pipelines/flux2/pipeline_flux2_klein.py)
+  (`max_sequence_length=512`, `truncation=True`) and
+  [BFL `text_encoder.py`](https://github.com/black-forest-labs/flux2/blob/50fe516277/src/flux2/text_encoder.py)
+  (`MAX_LENGTH = 512`).
+- ComfyUI's [`flux.py`](https://github.com/comfyanonymous/ComfyUI/blob/v0.39.2/comfy/text_encoders/flux.py)
+  pads to 512 and has no maximum.
+
+## Measured
+
+`measure.py count`, every prompt built as `decode.py --dry-run` builds it, after this task's style
+line and frame-word change.
+
+| | v11 | v10 |
+|---|---|---|
+| Video prompts | 2,687 | 2,687 |
+| Words, median / max | 308 / 496 | 228 / 372 |
+| Tokens (Gemma 4), median / p99 / max | 414 / 600 / **672** | 308 / 455 / 509 |
+| Video prompts over 1,024 tokens | **0** | 0 |
+| Keyframe editor prompts | 616 | 623 |
+| Tokens (Qwen3), median / max | 498 / 727 | 387 / 574 |
+| Editor prompts over 512 tokens | 241 | 26 |
+
+The editor prompts over 512 are **not cut on the pod**. They are longer than klein's own pipeline
+ever sends, and the line saying which sheet to copy comes after the scene text. No render has shown
+what that does. The keyframes are all drawn before the first clip, so they can be looked at early in
+the run at no extra cost ([launch page, stop lines](../0048-sw4-dress-rehearsal/README.md#the-run-as-it-will-be-launched)).
+
+## The smallest paid test (not run)
+
+**Question:** does v11's long text render worse than a short text for the same shot?
+
+Six shots, two versions each, same seed: 12 clips, 35.7 s of video. `measure.py manifest` picks them
+by rule: the longest one-clip shots with two identity blocks and no keyframe (nothing but the text
+holds them), no two within ten shots.
+
+| Shot | Frames | `full`, words | `short`, words |
+|---|---|---|---|
+| 680 | 97 | 456 | 265 |
+| 1141 | 33 | 474 | 238 |
+| 1156 | 65 | 468 | 294 |
+| 1182 | 81 | 448 | 270 |
+| 1346 | 73 | 449 | 253 |
+| 2063 | 97 | 482 | 301 |
+
+`full` is the run's prompt. `short` keeps the order, cuts each identity block to its first sentence
+and drops lighting, palette and mood.
+
+**Cost: about $0.40** [Inferred]: 12 clips at 91.8 s (0030, native) is 18 min, plus a ~15 min boot,
+at $0.63-0.74/h. About $0.80 on the dearest fallback GPU. Cap $1.50.
+
+```bash
+T=$HOME/lossy-test/0066; mkdir -p $T
+uv run python docs/research/0066-sw4-prompt-length/measure.py manifest ~/lossy-encode/sw4_v11 $T/ab_manifest.json
+uv run python decode.py $T --strategy runpod-ltx25 --ab-manifest $T/ab_manifest.json --dry-run
+# paid from here
+uv run python tools/with_keys.py uv run python tools/capped_run.py --cap 1.5 --no-project \
+  --output-dir $T --progress $T/ab_progress_runpod-ltx25.json \
+  -- uv run python decode.py $T --strategy runpod-ltx25 --ab-manifest $T/ab_manifest.json
+```
+
+Clips land in `$T/clips/runpod-ltx25-ab/{full,short}/`.
+
+**Judge each pair** on: black bars or written text; does the shot's action happen; are both people
+there, not merged into each other or into a droid or creature.
+
+**Rule:** `full` worse than `short` on 2 or more of the 6: shorten the texts before the full run.
+Otherwise launch v11 as it is. Six shots catch a large effect only.
+
+## Frame-shape words
+
+v11's style line said "35mm anamorphic ... 2.39:1 widescreen" and sat in front of all 3,303 video and
+editor prompts. Two general fixes:
+
+- `encode.py style` now asks for nothing about the picture's shape. Re-run on v11 (Claude, $0): the
+  new line names 35mm stock and no shape.
+- `prompt_format.strip_frame_shape` removes ratios, widescreen, anamorphic, letterbox, black bars and
+  format names from every prompt the RunPod identity strategies compose, whatever wrote them. On the
+  old v11 copy it changes all 3,303 prompts and leaves none with such a word; on the new v11 it
+  changes none.
+
+Film stock and gauge ("35mm", grain) stay: they describe the look, not the shape. Whether any of
+these words ever drew bars was not tested.
+
+## Sources and re-run
+
+The Gemma tokenizer is the `tokenizer_json` tensor of the pinned text encoder
+(`RunPodLtx25Strategy.PINNED_MODELS`), fetched by HTTP range; the Qwen one is ComfyUI `v0.39.2`'s
+`comfy/text_encoders/qwen25_tokenizer/`. Commands: [`measure.py`](measure.py). A first copy of v11
+with the old style line is at `~/lossy-encode/sw4_v11_0065`, so 0065 still reproduces.
