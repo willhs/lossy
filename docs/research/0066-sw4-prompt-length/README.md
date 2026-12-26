@@ -134,6 +134,30 @@ there, not merged into each other or into a droid or creature.
 **Rule:** `full` worse than `short` on 2 or more of the 6: shorten the texts before the full run.
 Otherwise launch v11 as it is. Six shots catch a large effect only.
 
+### Result (26 Dec 2026, run after this note): keep the long texts
+
+12 of 12 clips rendered, **$0.26**, every pod gone. Judged by an agent from four frames a clip, not blind,
+and not yet by Will.
+
+| | `full` (v11's texts) | `short` |
+|---|---|---|
+| Black bars round the picture | 1 of 6 (1156, slight, rounded corners) | 4 of 6 (1141, 1156, 1182, 1346) |
+| Main person lost or wrong | none that `short` gets right | 680 (dark-haired Luke), 1141 (no Chewbacca), 1182 (headless opening) |
+
+`full` is not worse on any of the 6, so by the rule above the texts stay as they are.
+
+### What the test turned up: some characters are named but never described
+
+Shots 1156, 1182 and 2063 should show Chewbacca. `full` draws a man each time, because the prompt
+never says what Chewbacca looks like. `_cap_to_most_prominent` describes at most two characters a shot, the
+two with the most shots in the film. That stopped faces blending (0023), but a creature left out
+becomes a person.
+
+[`count_undescribed.py`](count_undescribed.py) on v11: 276 of 2,070 shots have three or more of the cast, and
+**202 leave out a creature, robot or masked character** (Chewbacca 92 of his 216 shots, R2-D2 77 of 305,
+stormtroopers 44 of 199). Fix to try before the full run: one short sentence for each one left out. Whether
+that brings blending back needs a render of these shots.
+
 ## Frame-shape words
 
 v11's style line said "35mm anamorphic ... 2.39:1 widescreen" and sat in front of all 3,303 video and
