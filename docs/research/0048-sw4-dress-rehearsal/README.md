@@ -110,7 +110,12 @@ shots, 1,413 dialog lines, 22 voices. It renders at **native 1280x704**, with th
 **Do not start without Will's GO** and the rest of [Waiting on Will](#waiting-on-will-26-dec-2026).
 Task `0725e309` is on hold, and job `08db840b` stays unscheduled until Will moves it. Then:
 
-- Set `CAP` to the smaller of the approved RunPod cap and (RunPod balance - 2).
+- Set `CAP`. It is the total for the whole run, counted from the first launch.
+  - **First launch** (no `capped_run_budget.json` in the run dir): the smaller of the approved RunPod cap and
+    (RunPod balance - 2).
+  - **Relaunch** (that file is there): the same `CAP` as last time, not worked out again. The balance has gone
+    down by what was spent, so the first rule would stop a run that still has budget. To see it:
+    `grep -o '(cap [^ ]*' ~/lossy-runs/star_wars_iv_v11/capped_run.log | tail -1`
 - Run it in `bash` on both machines (budgie's zsh chokes on pasted `#` comments), **one part at a
   time**: 0, then A, B after A's run has ended, C after B. Each part is a subshell that stops at its
   first failure, so a part pasted too early does nothing. An agent saves the part to a file and runs
@@ -131,7 +136,7 @@ ssh budgie "cd lossy-runs/star_wars_iv_v11 && sha256sum $FILES | sha256sum" | gr
 # ---- A. budgie: check, speech, check, launch the video --------------------------------------
 (
 set -eu
-: "${CAP:?set CAP to the smaller of the approved RunPod cap and (RunPod balance - 2)}"
+: "${CAP:?first launch: the smaller of the approved RunPod cap and (RunPod balance - 2). Relaunch: the same CAP as last time}"
 cd ~/projects/lossy                                   # never a job worktree
 git pull --ff-only
 RUN=$HOME/lossy-runs/star_wars_iv_v11
@@ -215,19 +220,20 @@ pipeline reads; nothing on the pod cuts them, [0066](../0066-sw4-prompt-length/R
 **If it stops early.** capped_run's exit codes: 0 done, 3 cap, 4 no progress, 5 pod not confirmed
 gone (check the RunPod console first), 6 balance unreadable, 7 only shots that failed every try
 are left, 8 finished shots have changed. No `FINAL` line and no `capped_run` running: it was killed (a
-reboot). **After fixing the cause, set `CAP` and paste A again**, whichever it was (a changed run file
-is the one stop that pasting A cannot get past: see the table). `capped_run` keeps
+reboot). **After fixing the cause, set the same `CAP` as last time and paste A again**, whichever it was
+(pasting A cannot get past two stops, the cap and a changed run file: see the table). `capped_run` keeps
 the cap's baseline in `$RUN` (leave `BASELINE` unset), and finished clips and speech are skipped. All of
 this was rehearsed at full length ([0068](../0068-full-run-rehearsal-with-stops/README.md)). In detail:
 
 | What you see | Do |
 |---|---|
-| exit 3 (cap) | The same `CAP` stops again at once and rents nothing. Going on needs Will to approve a higher `CAP`: it is the total for the whole run, not an extra amount |
+| exit 3 (cap) | The same `CAP` stops again at once and rents nothing. Going on needs Will to approve a higher `CAP`: it is the total for the whole run, not an extra amount. (If `CAP` was below the approved cap because the balance was short: top up RunPod, then use the approved cap) |
 | part A stops at `pod_journal end` | It says why and what is left. A rental in flight: wait the seconds it names, paste A again. RunPod not answering: the console, then A again |
 | `No space left on device`, or `disk free` FAILs | Free space until 30 GB are free, paste A again |
 | `cast, prompts and speakers are the launch run's inputs` FAILs | One of the five run files changed. **Stop: this is for Will.** `LOSSY_CHANGED_SHOTS` does not get past this check, and nobody edits the run files or the check to make it pass |
-| `keyframe dry-run` FAILs with `rc 8`, or exit 8, and the check above PASSes | The run files are the same, but the code or flags now make something else from them (for example after `git pull`). To render those shots again (paid): `export LOSSY_CHANGED_SHOTS=render`; to leave them as they are: `=keep`. Paste A, then `unset LOSSY_CHANGED_SHOTS`. Which shots: part A's step 4 decode with `--dry-run`. If the run had finished (exit 0), this counts as a new run with a full `CAP` of its own |
+| `keyframe dry-run` FAILs with `rc 8`, or exit 8, and the check above PASSes | The run files are the same, but the code or flags now make something else from them (for example after `git pull`). To render those shots again (paid): `export LOSSY_CHANGED_SHOTS=render`; to leave them as they are: `=keep`. Paste A, then `unset LOSSY_CHANGED_SHOTS`. Which shots: part A's step 4 decode with `--dry-run`. If the run had finished (exit 0), this counts as a new run: set `CAP` by the first-launch rule |
 | B stops part-way (killed, disk full) | Paste B again ($0). Clips it had already retimed are kept; the joining and the sound start over |
+| C stops part-way | Paste C again ($0). Finished pieces are kept |
 
 **After C.** QC and wrong-person repair are in the [face-swap runbook](face-swap-runbook.md). The
 film is `~/lossy-post/sw4-v11/result/sw4-v11-swapped.mp4`. Publishing is Will's.

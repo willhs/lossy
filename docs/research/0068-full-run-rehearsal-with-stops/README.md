@@ -25,10 +25,11 @@ the code, **[not tested]**.
 
 **Ready** [observed]
 
-- Every step of the launch page works word for word at full length: 2,070 shots, 2,687 clips, 1,413 lines.
-- After every stop we tried but one, the way back is one thing: **paste part A again**. The page says so, with a short
-  table for the cases that need a decision first. The one is a **changed encode file**: part A cannot get past it, and
-  it is a stop for Will (see below).
+- Every step of the launch page works at full length: 2,070 shots, 2,687 clips, 1,413 lines. The blocks were run word
+  for word; two things around them were not, and are corrected on the page (below).
+- The way back from a stop is to **paste the part that stopped again**: A for speech and video, with the same `CAP`
+  as last time, B for the stitch, C for the face swap. Two stops of part A need Will: the **cap**, and a **changed
+  encode file** (see below).
 - The money adds up: `capped_run` said $42.0415, the made-up world's own bill said $42.0415. The cap stopped the run
   at its line, and stayed stopped when relaunched.
 - Being stopped is cheap: eight stops cost six clips drawn twice (cents each) and a fresh pod each time (about
@@ -38,6 +39,11 @@ the code, **[not tested]**.
 `shots.json`, `characters.json`, `costumes.json`, `speakers.json` and `voice_map.json` by checksum, so any change to
 one FAILs "cast, prompts and speakers are the launch run's inputs". The rehearsal recovered its changed-shot stop only
 because its script re-pinned `check_ready` in the scratch copy first, which a real run may not do.
+
+**A relaunch keeps the first `CAP`** [observed: the real `capped_run` with a made-up balance]. The page's rule, the
+smaller of the approved cap and the balance less $2, was written for a first launch. Worked out again with $30 of $52
+spent, it gives $20, and `capped_run` stops before launching although $50 is approved. The rehearsal did not catch this:
+its script set `CAP=50` again each time ($30 once, to reach the cap on purpose). That is what the page now says to do.
 
 **Not ready until this lands.** Before today, three of these stops could not be got out of by the page, and one took
 the spend cap off without a word. Part A pulls main, so landing is enough.
@@ -81,7 +87,8 @@ changed encode cannot be resumed by part A at all; that is what they are for, so
 
 ## Each stop
 
-Part A was pasted again after each, with nothing else done unless the last column says so.
+The part that stopped was pasted again after each (A with the first `CAP`), with nothing else done unless the last
+column says so.
 
 | Stop | What it printed | Paid twice | What a tired person would do |
 |---|---|---|---|
