@@ -247,6 +247,31 @@ it off and launch v11 as it is. One seed and eight shots catch a large effect on
 `measure.py count ... --describe-left-out` and `count_undescribed.py --describe-left-out` give the table's
 "on" column.
 
+## The left-out creatures test: result (26 Dec)
+
+10 of 10 clips, **$0.25**, no pods left. Read on four frames a clip by one reader who knew which was which.
+**It fails rule 2 as written, so `--describe-left-out` stays off.** The idea works; the sentence is too thin.
+
+| Shot | Gained | Went wrong in `new` only |
+|---|---|---|
+| 680 | a furred creature at the bar | it has a man's face, and horns |
+| 906 | Chewbacca, a clear R2-D2 | Chewbacca has a man's face; C-3PO is a man in gold armour |
+| 1141 | a separate trooper | the man wears fur in the middle of the clip |
+| 1156 | a furred figure in the last frame | it has a man's face |
+| 1182 | a recognisable furred face behind the man | none seen |
+| 1346 | a clearer trooper | none seen |
+| 1446 | Darth Vader | none seen (black borders in both) |
+| 2063 | C-3PO, R2-D2 and Chewbacca, all missing before | Chewbacca's face is part human |
+
+- **Rule 1, gain (2 or more of 4): pass.** All four gain a creature or robot, 2063 clearly; 1156 only just.
+- **Rule 2, no new blend: fail.** A creature with a human face in 680, 906 and 1156, and a man in fur in 1141.
+- **Rule 3, no harm (at most 1): pass.** Only 1141 loses something (the man's armour, mid-clip).
+
+**Likely cause** [Inferred]: the first sentence for Chewbacca is about size and fur and never mentions a
+face, so the model supplies a man's. In 1141 his full description gives him a muzzle. C-3PO's sentence
+says "mechanical robot" and nothing about a mask-like face. Next: a sentence that also says what the
+face is, chosen by a rule from the design's own description, then the same shots again.
+
 ## Frame-shape words
 
 v11's style line said "35mm anamorphic ... 2.39:1 widescreen" and sat in front of all 3,303 video and
