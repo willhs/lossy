@@ -84,6 +84,18 @@ def test_only_wrong_texts_are_rewritten_and_the_rest_of_the_file_is_kept(film, r
     assert manifest.encode_fingerprint(str(film)) == fingerprint
 
 
+def test_a_file_listed_out_of_order_keeps_its_order_and_fingerprint(film, run):
+    path = film / "shots.json"
+    data = json.loads(path.read_text())
+    data["shots"].append(data["shots"].pop(2))
+    path.write_text(json.dumps(data))
+    fingerprint = manifest.encode_fingerprint(str(film))
+    after, _ = run(Model())
+    assert [s["index"] for s in after["shots"]] == [0, 1, 3, 4, 5, 6, 7, 2]
+    assert after["shots"][-1]["description"]["action"] == "fine now"
+    assert manifest.encode_fingerprint(str(film)) == fingerprint
+
+
 def test_the_check_never_sees_the_cast_and_the_rewrite_gets_looks_without_names(film, run):
     model = Model()
     run(model)

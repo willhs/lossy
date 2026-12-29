@@ -37,8 +37,10 @@ Steady task `1a251cf9`, 29 Dec 2026. The rules below were committed before any a
   could not be judged. A stricter reader could fail this bar.
 - None of the 65 rewritten texts in the sample was plainly wrong.
 
-v12 is `~/lossy-encode/sw4_v12` (`shots.json` sha256 `85a2b1c8...`). Only `description` and
-`temporal_segments` of flagged shots differ from v11. The page for the yes or no is
+v12 is `~/lossy-encode/sw4_v12` (`shots.json` sha256 `cd20d227...`). Only `description` and
+`temporal_segments` of flagged shots differ from v11. The shot order and encode fingerprint are v11's
+(review found the first build wrote the shots sorted, which changed the fingerprint; v12 was rebuilt from the
+saved answers with no calls, same text). The page for the yes or no is
 `~/lossy-encode/v12-review/index.html`.
 
 **The full run still points at v11.** `check_ready.py` pins v11's `shots.json`. A yes to v12 needs that pin and

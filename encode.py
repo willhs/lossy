@@ -2453,7 +2453,7 @@ def main():
                     help="Stop after the first check: log the faults, change no text (run again without it to go on)")
     import text_check
     st.set_defaults(func=text_check.run_check_text)
-    ss = subparsers.add_parser("style",help="One style line from sampled keyframes -> shots.json style_prefix")
+    ss = subparsers.add_parser("style", help="One style line from sampled keyframes -> shots.json style_prefix")
     ss.add_argument("output_dir")
     ss.set_defaults(func=encode_stages.run_style)
 

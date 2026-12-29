@@ -3,7 +3,7 @@
     uv run python encode.py check-text ENCODE_DIR                                     # Gemini, paid
     uv run python tools/claude_encode.py encode.py check-text ENCODE_DIR --workers 6  # Claude, $0
 
-Stage 2 describes each shot once and nothing looks at the answer again; on SW4 about 1 text in 20 was
+Stage 2 describes each shot once and nothing looks at the answer again; on SW4 about 1 text in 6 was
 plainly wrong (research 0069). Three requests, the same for any film:
 
 1. check: a few shots per call, frames then text. It sees no cast, name, speech or earlier reasoning.
@@ -359,7 +359,8 @@ def run_check_text(args) -> None:
     for shot in changed:
         film.by_index[shot].update(final_text(records[shot]))
     if changed:
-        manifest.save_shots(src, film.shots, film.dialog)
+        # In the file's order, not the sorted one: the encode fingerprint covers it.
+        manifest.save_shots(src, [film.by_index[i] for i in manifest.file_order(src)], film.dialog)
     count = {state: sum(r["state"] == state for r in records.values())
              for state in ("ok", "fixed", "unresolved", "unread")}
     print(f"Shot text: {count}; {len(changed)} texts written -> {manifest.shots_path(src)}")

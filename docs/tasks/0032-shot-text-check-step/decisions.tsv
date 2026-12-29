@@ -10,3 +10,5 @@ ts	phase	decision	why	evidence	result
 2026-12-29T00:45:08Z	measure	wrote all 265 card and 105 pair verdicts before opening either key	so the version could not steer a verdict	verdicts.json, results.json	v11 32/200 wrong, v12 3/200; 101 better, 3 same, 1 worse
 2026-12-29T00:45:08Z	measure	left shots 188, 278, 633 and 1545 as they are	ADR 0011 bans hand edits, and the rules ban tuning on the final sample	README.md Answer	reported
 2026-12-29T00:45:08Z	v12	did not change the launch pins in check_ready.py	which encode the paid run uses is Will's yes	README.md Answer	said on the page and in the note
+2026-12-29T00:53:22Z	review	check-text writes shots.json in the file's order; rebuilt v12 from the saved answers	sorted order changed the encode fingerprint the plan said would stay	text_check.py manifest.file_order; test_a_file_listed_out_of_order_keeps_its_order_and_fingerprint	0 calls; same text per shot; fingerprint fa5351e7cfe9 as v11
+2026-12-29T00:53:22Z	measure	closed the open row on the flag bar: left it where it was	the pair test found 1 of 105 rewrites worse	results.json pairs	closed

@@ -303,6 +303,11 @@ def load_shots(output_dir: str) -> tuple[list[dict], list[dict]]:
     return sorted(raw["shots"], key=lambda s: s["index"]), raw.get("dialog", [])
 
 
+def file_order(output_dir: str) -> list[int]:
+    """Shot indices as `shots.json` lists them, which `encode_fingerprint` hashes."""
+    return [s["index"] for s in _read_v2(output_dir)["shots"]]
+
+
 def subtitle_of(dialog: list[dict]) -> list[int]:
     """The source subtitle's index for each dialog line.
 
