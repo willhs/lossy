@@ -221,8 +221,7 @@ def disguise(v12: str, out: str, size: int = 50) -> None:
         d["text"] = swap_names(got[i], names)
     for shot in shots["shots"]:
         shot["dialogue"] = []
-        shot["description"] = {k: swap_names(v, names) if isinstance(v, str) else v
-                               for k, v in shot["description"].items()}
+        shot["description"] = json.loads(swap_names(json.dumps(shot["description"]), names))
     costumes = read(v12, "costumes.json")
     for scene in costumes["scenes"]:
         scene["costumes"] = {ids[n]: swap_names(t, names) for n, t in scene["costumes"].items() if n in ids}

@@ -2146,7 +2146,8 @@ def run_stage4(args):
     import speaker_voices
     traits = {c["name"]: speaker_voices.traits_of(c) for c in characters}
     scenes = speaker_voices.load_costume_scenes(output_dir)
-    no_costumes = "" if scenes else (
+    scene = getattr(args, "scene", False)   # research 0070; it shows the shots, not costume lines
+    no_costumes = "" if scenes or scene else (
         f"stage 4 has no costume lines ({os.path.join(output_dir, 'costumes.json')} "
         "is missing or has no scenes), so candidates cannot be told apart by what they wear.")
     if no_costumes:
@@ -2173,7 +2174,7 @@ def run_stage4(args):
 
     print(f"Attributing {len(dialog)} dialog lines across {len(characters)} characters...")
 
-    for batch_start in range(0, len(dialog), BATCH_SIZE):
+    def nearby_batch(batch_start: int) -> tuple[range, str]:
         batch_indices = range(batch_start, min(batch_start + BATCH_SIZE, len(dialog)))
         lines_text = []
         for i in batch_indices:
@@ -2185,16 +2186,25 @@ def run_stage4(args):
                 f"Line {i}: \"{line['text']}\"\n  Candidates: {candidate_desc}"
             )
 
-        user_text = "Subtitle lines (in order):\n\n" + "\n".join(lines_text)
+        return batch_indices, "Subtitle lines (in order):\n\n" + "\n".join(lines_text)
 
-        key = input_key(ENCODE_MODEL, SPEAKER_ATTRIBUTION_SYSTEM_PROMPT, user_text)
+    if scene:
+        import speaker_scene
+        system_prompt = speaker_scene.SYSTEM
+        batches = speaker_scene.batches(shots, dialog, characters, shot_character_map)
+    else:
+        system_prompt = SPEAKER_ATTRIBUTION_SYSTEM_PROMPT
+        batches = [nearby_batch(start) for start in range(0, len(dialog), BATCH_SIZE)]
+
+    for batch_num, (batch_indices, user_text) in enumerate(batches, 1):
+        key = input_key(ENCODE_MODEL, system_prompt, user_text)
         reply = replies.get(key)
         if reply is None:
             reply = client.models.generate_content(
                 model=ENCODE_MODEL,
                 contents=[types.Content(role="user", parts=[types.Part.from_text(text=user_text)])],
                 config=types.GenerateContentConfig(
-                    system_instruction=SPEAKER_ATTRIBUTION_SYSTEM_PROMPT,
+                    system_instruction=system_prompt,
                     temperature=0.2,
                     response_mime_type="application/json",
                 ),
@@ -2203,7 +2213,6 @@ def run_stage4(args):
         try:
             batch_data = json.loads(reply.strip())
         except (json.JSONDecodeError, AttributeError):
-            batch_num = batch_start // BATCH_SIZE + 1
             print(f"  Warning: batch {batch_num} response not valid JSON, skipping")
             unreadable += 1
             continue
@@ -2211,7 +2220,7 @@ def run_stage4(args):
         for entry in batch_data.get("assignments", []):
             line_idx = entry.get("line")
             character = entry.get("character")
-            if line_idx is None:
+            if line_idx not in batch_indices:   # none given, or a line shown only as context
                 continue
             if character not in valid_names and character != "narrator":
                 print(f"  Warning: line {line_idx} got unregistered name "
@@ -2367,6 +2376,9 @@ def main():
     s4.add_argument("--candidate-pad", type=int, default=0, metavar="N",
                     help="Also offer the characters of the N shots either side of a line's own shots "
                          "as its candidates (default 0; research 0050 addendum)")
+    s4.add_argument("--scene", action="store_true",
+                    help="Show the shots' descriptions and the lines around, and let anyone in the registry "
+                         "be the speaker (--candidate-pad and costumes are not used; research 0070)")
     s4.add_argument("--without-costumes", action="store_true",
                     help="Run although costumes.json is missing or empty (default: refuse)")
     s4.set_defaults(func=run_stage4)
