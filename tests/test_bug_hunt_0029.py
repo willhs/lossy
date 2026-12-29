@@ -361,7 +361,7 @@ def test_clips_or_speech_of_another_encode_are_not_put_in_the_film(tmp_path, sta
 
 
 @needs_ffmpeg
-def test_more_speech_lines_than_the_open_file_limit_still_mix(tmp_path):
+def test_more_speech_lines_than_the_open_file_limit_still_mix(tmp_path, monkeypatch):
     """ffmpeg opens every line at once. 1,413 lines do not fit Linux's usual limit of 1,024, and the
     mix comes after the hours-long picture encode."""
     n = 250
@@ -370,13 +370,17 @@ def test_more_speech_lines_than_the_open_file_limit_still_mix(tmp_path):
     speech.mkdir()
     ffmpeg("-f", "lavfi", "-i", "sine=440:d=0.05", speech / "a.mp3")
     shots, dialog = manifest.load_shots(str(tmp_path))
-    before = resource.getrlimit(resource.RLIMIT_NOFILE)
-    resource.setrlimit(resource.RLIMIT_NOFILE, (200, before[1]))
-    try:
-        track = stitch._stitch_speech_global(shots, str(speech), str(tmp_path),
-                                             {"clips": {str(i): {"path": "a.mp3"} for i in range(n)}}, dialog)
-    finally:
-        resource.setrlimit(resource.RLIMIT_NOFILE, before)
+    _, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    real_run = subprocess.run
+
+    def limited_run(*args, **kwargs):
+        # Apply the cap in the child process only so pytest's own open fds cannot make this flaky.
+        kwargs.setdefault("preexec_fn", lambda: resource.setrlimit(resource.RLIMIT_NOFILE, (200, hard)))
+        return real_run(*args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", limited_run)
+    track = stitch._stitch_speech_global(shots, str(speech), str(tmp_path),
+                                         {"clips": {str(i): {"path": "a.mp3"} for i in range(n)}}, dialog)
     assert manifest.probe_duration(track) == pytest.approx(3.0, abs=0.05)
 
 
