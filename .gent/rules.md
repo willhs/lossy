@@ -22,6 +22,7 @@ One line each; flags, measurements and research pointers are in `docs/design/key
 - `text_check.py` -- `check-text`: shot texts against their frames, wrong ones described again (research 0069; after `cast` and `identity`)
 - `cast_match.py` -- prompts and join of the two-call cast (`cast --describe-first`, off by default, research 0063)
 - `voice_casting.py` -- per-character voice map (`voice_map.json`), used as written
+- `speaker_scene.py` -- `stage4 --scene`: speakers from shots, lines around and the whole registry; then skip `voices` (research 0070)
 - `speaker_voices.py`, `speaker_sight.py`, `dialog_turns.py` -- speaker attribution from voice, sight and split turns (research 0050 addenda)
 - `decode.py` -- decoder CLI, run loops, re-exports public symbols; `--dry-run`, `--ab-manifest`, `--costume-file`, `--stitch`
 - `clip_records.py` -- what each clip was made from, and the resume check

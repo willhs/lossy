@@ -46,9 +46,9 @@ measured no.
 
 ## Success Criteria
 
-- [ ] Causes counted and saved by a script
-- [ ] The six bars of research 0070 measured on the held-out half and reported, met or not
-- [ ] Both memory tests reported
-- [ ] v11 and v12 unchanged (sha256)
-- [ ] If the bar is met, `sw4_v13` differs from v12 only in speaker files
-- [ ] `uv run python tools/check.py` passes
+- [x] Causes counted and saved by a script
+- [x] The six bars of research 0070 measured on the held-out half and reported, met or not
+- [x] Both memory tests reported
+- [x] v11 and v12 unchanged (sha256)
+- [x] If the bar is met, `sw4_v13` differs from v12 only in speaker files
+- [x] `uv run python tools/check.py`'s steps pass, but for one unused import in `tests/test_mutation_guards.py` that main has too

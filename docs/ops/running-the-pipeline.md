@@ -50,6 +50,9 @@ uv run python encode.py costumes output/film
 
 # Stage 4: speaker attribution (dialog line -> character, speakers.json); refuses to run before costumes
 uv run python encode.py stage4 output/film
+# Better, on Claude: show it the shots and let it name anyone in the registry (research 0070; not measured on Gemini).
+# Do not run `voices` after it: that step overturned right picks.
+uv run python tools/claude_encode.py encode.py stage4 output/film --scene
 # Stopped part-way? Run it again: paid batches are kept in speakers_pass.json until all are answered.
 
 # Any encode step under a Gemini spend cap (holds each call's estimate, then books the real cost)

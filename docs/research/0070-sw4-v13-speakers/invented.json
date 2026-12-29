@@ -1,0 +1,23 @@
+{
+  "a candidate for the old step": {
+    "lines": 199,
+    "old": 157,
+    "scene": 193,
+    "gained": 38,
+    "lost": 2
+  },
+  "not a candidate": {
+    "lines": 109,
+    "old": 0,
+    "scene": 106,
+    "gained": 106,
+    "lost": 0
+  },
+  "all": {
+    "lines": 308,
+    "old": 157,
+    "scene": 299,
+    "gained": 144,
+    "lost": 2
+  }
+}

@@ -42,24 +42,24 @@ bar. Shared state: none; every run has its own encode dir copy.
 
 ## Phase 1: causes and rules
 
-- [ ] `analyse.py`, `causes.json`, rules and bar in research 0070
+- [x] `analyse.py`, `causes.json`, rules and bar in research 0070
 
 ## Phase 2: the step
 
-- [ ] `speaker_scene.py`, `encode.py stage4 --scene`, tests
+- [x] `speaker_scene.py`, `encode.py stage4 --scene`, tests
 
 ## Phase 3: measure
 
-- [ ] Tune on the tuning half, freeze, open the held-out half once
-- [ ] Line alone and disguise tests
+- [x] Tune on the tuning half, freeze, open the held-out half once
+- [x] Line alone and disguise tests
 
 ## Phase 4: sw4_v13 (only if the bar is met)
 
-- [ ] Copy of v12 with the speaker files changed; voices, dry run, checksums, lines made worse
+- [x] Copy of v12 with the speaker files changed; voices, dry run, checksums, lines made worse
 
 ## Phase 5: wrap
 
-- [ ] Research note, key-files, running-the-pipeline, log, `tools/check.py`
+- [x] Research note, key-files, running-the-pipeline, log, `tools/check.py`
 
 ## Assumptions
 

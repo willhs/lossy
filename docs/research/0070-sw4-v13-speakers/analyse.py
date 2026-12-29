@@ -3,8 +3,8 @@
     A=docs/research/0070-sw4-v13-speakers/analyse.py
     uv run python $A causes TRANSCRIPTS V12_DIR                      # the 255 wrong lines by cause
     uv run python $A score TRANSCRIPTS V12_DIR NAME=SPEAKERS.json... [--held-out] [--out F]
-    uv run python $A alone TRANSCRIPTS V12_DIR                       # recall test, one line at a time ($0 calls)
-    uv run python $A disguise V12_DIR OUT_DIR                        # renamed, reworded copy of an encode ($0 calls)
+    uv run python $A alone TRANSCRIPTS V12_DIR ENCODE REPLIES_DIR --out F   # recall test, lines without context ($0)
+    uv run python $A disguise V12_DIR OUT_DIR                        # renamed, reworded copy of an encode ($0)
 
 `score` shows the tuning half only, unless --held-out is given: that half is opened once, after the
 step is frozen. Labels are 0059's, for scoring only (ADR 0011). Prints counts, line ids and
@@ -155,6 +155,10 @@ rank or form of address. Each line is reworded on its own. Output ONLY JSON:
 {"lines": [{"line": <number>, "text": "<reworded>"}]}"""
 
 
+# Names that are only in the pictures' descriptions, which RENAME does not see.
+SEEN_NAMES = {"X-wing": "dart-wing", "Y-wing": "fork-wing", "TIE": "orb", "blaster": "gun"}
+
+
 def claude(replies: str):
     """ask(system, text) -> the reply's JSON, answered on the subscription and kept in `replies`."""
     from google.genai import types
@@ -173,16 +177,21 @@ def numbered(dialog: list[dict], ids: list[int]) -> str:
     return "\n".join(f'{i}: "{dialog[i]["text"].strip()}"' for i in ids)
 
 
-def alone(film: Film, replies: str, size: int = 50) -> dict[int, str]:
-    """Every labelled line's speaker, guessed from the line alone."""
+def alone(film: Film, encode_dir: str, replies: str, size: int = 50) -> dict[int, str]:
+    """Every labelled line's speaker, guessed from the line alone, as the encode words it (v12 or a disguise)."""
     ids = sorted(film.true)
     random.Random(70).shuffle(ids)
     ask = claude(replies)
-    names = ", ".join(c["name"] for c in film.run.characters)
+    dialog = read(encode_dir, "shots.json")["dialog"]
+    disguised = os.path.join(encode_dir, "ids.json")
+    names = ", ".join(c["display_name"] if os.path.exists(disguised) else c["name"]
+                      for c in read(encode_dir, "characters.json")["characters"])
     lots = [ids[k:k + size] for k in range(0, len(ids), size)]
     with ThreadPoolExecutor(4) as pool:
-        got = pool.map(lambda lot: ask(ALONE.format(names=names), numbered(film.dialog, lot)), lots)
-        return {int(x["line"]): x["character"] for reply in got for x in reply["lines"]}
+        # Numbered 0 to 49 in the call: a real line number says where in the film the line is.
+        got = pool.map(lambda lot: ask(ALONE.format(names=names),
+                                       numbered([dialog[i] for i in lot], list(range(len(lot))))), lots)
+        return {lot[int(x["line"])]: x["character"] for lot, reply in zip(lots, got) for x in reply["lines"]}
 
 
 def swap_names(text: str, names: dict[str, str]) -> str:
@@ -201,7 +210,7 @@ def disguise(v12: str, out: str, size: int = 50) -> None:
     characters = read(v12, "characters.json")
     dialog = shots["dialog"]
     everything = list(range(len(dialog)))
-    names = ask(RENAME, "CAST: " + "; ".join(c["display_name"] for c in characters["characters"]) + "\nLINES:\n"
+    names = SEEN_NAMES | ask(RENAME, "CAST: " + "; ".join(c["display_name"] for c in characters["characters"]) + "\nLINES:\n"
                 + "\n".join(d["text"].strip() for d in dialog))["names"]
     lots = [everything[k:k + size] for k in range(0, len(everything), size)]
     renamed = [{**d, "text": swap_names(d["text"], names)} for d in dialog]
@@ -245,7 +254,11 @@ def main() -> None:
     if a.command == "causes":
         report = causes(film, v12)
     elif a.command == "alone":
-        got = alone(film, rest[0])
+        got = alone(film, *rest)
+        if os.path.exists(os.path.join(rest[0], "ids.json")):      # it answered in invented names
+            ids = read(rest[0], "ids.json")
+            real = {c["display_name"]: ids[c["name"]] for c in read(rest[0], "characters.json")["characters"]}
+            got = {i: real.get(c, NARRATOR) for i, c in got.items()}
         manifest.write_json_atomic(a.out, {"assignments": {str(i): {"character": c} for i, c in got.items()}})
         return None
     else:

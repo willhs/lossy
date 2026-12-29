@@ -17,7 +17,35 @@ related:
 
 Vision alignment: Have an online presence (goal: complete a movie or TV show reconstruction, Star Wars IV)
 
-Steady task `e6115425`, 29 Dec 2026.
+Steady task `e6115425`, 29 Dec 2026. The rules below were committed (`1904667`) before any fix was run.
+
+## Answer
+
+**sw4_v13 has the right speaker on 1,147 of 1,220 labelled lines (94.0%), up from 965 (79.1%).** 185 lines
+gained, 3 lost, $0 spent. All six bars are met on the held-out half. Of the 73 lines still wrong, 67 belong to
+people with no registry entry.
+
+| Held-out half, 605 lines | v12 | A: no voice step | **B: stage 4 with `--scene` (v13)** | Bar |
+|---|---:|---:|---:|---|
+| Right (565 is the most this registry allows) | 474 = 78.3% | 515 = 85.1% | **562 = 92.9%** | |
+| Points over v12 [95%] | | +6.8 [3.6 to 10.3] | **+14.5 [6.6 to 24.4]** | at least +5, interval above 0 |
+| Right lines made wrong | | 1 | **1** | at most 14 |
+| Speakers with 10+ lines who lose more than a tenth | | 0 | **0** | 0 |
+| Nameless or unregistered speakers' lines given a character's name, of 78 | 53 | 7 | **2** | no more than v12 |
+| Between 6,000 and 7,000 s, of 102 | 30 | 35 | **76** | |
+
+The other bars: every speaker has a voice and no line goes to a silent character; v11 and v12 have the same sha256 as
+before; the decode dry run prints the same plan word for word (2,070 shots, 2,687 clips, 126.3 min).
+
+- **Two things were wrong, and both were ours.** The voice step overturned right picks, and stage 4 could only name people
+  the cast step had seen nearby.
+- **Claude knows this script by heart, so do not expect 94% on another film.** But the gain does not need that: on
+  four films invented for the test, the old stage 4 gets 157 of 308 lines and `--scene` 299.
+- **The full run still points at v11.** `check_ready.py` pins v11's files. Using v13 (which is also v12's shot
+  texts) needs Will's yes and new pins.
+
+v13 is `~/lossy-encode/sw4_v13`. Against v12 it has a new `speakers.json`, no `speakers_text.json` (the voice step's
+copy of the old picks) and 24 more saved replies. Nothing else differs.
 
 ## Why the 255 wrong lines are wrong
 
@@ -37,6 +65,65 @@ subtitle is wrong 60 times in 197 (30%), other lines 195 in 1,023 (19%).
 **Cause 4 is the voice step.** On the tuning half (below) all 50 such lines were right in stage 4's text pick
 and were changed by `voices --seeded`. That step broke 50 right picks there and fixed 3. It was built when
 stage 4 ran on Gemini flash-lite; 0059 already could not show that it helped.
+
+## How much is memory
+
+| Test | Right, of 1,220 | What it says |
+|---|---:|---|
+| v12 | 965 | |
+| Each line alone, shuffled, no context | **1,013 (83%)** | Claude names the speaker of a lone line more often than v12 did |
+| Each line alone, names replaced and line reworded | 1,033 (85%) | rewording does not hide the film from it |
+| `--scene` on the disguised film | 1,135 (93%) | the gain survives, but see the row above |
+| `--scene` (v13) | 1,147 (94%) | |
+
+- **Memory could explain most of the gain on this film.** Of the 185 gained lines, Claude can name 152 from the
+  line alone. The disguise test was meant to rule this out and cannot, because the disguise does not work.
+- **So a third test was added, after seeing the first two** (not in the rules): four short films written by Claude for the
+  test (`invented.py`), with cast lists damaged as v12's are. Nobody can remember these.
+
+| Invented films | Lines | Old stage 4 | `--scene` |
+|---|---:|---:|---:|
+| Speaker was a candidate for the old step | 199 | 157 | 193 |
+| Speaker was not | 109 | 0 | 106 |
+| All | 308 | 157 | 299 |
+
+  38 + 106 lines gained, 2 lost. Claude wrote these and Claude read them, so they are tidier than a real film. The share of
+  speakers never recognised was my choice, so read the direction, not the size.
+- ADR 0011 accepts a model knowing a famous film, as a limit to record. This is that record.
+- A mistake in my own test: at first the lone lines kept their real line numbers, which say where in the film a line
+  is (1,090 right). The figures above are from the second run, numbered 0 to 49 in each call.
+
+## What to know about v13
+
+- **Lines made worse, 3:** 673 (Darth Vader to narrator, held-out), 798 (a trooper to narrator) and 1383 (C-3PO to Luke).
+- **Still wrong, 73:** the 67 with no registry entry, those three, and 3 more.
+- **The narrator voice reads 161 lines, up from 80.** Dodonna, Greedo, Tagge, Jabba and nameless officers all share
+  it. Before, most of those lines were in a main character's voice.
+- **Some voices are shared.** `voice_map.json` is v12's. It gives Gold Leader Obi-Wan's voice, Biggs Han's, and Motti
+  the troopers'. That mattered less while Gold Leader and Motti had no lines. Nobody has listened.
+- **No labelled line is now read in the wrong sex** (v12: 29).
+- 336 of all 1,413 lines changed. 193 lines have no label, so their changes are not scored.
+- Run again from nothing, the step gives the same speaker on 1,410 of 1,413 lines and the same score.
+- **Not measured on Gemini**, whose flash-lite is the default model. That is why `--scene` is a flag.
+- The labels follow the script. A model that knows the script agrees with it even where the film differs, so the score
+  may flatter v13 a little.
+- 224 calls in all, every one on the plan (the runner stops on an API key or paid overage). The 5-hour window went from
+  68% to 83%, shared with other jobs.
+
+**Next, if wanted:** registry entries for Dodonna, Greedo, Tagge, Jabba and the last pilots (up to 5.5 points). It needs
+stage 3 with a TMDB key, then cast again.
+
+## Run it again
+
+```bash
+uv run python tools/claude_encode.py encode.py stage4 ENCODE_DIR --scene     # then do not run `voices`
+A=docs/research/0070-sw4-v13-speakers/analyse.py
+uv run python $A causes TRANSCRIPTS V12_DIR
+uv run python $A score TRANSCRIPTS V12_DIR B=V13_DIR/speakers.json --held-out
+```
+
+`TRANSCRIPTS` is filled by 0059's scorer with `--fetch`. `held_out.json`, `memory.json` and `invented.json` hold the
+scores above, `speaker_scores.json` is 0059's scorer on v11, v12 and v13.
 
 ## Rules (committed before any fix was run)
 
