@@ -2218,9 +2218,12 @@ def run_stage4(args):
             continue
 
         for entry in batch_data.get("assignments", []):
-            line_idx = entry.get("line")
+            try:
+                line_idx = int(entry.get("line"))   # some replies quote the number
+            except (TypeError, ValueError):
+                continue
             character = entry.get("character")
-            if line_idx not in batch_indices:   # none given, or a line shown only as context
+            if line_idx not in batch_indices:   # a line shown only as context, or not shown at all
                 continue
             if character not in valid_names and character != "narrator":
                 print(f"  Warning: line {line_idx} got unregistered name "

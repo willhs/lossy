@@ -68,6 +68,13 @@ def test_a_name_outside_the_registry_becomes_the_narrator(tmp_path, stage4):
     assert stage4(lambda text, lines: [{"line": i, "character": "carl"} for i in lines])[1][0] == "narrator"
 
 
+def test_a_quoted_line_number_still_counts_and_a_missing_one_is_skipped(tmp_path, stage4):
+    film(tmp_path, lines=10)
+    speakers = stage4(lambda text, lines: [{"character": "bob"}] + [{"line": str(i), "character": "ann"} for i in lines])[1]
+
+    assert speakers == dict.fromkeys(range(10), "ann")
+
+
 def test_a_line_stands_under_the_shot_it_starts_in(tmp_path, stage4):
     film(tmp_path, lines=30)
     text = stage4(lambda text, lines: [])[0][0]
