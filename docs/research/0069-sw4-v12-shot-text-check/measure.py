@@ -16,6 +16,7 @@ import random
 import sys
 import textwrap
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, "..", "..", "..")))
@@ -66,14 +67,19 @@ def plant() -> None:
         used |= set(picked)
         truth = {}
         shots = {i: json.loads(json.dumps(film.by_index[i])) for i in picked}
-        for k in range(0, n_facts, 10):
-            items = {i: tc.PARTS[(k + j) % len(tc.PARTS)] for j, i in enumerate(picked[k:min(k + 10, n_facts)])}
-            ask = "\n\n".join(f"id {i}, change: {part}\n" + json.dumps(
-                {f: shots[i]["description"].get(f) for f in tc.SEEN_FIELDS}) for i, part in items.items())
-            for got in encode_stages._ask(client, [ask], SPOIL_SYSTEM)["items"]:
-                i = int(got["id"])
-                shots[i]["description"].update({f: got["description"][f] for f in tc.SEEN_FIELDS})
-                truth[i] = {"kind": items[i], "changed": got["changed"]}
+        kinds = {i: tc.PARTS[k % len(tc.PARTS)] for k, i in enumerate(picked[:n_facts])}
+
+        def spoil(batch: list[int], shots=shots, kinds=kinds) -> list[dict]:
+            ask = "\n\n".join(f"id {i}, change: {kinds[i]}\n" + json.dumps(
+                {f: shots[i]["description"].get(f) for f in tc.SEEN_FIELDS}) for i in batch)
+            return encode_stages._ask(client, [ask], SPOIL_SYSTEM)["items"]
+
+        with ThreadPoolExecutor(6) as calls:
+            answers = list(calls.map(spoil, [picked[k:min(k + 10, n_facts)] for k in range(0, n_facts, 10)]))
+        for got in (g for answer in answers for g in answer):
+            i = int(got["id"])
+            shots[i]["description"].update({f: got["description"][f] for f in tc.SEEN_FIELDS})
+            truth[i] = {"kind": kinds[i], "changed": got["changed"]}
         for i in picked[n_facts:n_facts + plan["swaps"]]:
             at = film.order.index(i)
             near = [film.order[at + d] for d in (*range(-10, -1), *range(2, 11)) if 0 <= at + d < len(film.order)]
@@ -186,9 +192,9 @@ def pairs() -> None:
     for k in range(0, len(key), 4):
         deck = []
         for p in key[k:k + 4]:
-            a, b = (old, new) if p["A"] == "v11" else (new, old)
-            deck.append((f"PAIR {p['pair']}", old.frames(p["shot"]),
-                         "\n".join(f"{side}: {show(tc.text_of(f.by_index[p['shot']]))}" for side, f in (("A", a), ("B", b)))))
+            sides = {"A": old, "B": new} if p["A"] == "v11" else {"A": new, "B": old}
+            words = "\n".join(f"{s}: {show(tc.text_of(f.by_index[p['shot']]))}" for s, f in sides.items())
+            deck.append((f"PAIR {p['pair']}", old.frames(p["shot"]), words))
         sheet(f"{WORK}/pairs/{k // 4:02d}.png", deck)
     print(len(key), "pairs,", len(sample), "of them in the final sample")
 
@@ -200,8 +206,8 @@ def wilson(k: int, n: int) -> list[float]:
 
 
 def score() -> None:
-    """verdicts.json: {"cards": {card: [verdict, note]}, "pairs": {pair: ["A"|"B"|"same", worse_is_plain, note]}}.
-    A card verdict is "wrong" or "unclear"; a card not listed was right."""
+    """verdicts.json: {"cards": {card: [verdict, note]}, "pairs": {pair: ["A"|"B"|"same", note]}}.
+    A card verdict is "wrong", "unclear" or "borderline" (counts as right); a card not listed was right."""
     verdicts = read(f"{HERE}/verdicts.json")
     by = {(c["shot"], c["text"]): verdicts["cards"].get(str(c["card"]), ["right", ""])[0]
           for c in read(f"{WORK}/cards_key.json")}
@@ -213,7 +219,8 @@ def score() -> None:
         wrong = [i for i in shots if got[i] == "wrong"]
         out[name] = {"wrong": len(wrong), "of": len(shots), "percent": round(100 * len(wrong) / len(shots), 1),
                      "range_95": wilson(len(wrong), len(shots)), "wrong_shots": wrong,
-                     "unclear": [i for i in shots if got[i] == "unclear"]}
+                     "unclear": [i for i in shots if got[i] == "unclear"],
+                     "borderline": [i for i in shots if got[i] == "borderline"]}
     out["changed_in_sample"] = sorted(i for i, v in by if v == "v12")
     result = {"better": [], "same": [], "worse": []}
     for p in read(f"{WORK}/pairs_key.json"):

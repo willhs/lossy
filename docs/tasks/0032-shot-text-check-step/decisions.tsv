@@ -1,3 +1,12 @@
 ts	phase	decision	why	evidence	result
 2026-12-29T00:09:58Z	rules	wrote rules, bars and samples before any answer	so the result cannot shape the test	docs/research/0069-sw4-v12-shot-text-check/README.md Rules	done
 2026-12-29T00:09:58Z	design	one encode step run through claude_encode.py, not a flag tool plus stage 2	ADR 0011: the fix must be one step anyone can re-run	plan.md Options	chosen
+2026-12-29T00:19:37Z	miss-test	froze both prompts at their first version after the development set	40 of 40 one-fact changes and 3 of 3 known texts caught; the 6 untouched texts it flagged were right or fair by eye	measure.py caught dev	frozen
+2026-12-29T00:19:37Z	miss-test	stopped a held-out run I had started before freezing, unread, then ran it once after	the rule says once, on the final prompt; replies are keyed by request so nothing differed	text_check.py unchanged since the step's commit	held-out 60/60 one-fact, 26/30 swaps
+2026-12-29T00:19:37Z	miss-test	19 of 90 untouched held-out texts flagged: the true rate is above the 1 in 20 in the task	read the reasons; most are real wrong actions	measure.py caught held	carry on, measure on the final sample
+2026-12-29T00:30:17Z	v12	629 of 2,070 v11 texts flagged (30%); looked at 24 at random before rewriting	six times the task's rate, so the flags could have been noise	flags_looked_at.json	16 plain, 6 borderline, 2 trivial; carry on
+2026-12-29T00:30:17Z	v12	did not raise the flag bar to cut the count	the stated fact was right in nearly all, and a rewrite of a borderline text costs nothing if it is no worse, which the pair test measures	flags_looked_at.json	open until the pair test
+2026-12-29T00:30:17Z	v12	noted that the bar shifts with the batch: the same untouched shots drew 6 of 57 and 19 of 90 flags among planted faults, 18 and 32 in the full run	a call full of glaring faults makes middling ones look small	text_pass.json in 0069/dev, 0069/held, sw4_v12	limitation, in the note
+2026-12-29T00:45:08Z	measure	wrote all 265 card and 105 pair verdicts before opening either key	so the version could not steer a verdict	verdicts.json, results.json	v11 32/200 wrong, v12 3/200; 101 better, 3 same, 1 worse
+2026-12-29T00:45:08Z	measure	left shots 188, 278, 633 and 1545 as they are	ADR 0011 bans hand edits, and the rules ban tuning on the final sample	README.md Answer	reported
+2026-12-29T00:45:08Z	v12	did not change the launch pins in check_ready.py	which encode the paid run uses is Will's yes	README.md Answer	said on the page and in the note

@@ -49,25 +49,25 @@ and the sample cards need only v12. Shared state: none; each run has its own enc
 
 ## Phase 1: the step
 
-- [ ] `text_check.py`, `encode.py check-text`, `tests/test_text_check.py`, `rules_check.KEYED`
+- [x] `text_check.py`, `encode.py check-text`, `tests/test_text_check.py`, `rules_check.KEYED`
 
 ## Phase 2: what it misses
 
-- [ ] `measure.py plant`: development and held-out sets as encode dirs outside the repo
-- [ ] Tune on development only, freeze the prompt, run held-out once
+- [x] `measure.py plant`: development and held-out sets as encode dirs outside the repo
+- [x] Tune on development only, freeze the prompt, run held-out once
 
 ## Phase 3: sw4_v12
 
-- [ ] Copy v11, run the step, compare the two dirs, checksums of v11
+- [x] Copy v11, run the step, compare the two dirs, checksums of v11
 
 ## Phase 4: measure
 
-- [ ] 200 blind cards, changed pairs, results against the four bars
+- [x] 200 blind cards, changed pairs, results against the four bars
 
 ## Phase 5: page and wrap
 
-- [ ] v12 review page, screenshot
-- [ ] Research note, key-files, running-the-pipeline, AGENTS.md, `tools/check.py`
+- [x] v12 review page, screenshot
+- [x] Research note, key-files, running-the-pipeline, AGENTS.md, `tools/check.py`
 
 ## Assumptions
 

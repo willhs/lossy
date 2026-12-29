@@ -50,8 +50,8 @@ August (Gemini, stage 2) and no check has covered them. Will chose on 29 Dec 202
 
 ## Success Criteria
 
-- [ ] The four "done" bars in research 0069 measured and reported, met or not
-- [ ] `sw4_v12` exists and differs from v11 only in flagged shots' texts
-- [ ] v11's files have the same sha256 before and after
-- [ ] The review page opens offline and shows changed shots side by side
-- [ ] `uv run python tools/check.py` passes
+- [x] The four "done" bars in research 0069 measured and reported, met or not
+- [x] `sw4_v12` exists and differs from v11 only in flagged shots' texts
+- [x] v11's files have the same sha256 before and after
+- [x] The review page opens offline and shows changed shots side by side
+- [x] `uv run python tools/check.py` passes

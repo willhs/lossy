@@ -1,0 +1,642 @@
+{
+ "cards": {
+  "0": [
+   "wrong",
+   "a figure riding a moving speeder; it is empty and parked"
+  ],
+  "5": [
+   "wrong",
+   "a robed figure tends the man; they are at the speeder"
+  ],
+  "7": [
+   "wrong",
+   "the fighter fires and shrinks; it is shot at and comes closer"
+  ],
+  "15": [
+   "borderline",
+   "counted as right"
+  ],
+  "18": [
+   "wrong",
+   "gives the masked figure the blue blade"
+  ],
+  "24": [
+   "wrong",
+   "a gloved hand; it is a grappling hook"
+  ],
+  "35": [
+   "wrong",
+   "the column descends; it does not"
+  ],
+  "36": [
+   "wrong",
+   "gives the masked figure the blue blade"
+  ],
+  "46": [
+   "borderline",
+   "counted as right"
+  ],
+  "50": [
+   "borderline",
+   "counted as right"
+  ],
+  "53": [
+   "borderline",
+   "counted as right"
+  ],
+  "57": [
+   "wrong",
+   "two men; there is one"
+  ],
+  "64": [
+   "borderline",
+   "counted as right"
+  ],
+  "68": [
+   "wrong",
+   "a robotic figure behind the pilot"
+  ],
+  "82": [
+   "wrong",
+   "one of the two armoured men left out"
+  ],
+  "83": [
+   "wrong",
+   "medium wide; it is extreme wide"
+  ],
+  "87": [
+   "wrong",
+   "segment 1 tells what happens in segment 2"
+  ],
+  "98": [
+   "wrong",
+   "a person; it is a robot"
+  ],
+  "99": [
+   "borderline",
+   "counted as right"
+  ],
+  "103": [
+   "wrong",
+   "the starfighter fires the green beam; it is shot at"
+  ],
+  "107": [
+   "wrong",
+   "a creature in the blast; it is a door"
+  ],
+  "109": [
+   "borderline",
+   "counted as right"
+  ],
+  "110": [
+   "wrong",
+   "the gold robot walks off to follow; it does not"
+  ],
+  "111": [
+   "wrong",
+   "blinking LEDs; it is a communicator grille"
+  ],
+  "114": [
+   "wrong",
+   "eats a ration bar; it is a communicator"
+  ],
+  "118": [
+   "wrong",
+   "a furry creature at a trooper's feet"
+  ],
+  "120": [
+   "borderline",
+   "counted as right"
+  ],
+  "132": [
+   "borderline",
+   "counted as right"
+  ],
+  "141": [
+   "wrong",
+   "segment 1 tells what happens in segment 2"
+  ],
+  "145": [
+   "borderline",
+   "counted as right"
+  ],
+  "146": [
+   "borderline",
+   "counted as right"
+  ],
+  "154": [
+   "borderline",
+   "counted as right"
+  ],
+  "159": [
+   "wrong",
+   "the woman is dragged off struggling; she is aiming"
+  ],
+  "160": [
+   "wrong",
+   "robot and man walk, zoom out; pilots stream past in a pan and the robot stands"
+  ],
+  "165": [
+   "borderline",
+   "counted as right"
+  ],
+  "170": [
+   "wrong",
+   "pan left, flowing substance; it is a cut to a tentacle"
+  ],
+  "171": [
+   "borderline",
+   "counted as right"
+  ],
+  "173": [
+   "borderline",
+   "counted as right"
+  ],
+  "174": [
+   "wrong",
+   "a figure struck by the machine; they scurry off"
+  ],
+  "177": [
+   "wrong",
+   "four fighters going right in open space; three going left along a wall"
+  ],
+  "180": [
+   "borderline",
+   "counted as right"
+  ],
+  "191": [
+   "wrong",
+   "the fighter fires; it is shot at"
+  ],
+  "193": [
+   "wrong",
+   "throne room; it is a cockpit"
+  ],
+  "201": [
+   "wrong",
+   "drifts slowly left to right; it rushes at the camera"
+  ],
+  "202": [
+   "unclear",
+   "red eyes cannot be seen in the frames"
+  ],
+  "214": [
+   "borderline",
+   "counted as right"
+  ],
+  "218": [
+   "borderline",
+   "counted as right"
+  ],
+  "224": [
+   "borderline",
+   "counted as right"
+  ],
+  "227": [
+   "wrong",
+   "zoom out and a starship enters; the two fighters rush at the camera"
+  ],
+  "237": [
+   "wrong",
+   "furry red-skinned creatures; they wear hooded robes"
+  ],
+  "239": [
+   "wrong",
+   "a robed creature called a young boy at work"
+  ],
+  "245": [
+   "wrong",
+   "fighters move left to right and apart; they fly straight away"
+  ],
+  "249": [
+   "borderline",
+   "counted as right"
+  ],
+  "258": [
+   "borderline",
+   "counted as right"
+  ]
+ },
+ "pairs": {
+  "0": [
+   "B",
+   ""
+  ],
+  "1": [
+   "B",
+   ""
+  ],
+  "2": [
+   "A",
+   ""
+  ],
+  "3": [
+   "B",
+   ""
+  ],
+  "4": [
+   "A",
+   ""
+  ],
+  "5": [
+   "B",
+   ""
+  ],
+  "6": [
+   "B",
+   ""
+  ],
+  "7": [
+   "B",
+   ""
+  ],
+  "8": [
+   "B",
+   ""
+  ],
+  "9": [
+   "A",
+   ""
+  ],
+  "10": [
+   "A",
+   ""
+  ],
+  "11": [
+   "B",
+   ""
+  ],
+  "12": [
+   "A",
+   ""
+  ],
+  "13": [
+   "A",
+   ""
+  ],
+  "14": [
+   "A",
+   ""
+  ],
+  "15": [
+   "A",
+   ""
+  ],
+  "16": [
+   "B",
+   ""
+  ],
+  "17": [
+   "B",
+   ""
+  ],
+  "18": [
+   "B",
+   ""
+  ],
+  "19": [
+   "B",
+   ""
+  ],
+  "20": [
+   "A",
+   ""
+  ],
+  "21": [
+   "A",
+   ""
+  ],
+  "22": [
+   "B",
+   ""
+  ],
+  "23": [
+   "A",
+   ""
+  ],
+  "24": [
+   "same",
+   "new text drops the drone in the first view; old one invents a zoom between the views"
+  ],
+  "25": [
+   "A",
+   ""
+  ],
+  "26": [
+   "B",
+   ""
+  ],
+  "27": [
+   "B",
+   ""
+  ],
+  "28": [
+   "A",
+   ""
+  ],
+  "29": [
+   "B",
+   ""
+  ],
+  "30": [
+   "A",
+   ""
+  ],
+  "31": [
+   "B",
+   ""
+  ],
+  "32": [
+   "A",
+   ""
+  ],
+  "33": [
+   "A",
+   ""
+  ],
+  "34": [
+   "B",
+   ""
+  ],
+  "35": [
+   "A",
+   ""
+  ],
+  "36": [
+   "A",
+   ""
+  ],
+  "37": [
+   "A",
+   ""
+  ],
+  "38": [
+   "B",
+   ""
+  ],
+  "39": [
+   "A",
+   ""
+  ],
+  "40": [
+   "A",
+   ""
+  ],
+  "41": [
+   "A",
+   ""
+  ],
+  "42": [
+   "B",
+   ""
+  ],
+  "43": [
+   "same",
+   "old invents a zoom out; new keeps one of the two views"
+  ],
+  "44": [
+   "A",
+   ""
+  ],
+  "45": [
+   "B",
+   ""
+  ],
+  "46": [
+   "B",
+   ""
+  ],
+  "47": [
+   "A",
+   ""
+  ],
+  "48": [
+   "A",
+   ""
+  ],
+  "49": [
+   "B",
+   ""
+  ],
+  "50": [
+   "A",
+   ""
+  ],
+  "51": [
+   "A",
+   ""
+  ],
+  "52": [
+   "B",
+   ""
+  ],
+  "53": [
+   "B",
+   ""
+  ],
+  "54": [
+   "A",
+   ""
+  ],
+  "55": [
+   "A",
+   ""
+  ],
+  "56": [
+   "B",
+   ""
+  ],
+  "57": [
+   "B",
+   ""
+  ],
+  "58": [
+   "B",
+   ""
+  ],
+  "59": [
+   "B",
+   ""
+  ],
+  "60": [
+   "B",
+   ""
+  ],
+  "61": [
+   "A",
+   ""
+  ],
+  "62": [
+   "B",
+   ""
+  ],
+  "63": [
+   "A",
+   ""
+  ],
+  "64": [
+   "A",
+   ""
+  ],
+  "65": [
+   "same",
+   "new text drops the pink flash; old one has the wrong camera move"
+  ],
+  "66": [
+   "B",
+   ""
+  ],
+  "67": [
+   "B",
+   ""
+  ],
+  "68": [
+   "A",
+   ""
+  ],
+  "69": [
+   "B",
+   "new text says nothing moves and nobody is there; enlarged, a dark hooded shape rises in the gap"
+  ],
+  "70": [
+   "B",
+   ""
+  ],
+  "71": [
+   "B",
+   ""
+  ],
+  "72": [
+   "A",
+   ""
+  ],
+  "73": [
+   "A",
+   ""
+  ],
+  "74": [
+   "B",
+   ""
+  ],
+  "75": [
+   "B",
+   ""
+  ],
+  "76": [
+   "B",
+   ""
+  ],
+  "77": [
+   "B",
+   ""
+  ],
+  "78": [
+   "A",
+   ""
+  ],
+  "79": [
+   "A",
+   ""
+  ],
+  "80": [
+   "B",
+   ""
+  ],
+  "81": [
+   "A",
+   ""
+  ],
+  "82": [
+   "A",
+   "first view dropped by the better text"
+  ],
+  "83": [
+   "A",
+   ""
+  ],
+  "84": [
+   "A",
+   ""
+  ],
+  "85": [
+   "B",
+   ""
+  ],
+  "86": [
+   "B",
+   ""
+  ],
+  "87": [
+   "B",
+   "first view dropped by the better text"
+  ],
+  "88": [
+   "A",
+   ""
+  ],
+  "89": [
+   "A",
+   ""
+  ],
+  "90": [
+   "B",
+   ""
+  ],
+  "91": [
+   "B",
+   ""
+  ],
+  "92": [
+   "A",
+   ""
+  ],
+  "93": [
+   "A",
+   ""
+  ],
+  "94": [
+   "B",
+   ""
+  ],
+  "95": [
+   "A",
+   ""
+  ],
+  "96": [
+   "B",
+   ""
+  ],
+  "97": [
+   "A",
+   "first view dropped by the better text"
+  ],
+  "98": [
+   "A",
+   ""
+  ],
+  "99": [
+   "B",
+   ""
+  ],
+  "100": [
+   "A",
+   ""
+  ],
+  "101": [
+   "A",
+   ""
+  ],
+  "102": [
+   "A",
+   ""
+  ],
+  "103": [
+   "A",
+   ""
+  ],
+  "104": [
+   "B",
+   ""
+  ]
+ }
+}

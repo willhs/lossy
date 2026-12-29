@@ -1,0 +1,4 @@
+{"what": "24 flagged v11 texts at random (seed 5), outside the final sample, read against the frames by the agent, seeing the flag",
+ "plainly_wrong": [26, 148, 277, 457, 581, 792, 930, 966, 984, 1064, 1309, 1369, 1466, 1634, 1704, 2040],
+ "fault_is_real_but_borderline": [204, 323, 655, 1346, 1400, 1722],
+ "too_small_to_count": [74, 562]}
