@@ -1,0 +1,3 @@
+ts	phase	decision	why	evidence	result
+2026-12-29T00:09:58Z	rules	wrote rules, bars and samples before any answer	so the result cannot shape the test	docs/research/0069-sw4-v12-shot-text-check/README.md Rules	done
+2026-12-29T00:09:58Z	design	one encode step run through claude_encode.py, not a flag tool plus stage 2	ADR 0011: the fix must be one step anyone can re-run	plan.md Options	chosen
