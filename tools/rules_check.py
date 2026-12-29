@@ -73,6 +73,7 @@ KEYED: dict[tuple[str, str, str], tuple[str, ...]] = {
     ("stitch.py", "_stitch_audio", "adjusted_path"): ("_stale_for_target", "getmtime"),
     ("stitch.py", "_strip_letterbox_group", "dst"): ("getmtime",),
     ("stitch.py", "extract_native_audio", "out"): ("getmtime",),
+    ("text_check.py", "run_check_text", "log_path"): ("load_records",),   # keeps a record only on its key
     ("tools/cast_check.py", "ask_shots", "path"): ("run_key",),
     ("tools/claude_encode.py", "ClaudeClient.generate_content", "path"): ("request_key",),
     ("tools/face_swap.py", "load_plan", "path"): ("_inputs_key",),

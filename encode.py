@@ -2445,7 +2445,15 @@ def main():
     sk.add_argument("output_dir")
     sk.add_argument("--workers", type=int, default=4)
     sk.set_defaults(func=encode_stages.run_costumes)
-    ss = subparsers.add_parser("style", help="One style line from sampled keyframes -> shots.json style_prefix")
+    st = subparsers.add_parser(
+        "check-text", help="Check every shot description against its keyframes, describe the plainly wrong ones again")
+    st.add_argument("output_dir")
+    st.add_argument("--workers", type=int, default=4)
+    st.add_argument("--check-only", action="store_true",
+                    help="Stop after the first check: log the faults, change no text (run again without it to go on)")
+    import text_check
+    st.set_defaults(func=text_check.run_check_text)
+    ss = subparsers.add_parser("style",help="One style line from sampled keyframes -> shots.json style_prefix")
     ss.add_argument("output_dir")
     ss.set_defaults(func=encode_stages.run_style)
 
