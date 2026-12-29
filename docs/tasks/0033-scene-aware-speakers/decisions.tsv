@@ -1,0 +1,4 @@
+ts	phase	decision	why	evidence	result
+2026-12-29T05:32:15Z	causes	sorted the 255 wrong lines into four exclusive causes	the fix should follow the biggest cause that can be fixed	docs/research/0070-sw4-v13-speakers/causes.json	67 no entry, 77 never cast, 17 not near, 94 wrong pick
+2026-12-29T05:32:15Z	rules	wrote halves, bar and memory tests before any fix was run	so the result cannot shape the test; cause 4 was split on the tuning half only	docs/research/0070-sw4-v13-speakers/README.md Rules	committed
+2026-12-29T05:32:15Z	design	drop the voice step and lift the candidate cap, instead of a sixth way to combine voice and text	five tries shared the premise that picks must come from nearby cast and be corrected by voice (principle-attack-the-premise); the count says that premise makes the errors	causes.json: cause 4, tuning half only	options 1 of plan.md
