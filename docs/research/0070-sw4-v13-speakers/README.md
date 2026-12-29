@@ -21,9 +21,9 @@ Steady task `e6115425`, 29 Dec 2026. The rules below were committed (`1904667`) 
 
 ## Answer
 
-**sw4_v13 has the right speaker on 1,147 of 1,220 labelled lines (94.0%), up from 965 (79.1%).** 185 lines
-gained, 3 lost, $0 spent. All six bars are met on the held-out half. Of the 73 lines still wrong, 67 belong to
-people with no registry entry.
+**On the held-out half, sw4_v13 has the right speaker on 562 of 605 labelled lines (92.9%), up from 474 (78.3%).**
+89 lines gained, 1 lost, $0 spent. All six bars are met. Of the 43 held-out lines still wrong, 40 belong to people
+with no registry entry.
 
 | Held-out half, 605 lines | v12 | A: no voice step | **B: stage 4 with `--scene` (v13)** | Bar |
 |---|---:|---:|---:|---|
@@ -39,7 +39,7 @@ before; the decode dry run prints the same plan word for word (2,070 shots, 2,68
 
 - **Two things were wrong, and both were ours.** The voice step overturned right picks, and stage 4 could only name people
   the cast step had seen nearby.
-- **Claude knows this script by heart, so do not expect 94% on another film.** But the gain does not need that: on
+- **Claude knows this script by heart, so do not expect 93% on another film.** But the gain does not need that: on
   four films invented for the test, the old stage 4 gets 157 of 308 lines and `--scene` 299.
 - **The full run still points at v11.** `check_ready.py` pins v11's files. Using v13 (which is also v12's shot
   texts) needs Will's yes and new pins.
@@ -60,7 +60,9 @@ copy of the old picks) and 24 more saved replies. Nothing else differs.
 
 Groups that cut across those rows: 169 of the 255 speakers are not cast in the line's own shot (off screen,
 on a radio, or missed by the cast step); 87 are fighter pilots; 115 fall between 6,000 and 7,000 s. A turn of a split
-subtitle is wrong 60 times in 197 (30%), other lines 195 in 1,023 (19%).
+subtitle is wrong 60 times in 197 (30%), other lines 195 in 1,023 (19%). Most to gain from each group, all its lines
+put right: 13.9, 7.1, 9.4 and 4.9 points. Merged turns (two speakers in one line): the scorer
+set no line aside as split between two speakers, though a second one under a quarter of the words would pass.
 
 **Cause 4 is the voice step.** On the tuning half (below) all 50 such lines were right in stage 4's text pick
 and were changed by `voices --seeded`. That step broke 50 right picks there and fixed 3. It was built when
@@ -68,15 +70,15 @@ stage 4 ran on Gemini flash-lite; 0059 already could not show that it helped.
 
 ## How much is memory
 
-| Test | Right, of 1,220 | What it says |
+| Test, held-out half | Right, of 605 | What it says |
 |---|---:|---|
-| v12 | 965 | |
-| Each line alone, shuffled, no context | **1,013 (83%)** | Claude names the speaker of a lone line more often than v12 did |
-| Each line alone, names replaced and line reworded | 1,033 (85%) | rewording does not hide the film from it |
-| `--scene` on the disguised film | 1,135 (93%) | the gain survives, but see the row above |
-| `--scene` (v13) | 1,147 (94%) | |
+| v12 | 474 (78%) | |
+| Each line alone, shuffled, no context | **496 (82%)** | Claude names the speaker of a lone line more often than v12 did |
+| Each line alone, names replaced and line reworded | 512 (85%) | rewording does not hide the film from it |
+| `--scene` on the disguised film | 560 (93%) | the gain survives, but see the row above |
+| `--scene` (v13) | 562 (93%) | |
 
-- **Memory could explain most of the gain on this film.** Of the 185 gained lines, Claude can name 152 from the
+- **Memory could explain most of the gain on this film.** Of the 89 gained lines, Claude can name 77 from the
   line alone. The disguise test was meant to rule this out and cannot, because the disguise does not work.
 - **So a third test was added, after seeing the first two** (not in the rules): four short films written by Claude for the
   test (`invented.py`), with cast lists damaged as v12's are. Nobody can remember these.
@@ -91,12 +93,14 @@ stage 4 ran on Gemini flash-lite; 0059 already could not show that it helped.
   speakers never recognised was my choice, so read the direction, not the size.
 - ADR 0011 accepts a model knowing a famous film, as a limit to record. This is that record.
 - A mistake in my own test: at first the lone lines kept their real line numbers, which say where in the film a line
-  is (1,090 right). The figures above are from the second run, numbered 0 to 49 in each call.
+  is (1,090 of all 1,220 right, against 1,013 without them). The table is from the second run, numbered 0 to 49 in
+  each call.
 
 ## What to know about v13
 
 - **Lines made worse, 3:** 673 (Darth Vader to narrator, held-out), 798 (a trooper to narrator) and 1383 (C-3PO to Luke).
-- **Still wrong, 73:** the 67 with no registry entry, those three, and 3 more.
+- **Whole file:** 1,147 of 1,220 (v12: 965), 185 gained. This includes the tuning half, so it is not the result. Of the
+  73 still wrong, 67 have no registry entry.
 - **The narrator voice reads 161 lines, up from 80.** Dodonna, Greedo, Tagge, Jabba and nameless officers all share
   it. Before, most of those lines were in a main character's voice.
 - **Some voices are shared.** `voice_map.json` is v12's. It gives Gold Leader Obi-Wan's voice, Biggs Han's, and Motti
